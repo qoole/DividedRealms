@@ -187,7 +187,7 @@ namespace DOL.GS
         public double HorizontalVelocityForClient { get; private set; }
         public bool HasActiveResetHeadingTimer => _resetHeadingTimer?.IsAlive == true;
         public bool IsPathVisualizationActive => _pathVisualization != null;
-        public bool ShouldForceFlyingFlag => IsPathVisualizationActive;
+        public bool ShouldForceFlyingFlag => _pathfinder.IsJumping || IsPathVisualizationActive;
         public ref Vector3 DestinationForClient => ref _destinationForClient;
         public ref Vector3 PositionForClient => ref _positionForClientTick == GameLoop.GameLoopTime ? ref _positionForClient : ref _ownerPosition;
 
@@ -605,6 +605,7 @@ namespace DOL.GS
             _seamContinuation = null;
             _fallContinuation = null;
             base.ForceUpdatePosition();
+            _pathfinder.LeaveLink();
             _positionForClient = _ownerPosition;
             _lastPositionUpdateTick = GameLoop.GameLoopTime;
         }
@@ -677,7 +678,7 @@ namespace DOL.GS
                 Vector3 direction = _destination - _ownerPosition;
                 // Ground movement keeps its X/Y speed on slopes, like a player's. Without this, NPCs move considerably slower
                 // than players on hilly terrain. Ladders and flyers keep their speed along the line they move on.
-                bool climbs = Math.Abs(direction.Z) > 2 * direction.AsVector2().Length();
+                bool climbs = _pathfinder.IsJumping || Math.Abs(direction.Z) > 2 * direction.AsVector2().Length();
 
                 if ((AutonomousGroundTravelMotion.Applies(Owner, FixedSpeed, FollowTarget) ||
                         !climbs && (Owner.Flags & GameNPC.eFlags.FLYING) == 0) &&
@@ -1225,6 +1226,7 @@ namespace DOL.GS
                     return false;
 
                 component._ownerPosition = floor.Value;
+                component._pathfinder.LeaveLink();
                 component.UpdateMovement(0);
                 component._pathfinder.ForceReplot = true;
                 return true;

@@ -134,5 +134,73 @@ namespace DOL.UnitTests
             Assert.That(Next(path, NewZone(), new(97.4f, 0, 0), goal), Is.EqualTo(node));
             Assert.That(Next(path, NewZone(), new(98.1f, 0, 0), goal), Is.EqualTo(goal));
         }
+
+        private static readonly Vector3 LadderFoot = new(100, 0, 0), LadderTop = new(100, 0, 200), HalfWay = new(100, 0, 100);
+
+        private Pathfinder ClimbHalfWay(GameNPC npc, Zone zone, Vector3 goal)
+        {
+            _mesh.Route = (_, from, to) => from.Z < 50 ? [new(LadderFoot, Jump), new(LadderTop, Walk), new(to, Walk)] : [new(to, Walk)];
+            Pathfinder path = new(npc);
+            Assert.That(Next(path, zone, Vector3.Zero, goal), Is.EqualTo(LadderFoot));
+            Assert.That(path.IsJumping, Is.False);
+            Assert.That(Next(path, zone, LadderFoot, goal), Is.EqualTo(LadderTop));
+            return path;
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void NewOrderOnALadder_WaitsForTheTop(bool companion)
+        {
+            Zone zone = NewZone();
+            Vector3 goal = new(500, 0, 200), newGoal = new(100, 900, 200);
+            Pathfinder path = ClimbHalfWay(companion ? Npc<Companion>() : Npc<Monster>(), zone, goal);
+            Assert.That(path.IsJumping, Is.True);
+
+            int queries = _mesh.Queries;
+            Assert.That(Next(path, zone, HalfWay, newGoal), Is.EqualTo(LadderTop));
+            path.ForceReplot = true;
+            Assert.That(Next(path, zone, HalfWay, newGoal), Is.EqualTo(LadderTop));
+            Assert.That(_mesh.Queries, Is.EqualTo(queries), "no new plan in mid-climb");
+
+            Assert.That(Next(path, zone, LadderTop, newGoal), Is.EqualTo(newGoal));
+            Assert.That(_mesh.Queries, Is.EqualTo(queries + 1));
+            Assert.That(path.IsJumping, Is.False);
+        }
+
+        [Test]
+        public void AutonomousGamebot_KeepsItsOwnClimbRules()
+        {
+            Companion bot = Npc<Companion>();
+            typeof(GameBot).GetProperty(nameof(GameBot.IsAutonomousWorldBot)).SetValue(bot, true);
+            Zone zone = NewZone();
+            Pathfinder path = ClimbHalfWay(bot, zone, new(500, 0, 200));
+            Assert.That(path.IsJumping, Is.False);
+            Assert.That(Next(path, zone, HalfWay, new(100, 900, 200)), Is.EqualTo(new Vector3(100, 900, 200)));
+        }
+
+        [Test]
+        public void NpcTeleportedOffALadder_PlansANewPath()
+        {
+            Zone zone = NewZone();
+            Vector3 goal = new(500, 0, 200), elsewhere = new(3000, 0, 100);
+            Pathfinder path = ClimbHalfWay(Npc<Monster>(), zone, goal);
+            path.LeaveLink();
+            Assert.That(path.IsJumping, Is.False);
+            Assert.That(Next(path, zone, elsewhere, goal), Is.EqualTo(goal));
+        }
+
+        [Test]
+        public void ClientDrawsAClimbingNpcFlying()
+        {
+            Monster npc = Npc<Monster>();
+            var mover = (NpcMovementComponent) npc.movementComponent;
+            var path = (Pathfinder) typeof(NpcMovementComponent).GetField("_pathfinder", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mover);
+            Assert.That(mover.ShouldForceFlyingFlag, Is.False);
+            _mesh.Route = (_, _, to) => [new(LadderFoot, Jump), new(LadderTop, Walk), new(to, Walk)];
+            Next(path, NewZone(), LadderFoot, new(500, 0, 200));
+            Next(path, NewZone(), LadderFoot, new(500, 0, 200));
+            Assert.That(mover.ShouldForceFlyingFlag, Is.True);
+            mover.ForceUpdatePosition();
+            Assert.That(mover.ShouldForceFlyingFlag, Is.False);
+        }
     }
 }

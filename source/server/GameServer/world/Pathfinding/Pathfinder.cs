@@ -40,6 +40,14 @@ namespace DOL.GS
         private static int _doorHoldsSinceReport;
         private PathVisualization _pathVisualization;
 
+        // The far end of the ladder or jump the owner is on. Off the mesh there, a new plan can find no path and leave it
+        // hanging, so orders wait until it lands. Autonomous gamebots keep their own climb and fall rules instead.
+        private Vector3? _linkEnd;
+        private bool _replotAfterLink;
+
+        /// <summary>On a ladder or in a jump: the client must draw it flying, or it falls to the ground on screen.</summary>
+        public bool IsJumping => _linkEnd.HasValue;
+
         public static EDtPolyFlags[] DefaultFilters => PathfindingProvider.Instance.DefaultFilters;
         public static EDtPolyFlags[] BlockingDoorAvoidanceFilters => PathfindingProvider.Instance.BlockingDoorAvoidanceFilters;
 
@@ -55,8 +63,69 @@ namespace DOL.GS
             _calculationBuffer.Clear();
             _lastTarget = Vector3.Zero;
             PathfindingStatus = PathfindingStatus.NotSet;
+            _linkEnd = null;
+            _replotAfterLink = false;
             ForceReplot = true;
         }
+
+        /// <summary>The owner was placed somewhere else, so it is no longer on the ladder or jump it had started.</summary>
+        public void LeaveLink()
+        {
+            if (!_linkEnd.HasValue)
+                return;
+
+            _linkEnd = null;
+            _replotAfterLink = false;
+            ForceReplot = true;
+        }
+
+        /// <summary>
+        /// Notes when the owner starts and leaves a ladder or jump. True while it is on one: a new order is then kept for
+        /// after the landing.
+        /// </summary>
+        private bool HoldForLink(Vector3 position, Vector3 target)
+        {
+            if (Owner is GameBot { IsAutonomousWorldBot: true })
+                return false;
+
+            if (_linkEnd.HasValue)
+            {
+                if (_activePath.Nodes.Count == 0 || IsNear(position, _linkEnd.Value, NODE_REACHED_DISTANCE))
+                    _linkEnd = null;
+            }
+            else
+                StartLinkIfReached(position);
+
+            if (_linkEnd.HasValue)
+            {
+                _replotAfterLink |= ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE);
+                ForceReplot = false;
+                return true;
+            }
+
+            ForceReplot |= _replotAfterLink;
+            _replotAfterLink = false;
+            return false;
+        }
+
+        private void StartLinkIfReached(Vector3 position)
+        {
+            if (!_linkEnd.HasValue && Owner is not GameBot { IsAutonomousWorldBot: true } &&
+                _activePath.Nodes.TryPeek(0, out WrappedPathfindingNode next) && IsJumpNode(next) &&
+                IsNear(position, next.Position, NODE_REACHED_DISTANCE))
+                _linkEnd = FindLinkEnd();
+        }
+
+        // The first node after the run of jump nodes, or the last node when the path ends on the link.
+        private Vector3 FindLinkEnd()
+        {
+            int i = 0;
+            while (i < _activePath.Nodes.Count - 1 && IsJumpNode(_activePath.Nodes.Peek(i)))
+                i++;
+            return _activePath.Nodes.Peek(i).Position;
+        }
+
+        private static bool IsJumpNode(WrappedPathfindingNode node) => (node.Flags & EDtPolyFlags.Jump) != 0;
 
         /// <summary>
         /// The path being walked now, whatever it was planned to, read-only. The route threat scan asked for the path to
@@ -290,8 +359,10 @@ namespace DOL.GS
         public bool TryGetNextNode(Zone zone, Vector3 position, Vector3 target, out Vector3? nextNode,
             bool allowPartialContinuation = true)
         {
+            bool onLink = HoldForLink(position, target);
+
             // Check if we can reuse our path. We assume that we ourselves never "suddenly" warp to a completely different pos.
-            if (ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE))
+            if (!onLink && (ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE)))
             {
                 PathfindingStatus status = CalculatePath(_activePath, zone, position, target, DefaultFilters, true);
                 UpdatePathState(status, target);
@@ -300,7 +371,7 @@ namespace DOL.GS
             // Check if any doors on the path have become closed and can't be opened via interaction.
             // If so, replot with door avoidance filters. A detour that just failed is not searched again until
             // the target moves or a few seconds pass; the NPC holds as it did after the failure.
-            if (TryFindClosedUnopenableDoor(_activePath.Doors, out GameDoorBase closedDoor))
+            if (!onLink && TryFindClosedUnopenableDoor(_activePath.Doors, out GameDoorBase closedDoor))
             {
                 long now = GameLoop.GameLoopTime;
                 if (ShouldRetryDoorDetour(now, _doorDetourFailedUntil, _doorDetourFailedTarget, target) &&
@@ -324,7 +395,7 @@ namespace DOL.GS
             // Friendly keep doors are traversed by interaction, not opened to
             // enemies. Let the original corridor reach the door, then perform
             // exactly that native interaction before advancing beyond it.
-            if (TryUsePathDoor())
+            if (!onLink && TryUsePathDoor())
             {
                 position = new(Owner.X, Owner.Y, Owner.Z);
                 UpdatePathState(CalculatePath(_activePath, zone, position, target, DefaultFilters, true), target);
@@ -333,6 +404,7 @@ namespace DOL.GS
             // Dequeue the next node if we're close to it, and any subsequent node that might be close.
             // Prevent corner-cutting by raycasting to the next node before removing the current one.
             // Open any doors associated with the node as we reach it.
+            StartLinkIfReached(position); // A path planned at the foot of a ladder starts on it.
             ManagePathProgress(zone, position);
 
             if (_activePath.Nodes.Count == 0)
@@ -485,6 +557,7 @@ namespace DOL.GS
             {
                 _activePath.Doors.Remove(_activePath.Nodes.Dequeue(), out _);
                 _activePath.Doors.Remove(_activePath.Nodes.Dequeue(), out _);
+                _linkEnd = null;
                 Owner.MoveInRegion(Owner.CurrentRegionID, (int)far.Position.X, (int)far.Position.Y, (int)far.Position.Z, Owner.Heading);
                 return;
             }
@@ -496,7 +569,7 @@ namespace DOL.GS
 
             // Only bots cut to a later node in sight; their routes were tuned with it. Monsters, guards and pets visit every
             // node, as in OpenDAoC-Core, or they clip the corners those nodes lead around.
-            int count = Owner is GameBot && !exactClimb ? _activePath.Nodes.Count : 0;
+            int count = Owner is GameBot && !exactClimb && !IsJumping ? _activePath.Nodes.Count : 0;
 
             for (int i = 1; i < count; i++)
             {
@@ -558,6 +631,13 @@ namespace DOL.GS
 
         public bool TryGetClosestReachableNode(Zone zone, Vector3 position, Vector3 target, out Vector3? node)
         {
+            // This reuses the active path, which the owner still needs to get off a ladder.
+            if (IsJumping)
+            {
+                node = null;
+                return false;
+            }
+
             if (ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE))
             {
                 CalculatePath(_activePath, zone, position, target, DefaultFilters);
