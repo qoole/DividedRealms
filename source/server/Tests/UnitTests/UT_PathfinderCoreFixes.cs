@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using DOL.Database;
+using DOL.GS;
+using DOL.GS.ServerRules;
+using NUnit.Framework;
+
+namespace DOL.UnitTests
+{
+    /// <summary>Movement fixes taken over from OpenDAoC-Core's pathfinder, on our own pathfinder.</summary>
+    [TestFixture, NonParallelizable]
+    public class UT_PathfinderCoreFixes
+    {
+        private const EDtPolyFlags Walk = EDtPolyFlags.Walk;
+        private const EDtPolyFlags Jump = EDtPolyFlags.Walk | EDtPolyFlags.Jump;
+
+        private sealed class Monster : GameNPC
+        {
+            public Monster() : base((DOL.AI.ABrain) null) { }
+            public override int X { get; set; }
+            public override int Y { get; set; }
+            public override int Z { get; set; }
+        }
+
+        private sealed class Companion : GameBot
+        {
+            public Companion() : base((OfflineWorldBotRecord) null) { }
+            public override int X { get; set; }
+            public override int Y { get; set; }
+            public override int Z { get; set; }
+        }
+
+        private sealed class Mesh : PathfindingMgrBase
+        {
+            public int Queries;
+            public Func<Zone, Vector3, Vector3, WrappedPathfindingNode[]> Route;
+            public override bool IsAvailable => true;
+            public override bool HasNavmesh(Zone zone) => true;
+            public override bool HasLineOfSight(Zone zone, Vector3 from, Vector3 to, EDtPolyFlags[] filters) => true;
+
+            public override PathfindingResult GetPathStraight(Zone zone, Vector3 from, Vector3 to, EDtPolyFlags[] filters,
+                Span<WrappedPathfindingNode> nodes)
+            {
+                Queries++;
+                nodes[0] = new(from, Walk);
+                WrappedPathfindingNode[] route = Route?.Invoke(zone, from, to) ?? [new(to, Walk)];
+                route.CopyTo(nodes[1..]);
+                return new(PathfindingStatus.PathFound, route.Length + 1);
+            }
+        }
+
+        private sealed class Server : GameServer
+        {
+            protected override IServerRules ServerRulesImpl => new NormalServerRules();
+            protected override IObjectDatabase DataBaseImpl => Empty;
+        }
+
+        private static readonly IObjectDatabase Empty = DispatchProxy.Create<IObjectDatabase, UT_UnobservedConcentration.EmptyReads>();
+        private GameServer _previousServer;
+        private PetTestLanguageScope _language;
+        private IPathfindingMgr _previous;
+        private Mesh _mesh;
+
+        [SetUp]
+        public void Setup()
+        {
+            _previousServer = GameServer.Instance;
+            _language = new PetTestLanguageScope();
+            GameServer.LoadTestDouble((Server) RuntimeHelpers.GetUninitializedObject(typeof(Server)));
+            _previous = PathfindingProvider.Instance;
+            PathfindingProvider.SetPathfindingMgr(_mesh = new());
+        }
+
+        [TearDown]
+        public void Cleanup()
+        {
+            PathfindingProvider.SetPathfindingMgr(_previous);
+            GameServer.LoadTestDouble(_previousServer);
+            _language.Dispose();
+        }
+
+        private static T Npc<T>(Region region = null) where T : GameNPC
+        {
+            T npc = (T) RuntimeHelpers.GetUninitializedObject(typeof(T));
+            typeof(GameLiving).GetField("<TempProperties>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(npc, new PropertyCollection());
+            npc.CurrentRegion = region;
+            npc.movementComponent = new NpcMovementComponent(npc);
+            return npc;
+        }
+
+        private static Region NewRegion() => new(new RegionData { Id = 1, Name = "test", Description = "test", Mobs = [] });
+
+        private static Zone NewZone(ushort id = 2, Region region = null, int x = 0)
+        {
+            Zone zone = new(region, id, "test", x, 0, 65536, 65536, id, false, 0, false, 0, 0, 0, 0, 0) { IsPathfindingEnabled = true };
+            region?.Zones.Add(zone);
+            return zone;
+        }
+
+        private static Vector3 Next(Pathfinder path, Zone zone, Vector3 position, Vector3 target)
+        {
+            Assert.That(path.TryGetNextNode(zone, position, target, out Vector3? next), Is.True);
+            return next.Value;
+        }
+
+        [Test]
+        public void MonstersVisitEveryNode_BotsCutToOneInSight()
+        {
+            Vector3 corner = new(100, 0, 0), after = new(140, 40, 0), goal = new(500, 400, 0);
+            _mesh.Route = (_, _, _) => [new(corner, Walk), new(after, Walk), new(goal, Walk)];
+            Vector3 nearCorner = new(90, 0, 0);
+
+            Pathfinder monster = new(Npc<Monster>()), companion = new(Npc<Companion>());
+            foreach (Pathfinder path in new[] { monster, companion })
+                Assert.That(Next(path, NewZone(), Vector3.Zero, goal), Is.EqualTo(corner));
+
+            Assert.That(Next(monster, NewZone(), nearCorner, goal), Is.EqualTo(corner));
+            Assert.That(Next(companion, NewZone(), nearCorner, goal), Is.EqualTo(after));
+            Assert.That(Next(monster, NewZone(), corner, goal), Is.EqualTo(after));
+        }
+
+        [Test]
+        public void NodeDistance_UsesTheExactPosition()
+        {
+            Vector3 node = new(100, 0, 0), goal = new(500, 0, 0);
+            _mesh.Route = (_, _, _) => [new(node, Walk), new(goal, Walk)];
+            Monster npc = Npc<Monster>();
+            npc.X = 100; // The whole-number position is on the node; the exact one passed in is not.
+            Pathfinder path = new(npc);
+            Assert.That(Next(path, NewZone(), new(97.4f, 0, 0), goal), Is.EqualTo(node));
+            Assert.That(Next(path, NewZone(), new(98.1f, 0, 0), goal), Is.EqualTo(goal));
+        }
+    }
+}

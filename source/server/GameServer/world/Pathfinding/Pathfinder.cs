@@ -464,9 +464,12 @@ namespace DOL.GS
             _pathVisualization?.Visualize(_activePath.Nodes, Owner.CurrentRegion);
         }
 
+        private static bool IsNear(Vector3 a, Vector3 b, float distance) => Vector3.DistanceSquared(a, b) <= distance * distance;
+
         private void ManagePathProgress(Zone zone, Vector3 position)
         {
-            if (!_activePath.Nodes.TryPeek(0, out WrappedPathfindingNode current) || !Owner.IsWithinRadius(current.Position, NODE_REACHED_DISTANCE))
+            // Measured from the exact position: the owner's own X, Y and Z are whole numbers.
+            if (!_activePath.Nodes.TryPeek(0, out WrappedPathfindingNode current) || !IsNear(position, current.Position, NODE_REACHED_DISTANCE))
                 return;
 
             // Raid dungeon climb links (Glacier, Darkness Falls, Caer Sidi, Galladoria) follow the original
@@ -490,14 +493,16 @@ namespace DOL.GS
                 _activePath.Nodes.Count > 1 ? _activePath.Nodes.Peek(1).Flags : 0);
 
             int nodesToRemove = 0;
-            int count = _activePath.Nodes.Count;
+
+            // Only bots cut to a later node in sight; their routes were tuned with it. Monsters, guards and pets visit every
+            // node, as in OpenDAoC-Core, or they clip the corners those nodes lead around.
+            int count = Owner is GameBot && !exactClimb ? _activePath.Nodes.Count : 0;
 
             for (int i = 1; i < count; i++)
             {
-                if (exactClimb) break;
                 Vector3 candidatePosition = _activePath.Nodes.Peek(i).Position;
 
-                if (!Owner.IsWithinRadius(candidatePosition, NODE_MAX_SKIP_DISTANCE))
+                if (!IsNear(position, candidatePosition, NODE_MAX_SKIP_DISTANCE))
                     break;
 
                 if (!PathfindingProvider.Instance.HasLineOfSight(zone, position, candidatePosition, DefaultFilters))
@@ -509,7 +514,7 @@ namespace DOL.GS
             // If we don't have LoS to any subsequent node, only remove the current one if we're really close, or if we're moving away from it.
             if (nodesToRemove == 0)
             {
-                if (Owner.IsWithinRadius(current.Position, NODE_REACHED_DISTANCE_STRICT))
+                if (IsNear(position, current.Position, NODE_REACHED_DISTANCE_STRICT))
                     nodesToRemove = 1;
                 else if (!exactClimb && Owner.movementComponent.IsMoving)
                 {
