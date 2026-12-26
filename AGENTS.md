@@ -3,6 +3,10 @@
 Read this first, then [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). This file is also loaded by
 Claude Code as `CLAUDE.md`.
 
+**Before changing code, check [docs/CODEBASE-NOTES.md](docs/CODEBASE-NOTES.md)**: cross-file rules, traps, recipes,
+stale docs, suspected bugs, and which tests already fail. Read its sections 1 and 2, then list the titles with
+`grep -n "^##" docs/CODEBASE-NOTES.md` and open only the notes for your task (the whole file is about 160 KB).
+
 ## What this is
 
 **Divided Realms** is a single-player Dark Age of Camelot server (OpenDAoC fork, .NET 10, SQLite) for the
