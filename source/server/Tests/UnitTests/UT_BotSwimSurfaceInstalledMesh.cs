@@ -29,8 +29,7 @@ namespace DOL.UnitTests
             Assert.That(root, Is.Not.Null.And.Not.Empty);
             string native = Environment.GetEnvironmentVariable("OFFLINE_DAOC_TEST_DETOUR");
             if (!string.IsNullOrEmpty(native) && !_resolverSet && (_resolverSet = true))
-                NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
             string previous = Environment.CurrentDirectory;
             Environment.CurrentDirectory = root;
             try

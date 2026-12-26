@@ -137,8 +137,7 @@ public class UT_RealmRaidRecruitment
         {
             string native = Environment.GetEnvironmentVariable("OFFLINE_DAOC_TEST_DETOUR");
             if (!string.IsNullOrWhiteSpace(native))
-                System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, assembly, search) => name == "lib/Detour" ? System.Runtime.InteropServices.NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
             Environment.CurrentDirectory = Environment.GetEnvironmentVariable("OFFLINE_DAOC_NAV_ROOT");
             using var db = new SQLiteConnection($"Data Source={Path.GetFullPath("../data/opendaoc.sqlite3.db")};Read Only=True;");
             db.Open();

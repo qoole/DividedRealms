@@ -69,7 +69,7 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`, `f01e9fc33` shows them flying on ladders), and fixed monsters stuck on ladders or committing to them too early (`b693fee89`, `c2ab4a2e6`), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs` | Rewrote how paths are searched | Our door, raid and Darkness Falls handling for bots is written against the old code. Core's fixes were ported onto ours one by one: see [Pathfinding](#pathfinding) |
 | Defensive spell targets in `ControlledMobBrain.cs`, `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours also heals and buffs gamebots, their pets and the Bonedancer's whole tree. Core's new check of a queued spell is in, and Stormforged pets answer it by their own rules |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
@@ -174,6 +174,26 @@ To check: `CalculateHthSwingChances` adds the Dualist's Reflexes bonus as a frac
 percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.
 
 `73a3cbc18` (range check on pet spells) is in, except for spells with range 0: one item buff has no range.
+
+## Pathfinding
+
+`Pathfinder.cs` is ours; these Core fixes were ported onto it (owner's decisions of 2026-12-26):
+
+| Core commits | What | Who | Different from Core |
+|---|---|---|---|
+| `23a41f784` | Distances to path points from the exact position; every point is visited | Exact distances for all. Every point only for monsters, guards and pets: bots still skip points in sight within 80 units | |
+| `9071ad689`, `c2ab4a2e6`, `b693fee89`, `f01e9fc33` | A new order waits until the NPC is off a ladder or jump, and it is drawn flying there | All but autonomous gamebots | Also for a path that starts at the ladder's foot. A teleport, or walking away, ends the climb |
+| (in the rewrite) | Wait at a closed door instead of being placed past it | Monsters, guards, pets | The detour around a door is searched every 5 s, not on every step. The mover looks at the door again every second. A pet still rejoins an owner who went through |
+| `799b4f507`, `152b87aec` | Paths across zone borders | Everyone. Gamebots keep their checked seams for planned trips | Without a mesh point on both sides, NPCs walk straight as before and gamebots stop. The exit is planned again once the target is 1,000 units away. No crossing into a realm closed to a gamebot |
+
+`LocalPathfindingMgr.cs` calls Detour through Core's `Pathing/Detour.Managed` project (`8476af40f`). Still ours there: the pool of
+native queries (Core keeps one per thread and zone and never frees it, which leaked about 250 MB an hour here), the mesh
+file check, merging of path points in the same place, the second line-of-sight try, and the query timing.
+`DetourGroundedMove.cs` is our only file in Core's project. The native `Detour.dll` also stays ours: it searches 16,384 nodes
+instead of 4,096 and exports `MoveAlongSurfaceGrounded`.
+
+An install needs `Detour.Managed.dll` beside `GameServer.dll`. The release script copies it; check that the server starts
+the first time, because this has not been tried on an install.
 
 ## World data to change with the merge
 

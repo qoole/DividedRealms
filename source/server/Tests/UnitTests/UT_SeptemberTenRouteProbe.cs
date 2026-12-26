@@ -23,8 +23,7 @@ namespace DOL.UnitTests
             try
             {
                 string native = Path.Combine(root, "lib", "Detour.dll");
-                NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 Environment.CurrentDirectory = root;
                 using var db = new SQLiteConnection($"Data Source={Path.GetFullPath(Path.Combine(root, "..", "data", "opendaoc.sqlite3.db"))};Read Only=True;Pooling=False;");
                 db.Open();

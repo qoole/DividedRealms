@@ -43,7 +43,7 @@ deploy backups are in `runtime/backups/`, and World Workshop snapshots are in `r
 ## How changes reach the test install
 
 - **Server code:** build `Dawn of Light.sln` in Release from a *committed* tree (the DLL's ProductVersion carries
-  the commit, so build after committing), run the tests, then with the server stopped copy `GameServer.dll` and
+  the commit, so build after committing), run the tests, then with the server stopped copy `Detour.Managed.dll` (new since the OpenDAoC-Core merge; the server does not start without it), `GameServer.dll` and
   `.pdb` into `runtime/server`, `runtime/server/lib` and `runtime/server/win-x64`. First copy the old ones to
   `runtime/backups/gameserver-<what>-<yyyyMMdd-HHmmss>/` with a `README.txt`: what was replaced (checksum and
   commit), what was installed, the world undo ids, and how to roll back.

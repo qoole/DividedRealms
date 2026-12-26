@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using DOL.Logging;
@@ -12,19 +11,21 @@ using OpenDAoC.Pathing;
 
 namespace DOL.GS
 {
-    public sealed partial class LocalPathfindingMgr : PathfindingMgrBase
+    public sealed class LocalPathfindingMgr : PathfindingMgrBase
     {
-        private class NavMeshQuery : IDisposable
+        // One of Core's queries, counted, and freed even if its lease is lost.
+        private sealed class PooledQuery : IDisposable
         {
-            private IntPtr _query;
+            private DetourNavMeshQuery _query;
 
-            public NavMeshQuery(IntPtr navMesh)
+            public PooledQuery(DetourNavMesh mesh)
             {
-                if (!CreateNavMeshQuery(navMesh, ref _query))
-                    throw new Exception($"Can't create {nameof(NavMeshQuery)}");
+                _query = mesh.CreateQuery();
                 Interlocked.Increment(ref _queriesCreated);
                 Interlocked.Increment(ref _queriesLive);
             }
+
+            public DetourNavMeshQuery Detour => _query;
 
             public void Dispose()
             {
@@ -32,29 +33,21 @@ namespace DOL.GS
                 GC.SuppressFinalize(this);
             }
 
-            // A query lost without its lease being returned (a thread killed mid-call) still gives its native memory back.
-            ~NavMeshQuery() => Free();
+            ~PooledQuery() => Free();
 
             private void Free()
             {
-                IntPtr query = Interlocked.Exchange(ref _query, IntPtr.Zero);
-                if (query == IntPtr.Zero) return;
-                FreeNavMeshQuery(query);
+                DetourNavMeshQuery query = Interlocked.Exchange(ref _query, null);
+                if (query == null) return;
+                query.Dispose();
                 Interlocked.Decrement(ref _queriesLive);
-            }
-
-            public static implicit operator IntPtr(NavMeshQuery query)
-            {
-                return query._query;
             }
         }
 
-        private const int MAX_POLY = 256;
-
         private static readonly Logger log = LoggerManager.Create(MethodBase.GetCurrentMethod().DeclaringType);
 
-        private static readonly Dictionary<ushort, IntPtr> _navmeshPtrs = new();
-        private static readonly Lock _navmeshPtrsLock = new();
+        private static readonly Dictionary<ushort, DetourNavMesh> _navMeshes = new();
+        private static readonly Lock _navMeshesLock = new();
 
         private static readonly Dictionary<GameDoorBase, ulong[]> _doorPolyRefs = new();
         private static readonly Lock _doorPolyRefsLock = new();
@@ -65,21 +58,21 @@ namespace DOL.GS
         // one for each zone it ever touched: native memory grew about 250 MB an hour in every 600-per-realm run.
         private sealed class ZoneQueries
         {
-            private readonly System.Collections.Concurrent.ConcurrentBag<NavMeshQuery> _idle = new();
+            private readonly System.Collections.Concurrent.ConcurrentBag<PooledQuery> _idle = new();
             private int _idleCount;
             private volatile bool _retired;
 
-            public NavMeshQuery Rent(nint meshPtr)
+            public PooledQuery Rent(DetourNavMesh mesh)
             {
-                if (_idle.TryTake(out NavMeshQuery query))
+                if (_idle.TryTake(out PooledQuery query))
                 {
                     Interlocked.Decrement(ref _idleCount);
                     return query;
                 }
-                return new(meshPtr);
+                return new(mesh);
             }
 
-            public void Return(NavMeshQuery query)
+            public void Return(PooledQuery query)
             {
                 if (_retired)
                 {
@@ -106,7 +99,7 @@ namespace DOL.GS
 
             private void Drain()
             {
-                while (_idle.TryTake(out NavMeshQuery query))
+                while (_idle.TryTake(out PooledQuery query))
                 {
                     Interlocked.Decrement(ref _idleCount);
                     query.Dispose();
@@ -118,17 +111,19 @@ namespace DOL.GS
         private readonly ref struct QueryLease
         {
             private readonly ZoneQueries _pool;
-            public readonly NavMeshQuery Query;
+            private readonly PooledQuery _query;
 
-            public QueryLease(ZoneQueries pool, NavMeshQuery query)
+            public DetourNavMeshQuery Query => _query?.Detour;
+
+            public QueryLease(ZoneQueries pool, PooledQuery query)
             {
                 _pool = pool;
-                Query = query;
+                _query = query;
             }
 
             public void Dispose()
             {
-                if (Query != null) _pool.Return(Query);
+                if (_query != null) _pool.Return(_query);
             }
         }
 
@@ -142,133 +137,15 @@ namespace DOL.GS
         /// <summary>Native Detour queries made since start (SERVER_MEMORY).</summary>
         public static long QueriesCreated => Interlocked.Read(ref _queriesCreated);
 
-        private static readonly float[] _defaultHalfExtents = GetRecastFloats(new(32f, 32f, 64f)); // 1f, 2f, 1f in recast space.
+        private static readonly Vector3 _defaultHalfExtents = RecastCoords.DefaultHalfExtents;
         private static readonly EDtPolyFlags[] _doorMask = [EDtPolyFlags.Door, 0];
-
-        [LibraryImport("lib/Detour", StringMarshalling = StringMarshalling.Custom, StringMarshallingCustomType = typeof(System.Runtime.InteropServices.Marshalling.AnsiStringMarshaller))]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static partial bool LoadNavMesh(string file, ref IntPtr meshPtr);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static partial bool FreeNavMesh(IntPtr meshPtr);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static partial bool CreateNavMeshQuery(IntPtr meshPtr, ref IntPtr queryPtr);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static partial bool FreeNavMeshQuery(IntPtr queryPtr);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus PathStraight(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> start,
-            ReadOnlySpan<float> end,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilter,
-            EDtStraightPathOptions pathOptions,
-            out int pointCount,
-            Span<float> pointBuffer,
-            Span<EDtPolyFlags> pointFlags);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus MoveAlongSurface(
-            IntPtr query,
-            ReadOnlySpan<float> start,
-            ReadOnlySpan<float> end,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> filter,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus FindRandomPointAroundCircle(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> center,
-            float radius,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilter,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus FindClosestPoint(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> center,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilter,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus FindClosestPointInBox(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> boxCenter,
-            ReadOnlySpan<float> boxExtents,
-            ReadOnlySpan<float> referencePos,
-            ReadOnlySpan<EDtPolyFlags> filter,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus HasLineOfSight(
-            IntPtr query,
-            ReadOnlySpan<float> start,
-            ReadOnlySpan<float> end,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilters,
-            [MarshalAs(UnmanagedType.I1)] out bool hasLos,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus UpdateFlags(
-            IntPtr meshPtr,
-            ReadOnlySpan<ulong> polyRefs,
-            int polyCount,
-            EDtPolyFlags flagsToRemove,
-            EDtPolyFlags flagsToAdd);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus GetPolyAt(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> center,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilter,
-            out ulong outputPolyRef,
-            Span<float> outputVector);
-
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus GetPolysInBox(
-            IntPtr queryPtr,
-            ReadOnlySpan<float> center,
-            ReadOnlySpan<float> polyPickExt,
-            ReadOnlySpan<EDtPolyFlags> queryFilter,
-            Span<ulong> outputPolyRefs,
-            out int outputPolyCount,
-            int maxPolyCount);
 
         public override bool Init()
         {
-            try
-            {
-                nint dummy = IntPtr.Zero;
-                LoadNavMesh("this file does not exists!", ref dummy);
-            }
-            catch (Exception e)
+            if (!DetourNavMesh.TryProbeNativeLibrary(out Exception error))
             {
                 if (log.IsErrorEnabled)
-                    log.Error($"{nameof(LocalPathfindingMgr)} did not find the Detour library", e);
+                    log.Error($"{nameof(LocalPathfindingMgr)} did not find the Detour library", error);
 
                 return false;
             }
@@ -307,9 +184,9 @@ namespace DOL.GS
                 return;
             }
 
-            nint meshPtr = IntPtr.Zero;
+            DetourNavMesh mesh = DetourNavMesh.TryLoad(path);
 
-            if (!LoadNavMesh(path, ref meshPtr))
+            if (mesh == null)
             {
                 if (log.IsErrorEnabled)
                     log.Error($"Loading NavMesh failed for zone {id}!");
@@ -317,20 +194,12 @@ namespace DOL.GS
                 return;
             }
 
-            if (meshPtr == IntPtr.Zero)
-            {
-                if (log.IsErrorEnabled)
-                    log.Error($"Loading NavMesh failed for zone {id}! (Pointer was zero!)");
-
-                return;
-            }
-
             if (log.IsInfoEnabled)
                 log.Info($"Loading NavMesh successful for zone {id}");
 
-            lock (_navmeshPtrsLock)
+            lock (_navMeshesLock)
             {
-                _navmeshPtrs[zone.ID] = meshPtr;
+                _navMeshes[zone.ID] = mesh;
             }
 
             zone.IsPathfindingEnabled = true;
@@ -339,15 +208,15 @@ namespace DOL.GS
 
         public static void UnloadNavMesh(Zone zone)
         {
-            if (!_navmeshPtrs.TryGetValue(zone.ID, out nint ptr))
+            if (!_navMeshes.TryGetValue(zone.ID, out DetourNavMesh mesh))
                 return;
 
             zone.IsPathfindingEnabled = false;
             NavigationGeometryRevision.Changed(zone);
             if (_queryPools.TryRemove(zone.ID, out ZoneQueries queries))
                 queries.Retire();
-            FreeNavMesh(ptr);
-            _navmeshPtrs.Remove(zone.ID);
+            mesh.Dispose();
+            _navMeshes.Remove(zone.ID);
         }
 
         public override void Stop()
@@ -356,10 +225,10 @@ namespace DOL.GS
                 if (_queryPools.TryRemove(zoneId, out ZoneQueries queries))
                     queries.Retire();
 
-            foreach (nint ptr in _navmeshPtrs.Values)
-                FreeNavMesh(ptr);
+            foreach (DetourNavMesh mesh in _navMeshes.Values)
+                mesh.Dispose();
 
-            _navmeshPtrs.Clear();
+            _navMeshes.Clear();
         }
 
         public override bool RegisterDoor(GameDoorBase door)
@@ -402,65 +271,58 @@ namespace DOL.GS
                     return false;
             }
 
-            bool updated = TryGetMeshPtr(zone, out nint meshPtr) && UpdateDoorFlags(meshPtr, polyRef, door);
+            bool updated = TryGetMesh(zone, out DetourNavMesh mesh) && UpdateDoorFlags(mesh, polyRef, door);
             if (updated) NavigationGeometryRevision.Changed(zone);
             return updated;
         }
 
-        private static bool UpdateDoorFlags(nint meshPtr, ulong[] polyRefs, GameDoorBase door)
+        private static bool UpdateDoorFlags(DetourNavMesh mesh, ulong[] polyRefs, GameDoorBase door)
         {
             bool isBlockingDoor = door.State is eDoorState.Closed && !door.CanBeOpenedViaInteraction;
             EDtPolyFlags flagsToRemove = isBlockingDoor ? EDtPolyFlags.Door : EDtPolyFlags.BlockingDoor;
             EDtPolyFlags flagsToAdd = isBlockingDoor ? EDtPolyFlags.BlockingDoor : EDtPolyFlags.Door;
-            EDtStatus status = UpdateFlags(meshPtr, polyRefs, polyRefs.Length, flagsToRemove, flagsToAdd);
-
-            return (status & EDtStatus.DT_SUCCESS) != 0;
+            return mesh.UpdateFlags(polyRefs, flagsToRemove, flagsToAdd).Succeeded();
         }
 
-        private static bool TryGetMeshPtr(Zone zone, out nint ptr)
+        private static bool TryGetMesh(Zone zone, out DetourNavMesh mesh)
         {
-            ptr = default;
+            mesh = null;
             if (zone == null) return false;
-            return _navmeshPtrs.TryGetValue(zone.ID, out ptr);
+            return _navMeshes.TryGetValue(zone.ID, out mesh);
         }
 
         private static QueryLease RentQuery(Zone zone)
         {
-            if (!TryGetMeshPtr(zone, out nint ptr))
+            if (!TryGetMesh(zone, out DetourNavMesh mesh))
                 return default;
             ZoneQueries pool = _queryPools.GetOrAdd(zone.ID, static _ => new());
-            return new(pool, pool.Rent(ptr));
+            return new(pool, pool.Rent(mesh));
         }
 
         public override PathfindingResult GetPathStraight(Zone zone, Vector3 start, Vector3 end, EDtPolyFlags[] filters, Span<WrappedPathfindingNode> destination)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return new(PathfindingStatus.NoPathFound, 0);
 
-            Span<float> startFloats = stackalloc float[3];
-            FillRecastFloats(start, startFloats);
-
-            Span<float> endFloats = stackalloc float[3];
-            FillRecastFloats(end, endFloats);
-
-            EDtStraightPathOptions options = EDtStraightPathOptions.DT_STRAIGHTPATH_ALL_CROSSINGS;
-
-            float[] rentedBuffer = ArrayPool<float>.Shared.Rent(MAX_POLY * 3);
-            EDtPolyFlags[] rentedFlags = ArrayPool<EDtPolyFlags>.Shared.Rent(MAX_POLY);
+            Vector3[] rentedPositions = ArrayPool<Vector3>.Shared.Rent(DetourNavMeshQuery.MAX_POLY);
+            EDtPolyFlags[] rentedFlags = ArrayPool<EDtPolyFlags>.Shared.Rent(DetourNavMeshQuery.MAX_POLY);
 
             try
             {
-                Span<float> buffer = rentedBuffer.AsSpan(0, MAX_POLY * 3);
-                Span<EDtPolyFlags> flags = rentedFlags.AsSpan(0, MAX_POLY);
+                Span<Vector3> positions = rentedPositions.AsSpan(0, DetourNavMeshQuery.MAX_POLY);
+                Span<EDtPolyFlags> flags = rentedFlags.AsSpan(0, DetourNavMeshQuery.MAX_POLY);
 
                 long profiled = NavQueryProfile.Start();
-                EDtStatus status = PathStraight(query, startFloats, endFloats, _defaultHalfExtents, filters, options, out int numNodes, buffer, flags);
+                PathQueryResult result = query.PathStraight(start, end, _defaultHalfExtents, filters,
+                    EDtStraightPathOptions.DT_STRAIGHTPATH_ALL_CROSSINGS, positions, flags);
                 NavQueryProfile.Stop(NavQueryProfile.Kind.PathStraight, profiled);
 
-                if ((status & EDtStatus.DT_SUCCESS) == 0)
+                if (!result.Success)
                     return new(PathfindingStatus.NoPathFound, 0);
+
+                int numNodes = result.PointCount;
 
                 if (destination.Length < numNodes)
                     return new(PathfindingStatus.BufferTooSmall, numNodes);
@@ -471,35 +333,24 @@ namespace DOL.GS
                 // times. A zero-length step has no direction, so line-of-sight checks
                 // toward it fail and actors stalled on the corner. Merge them.
                 for (int i = 0; i < numNodes; i++)
-                    destination[i] = new(new(buffer[i * 3 + 0] * INV_FACTOR, buffer[i * 3 + 2] * INV_FACTOR, buffer[i * 3 + 1] * INV_FACTOR), flags[i]);
+                    destination[i] = new(positions[i], flags[i]);
                 int kept = MergeCoincidentNodes(destination, numNodes);
 
-                PathfindingStatus pathfindingStatus = (status & EDtStatus.DT_PARTIAL_RESULT) != 0 ? PathfindingStatus.PartialPathFound : PathfindingStatus.PathFound;
+                PathfindingStatus pathfindingStatus = result.Partial ? PathfindingStatus.PartialPathFound : PathfindingStatus.PathFound;
                 return new(pathfindingStatus, kept);
             }
             finally
             {
-                ArrayPool<float>.Shared.Return(rentedBuffer);
+                ArrayPool<Vector3>.Shared.Return(rentedPositions);
                 ArrayPool<EDtPolyFlags>.Shared.Return(rentedFlags);
             }
         }
 
-        [LibraryImport("lib/Detour")]
-        [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-        private static partial EDtStatus MoveAlongSurfaceGrounded(IntPtr query, ReadOnlySpan<float> start,
-            ReadOnlySpan<float> end, ReadOnlySpan<float> polyPickExt, ReadOnlySpan<EDtPolyFlags> filter, Span<float> outputVector);
-
         public Vector3? GetMoveAlongSurfaceGrounded(Zone zone, Vector3 start, Vector3 end, EDtPolyFlags[] filters)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
-            if (query == null) return null;
-            Span<float> a = stackalloc float[3], b = stackalloc float[3], result = stackalloc float[3];
-            FillRecastFloats(start, a);
-            FillRecastFloats(end, b);
-            EDtStatus status = MoveAlongSurfaceGrounded(query, a, b, _defaultHalfExtents, filters, result);
-            return (status & EDtStatus.DT_SUCCESS) == 0 ? null :
-                new(result[0] * INV_FACTOR, result[2] * INV_FACTOR, result[1] * INV_FACTOR);
+            DetourNavMeshQuery query = lease.Query;
+            return query?.MoveAlongSurfaceGrounded(start, end, _defaultHalfExtents, filters);
         }
 
         public override Vector3? GetMoveAlongSurface(Zone zone, Vector3 start, Vector3 end, EDtPolyFlags[] filters)
@@ -508,108 +359,59 @@ namespace DOL.GS
             // Should not be used for pathfinding, only for small adjustments to positions.
 
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return null;
 
-            Span<float> startFloats = stackalloc float[3];
-            FillRecastFloats(start, startFloats);
-
-            Span<float> endFloats = stackalloc float[3];
-            FillRecastFloats(end, endFloats);
-
-            Span<float> outVec = stackalloc float[3];
             long profiled = NavQueryProfile.Start();
-            EDtStatus status = MoveAlongSurface(query, startFloats, endFloats, _defaultHalfExtents, filters, outVec);
+            Vector3? result = query.MoveAlongSurface(start, end, _defaultHalfExtents, filters);
             NavQueryProfile.Stop(NavQueryProfile.Kind.OtherQuery, profiled);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 ? null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
+            return result;
         }
 
         public override Vector3? GetRandomPoint(Zone zone, Vector3 position, float radius, EDtPolyFlags[] filters)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return null;
 
-            Span<float> center = stackalloc float[3];
-            FillRecastFloats(position, center);
-
-            Span<float> outVec = stackalloc float[3];
             long profiled = NavQueryProfile.Start();
-            EDtStatus status = FindRandomPointAroundCircle(query, center, radius * CONVERSION_FACTOR, _defaultHalfExtents, filters, outVec);
+            Vector3? result = query.FindRandomPointAroundCircle(position, radius, _defaultHalfExtents, filters);
             NavQueryProfile.Stop(NavQueryProfile.Kind.OtherQuery, profiled);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 ? null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
+            return result;
         }
 
         public override Vector3? GetClosestPoint(Zone zone, Vector3 position, EDtPolyFlags[] filters)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return null;
 
-            Span<float> center = stackalloc float[3];
-            FillRecastFloats(position, center);
-
-            Span<float> outVec = stackalloc float[3];
             long profiled = NavQueryProfile.Start();
-            EDtStatus status = FindClosestPoint(query, center, _defaultHalfExtents, filters, outVec);
+            Vector3? result = query.FindClosestPoint(position, _defaultHalfExtents, filters);
             NavQueryProfile.Stop(NavQueryProfile.Kind.ClosestPoint, profiled);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 ? null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
+            return result;
         }
 
         public override Vector3? GetClosestPoint(Zone zone, Vector3 position, float xRange, float yRange, float zRange, EDtPolyFlags[] filters)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return null;
 
-            Span<float> center = stackalloc float[3];
-            FillRecastFloats(position, center);
-
-            Span<float> polyPickEx = stackalloc float[3];
-            FillRecastFloats(new(xRange, yRange, zRange), polyPickEx);
-
-            Span<float> outVec = stackalloc float[3];
             long profiled = NavQueryProfile.Start();
-            EDtStatus status = FindClosestPoint(query, center, polyPickEx, filters, outVec);
+            Vector3? result = query.FindClosestPoint(position, new(xRange, yRange, zRange), filters);
             NavQueryProfile.Stop(NavQueryProfile.Kind.ClosestPoint, profiled);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 ? null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
+            return result;
         }
 
         public override Vector3? GetClosestPointInBounds(Zone zone, Vector3 origin, Vector3 minOffset, Vector3 maxOffset, EDtPolyFlags[] filters)
         {
-            if (minOffset.X > maxOffset.X || minOffset.Y > maxOffset.Y || minOffset.Z > maxOffset.Z)
-                throw new ArgumentException($"{nameof(minOffset)} must be <= {nameof(maxOffset)} in all components");
-
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
-            if (query == null)
-                return null;
-
-            Vector3 relativeCenter = (minOffset + maxOffset) * 0.5f;
-            Vector3 worldCenter = origin + relativeCenter;
-            Vector3 extents = (maxOffset - minOffset) * 0.5f;
-
-            Span<float> centerArr = stackalloc float[3];
-            FillRecastFloats(worldCenter, centerArr);
-
-            Span<float> extentsArr = stackalloc float[3];
-            FillRecastFloats(extents, extentsArr);
-
-            Span<float> refPosArr = stackalloc float[3];
-            FillRecastFloats(origin, refPosArr);
-
-            Span<float> outVec = stackalloc float[3];
-            EDtStatus status = FindClosestPointInBox(query, centerArr, extentsArr, refPosArr, filters, outVec);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 ?  null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
+            return lease.Query?.FindClosestPointInBounds(origin, minOffset, maxOffset, filters);
         }
 
         public override Vector3? GetRoofAbove(Zone zone, Vector3 position, float maxHeight, EDtPolyFlags[] filters)
@@ -656,19 +458,11 @@ namespace DOL.GS
         public override bool HasLineOfSight(Zone zone, Vector3 position, Vector3 target, EDtPolyFlags[] filters)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return false;
 
-            Span<float> startFloats = stackalloc float[3];
-            FillRecastFloats(position, startFloats);
-
-            Span<float> endFloats = stackalloc float[3];
-            FillRecastFloats(target, endFloats);
-
-            Span<float> outVec = stackalloc float[3];
-            EDtStatus status = HasLineOfSight(query, startFloats, endFloats, _defaultHalfExtents, filters, out bool hasLos, outVec);
-            if ((status & EDtStatus.DT_SUCCESS) != 0 && hasLos)
+            if (query.HasLineOfSight(position, target, _defaultHalfExtents, filters))
                 return true;
 
             // A ray starting exactly on a vertex shared by several polygons can start
@@ -678,9 +472,8 @@ namespace DOL.GS
             Vector3 direction = target - position;
             if (direction.LengthSquared() <= VERTEX_RETRY_MIN_DISTANCE * VERTEX_RETRY_MIN_DISTANCE)
                 return false;
-            FillRecastFloats(position + Vector3.Normalize(direction) * VERTEX_RETRY_OFFSET, startFloats);
-            status = HasLineOfSight(query, startFloats, endFloats, _defaultHalfExtents, filters, out hasLos, outVec);
-            return (status & EDtStatus.DT_SUCCESS) != 0 && hasLos;
+            Vector3 offset = Vector3.Normalize(direction) * VERTEX_RETRY_OFFSET;
+            return query.HasLineOfSight(position + offset, target, _defaultHalfExtents, filters);
         }
 
         public const float DUPLICATE_NODE_DISTANCE = 1f;
@@ -708,52 +501,25 @@ namespace DOL.GS
         public const float VERTEX_RETRY_OFFSET = 2f;
         public const float VERTEX_RETRY_MIN_DISTANCE = 4f;
 
-        private static Vector3? GetNearestPoly(Zone zone, Vector3 point, EDtPolyFlags[] filters, out ulong polyRef)
-        {
-            polyRef = 0;
-
-            using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
-            if (query == null)
-                return null;
-
-            Span<float> center = stackalloc float[3];
-            FillRecastFloats(point, center);
-
-            Span<float> outVec = stackalloc float[3];
-            EDtStatus status = GetPolyAt(query, center, _defaultHalfExtents, filters, out polyRef, outVec);
-
-            return (status & EDtStatus.DT_SUCCESS) == 0 || polyRef == 0 ? null : new(outVec[0] * INV_FACTOR, outVec[2] * INV_FACTOR, outVec[1] * INV_FACTOR);
-        }
-
         private static ulong[] GetNearestPolys(Zone zone, Vector3 point, EDtPolyFlags[] filters, int maxPolyCount)
         {
             using QueryLease lease = RentQuery(zone);
-            NavMeshQuery query = lease.Query;
+            DetourNavMeshQuery query = lease.Query;
             if (query == null)
                 return [];
 
-            Span<float> center = stackalloc float[3];
-            FillRecastFloats(point, center);
-
-            Span<float> extents = stackalloc float[3];
-            FillRecastFloats(new(64f, 64f, 128f), extents);
-
             Span<ulong> polyRefs = stackalloc ulong[maxPolyCount];
-            EDtStatus status = GetPolysInBox(query, center, extents, filters, polyRefs, out int outputPolyCount, maxPolyCount);
+            int count = query.GetPolysInBox(point, new(64f, 64f, 128f), filters, polyRefs);
 
-            if ((status & EDtStatus.DT_BUFFER_TOO_SMALL) != 0)
-            {
-                if (log.IsWarnEnabled)
-                    log.Warn($"{nameof(GetNearestPolys)} found more than {maxPolyCount} polygons near point {point} in zone {zone.ID}");
-            }
+            if (count == maxPolyCount && log.IsWarnEnabled)
+                log.Warn($"{nameof(GetNearestPolys)} found {maxPolyCount} or more polygons near point {point} in zone {zone.ID}");
 
-            return (status & EDtStatus.DT_SUCCESS) == 0 || outputPolyCount == 0 ? [] : polyRefs[..outputPolyCount].ToArray();
+            return count == 0 ? [] : polyRefs[..count].ToArray();
         }
 
         public override bool HasNavmesh(Zone zone)
         {
-            return zone != null && _navmeshPtrs.ContainsKey(zone.ID);
+            return zone != null && _navMeshes.ContainsKey(zone.ID);
         }
 
         public override bool IsAvailable => true;

@@ -33,8 +33,7 @@ namespace DOL.UnitTests
             if (!string.IsNullOrEmpty(native))
                 try
                 {
-                    NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                        (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                    Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 }
                 catch (InvalidOperationException) { } // resolver already set by an earlier test
             Environment.CurrentDirectory = root;

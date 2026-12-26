@@ -84,8 +84,7 @@ namespace DOL.UnitTests
             try
             {
                 string native = NativeDetour(root);
-                NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, asm, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 Environment.CurrentDirectory = root;
                 using var db = new SQLiteConnection($"Data Source={dbPath};Read Only=True;Pooling=False;");
                 db.Open();
@@ -136,8 +135,7 @@ namespace DOL.UnitTests
             try
             {
                 string native = NativeDetour(root);
-                NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, asm, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 Environment.CurrentDirectory = root;
                 using var db = new SQLiteConnection($"Data Source={dbPath};Read Only=True;Pooling=False;");
                 db.Open();
@@ -175,8 +173,7 @@ namespace DOL.UnitTests
             try
             {
                 string native = NativeDetour(root);
-                NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name, asm, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 Environment.CurrentDirectory = root;
                 using var db = new SQLiteConnection($"Data Source={dbPath};Read Only=True;Pooling=False;");
                 db.Open();

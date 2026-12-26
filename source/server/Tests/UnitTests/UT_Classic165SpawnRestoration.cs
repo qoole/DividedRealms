@@ -101,8 +101,7 @@ namespace DOL.UnitTests
                 string native = Environment.GetEnvironmentVariable("OFFLINE_DAOC_TEST_DETOUR");
                 if (!string.IsNullOrEmpty(native))
                 {
-                    NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                        (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(native) : IntPtr.Zero);
+                    Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 }
                 Environment.CurrentDirectory = navRoot;
                 using var db = new SQLiteConnection($"Data Source={databasePath};Read Only=True;Pooling=False;");

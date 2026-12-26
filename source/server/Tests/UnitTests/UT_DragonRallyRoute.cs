@@ -124,8 +124,7 @@ namespace DOL.UnitTests
             try
             {
                 string native=Environment.GetEnvironmentVariable("OFFLINE_DAOC_TEST_DETOUR");
-                System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                    (name,assembly,search)=>name=="lib/Detour"?System.Runtime.InteropServices.NativeLibrary.Load(native):IntPtr.Zero);
+                Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", native);
                 Environment.CurrentDirectory=Environment.GetEnvironmentVariable("OFFLINE_DAOC_NAV_ROOT");
                 foreach(var (realm,id,x,y) in new[]{(eRealm.Albion,4,43*8192,85*8192),(eRealm.Midgard,116,84*8192,118*8192),(eRealm.Hibernia,216,43*8192,79*8192)})
                 {

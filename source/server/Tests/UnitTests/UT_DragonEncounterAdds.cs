@@ -135,8 +135,7 @@ public class UT_DragonEncounterAdds
         try
         {
             string root=Environment.GetEnvironmentVariable("OFFLINE_DAOC_NAV_ROOT");
-            NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(Path.Combine(root,"lib","Detour.dll")) : IntPtr.Zero);
+            Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", Path.Combine(root,"lib","Detour.dll"));
             Environment.CurrentDirectory=root;
             foreach(var (realm,id,x,y) in new[]{(eRealm.Albion,4,43*8192,85*8192),(eRealm.Midgard,116,84*8192,118*8192),(eRealm.Hibernia,216,43*8192,79*8192)})
             {

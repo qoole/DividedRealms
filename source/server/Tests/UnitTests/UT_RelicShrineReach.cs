@@ -49,8 +49,7 @@ public class UT_RelicShrineReach
         var failures = new List<string>();
         try
         {
-            NativeLibrary.SetDllImportResolver(typeof(LocalPathfindingMgr).Assembly,
-                (name, assembly, search) => name == "lib/Detour" ? NativeLibrary.Load(Path.Combine(root, "lib", "Detour.dll")) : IntPtr.Zero);
+            Environment.SetEnvironmentVariable("OPENDAOC_DETOUR_PATH", Path.Combine(root, "lib", "Detour.dll"));
             Environment.CurrentDirectory = root;
             string databasePath = Environment.GetEnvironmentVariable("OFFLINE_DAOC_DB_PATH");
             if (string.IsNullOrEmpty(databasePath))

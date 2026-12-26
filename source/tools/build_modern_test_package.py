@@ -344,10 +344,12 @@ def build(install: Path, pristine: Path, classic: Path, repo: Path, out: Path, l
     # Every server assembly this repository builds, not only GameServer: the install's older Core* copies were built
     # with the developer's paths (0.38-dev2 shipped them). Build with PathMap and SourceLink off (see the docstring).
     for folder in ('server', 'server/lib', 'server/win-x64'):
-        for name in [f'{a}.{e}' for a in ('CoreBase', 'CoreDatabase', 'CoreServer', 'GameServer') for e in ('dll', 'pdb')]:
+        for name in [f'{a}.{e}' for a in ('CoreBase', 'CoreDatabase', 'CoreServer', 'GameServer', 'Detour.Managed') for e in ('dll', 'pdb')]:
             target = runtime / folder / name
             source = server_build / name if (server_build / name).is_file() else server_build.parent / name
-            if target.exists() and source.is_file():
+            # GameServer calls Detour through Detour.Managed, which installs from before the OpenDAoC-Core merge lack.
+            wanted = target.exists() or name == 'Detour.Managed.dll' and (runtime / folder / 'GameServer.dll').exists()
+            if wanted and source.is_file():
                 shutil.copy2(source, target)
                 replaced[f'{folder}/{name}'] = sha(target)
     for name in LAUNCHER_FILES:
