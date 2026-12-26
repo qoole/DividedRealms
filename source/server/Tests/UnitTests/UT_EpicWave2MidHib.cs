@@ -90,8 +90,6 @@ namespace DOL.UnitTests
         private TNpc Npc<TNpc>(int x, int y, int z) where TNpc : GameNPC
         {
             TNpc npc = (TNpc)RuntimeHelpers.GetUninitializedObject(typeof(TNpc));
-            typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden)?.SetValue(npc, Activator.CreateInstance(
-                typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden).FieldType));
             typeof(GameLiving).GetField("<TempProperties>k__BackingField", Hidden)?.SetValue(npc, new PropertyCollection());
             npc.CurrentRegion = _region;
             npc.movementComponent = new NpcMovementComponent(npc);

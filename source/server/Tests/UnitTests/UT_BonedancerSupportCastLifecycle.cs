@@ -381,8 +381,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
     private T Actor<T>() where T : GameLiving
     {
         T actor = (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
-        SetNew(typeof(GameObject), actor, "_objectInRadiusCachesLock");
-        SetNew(typeof(GameObject), actor, "_objectsInRadiusCaches");
         foreach (string field in new[] { "_changeHealthLock", "_changeManaLock", "_changeEnduranceLock", "_abilitiesLock" })
             Set(typeof(GameLiving), actor, field, new System.Threading.Lock());
         Set(typeof(GameLiving), actor, "_disabledSkillsLock", new System.Threading.Lock());

@@ -2783,16 +2783,6 @@ namespace DOL.GS
         }
 
         /// <summary>
-        /// Gets/Sets amount of DOL respecs
-        /// (delegate to PlayerCharacter)
-        /// </summary>
-        public virtual int RespecAmountDOL
-        {
-            get { return Math.Max(0, DBCharacter?.RespecAmountDOL ?? 0); }
-            set { if (DBCharacter != null) DBCharacter.RespecAmountDOL = Math.Max(0, value); }
-        }
-
-        /// <summary>
         /// Gets/Sets level respec usage flag
         /// (delegate to PlayerCharacter)
         /// </summary>
@@ -3008,6 +2998,7 @@ namespace DOL.GS
             Level = 1;
             Experience = 0;
             RespecAllLines();
+            RespecRealm(false);
 
             if (Level < originalLevel && originalLevel > 5)
             {
@@ -3039,7 +3030,7 @@ namespace DOL.GS
         {
             bool charge = !HasFreeFullRespec;
             if (charge && RespecAmountAllSkill < 1)
-                return RespecDOL(); // /respec all also accepts a DOL full respec.
+                return false;
 
             if (!RespecAllLines())
                 return false;
@@ -3048,20 +3039,6 @@ namespace DOL.GS
                 RespecAmountAllSkill--;
             if (Level == 5)
                 IsLevelRespecUsed = true;
-            return true;
-        }
-
-        public virtual bool RespecDOL()
-        {
-            bool charge = !HasFreeRespec;
-            if (charge && RespecAmountDOL < 1)
-                return false;
-
-            if (!RespecAllLines())
-                return false;
-
-            if (charge)
-                RespecAmountDOL--;
             return true;
         }
 
@@ -3768,6 +3745,7 @@ namespace DOL.GS
                 RealmLevel++;
                 Out.SendUpdatePlayer();
                 Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.GainRealmPoints.GainedLevel"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
+
                 if (RealmLevel % 10 == 0)
                 {
                     Out.SendUpdatePlayerSkills(true);
@@ -3775,16 +3753,32 @@ namespace DOL.GS
                     Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.GainRealmPoints.ReachedRank", (RealmLevel / 10) + 1), eChatType.CT_ScreenCenter, eChatLoc.CL_SystemWindow);
                     Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.GainRealmPoints.NewRealmTitle", RealmRankTitle(Client.Account.Language)), eChatType.CT_System, eChatLoc.CL_SystemWindow);
                     Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.GainRealmPoints.GainBonus", RealmLevel / 10), eChatType.CT_System, eChatLoc.CL_SystemWindow);
+
                     foreach (GamePlayer plr in GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
                         plr.Out.SendLivingDataUpdate(this, true);
+
                     Notify(GamePlayerEvent.RRLevelUp, this);
                 }
                 else
                     Notify(GamePlayerEvent.RLLevelUp, this);
+
                 if (GameServer.ServerRules.CanGenerateNews(this) && ((RealmLevel >= 40 && RealmLevel % 10 == 0) || RealmLevel >= 60))
                 {
                     string newsmessage = LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.GainRealmPoints.ReachedRankNews", Name, RealmLevel + 10, LastPositionUpdateZone.Description);
-                    NewsMgr.CreateNews(newsmessage, this.Realm, eNewsType.RvRLocal, true);
+                    NewsMgr.CreateNews(newsmessage, Realm, eNewsType.RvRLocal, true);
+                }
+            }
+
+            if (amount < 0)
+            {
+                int newLevel = CalculateRealmLevelFromRPs(RealmPoints);
+
+                if (newLevel < RealmLevel)
+                {
+                    RealmLevel = newLevel;
+                    RespecRealm(false);
+                    Out.SendUpdatePlayer();
+                    Out.SendUpdatePlayerSkills(true);
                 }
             }
 
@@ -5688,16 +5682,19 @@ namespace DOL.GS
             return WeaponBaseSpecLevel((eObjectType) weapon.Object_Type, weapon.SlotPosition);
         }
 
-        /// <summary>
-        /// Gets the weaponskill of weapon
-        /// </summary>
-        public override double GetWeaponSkill(DbInventoryItem weapon)
+        public override int GetClassBaseWeaponSkill(DbInventoryItem weapon)
         {
             if (weapon == null)
                 return 0;
 
-            int classBaseWeaponSkill = (eInventorySlot) weapon.SlotPosition is eInventorySlot.DistanceWeapon ? CharacterClass.WeaponSkillRangedBase : CharacterClass.WeaponSkillBase;
-            double weaponSkill = Level * classBaseWeaponSkill / 200.0 * (1 + 0.01 * GetWeaponStat(weapon) / 2) * Effectiveness;
+            return (eInventorySlot) weapon.SlotPosition is eInventorySlot.DistanceWeapon ?
+                CharacterClass.WeaponSkillRangedBase :
+                CharacterClass.WeaponSkillBase;
+        }
+
+        public override double GetWeaponSkill(int weaponStat, int classBaseWeaponSkill)
+        {
+            double weaponSkill = Level * classBaseWeaponSkill * 0.005 * (1 + weaponStat * 0.005) * Effectiveness;
             return Math.Max(1, weaponSkill * GetModified(eProperty.WeaponSkill) * 0.01);
         }
 
@@ -6945,7 +6942,7 @@ namespace DOL.GS
                                 }
                                 else
                                 {
-                                    rangeAttackComponent.AutoFireTarget = TargetObject;
+                                    rangeAttackComponent.AutoFireTarget = TargetObject as GameLiving;
                                     rangeAttackComponent.RangedAttackState = eRangedAttackState.AimFire;
                                     Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.UseSlot.AutoReleaseShot"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
                                 }

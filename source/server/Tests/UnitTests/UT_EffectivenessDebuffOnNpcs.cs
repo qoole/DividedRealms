@@ -38,9 +38,9 @@ namespace DOL.UnitTests
         {
             var mob = new Mob();
             Assert.That(mob.Effectiveness, Is.EqualTo(1.0));
-            double full = mob.GetWeaponSkill(null);
+            double full = mob.GetWeaponSkill(100, mob.GetClassBaseWeaponSkill(null));
             mob.Effectiveness = 0.75;
-            Assert.That(mob.GetWeaponSkill(null), Is.EqualTo(full * 0.75).Within(0.001));
+            Assert.That(mob.GetWeaponSkill(100, mob.GetClassBaseWeaponSkill(null)), Is.EqualTo(full * 0.75).Within(0.001));
         }
 
         [Test]

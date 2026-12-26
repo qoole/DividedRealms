@@ -543,7 +543,6 @@ public static class AutonomousPlayerPilot
         player.X = (int)Math.Round(next.X);
         player.Y = (int)Math.Round(next.Y);
         player.Z = (int)Math.Round(next.Z);
-        player.ClearObjectsInRadiusCache();
         player.SubZoneObject?.CheckForRelocation();
         player.Out.SendPlayerJump(false);
         PlayerPositionUpdateHandler.BroadcastPosition(player.Client);

@@ -26,9 +26,6 @@ namespace DOL.AI.Brain
 					continue;
 				}
 
-				if (player.IsStealthed || player.Steed != null)
-					continue;
-
 				if (player.effectListComponent.ContainsEffectForEffectType(eEffect.Shade))
 					continue;
 

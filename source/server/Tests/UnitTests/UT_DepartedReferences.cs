@@ -87,9 +87,6 @@ namespace DOL.UnitTests
             GameBot alive = Bare<GameBot>(GameObject.eObjectState.Active);
             Field(typeof(GameLiving), "XpGainersLock").SetValue(monster, new System.Threading.Lock());
             Field(typeof(GameLiving), "m_xpGainers").SetValue(monster, new Dictionary<GameLiving, double> { [deleted] = 10, [alive] = 5 });
-            Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(monster, new System.Threading.Lock());
-            Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
-                .GetConstructor(Type.EmptyTypes).Invoke(null));
             var action = (NpcAttackAction)RuntimeHelpers.GetUninitializedObject(typeof(NpcAttackAction));
             Field(typeof(AttackAction), "_target").SetValue(action, deleted);
             Field(typeof(NpcAttackAction), "_losCheckTarget").SetValue(action, deleted);
@@ -116,9 +113,6 @@ namespace DOL.UnitTests
             Field(typeof(GameLiving), "XpGainersLock").SetValue(bot, new System.Threading.Lock());
             Field(typeof(GameLiving), "m_xpGainers").SetValue(bot, new Dictionary<GameLiving, double>
                 { [deletedMonster] = 10, [deletedBot] = 20, [liveMonster] = 5 });
-            Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(bot, new System.Threading.Lock());
-            Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(bot, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
-                .GetConstructor(Type.EmptyTypes).Invoke(null));
 
             bot.ForgetDeparted();
 
@@ -245,9 +239,6 @@ namespace DOL.UnitTests
             GameNPC pet = Bare<GameNPC>(GameObject.eObjectState.Active);
             Field(typeof(GameLiving), "XpGainersLock").SetValue(pet, new System.Threading.Lock());
             Field(typeof(GameLiving), "m_xpGainers").SetValue(pet, new Dictionary<GameLiving, double>());
-            Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(pet, new System.Threading.Lock());
-            Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(pet, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
-                .GetConstructor(Type.EmptyTypes).Invoke(null));
             StandardMobBrain Brain(GameObject.eObjectState state)
             {
                 var brain = (StandardMobBrain)RuntimeHelpers.GetUninitializedObject(typeof(StandardMobBrain));

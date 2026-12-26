@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `5a6858f9f` | 2026-08-06 |
+| Last merged | `3423d9dc2` | 2026-08-12 |
 
 ## Setup, once per clone
 
@@ -55,7 +55,9 @@ Files still on our version, to be merged by hand:
 | `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`, `f01e9fc33` shows them flying on ladders), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
-| Boss scripts `Host.cs`, `LordSanguis.cs`, `SkeletalSacristan.cs`, `OlcasgeanAndPrimals.cs`, `Xaga.cs`, `TorstAndHurika.cs`, `MorganaBechardSilcharde.cs` | Cleaned up and shortened a lot, with shared encounter code and patrol paths (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`) | Ours are changed for bot raids; each needs reading side by side |
+| Boss scripts, 44 files (list below) | Cleaned up and shortened, counters moved from static fields to the boss itself, shared encounter code and patrol paths (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`, `fca5900d7`, `66dbe4220`) | Ours are changed for bot raids; each needs reading side by side |
+
+Boss scripts on our version: `AidonTheArchwizard.cs`, `ApocalypseAnd4Horsemans .cs`, `Aroon.cs`, `Balor.cs`, `Boligar.cs`, `Easmarach.cs`, `ElderCouncilBirghirAndGuthlac.cs`, `ElderIcelordHjalmarAndSuttung.cs`, `EyesWatchingYou.cs`, `GlacierGiant.cs`, `GrandSummonerGovannon.cs`, `Host.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `Issorden.cs`, `JailerVifil.cs`, `KingTuscarAndQueenKula.cs`, `Krackenschtein.cs`, `Legion.cs`, `LordSanguis.cs`, `MinstressofRunes.cs`, `MorganaBechardSilcharde.cs`, `MorgusUrgalorg .cs`, `Mortufoghus.cs`, `Myrddraxis.cs`, `Nosdoden.cs`, `OFGreenKnight.cs`, `Olcasar Geomancer.cs`, `OlcasgeanAndPrimals.cs`, `Organic-EnergyMechanism.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `Silencer.cs`, `SkeletalSacristan.cs`, `SoulReckoner.cs`, `SpindlerBroodmother.cs`, `SpiritmasterAros.cs`, `SummonerCunovinda.cs`, `SummonerLossren.cs`, `SummonerRoesia.cs`, `SyssroTheRuthless.cs`, `TorstAndHurika.cs`, `Xaga.cs`, `Xanxicar.cs`.
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -105,6 +107,10 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `ecaf945d0`, `dee9ee086` | How well an attacker gets past block, parry and evade depends more on class: light tanks and casters less, heavy tanks more. Monsters below level 10 hit softer (level 1 about 20%), above level 20 almost the same. Needs two settings changed in existing worlds, see below. Bots follow the player rule |
+| `87be7afe1` | The cache of objects near an object is gone (memory leak). Core measured the loss at 3 to 4%; not measured with hundreds of gamebots |
+| `99c97fbd9` | Guards ignore stealthed and mounted players when looking for a target |
+| `5372dff9c` | The "DOL respec" credit is gone. Nothing gave it out |
 | `22c7e9de8` | Spell descriptions show how often and how long an effect works |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
@@ -114,6 +120,15 @@ To check: `CalculateHthSwingChances` adds the Dualist's Reflexes bonus as a frac
 percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.
 
 `73a3cbc18` (range check on pet spells) is in, except for spells with range 0: one item buff has no range.
+
+## World data to change with the merge
+
+A setting is stored in the world the first time a server starts, so a changed default does not reach an existing world.
+
+| Setting | Old | New | Why |
+|---|---|---|---|
+| `pve_mob_damage_f1` | 3.2 | 2.5 | `dee9ee086`. With the old values monsters hit too softly |
+| `pve_mob_damage_f2` | 150 | 120 | Same |
 
 ## Core bugs found while merging
 

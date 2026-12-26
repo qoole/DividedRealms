@@ -38,7 +38,8 @@ namespace DOL.GS
         public bool HasSpecialization(string keyName);
         public int GetBaseSpecLevel(string keyName);
         public int GetWeaponStat(DbInventoryItem weapon);
-        public double GetWeaponSkill(DbInventoryItem weapon);
+        public int GetClassBaseWeaponSkill(DbInventoryItem weapon);
+        public double GetWeaponSkill(int weaponStat, int classBaseWeaponSkill);
         public int GetModifiedSpecLevel(string keyName);
         public void DisableSkill(Skill skill, int duration);
 

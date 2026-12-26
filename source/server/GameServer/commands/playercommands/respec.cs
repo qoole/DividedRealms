@@ -17,7 +17,7 @@ namespace DOL.GS.Commands
             {
                 if (!player.HasFreeRespec)
                 {
-                    int full = player.RespecAmountAllSkill + player.RespecAmountDOL;
+                    int full = player.RespecAmountAllSkill;
                     DisplayMessage(client, $"Available respecs: {full} full, {player.RespecAmountSingleSkill} single-line, {player.RespecAmountRealmSkill} realm.");
                     if (player.HasFreeFullRespec)
                         DisplayMessage(client, "You also have a free level 5 full respec.");
@@ -38,7 +38,7 @@ namespace DOL.GS.Commands
             switch (args[1].ToLowerInvariant())
             {
                 case "all":
-                    if (!player.HasFreeFullRespec && player.RespecAmountAllSkill < 1 && player.RespecAmountDOL < 1)
+                    if (!player.HasFreeFullRespec && player.RespecAmountAllSkill < 1)
                     {
                         DisplayMessage(client, "You don't seem to have any full skill respecs available.");
                         return;

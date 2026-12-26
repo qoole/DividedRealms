@@ -95,8 +95,6 @@ namespace DOL.UnitTests
         private T Npc<T>(int x, int y, int z, bool flying = false) where T : GameNPC
         {
             T npc = (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
-            typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden)?.SetValue(npc, Activator.CreateInstance(
-                typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden).FieldType));
             if (flying) typeof(GameNPC).GetField("m_flags", Hidden).SetValue(npc, GameNPC.eFlags.FLYING);
             npc.CurrentRegion = _region;
             npc.movementComponent = new NpcMovementComponent(npc);

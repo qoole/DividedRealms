@@ -96,8 +96,6 @@ namespace DOL.UnitTests
         private TNpc Npc<TNpc>(int x, int y, int z) where TNpc : GameNPC
         {
             TNpc npc = (TNpc)RuntimeHelpers.GetUninitializedObject(typeof(TNpc));
-            typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden)?.SetValue(npc, Activator.CreateInstance(
-                typeof(GameObject).GetField("_objectInRadiusCachesLock", Hidden).FieldType));
             typeof(GameNPC).GetField("m_brains", Hidden)?.SetValue(npc, new ArrayList());
             typeof(GameNPC).GetField("m_spells", Hidden)?.SetValue(npc, new List<Spell>());
             typeof(GameLiving).GetField("<TempProperties>k__BackingField", Hidden)?.SetValue(npc, new PropertyCollection());

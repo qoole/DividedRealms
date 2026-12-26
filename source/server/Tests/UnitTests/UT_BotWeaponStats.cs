@@ -402,7 +402,10 @@ public class UT_BotWeaponStats
             double damage = botAttack.WeaponDamage(weapon, null, 1, out double cap);
             Assert.That(damage, Is.EqualTo(playerAttack.WeaponDamage(weapon, null, 1, out double playerCap)).Within(1e-9));
             Assert.That(cap, Is.EqualTo(playerCap));
-            Assert.That(bot.GetWeaponSkill(weapon), Is.EqualTo(player.GetWeaponSkill(weapon)).Within(1e-9));
+            Assert.That(WeaponSkill(bot, weapon), Is.EqualTo(WeaponSkill(player, weapon)).Within(1e-9));
+
+            static double WeaponSkill(GameLiving living, DbInventoryItem weapon) =>
+                living.GetWeaponSkill(living.GetWeaponStat(weapon), living.GetClassBaseWeaponSkill(weapon));
             Assert.That(bot.GetWeaponStat(weapon), Is.EqualTo(60));
             if (dps == 1) Assert.That((int)damage, Is.Zero);
             else Assert.That((int)damage, Is.GreaterThan(0));

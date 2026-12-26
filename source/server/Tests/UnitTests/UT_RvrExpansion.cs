@@ -432,11 +432,6 @@ public sealed class UT_RvrExpansion
                 .SetValue(bot, new PropertyCollection());
             typeof(GameBot).GetField("_dummyLib", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(bot, new BotDummyPacketLib());
             typeof(GameNPC).GetField("m_brains", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(bot, new ArrayList());
-            foreach (string name in new[] { "_objectInRadiusCachesLock", "_objectsInRadiusCaches" })
-            {
-                var field = typeof(GameObject).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
-                field.SetValue(bot, Activator.CreateInstance(field.FieldType));
-            }
             bot.Inventory = new BotInventory();
             bot.movementComponent = new NpcMovementComponent(bot);
             bot.CurrentRegion = region;

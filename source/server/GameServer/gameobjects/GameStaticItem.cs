@@ -155,8 +155,7 @@ namespace DOL.GS
             Notify(GameObjectEvent.Delete, this);
             RemoveFromWorld();
             ObjectState = eObjectState.Deleted;
-            // As GameObject.Delete does: without these a deleted item kept its handlers and radius cache (OpenDAoC e04fb3af8).
-            ClearObjectsInRadiusCache();
+            // As GameObject.Delete does: without these a deleted item kept its handlers (OpenDAoC e04fb3af8).
             GameEventMgr.RemoveAllHandlersForObject(this);
         }
 

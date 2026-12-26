@@ -157,17 +157,14 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void ExistingDeficitDoesNotSwallowTheNextStoneOrDolCredit()
+        public void ExistingDeficitDoesNotSwallowTheNextStone()
         {
             var player = Player.Create(fullCredits: -5);
             player.RespecAmountAllSkill++;
-            player.RespecAmountDOL = 1;
             Assert.That(player.RespecAll(), Is.True);
             Assert.That(player.RespecAmountAllSkill, Is.Zero);
-            Assert.That(player.RespecAmountDOL, Is.EqualTo(1));
             player.Line.Level = 3;
-            Assert.That(player.RespecAll(), Is.True);
-            Assert.That(player.RespecAmountDOL, Is.Zero);
+            Assert.That(player.RespecAll(), Is.False);
         }
 
         private sealed class Trainer : GameTrainer
