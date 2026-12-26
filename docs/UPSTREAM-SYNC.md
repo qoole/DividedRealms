@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `a4dc4ed15` | 2026-11-09 |
+| Last merged | `49711a476` | 2026-11-30 |
 
 ## Setup, once per clone
 
@@ -53,6 +53,8 @@ change inside the merge and list it below. Git will not offer it again.
 | `9a8ea3f82` | Items with a reuse timer are no longer saved every time | The remaining time would not be written, so a logout would restore more of the timer than was left |
 | `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
+| `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half. Core's tests for this were changed to match |
+| `31f930e88` | Keeps the part of a path that fits when the buffer is too small | Part of the pathfinding files. It can't happen in ours: a path has at most 256 points and the buffer holds 512 |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
 | part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules |
 
@@ -116,6 +118,8 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `49711a476` | An Animist can aim in the air. The turret is planted on walkable ground within 16 units of the ground target, or the cast is refused. Our mobile pets still appear beside the caster |
+| `2fdd85b27` | The Bladeturn from Woodspirit effects covers only the nearest allies, up to the number in the spell's value |
 | `f6e1650b1`, `face2ba1a`, `fdee2b391`, `732ed6ac7` | Brains, effects and timers sleep until they are due instead of being checked every tick, and effects that never expire or pulse are not tracked at all. A sleeping brain is registered but not running, so our stuck-bot watchdog and the wake-up of monsters near bots now ask `IsRegistered` |
 | `a981b22f7` | UDP packets are received through a fixed set of buffers. Our router mapping, Passport Desk port and exposure warning are kept |
 | `b9b32cf03` | Cure spells list real effects instead of names. This replaces our own fix for cures stripping Bladeturn. Bolstering Roar still removes snares |

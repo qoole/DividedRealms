@@ -17,8 +17,8 @@
  *
  */
 using DOL.Database;
-using DOL.Language;
 using DOL.GS.PacketHandler;
+using DOL.Language;
 using System;
 using System.Collections.Generic;
 using DOL.GS.Keeps;

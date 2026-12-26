@@ -456,6 +456,10 @@ namespace DOL.GS
                 if (Owner is not GamePlayer && Owner.Group != null)
                     Owner.Group.UpdateMemberIcons(Owner, false);
             }
+
+            // Players hear about it at the end of the tick (PlayerEffectListComponent). Bots use concentration too.
+            if ((playerUpdate & EffectHelper.PlayerUpdate.Concentration) != 0)
+                Owner.OnUsedConcentrationChanged();
         }
 
         public void ProcessEffect(ECSGameEffect effect)
@@ -1063,7 +1067,6 @@ namespace DOL.GS
             }
 
             RequestPlayerUpdate(EffectHelper.PlayerUpdate.Concentration);
-            Owner.OnUsedConcentrationChanged();
         }
 
         private void RemoveFromConcentrationEffectList(ECSGameSpellEffect spellEffect)
@@ -1075,7 +1078,6 @@ namespace DOL.GS
             }
 
             RequestPlayerUpdate(EffectHelper.PlayerUpdate.Concentration);
-            Owner.OnUsedConcentrationChanged();
         }
 
         public enum AddEffectResult
