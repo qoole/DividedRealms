@@ -695,7 +695,7 @@
    }
   },
   "caer-sidi/soulreckoner": {
-   "notes": "Mechanic change (owner 2026-10-14/15): while a reckoned soul lives he took a quarter of the damage instead of none, and his room was 1,500 from its middle. Since 1.2 the originals are on by default (AllowSoulReckonerFullShield: no damage while a soul lives; AllowSoulReckonerSmallRoom: the room is 900). Out of his room (SoulReckonerBrain.InRoom false) he takes none. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
+   "notes": "Mechanic change (owner 2026-10-14/15): while a reckoned soul lives he took a quarter of the damage instead of none, and his room was 1,500 from its middle. Since 1.2 the originals are on by default (AllowSoulReckonerFullShield: no damage while a soul lives; AllowSoulReckonerSmallRoom: the room is 900). Out of his room (SoulReckonerBrain.InRoom false) he takes none. He heals a fifth of his health for each kill (owner 2026-12-26, the original script's; a twentieth between 2026-10-15 and then). 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "verified": true,
    "scriptHashes": {
     "source/server/GameServer/scripts/namedmobs/CaerSidi/SoulReckoner.cs": "7751273c193830f61b79ad5ce51c7a97dd3916d15fb412fa22b0cb803120c291"

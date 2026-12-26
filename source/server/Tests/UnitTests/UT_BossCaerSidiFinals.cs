@@ -320,5 +320,47 @@ namespace DOL.UnitTests
             Assert.That(((MorbusBrain)two.Brain).IsBug, Is.False);
             Assert.That(two.SwarmAlive(), Is.False);
         }
+
+        // ---- Soul Reckoner ----------------------------------------------------------------------------------------------
+
+        [Test]
+        public void TheSoulReckonerHealsAFifthForAKill()
+        {
+            var reckoner = Place<TestReckoner, SoulReckonerBrain>();
+            reckoner.Health = 50_000;
+            reckoner.EnemyKilled(ARaider());
+            Assert.That(reckoner.Health, Is.EqualTo(70_000));
+            reckoner.EnemyKilled(ARaider());
+            reckoner.EnemyKilled(ARaider());
+            Assert.That(reckoner.Health, Is.EqualTo(100_000), "never above his full health");
+        }
+
+        [Test]
+        public void EverySoulReckonerComesWithHisOwnSouls()
+        {
+            foreach (int expected in new[] { 1, 2 })
+            {
+                var reckoner = new TestReckoner { CurrentRegion = _region, X = 28472, Y = 35857, Z = 15370 };
+                int before = Live<ReckonedSoul>().Length;
+                Assert.That(reckoner.AddToWorld(), Is.True);
+                Assert.That(Live<ReckonedSoul>().Length - before, Is.GreaterThanOrEqualTo(4), $"reckoner {expected}");
+            }
+        }
+
+        [Test]
+        public void OneSoulReckonerOutOfHisRoomLeavesAnotherVulnerable()
+        {
+            var inside = Place<TestReckoner, SoulReckonerBrain>(28472, 35857, 15370);
+            var outside = Place<TestReckoner, SoulReckonerBrain>(28472 + 3_000, 35857, 15370);
+            foreach (var reckoner in new[] { inside, outside })
+            {
+                reckoner.Health = 50_000;
+                ((SoulReckonerBrain)reckoner.Brain).AwayFromRoom();
+            }
+            foreach (var reckoner in new[] { inside, outside })
+                reckoner.TakeDamage(ARaider(), eDamageType.Slash, 100, 0);
+            Assert.That(inside.Health, Is.EqualTo(49_900));
+            Assert.That(outside.Health, Is.EqualTo(50_000));
+        }
     }
 }

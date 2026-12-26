@@ -59,7 +59,6 @@ namespace DOL.GS
 
             MeleeDamageType = eDamageType.Spirit;
             RespawnInterval = ServerProperties.Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000; //1min is 60000 miliseconds
-            ReckonedSoul.SoulCount = 0;
             SoulReckonerBrain adds = new SoulReckonerBrain();
             SetOwnBrain(adds);
             SaveIntoDatabase();
@@ -94,7 +93,7 @@ namespace DOL.GS
             return _soulsAlive;
         }
 
-        public static bool spawn_souls = false;
+        public bool spawn_souls = false;
 
         public void SpawnSouls()
         {
@@ -140,7 +139,8 @@ namespace DOL.GS
                 // His souls return every minute during the fight, so a 200-bot raid that cleared them was still held at
                 // full immunity and he climbed from 87% to 95% (run 9, 2026-10-15).
                 // The original (no damage at all while a soul lives) is behind EpicEncounterMechanics.AllowSoulReckonerFullShield.
-                if (SoulsAlive() && SoulReckonerBrain.InRoom)
+                bool inRoom = Brain is SoulReckonerBrain { InRoom: true };
+                if (SoulsAlive() && inRoom)
                 {
                     GamePlayer shielded = source as GamePlayer ?? (source as GameSummonedPet)?.Owner as GamePlayer;
                     if (EpicEncounterMechanics.AllowSoulReckonerFullShield)
@@ -153,7 +153,7 @@ namespace DOL.GS
                     base.TakeDamage(source, damageType, damageAmount / 4, criticalAmount / 4);
                     return;
                 }
-                if (SoulReckonerBrain.InRoom == false) //take no damage
+                if (inRoom == false) //take no damage
                 {
                     GamePlayer truc;
                     if (source is GamePlayer)
@@ -188,7 +188,7 @@ namespace DOL.GS
         }
         public override void EnemyKilled(GameLiving enemy)
         {
-            Health += MaxHealth / 20; //heals if boss kill enemy (a fifth before 2026-10-15; raids of 200 lose members constantly)
+            Health += MaxHealth / 5; //heals if boss kill enemy (the original script's fifth, owner 2026-12-26; a twentieth since 2026-10-15)
             base.EnemyKilled(enemy);
         }
     }
@@ -208,7 +208,7 @@ namespace DOL.AI.Brain
             CanBaf = false;
         }
 
-        public static bool InRoom = false;
+        public bool InRoom = false;
         public const int RoomRadius = 1500;
         public const int OriginalRoomRadius = 900;
 
@@ -249,7 +249,7 @@ namespace DOL.AI.Brain
                 }
             }
         }
-        public static bool BafMobs = false;
+        public bool BafMobs = false;
 
         public override void Think()
         {
@@ -293,7 +293,7 @@ namespace DOL.AI.Brain
             base.Think();
         }
         #region Spawn Soul
-        public static bool Spawn_Souls = false;
+        public bool Spawn_Souls = false;
         private int SpawnSouls(ECSGameTimer timer)
         {
             if (Body.IsAlive && HasAggro)
@@ -380,15 +380,9 @@ namespace DOL.GS
             get { return 20000; }
         }
 
-        public override void ProcessDeath(GameObject killer)
-        {
-            --SoulCount;
-            base.ProcessDeath(killer);
-        }
         public override bool CanDropLoot => false;
         public override short Quickness { get => base.Quickness; set => base.Quickness = 80; }
         public override short Strength { get => base.Strength; set => base.Strength = 150; }
-        public static int SoulCount = 0;
 
         public override bool AddToWorld()
         {
@@ -412,9 +406,7 @@ namespace DOL.GS
             ReckonedSoulBrain adds = new ReckonedSoulBrain();
             SetOwnBrain(adds);
             LoadedFromScript = true;
-            if (!base.AddToWorld()) return false;
-            ++SoulCount;
-            return true;
+            return base.AddToWorld();
         }
     }
 }
