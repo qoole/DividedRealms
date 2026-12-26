@@ -1127,7 +1127,7 @@ public static class AutonomousBotQuests
             return known.Busy;
         bool busy = false;
         foreach (GamePlayer player in ClientService.Instance.GetPlayers())
-            if (player?.QuestList != null && player.QuestList.Keys.OfType<DataQuest>().Any(quest => QuestNames.Same(quest.TargetName, name)))
+            if (player != null && player.GetActiveQuests().OfType<DataQuest>().Any(quest => QuestNames.Same(quest.TargetName, name)))
             {
                 busy = true;
                 break;

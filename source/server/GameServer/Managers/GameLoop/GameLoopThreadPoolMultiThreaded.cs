@@ -39,7 +39,7 @@ namespace DOL.GS
         private WorkProcessor _workProcessor;           // Current work processor instance, reused for each execution.
         private readonly WorkState _workState = new();  // Shared state for work distribution and completion tracking.
         private readonly CountdownEvent _workCompleted = new(0);
-        private ExecutionContext _workContext;          // Execution context captured from the thread entering ExecuteForEach.
+        private SynchronizationContext _callerContext;  // Context of the caller thread.
         private Exception _workException;
 
         [StructLayout(LayoutKind.Explicit)]
@@ -191,7 +191,7 @@ namespace DOL.GS
 
         private void ExecuteForEachInternal(int count)
         {
-            _workContext = ExecutionContext.Capture();
+            _callerContext = SynchronizationContext.Current;
             _workState.RemainingWork = count;
             _workState.CompletedWorkerCount = 0;
             _workException = null;
@@ -287,7 +287,7 @@ namespace DOL.GS
                     workReady.Wait(cancellationToken);
                     participating = true;
                     workerCycle = ++cycle;
-                    ExecutionContext.Run(_workContext, static state => ((GameLoopThreadPoolMultiThreaded) state).ProcessWorkActions(), this);
+                    ProcessWorkActions();
                 }
                 catch (OperationCanceledException)
                 {
@@ -327,36 +327,47 @@ namespace DOL.GS
 
         private void ProcessWorkActions()
         {
-            CheckResetTick();
-            int remainingWork = Volatile.Read(ref _workState.RemainingWork);
+            SynchronizationContext previousContext = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(_callerContext);
 
-            while (remainingWork > 0)
+            try
             {
-                int workersRemaining = _degreeOfParallelism - Volatile.Read(ref _workState.CompletedWorkerCount);
-                int chunkSize = (int) (remainingWork / _workSplitBiasTable[workersRemaining]);
+                CheckResetTick();
+                int remainingWork = Volatile.Read(ref _workState.RemainingWork);
 
-                if (chunkSize < 1)
-                    chunkSize = 1;
-                // Never strand a large tail on one worker when the remaining
-                // items include uneven-cost bot decisions or navigation jobs.
-                chunkSize = Math.Min(chunkSize, 32);
+                while (remainingWork > 0)
+                {
+                    int workersRemaining = _degreeOfParallelism - Volatile.Read(ref _workState.CompletedWorkerCount);
+                    int chunkSize = (int) (remainingWork / _workSplitBiasTable[workersRemaining]);
 
-                int start = Interlocked.Add(ref _workState.RemainingWork, -chunkSize);
-                int end = start + chunkSize;
+                    if (chunkSize < 1)
+                        chunkSize = 1;
 
-                if (end < 1)
-                    break;
+                    // Never strand a large tail on one worker when the remaining
+                    // items include uneven-cost bot decisions or navigation jobs.
+                    chunkSize = Math.Min(chunkSize, 32);
 
-                if (start < 0)
-                    start = 0;
+                    int start = Interlocked.Add(ref _workState.RemainingWork, -chunkSize);
+                    int end = start + chunkSize;
 
-                // Processors record an item's exception and carry on with the next one.
-                _workProcessor.Process(start, end, ref _workException);
+                    if (end < 1)
+                        break;
 
-                // start is the number of unclaimed items, not an inclusive
-                // item index. Subtracting one can strand item zero when only
-                // one worker remains. Re-read shared work after every chunk.
-                remainingWork = Volatile.Read(ref _workState.RemainingWork);
+                    if (start < 0)
+                        start = 0;
+
+                    // Processors record an item's exception and carry on with the next one.
+                    _workProcessor.Process(start, end, ref _workException);
+
+                    // start is the number of unclaimed items, not an inclusive
+                    // item index. Subtracting one can strand item zero when only
+                    // one worker remains. Re-read shared work after every chunk.
+                    remainingWork = Volatile.Read(ref _workState.RemainingWork);
+                }
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previousContext);
             }
         }
 

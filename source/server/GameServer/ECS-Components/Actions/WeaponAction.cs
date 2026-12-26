@@ -19,6 +19,7 @@ namespace DOL.GS
         private double _effectiveness;
         private int _interval;
         private Style _combatStyle;
+        private int _extraSwingCount;
 
         public long AttackRoundEndTime { get; private set; }
         public bool IsAttackRoundFinished => GameServiceUtils.ShouldTick(AttackRoundEndTime);
@@ -33,6 +34,9 @@ namespace DOL.GS
 
         public bool HasAmmoReachedTarget { get; private set; } // Used to not cancel the release animation. A bit clunky, may not work perfectly.
 
+        public eDualWieldMechanic DualWieldMechanic { get; private set; }
+        public bool HasConsumedBlockRound { get; set; }
+
         public WeaponAction(GameLiving owner, GameObject target, DbInventoryItem attackWeapon, DbInventoryItem leftWeapon, double effectiveness, int interval, Style combatStyle)
         {
             _owner = owner;
@@ -43,6 +47,7 @@ namespace DOL.GS
             _interval = interval;
             _combatStyle = combatStyle;
             ActiveWeaponSlot = owner.ActiveWeaponSlot;
+            _extraSwingCount = CalculateExtraSwings();
         }
 
         public WeaponAction(GameLiving owner, GameObject target, DbInventoryItem attackWeapon, double effectiveness, int interval, eRangedAttackType rangedAttackType, DbInventoryItem ammo)
@@ -66,28 +71,30 @@ namespace DOL.GS
 
         public void Execute()
         {
-            AttackRoundEndTime = GameLoop.GameLoopTime + _interval;
-
             // 1.89
             //- Pets will no longer continue to attack a character after the character has stealthed.
             // 1.88
             //- Monsters, pets and Non-Player Characters (NPCs) will now halt their pursuit when the character being chased stealths.
 
-            bool isDualWieldAttack = IsDualWieldAttack(_attackWeapon, _leftWeapon, _owner); // Must be false for H2H.
-            int extraSwingCount = CalculateExtraSwings();
-
-            if (!MakeMainHandAttack(_attackWeapon, _leftWeapon, _combatStyle, _effectiveness, isDualWieldAttack, extraSwingCount > 0, out AttackData mainHandAttackData))
+            if (!MakeMainHandAttack(_attackWeapon, _leftWeapon, _combatStyle, _effectiveness, DualWieldMechanic is not eDualWieldMechanic.None, _extraSwingCount > 0, out AttackData mainHandAttackData))
                 return;
 
+            AttackRoundEndTime = GameLoop.GameLoopTime + _interval;
             AttackData extraAttackData = null;
             DbInventoryItem lastExtraWeapon = null;
 
-            for (int i = 0; i < extraSwingCount; i++)
+            for (int i = 0; i < _extraSwingCount; i++)
             {
                 if (i % 2 == 0)
-                    extraAttackData = _owner.attackComponent.MakeAttack(this, _target, _leftWeapon, null, _effectiveness, _interval, isDualWieldAttack);
+                {
+                    lastExtraWeapon = _leftWeapon;
+                    extraAttackData = _owner.attackComponent.MakeAttack(this, _target, _leftWeapon, null, _effectiveness, _interval);
+                }
                 else
-                    extraAttackData = _owner.attackComponent.MakeAttack(this, _target, _attackWeapon, null, _effectiveness, _interval, isDualWieldAttack);
+                {
+                    lastExtraWeapon = _attackWeapon;
+                    extraAttackData = _owner.attackComponent.MakeAttack(this, _target, _attackWeapon, null, _effectiveness, _interval);
+                }
 
                 MakeAttack(extraAttackData);
             }
@@ -120,9 +127,19 @@ namespace DOL.GS
                     break;
             }
 
-            // Unstealth before attack animation.
+            // Show H2H multihit attacks.
             if (_owner is GamePlayer playerOwner)
-                playerOwner.Stealth(false);
+            {
+                string multihitMessage = null;
+
+                if (_extraSwingCount == 2)
+                    multihitMessage = "Triple attack!";
+                else if (_extraSwingCount == 3)
+                    multihitMessage = "Quad attack!";
+
+                if (!string.IsNullOrEmpty(multihitMessage))
+                    playerOwner.Out.SendMessage(multihitMessage, eChatType.CT_YouHit, eChatLoc.CL_SystemWindow);
+            }
 
             // Show the animation.
             if (mainHandAttackData.AttackResult is not eAttackResult.HitUnstyled and not eAttackResult.HitStyle && extraAttackData != null)
@@ -149,6 +166,8 @@ namespace DOL.GS
 
         private int CalculateExtraSwings()
         {
+            DualWieldMechanic = eDualWieldMechanic.None;
+
             if (!_owner.attackComponent.CanUseLefthandedWeapon ||
                 _leftWeapon == null ||
                 (eObjectType) _leftWeapon.Object_Type is eObjectType.Shield)
@@ -161,6 +180,7 @@ namespace DOL.GS
                 if (_attackWeapon == null || _attackWeapon.SlotPosition is not Slot.RIGHTHAND)
                     return 0;
 
+                DualWieldMechanic = eDualWieldMechanic.Classic;
                 double random = _owner.GetPseudoDouble(RandomDeckEvent.DualWield) * 100;
                 return random < npcOwner.LeftHandSwingChance ? 1 : 0;
             }
@@ -170,19 +190,26 @@ namespace DOL.GS
 
             // Left Axe.
             if (_owner.GetBaseSpecLevel(Specs.Left_Axe) > 0)
+            {
+                DualWieldMechanic = eDualWieldMechanic.Classic;
                 return 1;
+            }
 
             // DW / CD.
             double leftHandSwingChance = _owner.attackComponent.CalculateDwCdLeftHandSwingChance();
 
             if (leftHandSwingChance > 0)
+            {
+                DualWieldMechanic = eDualWieldMechanic.Classic;
                 return _owner.GetPseudoDouble(RandomDeckEvent.DualWield) < leftHandSwingChance ? 1 : 0;
+            }
 
             // H2H.
-            (double doubleChance, double tripleChance, double quadChance) = _owner.attackComponent.CalculateHthSwingChances(_leftWeapon);
+            (double doubleChance, double tripleChance, double quadChance) = _owner.attackComponent.CalculateHthSwingChances();
 
             if (doubleChance > 0)
             {
+                DualWieldMechanic = eDualWieldMechanic.HandToHand;
                 double random = _owner.GetPseudoDouble(RandomDeckEvent.DualWield);
 
                 if (random < doubleChance)
@@ -327,28 +354,6 @@ namespace DOL.GS
             }
         }
 
-        public static bool IsDualWieldAttack(DbInventoryItem mainWeapon, DbInventoryItem leftWeapon, GameLiving attacker)
-        {
-            if (mainWeapon == null || mainWeapon.Item_Type is Slot.TWOHAND || mainWeapon.SlotPosition is Slot.RANGED)
-                return false;
-
-            if (leftWeapon == null || (eObjectType) leftWeapon.Object_Type is eObjectType.Shield)
-                return false;
-
-            if (attacker is GamePlayer)
-            {
-                // The two handed checks shouldn't be necessary.
-                return (eObjectType) mainWeapon.Object_Type is not eObjectType.HandToHand &&
-                    (eObjectType) leftWeapon.Object_Type is not eObjectType.HandToHand &&
-                    (eObjectType) mainWeapon.Object_Type is not eObjectType.TwoHandedWeapon &&
-                    (eObjectType) leftWeapon.Object_Type is not eObjectType.TwoHandedWeapon;
-            }
-            else if (attacker is GameNPC npcAttacker)
-                return npcAttacker.LeftHandSwingChance > 0;
-
-            return false;
-        }
-
         private bool MakeMainHandAttack(
             DbInventoryItem mainWeapon,
             DbInventoryItem leftWeapon,
@@ -381,7 +386,7 @@ namespace DOL.GS
                 }
             }
 
-            attackData = _owner.attackComponent.MakeAttack(this, _target, mainWeapon, style, mainHandEffectiveness, _interval, isDualWieldAttack);
+            attackData = _owner.attackComponent.MakeAttack(this, _target, mainWeapon, style, mainHandEffectiveness, _interval);
 
             if (style == null)
                 attackData.AnimationId = animationId;
@@ -433,9 +438,7 @@ namespace DOL.GS
                 target.OnArmorHit(attackData, target.ActiveLeftWeapon);
 
             // Guard and intercept can change the actual victim of the swing.
-            if (target.effectListComponent.ContainsEffectForEffectType(eEffect.ReflexAttack) ||
-                DOL.GS.RealmAbilities.ModernReflexAttack.ShouldCounter(target, attackData))
-                HandleReflexAttack(_owner, attackData.Target, attackData.AttackResult, _interval);
+            HandleReflexAttack(_owner, target, attackData);
 
             NotifyAttackFinished(_owner, attackData);
         }
@@ -515,11 +518,28 @@ namespace DOL.GS
             }
         }
 
-        private static void HandleReflexAttack(GameLiving attacker, GameLiving target, eAttackResult attackResult, int interval)
+        private static void HandleReflexAttack(GameLiving attacker, GameLiving target, AttackData attackData)
         {
-            // Create an attack where the target hits the attacker back.
-            // Triggers if we actually took a swing at the target, regardless of whether or not we hit.
-            switch (attackResult)
+            // 1.65 behavior:
+            // https://forums.jeuxonline.info/sujet/250789/attaque-reflexe-moine
+            // https://web.archive.org/web/20050108223232/http://forums.drunkenfriar.com/viewtopic.php?t=47#1435&sid=037826ba0db6f1217513823c90303a52
+            // In summary:
+            // * Only works against frontal attacks.
+            // * Only works against attacks that actually hit the target.
+            // * Can counter the offhand from dual wield attacks.
+            // * Counter attacks can miss or be defended against.
+            // * Has a weird interaction with Friar's Boon, allowing counter attacks to be styled (not implemented here).
+            // * May have some kind of internal cooldown (not affecting offhands somehow) or be based on the Friar's attack speed (not implemented here).
+
+            // The modern realm ability has its own rules: any swing, from any side, with a chance per rank.
+            bool modern = ModernReflexAttack.ShouldCounter(target, attackData);
+            bool classic = attackData.AttackResult is eAttackResult.HitStyle or eAttackResult.HitUnstyled &&
+                target.effectListComponent.ContainsEffectForEffectType(eEffect.ReflexAttack) && target.IsObjectInFront(attacker, 120);
+
+            if (!modern && !classic)
+                return;
+
+            switch (attackData.AttackResult)
             {
                 case eAttackResult.HitStyle:
                 case eAttackResult.HitUnstyled:
@@ -533,15 +553,23 @@ namespace DOL.GS
                     // Don't call `WeaponAction.Execute` here.
                     // It applies damage adds and shields, but Reflex Attack shouldn't trigger them.
                     // It would also cause a stack overflow if the target has Reflex Attack too.
-                    AttackData ReflexAttackAD = target.attackComponent.LivingMakeAttack(weaponAction, attacker, target.ActiveWeapon, null, 1.0, attackSpeed, false, true);
-                    bool modern = target.GetAbility<DOL.GS.RealmAbilities.ModernReflexAttack>() != null;
-                    if (modern) attacker.OnAttackedByEnemy(ReflexAttackAD);
+                    AttackData ReflexAttackAD = target.attackComponent.LivingMakeAttack(weaponAction, attacker, target.ActiveWeapon, null, 1.0, attackSpeed, true);
+
+                    if (modern)
+                        attacker.OnAttackedByEnemy(ReflexAttackAD);
+
                     target.DealDamage(ReflexAttackAD);
-                    if (modern && IsDualWieldAttack(target.ActiveWeapon, target.ActiveLeftWeapon, target))
+
+                    if (modern)
                     {
-                        var offhand = target.attackComponent.LivingMakeAttack(weaponAction, attacker, target.ActiveLeftWeapon, null, 1.0, attackSpeed, true, true);
-                        attacker.OnAttackedByEnemy(offhand);
-                        target.DealDamage(offhand);
+                        WeaponAction offhandAction = new(target, attacker, target.ActiveWeapon, target.ActiveLeftWeapon, 1.0, attackSpeed, null);
+
+                        if (offhandAction.DualWieldMechanic is eDualWieldMechanic.Classic)
+                        {
+                            AttackData offhand = target.attackComponent.LivingMakeAttack(offhandAction, attacker, target.ActiveLeftWeapon, null, 1.0, attackSpeed, true);
+                            attacker.OnAttackedByEnemy(offhand);
+                            target.DealDamage(offhand);
+                        }
                     }
 
                     // If we get hit by Reflex Attack (it can miss), send a "you were hit" message to the attacker manually
@@ -554,19 +582,14 @@ namespace DOL.GS
 
                     break;
                 }
-                case eAttackResult.NotAllowed_ServerRules:
-                case eAttackResult.NoTarget:
-                case eAttackResult.TargetDead:
-                case eAttackResult.OutOfRange:
-                case eAttackResult.NoValidTarget:
-                case eAttackResult.TargetNotVisible:
-                case eAttackResult.Fumbled:
-                case eAttackResult.Bodyguarded:
-                case eAttackResult.Phaseshift:
-                case eAttackResult.Grappled:
-                default:
-                    break;
             }
+        }
+
+        public enum eDualWieldMechanic : byte
+        {
+            None,
+            Classic,
+            HandToHand
         }
     }
 }

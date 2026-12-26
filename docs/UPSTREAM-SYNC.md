@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `d15534653` | 2026-05-31 |
+| Last merged | `0303b890a` | 2026-06-30 |
 
 ## Setup, once per clone
 
@@ -52,8 +52,9 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `ECS-Components/NpcMovementComponent.cs`, `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how NPCs step along a path | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
+| `Managers/GameLoop/GameLoopTickPacer.cs` | Its own changes to tick timing | Ours is a different design with its own metrics. Keep ours |
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -65,8 +66,26 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `16fa2c467` | Heal procs no longer vary |
 | `dadcf6ba1`, `43924def4` | Out of combat speed default, hasteners |
 | `5429dbd62` | Chat types and colours follow newer clients; system messages use type 0x12 instead of 0x00 |
+| `50027c4f7`, `34519baf5` | Evade, block and guard cover 120 degrees in front. Block and Guard share one code path, so Guard now benefits from Engage. Bots follow the player's shield rules |
+| `410f1d9bb` | Reflex Attack counters only hits from the front. Our 1.130 classes keep countering any swing |
+| `44ae62e96` | A mob in combat that cannot reach its target becomes immune and heals 5% a second. Gamebots never get this, but bot casters fighting a badly placed mob could stall |
+| `0303b890a`, `14cbf9299`, `f7a04dac3`, `9f3d5c6da` | NPC movement reworked: patrol paths, arrival by distance, unreachable targets. Merged by hand with our falls, seams, formations, pet recovery and scripted paths |
+| `195c4adb9`, `7e04423df` | A brain thinks at once when its state changes, and setting the current state again does nothing. A repeated AGGRO no longer clears the aggro list |
+| `489b9dcfd`, `deaf5beaf` | Every effect is cancelled by its own tooltip ID instead of its icon. This replaces our mapping for private tooltips |
+
+To check: `CalculateHthSwingChances` adds the Dualist's Reflexes bonus as a fraction (`* 0.01`) to what looks like a
+percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.
 
 `73a3cbc18` (range check on pet spells) is in, except for spells with range 0: one item buff has no range.
+
+## Core bugs found while merging
+
+Both were found by reading the code, are still on Core's master `3eca66d34`, and have not been reported or reproduced there.
+
+- `RealmAbilityStaticItemBase.RemoveFromWorld` calls the global `GameEventMgr.RemoveHandler` for a handler that was added
+  on the caster, so the handler is never removed.
+- A dying NPC sets `CurrentPathPoint = null`, which also drops its path ID, so a patrolling mob would stop patrolling after
+  its first death. Fixed here in `Path.WithPathPoint`.
 
 ## Sending a fix to OpenDAoC-Core
 

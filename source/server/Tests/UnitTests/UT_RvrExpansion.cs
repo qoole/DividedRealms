@@ -270,9 +270,6 @@ public sealed class UT_RvrExpansion
         public override bool IsStealthed => false;
         public override eRealm Realm { get; set; }
         public override IControlledBrain ControlledBrain { get; set; }
-        public override int X => RealX;
-        public override int Y => RealY;
-        public override int Z => RealZ;
     }
 
     private sealed class Human : GamePlayer

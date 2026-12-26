@@ -1,6 +1,6 @@
 using System;
+using System.Buffers;
 using System.Collections;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -865,9 +865,9 @@ namespace DOL.GS
             return false;
         }
 
-        public void OnPositionUpdateFromPacket()
+        public void OnPositionUpdateFromPacket(Vector3 newPosition)
         {
-            movementComponent.OnPositionUpdate();
+            movementComponent.UpdatePosition(newPosition);
         }
 
         public void OnHeadingPacketReceived()
@@ -5094,7 +5094,7 @@ namespace DOL.GS
                 DBCharacter.IsCloakHoodUp = value;
 
                 Out.SendInventoryItemsUpdate(null);
-                UpdateEquipmentAppearance();
+                BroadcastEquipmentUpdate();
 
                 if (value)
                 {
@@ -5122,7 +5122,7 @@ namespace DOL.GS
                 DBCharacter.IsCloakInvisible = value;
 
                 Out.SendInventoryItemsUpdate(null);
-                UpdateEquipmentAppearance();
+                BroadcastEquipmentUpdate();
 
                 if (value)
                 {
@@ -5150,7 +5150,7 @@ namespace DOL.GS
                 DBCharacter.IsHelmInvisible = value;
 
                 Out.SendInventoryItemsUpdate(null);
-                UpdateEquipmentAppearance();
+                BroadcastEquipmentUpdate();
 
                 if (value)
                 {
@@ -5260,10 +5260,7 @@ namespace DOL.GS
             }
 
             if (ObjectState is eObjectState.Active)
-            {
                 Out.SendInventorySlotsUpdate(null);
-                UpdateEquipmentAppearance();
-            }
         }
 
         /// <summary>
@@ -6362,19 +6359,6 @@ namespace DOL.GS
         #region Spell cast
 
         /// <summary>
-        /// The time someone can not cast
-        /// </summary>
-        protected long m_disabledCastingTimeout = 0;
-        /// <summary>
-        /// Time when casting is allowed again (after interrupt from enemy attack)
-        /// </summary>
-        public long DisabledCastingTimeout
-        {
-            get { return m_disabledCastingTimeout; }
-            set { m_disabledCastingTimeout = value; }
-        }
-
-        /// <summary>
         /// Grey out some skills on client for specified duration
         /// </summary>
         /// <param name="skill">the skill to disable</param>
@@ -6393,7 +6377,7 @@ namespace DOL.GS
         /// </summary>
         /// <param name="skill">the skill to disable</param>
         /// <param name="duration">duration of disable in milliseconds</param>
-        public override void DisableSkills(ICollection<Tuple<Skill, int>> skills)
+        public override void DisableSkills(List<(Skill, int)> skills)
         {
             if ((ePrivLevel) Client.Account.PrivLevel >= ePrivLevel.GM)
                 return;
@@ -7968,8 +7952,8 @@ namespace DOL.GS
                 return false;
             }
 
+            movementComponent.ForceUpdatePosition();
             m_invulnerabilityTick = 0;
-            craftComponent = new CraftComponent(this);
 
             foreach (GamePlayer playerInRadius in GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
             {
@@ -7978,7 +7962,7 @@ namespace DOL.GS
                     playerInRadius.Out.SendPlayerCreate(this);
             }
 
-            UpdateEquipmentAppearance();
+            BroadcastEquipmentUpdate();
             UpdateEncumbrance(true);
 
             // display message
@@ -8120,7 +8104,7 @@ namespace DOL.GS
             Z = z;
             Heading = heading;
             IsSitting = false;
-            movementComponent.OnTeleportOrRegionChange();
+            movementComponent.ForceUpdatePosition();
 
             if (regionID != CurrentRegionID)
             {
@@ -8140,7 +8124,7 @@ namespace DOL.GS
             }
 
             Out.SendPlayerJump(false);
-            UpdateEquipmentAppearance();
+            BroadcastEquipmentUpdate();
             if (farJump)
                 ScheduleWorldRefreshAfterTeleport();
 
@@ -9133,7 +9117,7 @@ namespace DOL.GS
             Out.SendEncumbrance();
         }
 
-        public void UpdateEquipmentAppearance()
+        public void BroadcastEquipmentUpdate()
         {
             foreach (GamePlayer player in GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
             {
@@ -9320,6 +9304,7 @@ namespace DOL.GS
                 ItemBonus[(eProperty) item.ExtraBonusType] += item.ExtraBonus;
 
             _statsSenderOnEquipmentChange ??= new(this, OnStatsSendCompletionAfterEquipmentChange);
+            _statsSenderOnEquipmentChange.BroadcastEquipment |= GameLivingInventory.VisibleSlots.Contains((eInventorySlot) item.Template.Item_Type);
         }
 
         private int m_activeBuffCharges = 0;
@@ -9483,6 +9468,7 @@ namespace DOL.GS
                 inventoryItem.OnUnEquipped(this);
 
             _statsSenderOnEquipmentChange ??= new(this, OnStatsSendCompletionAfterEquipmentChange);
+            _statsSenderOnEquipmentChange.BroadcastEquipment |= GameLivingInventory.VisibleSlots.Contains((eInventorySlot) item.Template.Item_Type);
         }
 
         private StatsSenderOnEquipmentChange _statsSenderOnEquipmentChange;
@@ -9504,6 +9490,8 @@ namespace DOL.GS
             private new GamePlayer Owner { get; }
             private Func<int> _onCompletion;
 
+            public bool BroadcastEquipment { get; set; }
+
             public StatsSenderOnEquipmentChange(GameObject owner, Func<int> OnCompletion) : base(owner)
             {
                 Owner = owner as GamePlayer;
@@ -9523,6 +9511,9 @@ namespace DOL.GS
                 Owner.Out.SendUpdatePlayerSkills(false);
                 Owner.UpdateEncumbrance(); // Currently also sent by GamePlayerInventory.UpdateChangedSlots, but too early.
                 Owner.UpdatePlayerStatus();
+
+                if (BroadcastEquipment)
+                    Owner.BroadcastEquipmentUpdate();
 
                 if (!IsAlive)
                     return _onCompletion();
@@ -10749,9 +10740,12 @@ namespace DOL.GS
 
             void HandleQuests(IList<DbQuest> scriptedQuests, DataQuest[] dataQuests)
             {
-                AvailableQuestIndexes.Clear();
-                QuestList.Clear();
-                _questListFinished.Clear();
+                ClearActiveQuests();
+                lock (_questListFinishedLock)
+                {
+                    _questListFinished.Clear();
+                }
+
                 int activeQuestCount = 0;
 
                 foreach (DbQuest dbQuest in scriptedQuests)
@@ -10764,7 +10758,7 @@ namespace DOL.GS
                     if (quest.Step < 0)
                         AddFinishedQuest(quest, false);
                     else
-                        QuestList.TryAdd(quest, (byte) activeQuestCount++);
+                        SetActiveQuest(quest, (byte) activeQuestCount++);
 
                     switch (quest)
                     {
@@ -10789,9 +10783,9 @@ namespace DOL.GS
                 foreach (DataQuest dataQuest in dataQuests)
                 {
                     if (dataQuest.Step > 0)
-                        QuestList.TryAdd(dataQuest, (byte) activeQuestCount++);
+                        SetActiveQuest(dataQuest, (byte) activeQuestCount++);
                     else if (dataQuest.Count > 0)
-                        _questListFinished.Add(dataQuest);
+                        AddFinishedQuest(dataQuest);
                 }
             }
 
@@ -10924,17 +10918,7 @@ namespace DOL.GS
                 if (cachedCharacter != null)
                     cachedCharacter = DBCharacter;
 
-                foreach (AbstractQuest quest in QuestList.Keys)
-                {
-                    if (quest is Quests.DailyQuest dq)
-                        dq.SaveQuestParameters();
-
-                    if (quest is Quests.WeeklyQuest wq)
-                        wq.SaveQuestParameters();
-
-                    if (quest is Quests.MonthlyQuest mq)
-                        mq.SaveQuestParameters();
-                }
+                SaveActiveQuestParameters();
 
                 if (m_mlSteps != null)
                     GameServer.Database.SaveObject(m_mlSteps.OfType<DbCharacterXMasterLevel>());
@@ -11534,11 +11518,353 @@ namespace DOL.GS
             get { return InternalID; }
         }
 
+        private readonly Dictionary<AbstractQuest, byte> _questList = new(); // Value is the index to send to clients.
+        private readonly Dictionary<int, DataQuest> _activeDataQuestsById = new();
+        private readonly Dictionary<Type, AbstractQuest> _activeQuestsByType = new();
+        private readonly Lock _questListLock = new();
         private List<AbstractQuest> _questListFinished = new();
         private readonly Lock _questListFinishedLock = new();
-        public virtual ConcurrentDictionary<AbstractQuest, byte> QuestList { get; } = new(); // Value is the index to send to clients.
-        public ConcurrentQueue<byte> AvailableQuestIndexes { get; } = new(); // If empty, 'QuestList.Count' will be used when adding a quest to 'QuestList'
         public ECSGameTimer QuestActionTimer;
+
+        public List<AbstractQuest> GetActiveQuests()
+        {
+            lock (_questListLock)
+            {
+                return _questList.Keys.ToList();
+            }
+        }
+
+        public int ActiveQuestCount
+        {
+            get
+            {
+                lock (_questListLock)
+                {
+                    return _questList.Count;
+                }
+            }
+        }
+
+        /// <summary>True when an active quest matches. Copies nothing, so it suits checks made often; the match must not touch the journal.</summary>
+        public bool HasActiveQuest<T>(Func<AbstractQuest, T, bool> match, T state)
+        {
+            lock (_questListLock)
+            {
+                foreach (AbstractQuest quest in _questList.Keys)
+                {
+                    if (match(quest, state))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        internal bool TryGetQuestIndex(AbstractQuest quest, out byte index)
+        {
+            lock (_questListLock)
+            {
+                return _questList.TryGetValue(quest, out index);
+            }
+        }
+
+        public AbstractQuest GetQuestByIndex(int index)
+        {
+            lock (_questListLock)
+            {
+                foreach (KeyValuePair<AbstractQuest, byte> entry in _questList)
+                {
+                    if (entry.Value == index)
+                        return entry.Key;
+                }
+            }
+
+            return null;
+        }
+
+        internal bool NeedsQuestListRefreshAfterRemove(byte visibleQuestCount)
+        {
+            lock (_questListLock)
+            {
+                if (_questList.Count > visibleQuestCount)
+                    return true;
+
+                foreach (byte questIndex in _questList.Values)
+                {
+                    if (questIndex >= visibleQuestCount)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool IsDoingDataQuest(int id)
+        {
+            lock (_questListLock)
+            {
+                return _activeDataQuestsById.ContainsKey(id);
+            }
+        }
+
+        public bool IsDoingDataQuest(int id, int step)
+        {
+            lock (_questListLock)
+            {
+                return _activeDataQuestsById.TryGetValue(id, out DataQuest dataQuest) && dataQuest.Step == step;
+            }
+        }
+
+        public bool HasQuestToFinishAt(GameNPC npc)
+        {
+            string npcName = npc.Name;
+            ushort regionID = npc.CurrentRegionID;
+
+            lock (_questListLock)
+            {
+                foreach (AbstractQuest quest in _questList.Keys)
+                {
+                    if (quest is DataQuest dataQuest && QuestNames.Same(dataQuest.TargetName, npcName) && (dataQuest.TargetRegion == 0 || dataQuest.TargetRegion == regionID))
+                    {
+                        switch (dataQuest.StepType)
+                        {
+                            case DataQuest.eStepType.DeliverFinish:
+                            case DataQuest.eStepType.InteractFinish:
+                            case DataQuest.eStepType.KillFinish:
+                            case DataQuest.eStepType.WhisperFinish:
+                            case DataQuest.eStepType.CollectFinish:
+                                return true;
+                        }
+                    }
+
+                    if (quest is RewardQuest rewardQuest && rewardQuest.QuestGiver == npc)
+                    {
+                        bool done = true;
+
+                        foreach (RewardQuest.QuestGoal goal in rewardQuest.Goals)
+                        {
+                            if (!goal.IsAchieved)
+                            {
+                                done = false;
+                                break;
+                            }
+                        }
+
+                        if (done)
+                            return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        public bool CommandActiveQuests(AbstractQuest.eQuestCommand command, AbstractArea area = null)
+        {
+            bool handled = false;
+            AbstractQuest[] snapshot = RentActiveQuestSnapshot(out int count);
+
+            try
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (snapshot[i].Command(this, command, area))
+                        handled = true;
+                }
+            }
+            finally
+            {
+                ReturnActiveQuestSnapshot(snapshot);
+            }
+
+            return handled;
+        }
+
+        internal void SendQuestListUpdate(byte indexOffset, int visibleQuestCount, Action<AbstractQuest, byte> sendQuestPacket)
+        {
+            lock (_questListLock)
+            {
+                int lastIndex = visibleQuestCount + indexOffset;
+                Span<bool> sentIndexes = stackalloc bool[visibleQuestCount];
+
+                foreach (KeyValuePair<AbstractQuest, byte> entry in _questList)
+                {
+                    int adjustedQuestIndex = entry.Value + indexOffset;
+
+                    if (adjustedQuestIndex < lastIndex)
+                    {
+                        sendQuestPacket(entry.Key, (byte) adjustedQuestIndex);
+                        sentIndexes[adjustedQuestIndex - indexOffset] = true;
+                    }
+                }
+
+                // If possible, move and send quests whose indexes are too high.
+                for (int questIndex = indexOffset; questIndex < lastIndex; questIndex++)
+                {
+                    int sentIndex = questIndex - indexOffset;
+
+                    if (sentIndexes[sentIndex])
+                        continue;
+
+                    AbstractQuest quest = GetFirstQuestAtOrAboveIndexUnsafe(visibleQuestCount);
+
+                    if (quest == null)
+                        continue;
+
+                    _questList[quest] = (byte) sentIndex;
+                    sendQuestPacket(quest, (byte) questIndex);
+                    sentIndexes[sentIndex] = true;
+                }
+
+                // Send null for unused indexes.
+                for (int questIndex = indexOffset; questIndex < lastIndex; questIndex++)
+                {
+                    if (!sentIndexes[questIndex - indexOffset])
+                        sendQuestPacket(null, (byte) questIndex);
+                }
+            }
+        }
+
+        private void ClearActiveQuests()
+        {
+            lock (_questListLock)
+            {
+                _questList.Clear();
+                _activeDataQuestsById.Clear();
+                _activeQuestsByType.Clear();
+            }
+        }
+
+        private void SetActiveQuest(AbstractQuest quest, byte index)
+        {
+            lock (_questListLock)
+            {
+                _questList[quest] = index;
+                AddActiveQuestIndexesUnsafe(quest);
+            }
+        }
+
+        private AbstractQuest IsDoingQuestUnsafe(AbstractQuest quest)
+        {
+            if (quest is DataQuest dataQuest)
+            {
+                if (_activeDataQuestsById.TryGetValue(dataQuest.ID, out DataQuest activeDataQuest) && activeDataQuest.IsDoingQuest())
+                    return activeDataQuest;
+            }
+            else if (_activeQuestsByType.TryGetValue(quest.GetType(), out AbstractQuest activeQuest) && activeQuest.IsDoingQuest())
+                return activeQuest;
+
+            return null;
+        }
+
+        private AbstractQuest GetFirstQuestAtOrAboveIndexUnsafe(int index)
+        {
+            foreach (KeyValuePair<AbstractQuest, byte> entry in _questList)
+            {
+                if (entry.Value >= index)
+                    return entry.Key;
+            }
+
+            return null;
+        }
+
+        private void AddActiveQuestIndexesUnsafe(AbstractQuest quest)
+        {
+            if (quest is DataQuest dataQuest)
+                _activeDataQuestsById[dataQuest.ID] = dataQuest;
+            else
+                _activeQuestsByType[quest.GetType()] = quest;
+        }
+
+        private void RemoveActiveQuestIndexesUnsafe(AbstractQuest quest)
+        {
+            if (quest is DataQuest dataQuest)
+            {
+                if (_activeDataQuestsById.TryGetValue(dataQuest.ID, out DataQuest activeQuest) && ReferenceEquals(activeQuest, dataQuest))
+                    _activeDataQuestsById.Remove(dataQuest.ID);
+            }
+            else
+            {
+                Type questType = quest.GetType();
+
+                if (_activeQuestsByType.TryGetValue(questType, out AbstractQuest activeQuest) && ReferenceEquals(activeQuest, quest))
+                    _activeQuestsByType.Remove(questType);
+            }
+        }
+
+        private AbstractQuest[] RentActiveQuestSnapshot(out int count)
+        {
+            lock (_questListLock)
+            {
+                count = _questList.Count;
+
+                if (count == 0)
+                    return null;
+
+                AbstractQuest[] snapshot = ArrayPool<AbstractQuest>.Shared.Rent(count);
+                int index = 0;
+
+                foreach (AbstractQuest quest in _questList.Keys)
+                    snapshot[index++] = quest;
+
+                return snapshot;
+            }
+        }
+
+        private static void ReturnActiveQuestSnapshot(AbstractQuest[] snapshot)
+        {
+            if (snapshot == null)
+                return;
+
+            Array.Clear(snapshot, 0, snapshot.Length);
+            ArrayPool<AbstractQuest>.Shared.Return(snapshot);
+        }
+
+        private void SaveActiveQuestParameters()
+        {
+            AbstractQuest[] snapshot = RentActiveQuestSnapshot(out int count);
+
+            try
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    AbstractQuest quest = snapshot[i];
+
+                    if (quest is Quests.DailyQuest dq)
+                        dq.SaveQuestParameters();
+
+                    if (quest is Quests.WeeklyQuest wq)
+                        wq.SaveQuestParameters();
+
+                    if (quest is Quests.MonthlyQuest mq)
+                        mq.SaveQuestParameters();
+                }
+            }
+            finally
+            {
+                ReturnActiveQuestSnapshot(snapshot);
+            }
+        }
+
+        private bool TryGetNextQuestIndexUnsafe(out byte index)
+        {
+            Span<bool> usedIndexes = stackalloc bool[byte.MaxValue + 1];
+
+            foreach (byte questIndex in _questList.Values)
+                usedIndexes[questIndex] = true;
+
+            for (int i = byte.MinValue; i <= byte.MaxValue; i++)
+            {
+                if (!usedIndexes[i])
+                {
+                    index = (byte) i;
+                    return true;
+                }
+            }
+
+            index = 0;
+            return false;
+        }
 
         public List<AbstractQuest> GetFinishedQuests()
         {
@@ -11674,6 +12000,33 @@ namespace DOL.GS
             return false;
         }
 
+        public bool RemoveQuest(AbstractQuest quest, bool notifyPlayer)
+        {
+            if (quest == null)
+                return false;
+
+            bool removed;
+            byte index;
+
+            lock (_questListLock)
+            {
+                removed = _questList.Remove(quest, out index);
+
+                if (removed)
+                    RemoveActiveQuestIndexesUnsafe(quest);
+            }
+
+            if (removed && notifyPlayer)
+            {
+                if (quest is DataQuest)
+                    Out.SendQuestListUpdate();
+                else
+                    Out.SendQuestRemove(index);
+            }
+
+            return removed;
+        }
+
         /// <summary>
         /// Adds a quest to the players questlist
         /// Can be used by both scripted quests and data quests
@@ -11682,29 +12035,29 @@ namespace DOL.GS
         /// <returns>true if added, false if player is already doing the quest!</returns>
         public bool AddQuest(AbstractQuest quest)
         {
-            // The journal holds 25 quests, and a quest the player is on isn't added again (HearthDAoC).
-            if (QuestJournal.IsFull(QuestList.Count))
-                return false;
+            bool added;
 
-            if (QuestList.Keys.Any(q => q.IsDoingQuest() && QuestJournal.Same(q, quest)))
-                return false;
-
-            // Owner 2026-10-30: a freed slot is given only while no quest holds it. SendQuestListUpdate moves a quest
-            // waiting past the 25th slot (an older save with more than 25 active quests) into a freed slot but leaves
-            // that slot queued here, so the next quest taken shared its index and the two showed as one.
-            byte index;
-
-            do
+            lock (_questListLock)
             {
-                if (!AvailableQuestIndexes.TryDequeue(out index))
-                {
-                    index = QuestJournal.FreeIndex(QuestList.Values);
-                    break;
-                }
-            }
-            while (QuestList.Values.Contains(index));
+                // The journal holds 25 quests (HearthDAoC).
+                if (QuestJournal.IsFull(_questList.Count))
+                    return false;
 
-            QuestList.TryAdd(quest, index);
+                if (IsDoingQuestUnsafe(quest) != null)
+                    return false;
+
+                if (!TryGetNextQuestIndexUnsafe(out byte index))
+                    return false;
+
+                added = _questList.TryAdd(quest, index);
+
+                if (added)
+                    AddActiveQuestIndexesUnsafe(quest);
+            }
+
+            if (!added)
+                return false;
+
             quest.OnQuestAssigned(this);
             Out.SendQuestUpdate(quest);
             QuestIndicators.Refresh(this); // markers change when a quest is taken
@@ -11718,13 +12071,10 @@ namespace DOL.GS
         /// <returns>the quest if player is doing the quest or null if not</returns>
         public AbstractQuest IsDoingQuest(AbstractQuest quest)
         {
-            foreach (AbstractQuest questInList in QuestList.Keys)
+            lock (_questListLock)
             {
-                if (questInList.GetType().Equals(quest.GetType()) && questInList.IsDoingQuest())
-                    return questInList;
+                return IsDoingQuestUnsafe(quest);
             }
-
-            return null;
         }
 
         /// <summary>
@@ -11735,16 +12085,11 @@ namespace DOL.GS
         /// <returns>the quest if player is doing the quest or null if not</returns>
         public AbstractQuest IsDoingQuest(Type questType)
         {
-            foreach (AbstractQuest quest in QuestList.Keys)
+            lock (_questListLock)
             {
-                if (quest is not DataQuest)
-                {
-                    if (quest.GetType().Equals(questType))
-                        return quest;
-                }
+                _activeQuestsByType.TryGetValue(questType, out AbstractQuest quest);
+                return quest;
             }
-
-            return null;
         }
 
         #endregion
@@ -11755,10 +12100,19 @@ namespace DOL.GS
             CharacterClass.Notify(e, sender, args);
             base.Notify(e, sender, args);
 
-            foreach (AbstractQuest quest in QuestList.Keys)
+            AbstractQuest[] activeQuests = RentActiveQuestSnapshot(out int activeQuestCount);
+
+            try
             {
-                // player forwards every single notify message to all active quests
-                quest.Notify(e, sender, args);
+                for (int i = 0; i < activeQuestCount; i++)
+                {
+                    // player forwards every single notify message to all active quests
+                    activeQuests[i].Notify(e, sender, args);
+                }
+            }
+            finally
+            {
+                ReturnActiveQuestSnapshot(activeQuests);
             }
 
             if (GameTask != null)
@@ -12096,7 +12450,7 @@ namespace DOL.GS
             Salvage.BeginWork(this, item);
         }
 
-        public virtual void SalvageItemList(IList<DbInventoryItem> itemList)
+        public virtual void SalvageItemList(List<DbInventoryItem> itemList)
         {
             Salvage.BeginWorkList(this, itemList);
         }
@@ -13890,6 +14244,7 @@ namespace DOL.GS
         {
             movementComponent ??= base.movementComponent as PlayerMovementComponent;
             styleComponent ??= base.styleComponent as PlayerStyleComponent;
+            craftComponent = new(this);
 
             m_steed = new WeakRef(null);
             m_client = client;

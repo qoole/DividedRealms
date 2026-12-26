@@ -754,11 +754,6 @@ namespace DOL.AI.Brain
             }
         }
 
-        public override void KillFSM()
-        {
-            
-        }
-
         private int SpawnBoss(ECSGameTimer timer)
         {
             if (Body is HjalmarSuttungController controller)

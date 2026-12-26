@@ -121,8 +121,8 @@ namespace DOL.UnitTests
         private sealed class CancelLookup : PlayerEffectListComponent
         {
             public CancelLookup() : base(null) { }
-            public void AddForTest(ECSGameEffect effect) => SetEffectIdToEffect(effect);
-            public void RemoveForTest(ECSGameEffect effect) => RemoveEffectIdToEffect(effect);
+            public void AddForTest(ECSGameEffect effect) => MapTooltipIdToEffect(effect);
+            public void RemoveForTest(ECSGameEffect effect) => UnmapTooltipIdToEffect(effect);
         }
 
         [Test]
@@ -139,14 +139,13 @@ namespace DOL.UnitTests
             lookup.AddForTest(chant);
             Assert.That(ward.HasPositiveEffect, Is.True);
             Assert.That(chant.HasPositiveEffect, Is.True);
-            Assert.That(lookup.TryGetEffectFromEffectId(20607), Is.SameAs(ward));
-            Assert.That(lookup.TryGetEffectFromEffectId(20605), Is.SameAs(chant));
+            Assert.That(lookup.TryGetEffectByTooltipId(20607), Is.SameAs(ward));
+            Assert.That(lookup.TryGetEffectByTooltipId(20605), Is.SameAs(chant));
             lookup.RemoveForTest(ward);
-            Assert.That(lookup.TryGetEffectFromEffectId(20607), Is.Null);
-            Assert.That(lookup.TryGetEffectFromEffectId(20605), Is.SameAs(chant));
-            Assert.That(lookup.TryGetEffectFromEffectId(3531), Is.SameAs(chant));
+            Assert.That(lookup.TryGetEffectByTooltipId(20607), Is.Null);
+            Assert.That(lookup.TryGetEffectByTooltipId(20605), Is.SameAs(chant));
             lookup.RemoveForTest(chant);
-            Assert.That(lookup.TryGetEffectFromEffectId(20605), Is.Null);
+            Assert.That(lookup.TryGetEffectByTooltipId(20605), Is.Null);
         }
 
         [Test]

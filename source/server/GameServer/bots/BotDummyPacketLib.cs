@@ -147,7 +147,7 @@ namespace DOL.GS
         {
         }
 
-        public void SendDisableSkill(ICollection<Tuple<Skill, int>> skills)
+        public void SendDisableSkill(List<(Skill, int)> skills)
         {
         }
 
@@ -259,11 +259,11 @@ namespace DOL.GS
         {
         }
 
-        public void SendInventoryItemsUpdate(ICollection<DbInventoryItem> itemsToUpdate)
+        public void SendInventoryItemsUpdate(List<DbInventoryItem> itemsToUpdate)
         {
         }
 
-        public void SendInventoryItemsUpdate(eInventoryWindowType windowType, ICollection<DbInventoryItem> itemsToUpdate)
+        public void SendInventoryItemsUpdate(eInventoryWindowType windowType, List<DbInventoryItem> itemsToUpdate)
         {
         }
 
@@ -275,7 +275,7 @@ namespace DOL.GS
         {
         }
 
-        public void SendInventorySlotsUpdate(ICollection<eInventorySlot> slots)
+        public void SendInventorySlotsUpdate(List<eInventorySlot> slots)
         {
         }
 
@@ -343,7 +343,7 @@ namespace DOL.GS
         {
         }
 
-        public void SendMarketExplorerWindow(IList<DbInventoryItem> items, byte page, byte maxpage)
+        public void SendMarketExplorerWindow(List<DbInventoryItem> items, byte page, byte maxpage)
         {
         }
 
@@ -681,6 +681,10 @@ namespace DOL.GS
         }
 
         public void SendUpdateIcons(IList changedEffects, ref int lastUpdateEffectsCount)
+        {
+        }
+
+        public void SendUpdateIcons(ref int lastUpdateEffectsCount, bool forced = false)
         {
         }
 

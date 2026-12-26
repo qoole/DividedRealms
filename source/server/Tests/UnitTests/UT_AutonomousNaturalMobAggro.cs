@@ -18,10 +18,10 @@ public sealed class UT_AutonomousNaturalMobAggro
         });
     }
 
-    [TestCase(100, Faction.Standing.AGGRESIVE)]
-    [TestCase(75, Faction.Standing.HOSTILE)]
-    [TestCase(50, Faction.Standing.NEUTRAL)]
-    [TestCase(25, Faction.Standing.FRIENDLY)]
+    [TestCase(100, Faction.Standing.Aggresive)]
+    [TestCase(75, Faction.Standing.Hostile)]
+    [TestCase(50, Faction.Standing.Neutral)]
+    [TestCase(25, Faction.Standing.Friendly)]
     public void PersistentBotUsesSameInitialFactionStandingAsNewPlayer(int baseAggro, Faction.Standing expected)
     {
         var faction = new Faction();

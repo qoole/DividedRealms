@@ -1021,6 +1021,8 @@ namespace DOL.GS
 			// target's offensive RA, debuffs, and a few others. (The type of weapon - large, 1H,
 			// etc - doesn't matter.) ...."
 
+			// 120 degrees angle according to https://www.chadwickgjohnson.com/data/20080715114516/index.html.
+
 			if (IsCrowdControlled || IsSitting || IsCasting)
 				return 0;
 
@@ -1035,7 +1037,7 @@ namespace DOL.GS
 					player.EffectList.GetOfType<CombatAwarenessEffect>() != null ||
 					player.EffectList.GetOfType<RuneOfUtterAgilityEffect>() != null)
 					evadeChance = GetModified(eProperty.EvadeChance);
-				else if (IsObjectInFront(ad.Attacker, 180) && (evadeBuff != null || player.HasAbility(Abilities.Evade)))
+				else if (IsObjectInFront(ad.Attacker, 120) && (evadeBuff != null || player.HasAbility(Abilities.Evade)))
 					evadeChance = Math.Max(GetModified(eProperty.EvadeChance), 0);
 			}
 			else if (this is GameBot)
@@ -1044,10 +1046,10 @@ namespace DOL.GS
 				// ability (all directions with Advanced/Enhanced Evade) or a Savage evade buff.
 				if (HasAbility(Abilities.Advanced_Evade) || HasAbility(Abilities.Enhanced_Evade))
 					evadeChance = GetModified(eProperty.EvadeChance);
-				else if (IsObjectInFront(ad.Attacker, 180) && (evadeBuff != null || HasAbility(Abilities.Evade)))
+				else if (IsObjectInFront(ad.Attacker, 120) && (evadeBuff != null || HasAbility(Abilities.Evade)))
 					evadeChance = Math.Max(GetModified(eProperty.EvadeChance), 0);
 			}
-			else if (this is GameNPC && IsObjectInFront(ad.Attacker, 180))
+			else if (this is GameNPC && IsObjectInFront(ad.Attacker, 120))
 				evadeChance = GetModified(eProperty.EvadeChance);
 
 			// Strike Prediction also works for classes with no innate Evade skill.
@@ -1092,21 +1094,19 @@ namespace DOL.GS
 
 		public virtual double TryParry(AttackData ad, AttackData lastAD, int attackerCount)
 		{
-			//1.  Dual wielding does not grant more chances to parry than a single weapon.  Grab Bag 9/12/03
-			//2.  There is no hard cap on ability to Parry.  Grab Bag 8/13/02
-			//3.  Your chances of doing so are best when you are solo, trying to block or parry a style from someone who is also solo. The chances of doing so decrease with grouped, simultaneous attackers.  Grab Bag 7/19/02
-			//4.  The parry chance is divided up amongst the attackers, such that if you had a 50% chance to parry normally, and were under attack by two targets, you would get a 25% chance to parry one, and a 25% chance to parry the other. So, the more people or monsters attacking you, the lower your chances to parry any one attacker. -   Grab Bag 11/05/04
-			//Your chance to parry is affected by the number of attackers, the size of the weapon youre using, and your spec in parry.
+			// 1. Dual wielding does not grant more chances to parry than a single weapon.  Grab Bag 9/12/03
+			// 2. There is no hard cap on ability to Parry.  Grab Bag 8/13/02
+			// 3. Your chances of doing so are best when you are solo, trying to block or parry a style from someone who is also solo. The chances of doing so decrease with grouped, simultaneous attackers.  Grab Bag 7/19/02
+			// 4. The parry chance is divided up amongst the attackers, such that if you had a 50% chance to parry normally, and were under attack by two targets, you would get a 25% chance to parry one, and a 25% chance to parry the other. So, the more people or monsters attacking you, the lower your chances to parry any one attacker. -   Grab Bag 11/05/04
+			// Your chance to parry is affected by the number of attackers, the size of the weapon youre using, and your spec in parry.
 
-			//Parry % = (5% + 0.5% * Parry) / # of Attackers
-			//Parry: (((Dex*2)-100)/40)+(Parry/2)+(Mastery of P*3)+5. < Possible relation to buffs
-			//So, if you have parry of 20 you will have a chance of parrying 15% if there is one attacker. If you have parry of 20 you will have a chance of parrying 7.5%, if there are two attackers.
-			//From Grab Bag: "Dual wielders throw an extra wrinkle in. You have half the chance of shield blocking a dual wielder as you do a player using only one weapon. Your chance to parry is halved if you are facing a two handed weapon, as opposed to a one handed weapon."
-			//So, when facing a 2H weapon, you may see a penalty to your evade.
+			// Parry % = (5% + 0.5% * Parry) / # of Attackers
+			// Parry: (((Dex*2)-100)/40)+(Parry/2)+(Mastery of P*3)+5. < Possible relation to buffs
+			// So, if you have parry of 20 you will have a chance of parrying 15% if there is one attacker. If you have parry of 20 you will have a chance of parrying 7.5%, if there are two attackers.
+			// From Grab Bag: "Dual wielders throw an extra wrinkle in. You have half the chance of shield blocking a dual wielder as you do a player using only one weapon. Your chance to parry is halved if you are facing a two handed weapon, as opposed to a one handed weapon."
+			// So, when facing a 2H weapon, you may see a penalty to your evade.
 
-			//http://www.camelotherald.com/more/453.php
-
-			//Also, before this comparison happens, the game looks to see if your opponent is in your forward arc  to determine that arc, make a 120 degree angle, and put yourself at the point.
+			// 120 degrees angle according to https://www.chadwickgjohnson.com/data/20080715114516/index.html.
 
 			if (IsCrowdControlled || IsSitting || IsCasting)
 				return 0;
@@ -1203,40 +1203,72 @@ namespace DOL.GS
 			(eObjectType) weapon.Object_Type is not eObjectType.Crossbow &&
 			(eObjectType) weapon.Object_Type is not eObjectType.Fired;
 
-		public virtual double TryBlock(AttackData ad, out int shieldSize)
+		public virtual double TryBlock(AttackData ad, bool isGuard, out int shieldSize)
 		{
+			// 1.Quality does not affect the chance to block at this time.  Grab Bag 3/7/03
+			// 2.Condition and enchantment increases the chance to block  Grab Bag 2/27/03
+			// 3.There is currently no hard cap on chance to block  Grab Bag 2/27/03 and 8/16/02
+			// 4.Dual Wielders (enemy) decrease the chance to block  Grab Bag 10/18/02
+			// 5.Block formula: Shield = base 5% + .5% per spec point. Then modified by dex (.1% per point of dex above 60 and below 300?). Further modified by condition, bonus and shield level
+			// 8.The shields size only makes a difference when multiple things are attacking you  a small shield can block one attacker, a medium shield can block two at once, and a large shield can block three.  Grab Bag 4/4/03
+
+			/*
+			 * Q: How do blocking and parrying work?
+			 * 
+			 * A: Both of these skills use dexterity, and the quality of your shield/weapon, to create a numerical value.
+			 * That value is compared to your opponents weapon skill value to determine your chances to block or parry.
+			 * If the numbers are equal, your base chance is determined entirely by your skill level.
+			 * Also, before this comparison happens, the game looks to see if your opponent is in your forward arc.
+			 * To determine that arc, make a 120 degree angle, and put yourself at the point.
+			 * Dual wielders throw an extra wrinkle in. You have half the chance of shield blocking a dual wielder as you do a player using only one weapon.
+			 * Your chance to parry is halved if you are facing a two handed weapon, as opposed to a one handed weapon.
+			 * If you have multiple attackers, your chance to parry any one attack (which is determined in part by your skill in parry) will be divided by the number of attackers.
+			 * Blocking is a little different. Your chances of blocking multiple opponents partly depends on the size of your shield. (One opponent for small, two for medium, three for large.)
+			 * You will have no chance to shield block any more than that number in any given round of combat.
+			*/
+
+			// From Prima guide:
+			// "Your chance to block arrows from a same-level
+			// archer with your shield is 30%. This is modified
+			// by Shield spec, quality and condition of the
+			// shield, and the Engage skill."
+
+			// From 1.34 patch notes:
+			// The base chance to block a same-level archer is 30%, if your shield specialization is maxed for your level this can reach 60%.
+			// Quality and condition act as modifiers to this chance, if your skill-based chance was 50%,
+			// your Shield had a quality of 90% and a condition of 88%,then your actual chance to block would be 40%.
+
+			// From 1.34 patch notes:
+			// Using the Engage skill gives a base 95% chance to block arrows fired by your target.
+			// How many archers you can block attacks from is determined by the size of the shield, the same as Melee targets.
+			// You can Engage one archer and still get normal blocking chances against other archers you are facing, if you have a Medium or Large shield.
+			// Essentially, Engage works exactly the same against arrows as it does against melee attacks.
+
+			// "Visible arc" for block and guard according to https://www.chadwickgjohnson.com/data/20080715114502/index.html (2002)
+			// Note: Visible angle might refer to the "Your target is not visible!" message when attacking someting outside the 120 degrrees arc.
+			// 120 degrees angle for block (and maybe Guard) according to https://www.chadwickgjohnson.com/data/20080715114516/index.html (2002).
+			// 120 for both block and Guard according to http://web.archive.org/web/20040210014020/http://guides.rpgaheris.com/paladin.htm#_Toc57081020 (2003~2004).
+			// 180 for Guard according to https://www.chadwickgjohnson.com/data/20110518210634/index.html (2010).
+			// 180 for block according to: https://www.darkageofcamelot.com/2017/03/09/friday-grab-bag-03102017/ (2017).
+			// 180 on Live for both block and Guard (2026).
+			// Based on this, it seems the angle for block and Guard was changed from 120 to 180 somewhere between 2002~2003 and ~2010.
+
+			// Shield size isn't meant be used by Guard.
 			shieldSize = 0;
 
 			if (IsCrowdControlled || IsSitting || IsCasting)
 				return 0;
 
-			//1.Quality does not affect the chance to block at this time.  Grab Bag 3/7/03
-			//2.Condition and enchantment increases the chance to block  Grab Bag 2/27/03
-			//3.There is currently no hard cap on chance to block  Grab Bag 2/27/03 and 8/16/02
-			//4.Dual Wielders (enemy) decrease the chance to block  Grab Bag 10/18/02
-			//5.Block formula: Shield = base 5% + .5% per spec point. Then modified by dex (.1% per point of dex above 60 and below 300?). Further modified by condition, bonus and shield level
-			//8.The shields size only makes a difference when multiple things are attacking you  a small shield can block one attacker, a medium shield can block two at once, and a large shield can block three.  Grab Bag 4/4/03
-			//Your chance to block is affected by the number of attackers, the size of the shield youre using, and your spec in block.
-			//Shield% = (5% + 0.5% * Shield)
-			//Small Shield = 1 attacker
-			//Medium Shield = 2 attacker
-			//Large Shield = 3 attacker
-			//Each attacker above these numbers will reduce your chance to block.
-			//From Grab Bag: "Dual wielders throw an extra wrinkle in. You have half the chance of shield blocking a dual wielder as you do a player using only one weapon. Your chance to parry is halved if you are facing a two handed weapon, as opposed to a one handed weapon."
-			//Block: (((Dex*2)-100)/40)+(Shield/2)+(Mastery of B*3)+5. < Possible relation to buffs
+			if (!IsObjectInFront(ad.Attacker, 120))
+				return 0;
 
-			//http://www.camelotherald.com/more/453.php
-
-			//Also, before this comparison happens, the game looks to see if your opponent is in your forward arc  to determine that arc, make a 120 degree angle, and put yourself at the point.
-			//your friend is most likely using a player crafted shield. The quality of the player crafted item will make a significant difference  try it and see.
-
+			double blockChance;
 			DbInventoryItem shield = ActiveLeftWeapon;
+			GamePlayer player = this as GamePlayer;
 
 			// NPCs too require a shield (left hand weapon) to block.
 			if (shield == null)
 				return 0;
-;
-			GamePlayer player = this as GamePlayer;
 
 			if (player != null || this is GameBot)
 			{
@@ -1258,37 +1290,88 @@ namespace DOL.GS
 					return 0;
 			}
 
-			if (!IsObjectInFront(ad.Attacker, 120))
-				return 0;
+			if (player != null || this is GameBot)
+			{
+				// Players and GameBots: the Shield ability, a one-handed (or empty)
+				// main hand, and the shield's quality and condition.
+				if (!HasAbility(Abilities.Shield))
+					return 0;
 
-			double blockChance = CalculateBaseBlockChance(player, shield, ad);
+				bool hasValidWeaponSetup = ActiveWeapon == null || ActiveWeapon.Item_Type is Slot.RIGHTHAND || ActiveWeapon.Item_Type is Slot.LEFTHAND;
 
-			if (blockChance <= 0)
-				return 0;
+				if (!hasValidWeaponSetup)
+					return 0;
+
+				blockChance = GetModified(eProperty.BlockChance);
+				blockChance *= shield.Quality * 0.01 * shield.ConditionPercent * 0.01;
+			}
+			else
+			{
+				blockChance = GetModified(eProperty.BlockChance);
+
+				// Ensure NPCs with no base block chance set don't receive any bonus.
+				// This is probably a NPC with an offhand weapon but no offhand swing chance set either.
+				if (blockChance == 0)
+					return 0;
+			}
+
+			blockChance *= 0.001;
+
+			// 5% additional chance to guard with each Guard level.
+			if (isGuard)
+				blockChance += GetAbilityLevel(Abilities.Guard) * 0.05;
+
+			// Increase block chance by 25% if the attack is ranged, which simulates a base of 30%.
+			if (ad.AttackType is eAttackType.Ranged)
+				blockChance += 0.25;
+
+			// Engage mechanics are not fully known.
+			// Traditionally, people would sometimes put only a few points in Shield to get it, hinting that it provided a good block chance even at low spec.
+			// It is also apparently meant to work with Guard.
+			if (IsEngaging)
+			{
+				EngageECSGameEffect engage = EffectListService.GetEffectOnTarget(this, eEffect.Engage) as EngageECSGameEffect;
+
+				if (IsValidEngageState(engage, attackComponent, ad) && CanEngageTarget(engage, player))
+				{
+					if (!HasSufficientEndurance())
+						engage.Cancel(false, true);
+					else
+					{
+						// This is a guess, and is based on the patch notes stating that the base block chance against arrows is 30% (so +25% from the normal base), and is 95% with engage.
+						// 65% is the difference between both, and gives a base block chance of 70% against melee attacks, before spec and stats.
+						blockChance += 0.65;
+						ConsumeEngageEndurance(player);
+					}
+				}
+			}
 
 			blockChance *= 1 - ad.DefensePenetration;
 
 			if (ad.AttackType is eAttackType.MeleeDualWield)
 				blockChance *= ad.Attacker.DualWieldDefensePenetrationFactor;
 
-			// Infiltrator RR5.
-			if (player != null)
+			// Outdated / irrelevant code for 1.65. Leaving it here for reference.
+			/*if (!isGuard)
 			{
-				OverwhelmEffect Overwhelm = player.EffectList.GetOfType<OverwhelmEffect>();
+				// Infiltrator RR5.
+				if (player != null)
+				{
+					OverwhelmEffect Overwhelm = player.EffectList.GetOfType<OverwhelmEffect>();
 
-				if (Overwhelm != null)
-					blockChance = Math.Max(blockChance - OverwhelmAbility.BONUS, 0);
-			}
+					if (Overwhelm != null)
+						blockChance = Math.Max(blockChance - OverwhelmAbility.BONUS, 0);
+				}
 
-			// This was added in 1.74, then superseded in 1.96 with a 60% cap.
-			// Leaving it here for reference.
-			// Possibly intended to be applied in RvR or PvE only.
-			/*if (shieldSize == 1 && blockChance > 0.8)
-				blockChance = 0.8;
-			else if (shieldSize == 2 && blockChance > 0.9)
-				blockChance = 0.9;
-			else if (shieldSize == 3 && blockChance > 0.99)
-				blockChance = 0.99;*/
+				// This was added in 1.74, then superseded in 1.96 with a 60% cap.
+				// Possibly intended to be applied in RvR or PvE only.
+				if (shieldSize == 1 && blockChance > 0.8)
+					blockChance = 0.8;
+				else if (shieldSize == 2 && blockChance > 0.9)
+					blockChance = 0.9;
+				else if (shieldSize == 3 && blockChance > 0.99)
+					blockChance = 0.99;
+			}*/
 
 			// Engage shouldn't be affected by the cap: https://darkageofcamelot.com/article/friday-grab-bag-11032017
 			if (!IsEngaging && blockChance > Properties.BLOCK_CAP && PlayerDefenseFormula.UsesPlayerDefense(ad.Attacker) && PlayerDefenseFormula.UsesPlayerDefense(ad.Target))
@@ -1320,80 +1403,6 @@ namespace DOL.GS
 		{
 			Endurance -= EngageAbilityHandler.ENGAGE_ENDURANCE_COST;
 			player?.Out.SendMessage("You concentrate on blocking the blow!", eChatType.CT_Items, eChatLoc.CL_SystemWindow);
-		}
-
-		private double CalculateBaseBlockChance(GamePlayer player, DbInventoryItem shield, AttackData ad)
-		{
-			// From Prima guide:
-			// "Your chance to block arrows from a same-level
-			// archer with your shield is 30%. This is modified
-			// by Shield spec, quality and condition of the
-			// shield, and the Engage skill."
-
-			// From 1.34 patch notes:
-			// The base chance to block a same-level archer is 30%, if your shield specialization is maxed for your level this can reach 60%.
-			// Quality and condition act as modifiers to this chance, if your skill-based chance was 50%,
-			// your Shield had a quality of 90% and a condition of 88%,then your actual chance to block would be 40%.
-
-			// From 1.34 patch notes:
-			// Using the Engage skill gives a base 95% chance to block arrows fired by your target.
-			// How many archers you can block attacks from is determined by the size of the shield, the same as Melee targets.
-			// You can Engage one archer and still get normal blocking chances against other archers you are facing, if you have a Medium or Large shield.
-			// Essentially, Engage works exactly the same against arrows as it does against melee attacks.
-
-			double baseBlockChance;
-
-			if (player != null || this is GameBot)
-			{
-				// Players and GameBots: the Shield ability, a one-handed (or empty)
-				// main hand, and the shield's quality and condition.
-				if (!HasAbility(Abilities.Shield))
-					return 0;
-
-				bool hasValidWeaponSetup = ActiveWeapon == null || ActiveWeapon.Item_Type is Slot.RIGHTHAND || ActiveWeapon.Item_Type is Slot.LEFTHAND;
-
-				if (!hasValidWeaponSetup)
-					return 0;
-
-				baseBlockChance = GetModified(eProperty.BlockChance);
-				baseBlockChance *= shield.Quality * 0.01 * shield.ConditionPercent * 0.01;
-			}
-			else
-			{
-				baseBlockChance = GetModified(eProperty.BlockChance);
-
-				// Ensure NPCs with no base block chance set don't receive any bonus.
-				// This is probably a NPC with an offhand weapon but no offhand swing chance set either.
-				if (baseBlockChance == 0)
-					return 0;
-			}
-
-			baseBlockChance /= 1000; // Not a typo.
-
-			// Increase block chance by 25% if the attack is ranged, which simulates a base of 30%.
-			if (ad.AttackType is eAttackType.Ranged)
-				baseBlockChance += 0.25;
-
-			// Engage mechanics are not fully known, but traditionally people would sometimes put only a few points in Shield to get it, hinting that it provided a good block chance even at low spec.
-			if (IsEngaging)
-			{
-				EngageECSGameEffect engage = EffectListService.GetEffectOnTarget(this, eEffect.Engage) as EngageECSGameEffect;
-
-				if (IsValidEngageState(engage, attackComponent, ad) && CanEngageTarget(engage, player))
-				{
-					if (!HasSufficientEndurance())
-						engage.Cancel(false, true);
-					else
-					{
-						// This is a guess, and is based on the patch notes stating that the base block chance against arrows is 30% (so +25% from the normal base), and is 95% with engage.
-						// 65% is the difference between both, and gives a base block chance of 70% against melee attacks, before spec and stats.
-						baseBlockChance += 0.65;
-						ConsumeEngageEndurance(player);
-					}
-				}
-			}
-
-			return baseBlockChance;
 		}
 
 		/// <summary>
@@ -1615,44 +1624,40 @@ namespace DOL.GS
             Spells.HelpingHandSpellHandler.OnAttacked(this, ad);
             Spells.StyleZealSpellHandler.OnAttacked(this, ad);
 
-			if (ad.IsHit && ad.CausesCombat)
+			if (!ad.IsHit || !ad.CausesCombat)
+				return;
+
+			TryCancelMovementSpeedBuffs(ad, false);
+
+			if (ad.AttackType is not eAttackType.Spell || ad.Damage != 0)
 			{
-				TryCancelMovementSpeedBuffs(ad, false);
-
-				if (ad.AttackType is not eAttackType.Spell || ad.Damage != 0)
-				{
-					if (IsStealthed && !effectListComponent.ContainsEffectForEffectType(eEffect.Vanish))
-						Stealth(false);
-				}
-
-				// A bot that fights this attacker with its distance weapon only (Funus) keeps it: a melee swing would heal him.
-				if (this is GameNPC gameNpc && ActiveWeaponSlot is eActiveWeaponSlot.Distance && IsWithinRadius(ad.Attacker, 150) &&
-					!(this is GameBot rangedBot && EpicEncounterTactics.FightsAtRange(rangedBot, ad.Attacker)))
-					gameNpc.StartAttackWithMeleeWeapon(ad.Attacker);
-
-				attackComponent.AddAttacker(ad);
-
-				if (ad.Attacker != this)
-				{
-					if (ad.Attacker.Realm is eRealm.None || Realm is eRealm.None)
-						LastAttackedByEnemyTickPvE = GameLoop.GameLoopTime;
-					else
-						LastAttackedByEnemyTickPvP = GameLoop.GameLoopTime;
-				}
-
-
-
-				// Handle DefensiveProcs.
-				List<ECSGameSpellEffect> dProcEffects = effectListComponent.GetSpellEffects(eEffect.DefensiveProc);
-
-				if (ad.Target == this && dProcEffects != null && ad.AttackType is not eAttackType.Spell)
-				{
-					for (int i = 0; i < dProcEffects.Count; i++)
-						(dProcEffects[i].SpellHandler as DefensiveProcSpellHandler).EventHandler(ad);
-				}
+				if (IsStealthed && !effectListComponent.ContainsEffectForEffectType(eEffect.Vanish))
+					Stealth(false);
 			}
-			else if (ad.IsSpellResisted && ad.Target is GameNPC npc)
-				npc.CancelReturnToSpawnPoint();
+
+			// A bot that fights this attacker with its distance weapon only (Funus) keeps it: a melee swing would heal him.
+			if (this is GameNPC gameNpc && ActiveWeaponSlot is eActiveWeaponSlot.Distance && IsWithinRadius(ad.Attacker, 150) &&
+				!(this is GameBot rangedBot && EpicEncounterTactics.FightsAtRange(rangedBot, ad.Attacker)))
+				gameNpc.StartAttackWithMeleeWeapon(ad.Attacker);
+
+			attackComponent.AddAttacker(ad);
+
+			if (ad.Attacker != this)
+			{
+				if (ad.Attacker.Realm is eRealm.None || Realm is eRealm.None)
+					LastAttackedByEnemyTickPvE = GameLoop.GameLoopTime;
+				else
+					LastAttackedByEnemyTickPvP = GameLoop.GameLoopTime;
+			}
+
+			// Handle DefensiveProcs.
+			List<ECSGameSpellEffect> dProcEffects = effectListComponent.GetSpellEffects(eEffect.DefensiveProc);
+
+			if (ad.Target == this && dProcEffects != null && ad.AttackType is not eAttackType.Spell)
+			{
+				for (int i = 0; i < dProcEffects.Count; i++)
+					(dProcEffects[i].SpellHandler as DefensiveProcSpellHandler).EventHandler(ad);
+			}
 		}
 
         private void HandleAblatives(AttackData ad)
@@ -3545,9 +3550,7 @@ namespace DOL.GS
 		/// Table of skills currently disabled
 		/// skill => disabletimeout (ticks) or 0 when endless
 		/// </summary>
-		// (int, Type) keys: KeyValuePair has no IEquatable, so every lookup boxed the key and its id (run 17, 2026-10-17:
-		// ~100 MB/min of KeyValuePair and Int32 allocations).
-		private readonly Dictionary<(int Id, Type Type), KeyValuePair<long, Skill>> m_disabledSkills = new();
+		private readonly Dictionary<(int, Type), (long, Skill)> m_disabledSkills = new();
 		private readonly Lock _disabledSkillsLock = new();
 
 		/// <summary>
@@ -3559,24 +3562,22 @@ namespace DOL.GS
 		{
 			lock (_disabledSkillsLock)
 			{
-				(int, Type) key = (skill.ID, skill.GetType());
+				(int, Type) key = new(skill.ID, skill.GetType());
 
-				if (m_disabledSkills.TryGetValue(key, out KeyValuePair<long, Skill> value))
+				if (!m_disabledSkills.TryGetValue(key, out var value))
+					return 0;
+
+				long timeout = value.Item1;
+				long left = timeout - GameLoop.GameLoopTime;
+
+				if (left <= 0)
 				{
-					long timeout = value.Key;
-					long left = timeout - GameLoop.GameLoopTime;
-
-					if (left <= 0)
-					{
-						left = 0;
-						m_disabledSkills.Remove(key);
-					}
-
-					return (int) left;
+					left = 0;
+					m_disabledSkills.Remove(key);
 				}
-			}
 
-			return 0;
+				return (int) left;
+			}
 		}
 
 		/// <summary>
@@ -3587,10 +3588,11 @@ namespace DOL.GS
 		{
 			lock (_disabledSkillsLock)
 			{
-				List<Skill> skillList = new List<Skill>();
+				// Consider reusing the list to avoid allocations if this is called often.
+				List<Skill> skillList = new();
 				
-				foreach(KeyValuePair<long, Skill> disabled in m_disabledSkills.Values)
-					skillList.Add(disabled.Value);
+				foreach (var disabled in m_disabledSkills.Values)
+					skillList.Add(disabled.Item2);
 				
 				return skillList;
 			}
@@ -3605,7 +3607,7 @@ namespace DOL.GS
 		{
 			lock (_disabledSkillsLock)
 			{
-				(int, Type) key = (skill.ID, skill.GetType());
+				(int, Type) key = new(skill.ID, skill.GetType());
 
 				if (duration > 0)
 					m_disabledSkills[key] = new(GameLoop.GameLoopTime + duration, skill);
@@ -3619,18 +3621,18 @@ namespace DOL.GS
 		/// </summary>
 		/// <param name="skill">the skill to disable</param>
 		/// <param name="duration">duration of disable in milliseconds</param>
-		public virtual void DisableSkills(ICollection<Tuple<Skill, int>> skills)
+		public virtual void DisableSkills(List<(Skill, int)> skills)
 		{
 			if (skills.Count == 0)
 				return;
 
 			lock (_disabledSkillsLock)
 			{
-				foreach (Tuple<Skill, int> tuple in skills)
+				foreach ((Skill, int) tuple in skills)
 				{
 					Skill skill = tuple.Item1;
 					int duration = tuple.Item2;
-					(int, Type) key = (skill.ID, skill.GetType());
+					(int, Type) key = new(skill.ID, skill.GetType());
 
 					if (duration > 0)
 						m_disabledSkills[key] = new(GameLoop.GameLoopTime + duration, skill);

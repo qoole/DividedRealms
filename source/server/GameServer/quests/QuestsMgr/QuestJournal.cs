@@ -39,19 +39,5 @@ namespace DOL.GS.Quests
             return $"Your journal shows {Capacity} of your {questCount} quests; the other {waiting} " +
                 $"{(waiting == 1 ? "is" : "are")} still active and will be listed as you finish or abandon some.";
         }
-
-        /// <summary>
-        /// The lowest journal slot no quest holds. A freed slot queued in GamePlayer.AvailableQuestIndexes can have been
-        /// taken since by a quest that moved in from past the capacity (SendQuestListUpdate), so AddQuest gives a slot
-        /// only while no quest holds it (owner 2026-10-30; two quests on one slot showed as one).
-        /// </summary>
-        public static byte FreeIndex(IEnumerable<byte> usedIndexes)
-        {
-            var used = new HashSet<byte>(usedIndexes ?? Array.Empty<byte>());
-            byte index = 0;
-            while (index < byte.MaxValue && used.Contains(index))
-                index++;
-            return index;
-        }
     }
 }

@@ -880,7 +880,7 @@ namespace DOL.GS
         /// <summary>
         /// Called whenever a single attack strike is made
         /// </summary>
-        public AttackData MakeAttack(WeaponAction action, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, int interval, bool dualWield)
+        public AttackData MakeAttack(WeaponAction action, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, int interval)
         {
             ModernSpeedOfSoundEffect.BreakOnAction(owner);
 
@@ -902,7 +902,7 @@ namespace DOL.GS
                     playerOwner.Out.SendCloseTimerWindow();
                 }
 
-                AttackData ad = LivingMakeAttack(action, target, weapon, style, effectiveness, interval, dualWield);
+                AttackData ad = LivingMakeAttack(action, target, weapon, style, effectiveness, interval);
 
                 switch (ad.AttackResult)
                 {
@@ -1038,7 +1038,7 @@ namespace DOL.GS
                 else
                     effectiveness = 1;
 
-                AttackData npcAttack = LivingMakeAttack(action, target, weapon, style, effectiveness, interval, dualWield);
+                AttackData npcAttack = LivingMakeAttack(action, target, weapon, style, effectiveness, interval);
                 RunTelemetry.Swing(npcAttack);
                 return npcAttack;
             }
@@ -1049,7 +1049,7 @@ namespace DOL.GS
         /// attacktimer and should not be called manually
         /// </summary>
         /// <returns>the object where we collect and modifiy all parameters about the attack</returns>
-        public AttackData LivingMakeAttack(WeaponAction action, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, int interval, bool dualWield, bool ignoreLOS = false)
+        public AttackData LivingMakeAttack(WeaponAction action, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, int interval, bool ignoreLOS = false)
         {
             AttackData ad = new()
             {
@@ -1066,13 +1066,13 @@ namespace DOL.GS
 
             if (style != null)
             {
-                StyleProcInfo styleProcInfo = style?.Procs.Where(x => x.Spell.SpellType is eSpellType.StyleRange).FirstOrDefault();
+                StyleProcInfo styleProcInfo = style?.Procs.FirstOrDefault(x => x.Spell.SpellType is eSpellType.StyleRange);
 
                 if (styleProcInfo != null)
                     attackRange = (int) styleProcInfo.Spell.Value; // Fixed range for some reason, don't add to attack range.
             }
 
-            ad.AttackType = AttackData.GetAttackType(weapon, dualWield, ad.Attacker);
+            ad.AttackType = AttackData.GetAttackType(weapon, action, ad.Attacker);
 
             // No target.
             if (ad.Target == null)
@@ -1146,9 +1146,8 @@ namespace DOL.GS
             }
 
             // DamageImmunity Ability.
-            if ((GameLiving) target != null && ((GameLiving) target).HasAbility(Abilities.DamageImmunity))
+            if (ad.Target.HasAbility(Abilities.DamageImmunity))
             {
-                //if (ad.Attacker is GamePlayer) ((GamePlayer)ad.Attacker).Out.SendMessage(string.Format("{0} can't be attacked!", ad.Target.GetName(0, true)), eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
                 ad.AttackResult = eAttackResult.NoValidTarget;
                 SendAttackingCombatMessages(action, ad);
                 return ad;
@@ -1505,9 +1504,9 @@ namespace DOL.GS
             target.Endurance = Math.Min(target.MaxEndurance, target.Endurance + enduranceConversion);
         }
 
-        public virtual bool CheckBlock(AttackData ad)
+        public bool CheckBlock(WeaponAction action, AttackData ad)
         {
-            double blockChance = owner.TryBlock(ad, out int shieldSize);
+            double blockChance = owner.TryBlock(ad, false, out int shieldSize);
             ad.BlockChance = blockChance * 100;
 
             if (blockChance > 0)
@@ -1522,7 +1521,7 @@ namespace DOL.GS
                 if (blockSucceeded)
                 {
                     // Call of a Thousand Storms: more attackers can be blocked in a round before blocks run out.
-                    if (!_blockRoundHandler.Consume(shieldSize + ThousandStormsECSGameEffect.ExtraAttackers(owner, ad.Attacker), ad, out int usedBlockRoundCount))
+                    if (!_blockRoundHandler.Consume(shieldSize + ThousandStormsECSGameEffect.ExtraAttackers(owner, ad.Attacker), ad, action, out int usedBlockRoundCount))
                         blockSucceeded = false;
 
                     // `usedBlockRoundCount` is 0 if the block was allowed without consuming a round.
@@ -1545,8 +1544,8 @@ namespace DOL.GS
             {
                 // Nature's shield, 100% block chance, 120Â° frontal angle.
                 StyleProcInfo styleProcInfo =
-                    owner.styleComponent.NextCombatStyle?.Procs.Where(x => x.Spell.SpellType is eSpellType.NaturesShield).FirstOrDefault() ??
-                    owner.styleComponent.NextCombatBackupStyle?.Procs.Where(x => x.Spell.SpellType is eSpellType.NaturesShield).FirstOrDefault();
+                    owner.styleComponent.NextCombatStyle?.Procs.FirstOrDefault(x => x.Spell.SpellType is eSpellType.NaturesShield) ??
+                    owner.styleComponent.NextCombatBackupStyle?.Procs.FirstOrDefault(x => x.Spell.SpellType is eSpellType.NaturesShield);
 
                 if (styleProcInfo != null && owner.IsObjectInFront(ad.Attacker, 120))
                 {
@@ -1568,61 +1567,32 @@ namespace DOL.GS
                 GameLiving source = guard.Source;
 
                 if (source == null ||
-                    source.IsCrowdControlled ||
-                    source.IsSitting ||
-                    source.IsCasting ||
-                    source.IsIncapacitated ||
-                    source.ActiveWeaponSlot is eActiveWeaponSlot.Distance ||
                     stealthStyle ||
-                    !guard.Source.IsObjectInFront(ad.Attacker, 180) ||
                     !guard.Source.IsWithinRadius(guard.Target, GuardAbilityHandler.GUARD_DISTANCE))
                 {
                     continue;
                 }
 
-                DbInventoryItem rightHand = source.ActiveWeapon;
-                DbInventoryItem leftHand = source.ActiveLeftWeapon;
+                double guardChance = source.TryBlock(ad, true, out _);
 
-                if (((rightHand != null && rightHand.Hand == 1) || leftHand == null || (eObjectType) leftHand.Object_Type is not eObjectType.Shield) && source is not GameNPC)
+                if (guardChance <= 0)
                     continue;
 
-                double guardChance;
+                double guardRoll = owner.GetPseudoDouble(RandomDeckEvent.Block);
 
-                if (source is GameNPC)
-                    guardChance = source.GetModified(eProperty.BlockChance);
-                else
-                    guardChance = source.GetModified(eProperty.BlockChance) * (leftHand.Quality * 0.01) * (leftHand.ConditionPercent * 0.01);
+                if (source is GamePlayer guardSource && guardSource.UseDetailedCombatLog)
+                    guardSource.Out.SendMessage($"chance to guard: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
-                guardChance *= 0.001;
-                guardChance += source.GetAbilityLevel(Abilities.Guard) * 0.05; // 5% additional chance to guard with each Guard level.
-                guardChance *= 1 - ad.DefensePenetration;
+                if (guard.Target is GamePlayer guardTarget && guardTarget.UseDetailedCombatLog)
+                    guardTarget.Out.SendMessage($"chance to be guarded: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
-                // Guard isn't affected by shield size or attacker count.
+                if (guardChance <= guardRoll)
+                    continue;
 
-                if (ad.AttackType is AttackData.eAttackType.MeleeDualWield)
-                    guardChance *= ad.Attacker.DualWieldDefensePenetrationFactor;
-
-                if (guardChance > Properties.BLOCK_CAP && ad.Attacker is GamePlayer && ad.Target is GamePlayer)
-                    guardChance = Properties.BLOCK_CAP;
-
-                if (guardChance > 0)
-                {
-                    double guardRoll = owner.GetPseudoDouble(RandomDeckEvent.Block);
-
-                    if (source is GamePlayer blockAttk && blockAttk.UseDetailedCombatLog)
-                        blockAttk.Out.SendMessage($"chance to guard: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
-
-                    if (guard.Target is GamePlayer blockTarg && blockTarg.UseDetailedCombatLog)
-                        blockTarg.Out.SendMessage($"chance to be guarded: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
-
-                    if (guardChance > guardRoll)
-                    {
-                        ad.OriginalTarget = ad.Target;
-                        ad.Target = source;
-                        ad.BlockChance = guardChance * 100;
-                        return true;
-                    }
-                }
+                ad.OriginalTarget = ad.Target;
+                ad.Target = source;
+                ad.BlockChance = guardChance * 100;
+                return true;
             }
 
             return false;
@@ -1808,7 +1778,7 @@ namespace DOL.GS
                     }
                 }
 
-                if (CheckBlock(ad))
+                if (CheckBlock(action, ad))
                     return eAttackResult.Blocked;
             }
 
@@ -2412,7 +2382,7 @@ namespace DOL.GS
             return 0;
         }
 
-        public (double doubleChance, double tripleChance, double quadChance) CalculateHthSwingChances(DbInventoryItem leftWeapon)
+        public (double doubleChance, double tripleChance, double quadChance) CalculateHthSwingChances()
         {
             /*
              * https://www.darkageofcamelot.com/2020/07/31/friday-grab-bag-07312020/:
@@ -2463,20 +2433,28 @@ namespace DOL.GS
              * This would also make Dualist Reflex naturally "trickles down" to triple and quads hits.
              */
 
-            if (leftWeapon == null)
-                return (0, 0, 0);
+            /*
+             * https://web.archive.org/web/20030412091059/http://vnboards.ign.com/message.asp?topic=40584140&replies=0
+             * Can you hit 3 or 4 times when using non-HTH weapons? (two axes or a hammer/sword for instance)
+             * Yes. You can even use non-HTH styles and still hit multiple times.
+             * 
+             * This behavior is still accurate on Live (June 2026).
+             */
 
             double spec = owner.GetModifiedSpecLevel(Specs.HandToHand);
 
-            if (spec <= 0 || (eObjectType) leftWeapon.Object_Type is not eObjectType.HandToHand)
+            if (spec <= 0)
                 return (0, 0, 0);
 
             spec *= 0.01;
-            double doubleSwingChance = spec * 0.5;
+
+            // Adding 8/13 of the bonus to the double hit chance and letting it trickle down gives triple and quad 4/13 and 1/13 respectively.
+            // If we compare this to adding the full value to the double hit chance after calcualting the triple and quad hit chances,
+            // this makes Dualist's Reflexes scale better, but with an identical single hit chance.
+            double bonus = owner.GetModified(eProperty.OffhandDamageAndChance) * 0.01 * (8 / 13.0);
+            double doubleSwingChance = spec * 0.5 + bonus;
             double tripleSwingChance = doubleSwingChance * 0.5;
             double quadSwingChance = tripleSwingChance * 0.25;
-            int bonus = owner.GetModified(eProperty.OffhandDamageAndChance);
-            doubleSwingChance += bonus; // It's apparently supposed to only affect double swing chance around 1.65, which puts it more in line with DW / CD.
             return (doubleSwingChance, tripleSwingChance, quadSwingChance);
         }
 
@@ -2505,7 +2483,7 @@ namespace DOL.GS
                 _owner = owner;
             }
 
-            public bool Consume(int shieldSize, AttackData attackData, out int usedBlockRoundCount)
+            public bool Consume(int shieldSize, AttackData attackData, WeaponAction action, out int usedBlockRoundCount)
             {
                 // Block rounds work from the point of view of the attacker and use their attack speed, similar to how interrupts work.
                 // However, according to grab bags, it's supposed to be based on the defender's swing speed. But this sounds very wrong, since it implies haste buffs should make blocking more effective.
@@ -2517,9 +2495,9 @@ namespace DOL.GS
                     return true;
                 }
 
-                // There is no need to make dual wield even more effective against shields.
-                // Returning true allows the off-hand of dual wield attacks to be blocked without consuming a block.
-                if (attackData.AttackType is AttackData.eAttackType.MeleeDualWield && attackData.IsOffHand)
+                // Prevent multihit attacks from consuming more than one block round.
+                // The null check is to handle bolts.
+                if (action?.HasConsumedBlockRound == true)
                 {
                     usedBlockRoundCount = 0;
                     return true;
@@ -2534,6 +2512,7 @@ namespace DOL.GS
                     return false;
                 }
 
+                action?.HasConsumedBlockRound = true;
                 new BlockRoundCountDecrementTimer(_owner, Relinquish).Start(attackData.Interval);
                 return true;
             }

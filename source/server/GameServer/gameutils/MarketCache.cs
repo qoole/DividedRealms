@@ -29,7 +29,7 @@ namespace DOL.GS
                 filterBySlot = filterBySlot.Or(DB.Column("OwnerLot").IsEqualTo(RealmExchangeBroker.AlbionOwnerLot))
                     .Or(DB.Column("OwnerLot").IsEqualTo(RealmExchangeBroker.MidgardOwnerLot))
                     .Or(DB.Column("OwnerLot").IsEqualTo(RealmExchangeBroker.HiberniaOwnerLot));
-                IList<DbInventoryItem> list = DOLDB<DbInventoryItem>.SelectObjects(filterBySlot);
+                List<DbInventoryItem> list = DOLDB<DbInventoryItem>.SelectObjects(filterBySlot);
 
                 foreach (DbInventoryItem item in list)
                     _searchEngine.AddItem(GameInventoryItem.Create(item));

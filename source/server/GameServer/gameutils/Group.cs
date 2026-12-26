@@ -143,6 +143,14 @@ LivingLeader != owner ||
             {
                 player.Duel?.Stop();
                 player.Out.SendGroupMembersUpdate(true, true);
+                AbstractMission groupMission = Mission;
+
+                if (groupMission != null)
+                {
+                    // Quest list updates also carry task/mission text for newer clients.
+                    player.Out.SendQuestListUpdate();
+                    player.Out.SendMessage(groupMission.Description, eChatType.CT_System, eChatLoc.CL_SystemWindow);
+                }
 
                 // Part of the hack to make friendly pets untargetable (or targetable again) with TAB on a PvP server.
                 // We could also check for non controlled pets (turrets for example) around the player, but it isn't very important.
@@ -198,11 +206,14 @@ LivingLeader != owner ||
         public bool RemoveMember(GameLiving living, bool retainSingleRemainingMember = false)
         {
             bool disbandEmptyGroup;
+            AbstractMission groupMission;
+
             lock (_groupMembersLock)
             {
                 if (!_groupMembers.Remove(living))
                     return false;
 
+                groupMission = Mission;
                 living.Group = null;
                 living.GroupIndex = 0xFF;
                 disbandEmptyGroup = _groupMembers.Count < 1;
@@ -230,7 +241,12 @@ LivingLeader != owner ||
             if (living is GamePlayer player)
             {
                 player.Out.SendGroupWindowUpdate();
-                player.Out.SendQuestListUpdate();
+
+                if (groupMission != null)
+                {
+                    // Quest list updates also carry task/mission text for newer clients.
+                    player.Out.SendQuestListUpdate();
+                }
 
                 List<ECSGameAbilityEffect> abilityEffects = player.effectListComponent.GetAbilityEffects();
 

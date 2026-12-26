@@ -40,9 +40,6 @@ namespace DOL.UnitTests
             public int Moves, Casts;
             public bool Immune, Revealed;
             public Spell LastSpell;
-            public override int X => RealX;
-            public override int Y => RealY;
-            public override int Z => RealZ;
             public override int MaxHealth => 100;
             public override int GetModified(eProperty property) => 100;
             public override bool IsAlive => true;
@@ -63,9 +60,6 @@ namespace DOL.UnitTests
             public int Moves, Casts;
             public Spell LastSpell;
             public Storm() : base(null) { }
-            public override int X => RealX;
-            public override int Y => RealY;
-            public override int Z => RealZ;
             public override int MaxHealth => 100;
             public override int GetModified(eProperty property) => 100;
             public override bool IsAlive => true;

@@ -461,7 +461,7 @@ public static class AutonomousPopulationController
         // commands are left visible for diagnosis instead of spinning forever.
         foreach (OfflineWorldBotRecord retired in repairOrphans
                      ? DOLDB<OfflineWorldBotRecord>.SelectObjects(DB.Column("IsRetired").IsEqualTo(true))
-                     : Array.Empty<OfflineWorldBotRecord>())
+                     : [])
         {
             lock (OrphanChecked)
                 if (!OrphanChecked.Add(retired.BotId))

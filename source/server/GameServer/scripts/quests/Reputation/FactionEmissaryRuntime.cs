@@ -117,9 +117,9 @@ namespace DOL.GS
         {
             string standing = Faction.StandingForAggro(aggro) switch
             {
-                Faction.Standing.AGGRESIVE => "Aggressive",
-                Faction.Standing.HOSTILE => "Hostile",
-                Faction.Standing.NEUTRAL => "Neutral",
+                Faction.Standing.Aggresive => "Aggressive",
+                Faction.Standing.Hostile => "Hostile",
+                Faction.Standing.Neutral => "Neutral",
                 _ => "Friendly"
             };
             return $"{-Faction.ClampAggro(aggro)}/100 ({standing})";
@@ -134,7 +134,7 @@ namespace DOL.GS
             message = null;
             Faction faction = master?.Faction;
             if (faction == null || player == null || GameServer.ServerRules.IsSameRealm(master, player, true) ||
-                faction.GetStandingToFaction(player) < Faction.Standing.HOSTILE)
+                faction.GetStandingToFaction(player) < Faction.Standing.Hostile)
                 return false;
 
             string standing = DescribeStanding(faction.GetAggroLevel(player));
@@ -188,7 +188,7 @@ namespace DOL.GS
 
         public static string StandingLine(int aggro) =>
             $"Your reputation: {DescribeStanding(aggro)}. " +
-            (Faction.StandingForAggro(aggro) < Faction.Standing.HOSTILE
+            (Faction.StandingForAggro(aggro) < Faction.Standing.Hostile
                 ? "That is enough for the trusted stable masters."
                 : $"The trusted stable masters need -{RequiredAggroForStables} or better.");
 

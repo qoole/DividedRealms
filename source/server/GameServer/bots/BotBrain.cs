@@ -3301,11 +3301,6 @@ namespace DOL.AI.Brain
                 : eAutonomousFidelity.Standard;
         }
 
-        public override void KillFSM()
-        {
-            FSM.KillFSM();
-        }
-
         public override void Notify(DOLEvent e, object sender, EventArgs args)
         {
             if (e == GameLivingEvent.AttackedByEnemy && args is AttackedByEnemyEventArgs attackArgs)
@@ -3318,7 +3313,7 @@ namespace DOL.AI.Brain
 
         #region FSM States
 
-        private class BotState : FSMState
+        private abstract class BotState : FSMState
         {
             protected BotBrain _brain;
 
@@ -3338,10 +3333,9 @@ namespace DOL.AI.Brain
         /// </summary>
         private class BotState_WakingUp : BotState
         {
-            public BotState_WakingUp(BotBrain brain) : base(brain)
-            {
-                StateType = eFSMStateType.WAKING_UP;
-            }
+            public override eFSMStateType StateType => eFSMStateType.WAKING_UP;
+
+            public BotState_WakingUp(BotBrain brain) : base(brain) { }
 
             public override void Think()
             {
@@ -3351,10 +3345,9 @@ namespace DOL.AI.Brain
 
         private class BotState_Idle : BotState
         {
-            public BotState_Idle(BotBrain brain) : base(brain)
-            {
-                StateType = eFSMStateType.IDLE;
-            }
+            public override eFSMStateType StateType => eFSMStateType.IDLE;
+
+            public BotState_Idle(BotBrain brain) : base(brain) { }
 
             public override void Enter()
             {
@@ -3404,10 +3397,9 @@ namespace DOL.AI.Brain
 
         private class BotState_Follow : BotState
         {
-            public BotState_Follow(BotBrain brain) : base(brain)
-            {
-                StateType = eFSMStateType.FOLLOW;
-            }
+            public override eFSMStateType StateType => eFSMStateType.FOLLOW;
+
+            public BotState_Follow(BotBrain brain) : base(brain) { }
 
             public override void Enter()
             {
@@ -3527,10 +3519,9 @@ namespace DOL.AI.Brain
             private const int LEAVE_WHEN_OUT_OF_COMBAT_FOR = 6000;
             private long _aggroEndTime;
 
-            public BotState_Aggro(BotBrain brain) : base(brain)
-            {
-                StateType = eFSMStateType.AGGRO;
-            }
+            public override eFSMStateType StateType => eFSMStateType.AGGRO;
+
+            public BotState_Aggro(BotBrain brain) : base(brain) { }
 
             public override void Enter()
             {
@@ -3617,10 +3608,9 @@ namespace DOL.AI.Brain
 
         private class BotState_Passive : BotState
         {
-            public BotState_Passive(BotBrain brain) : base(brain)
-            {
-                StateType = eFSMStateType.PASSIVE;
-            }
+            public override eFSMStateType StateType => eFSMStateType.PASSIVE;
+
+            public BotState_Passive(BotBrain brain) : base(brain) { }
 
             public override void Enter()
             {

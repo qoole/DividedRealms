@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using DOL.Events;
 using DOL.GS;
+using DOL.GS.Movement;
 
 namespace DOL.AI
 {
@@ -82,6 +83,13 @@ namespace DOL.AI
             return ServiceObjectStore.Remove(this);
         }
 
+        public virtual bool OnPathPointReached(PathPoint pathPoint)
+        {
+            // Returns true if the NPC should stop moving.
+            // The path won't be resumed automatically.
+            return false;
+        }
+
         /// <summary>
         /// Receives all messages of the body
         /// </summary>
@@ -94,7 +102,5 @@ namespace DOL.AI
         /// This method is called whenever the brain does some thinking
         /// </summary>
         public abstract void Think();
-
-        public abstract void KillFSM();
     }
 }

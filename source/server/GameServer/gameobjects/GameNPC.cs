@@ -777,16 +777,6 @@ namespace DOL.GS
 			set { m_spawnHeading = value; }
 		}
 
-		// Delegate to the movement component for position interpolation and caching.
-		public override int X => movementComponent.X;
-		public override int Y => movementComponent.Y;
-		public override int Z => movementComponent.Z;
-
-		// Only meant to be used by the movement component.
-		public int RealX => m_x;
-		public int RealY => m_y;
-		public int RealZ => m_z;
-
 		/// <summary>
 		/// The stealth state of this NPC
 		/// </summary>
@@ -848,15 +838,14 @@ namespace DOL.GS
 		public GameObject FollowTarget => movementComponent.FollowTarget;
 		public string PathID
 		{
-			get => movementComponent.PathID;
-			set => movementComponent.PathID = value;
+			get => movementComponent.PathId;
+			set => movementComponent.PathId = value;
 		}
 		public PathPoint CurrentPathPoint
 		{
 			get => movementComponent.CurrentPathPoint;
 			set => movementComponent.CurrentPathPoint = value;
 		}
-		public bool IsReturningToSpawnPoint => movementComponent.IsReturningToSpawnPoint;
 		public int RoamingRange
 		{
 			get => movementComponent.RoamingRange;
@@ -868,6 +857,8 @@ namespace DOL.GS
 		public bool IsAtDestination => movementComponent.IsAtDestination;
 		public bool CanRoam => movementComponent.CanRoam;
 		public bool CanMoveOnPath => movementComponent.CanMoveOnPath;
+		public bool IsReturningToSpawnPoint => movementComponent.IsReturningToSpawnPoint;
+
 		/// <summary>Offline DAoC: patrol a path built in code (MovementMgr.CreatePath) round and round; see NpcMovementComponent.ScriptedPath.</summary>
 		public void SetScriptedPath(DOL.GS.Movement.PathPoint first) => movementComponent.SetScriptedPath(first);
 		public DOL.GS.Movement.PathPoint ScriptedPath => movementComponent.ScriptedPath;
@@ -930,11 +921,6 @@ namespace DOL.GS
 		public virtual void ReturnToSpawnPoint(short speed)
 		{
 			movementComponent.ReturnToSpawnPoint(speed);
-		}
-
-		public virtual void CancelReturnToSpawnPoint()
-		{
-			movementComponent.CancelReturnToSpawnPoint();
 		}
 
 		public virtual void Roam(short speed)
@@ -1614,13 +1600,13 @@ namespace DOL.GS
 		/// <summary>
 		/// Holds all the quests this npc can give to players
 		/// </summary>
-		protected readonly ArrayList m_questListToGive = new ArrayList();
+		protected readonly List<AbstractQuest> m_questListToGive = new();
 		protected readonly Lock _questListToGiveLock = new();
 
 		/// <summary>
 		/// Gets the questlist of this player
 		/// </summary>
-		public IList QuestListToGive
+		public List<AbstractQuest> QuestListToGive
 		{
 			get { return m_questListToGive; }
 		}
@@ -1804,38 +1790,7 @@ namespace DOL.GS
 		/// <returns>true if this npc is the last step of one quest, false otherwise</returns>
 		public bool CanFinishOneQuest(GamePlayer player)
 		{
-			foreach (var pair in player.QuestList)
-			{
-				AbstractQuest quest = pair.Key;
-
-				// Handle Data Quest here.
-				if (quest is DataQuest dataQuest && QuestNames.Same(dataQuest.TargetName, Name) && (dataQuest.TargetRegion == 0 || dataQuest.TargetRegion == CurrentRegionID))
-				{
-					switch (dataQuest.StepType)
-					{
-						case DataQuest.eStepType.DeliverFinish:
-						case DataQuest.eStepType.InteractFinish:
-						case DataQuest.eStepType.KillFinish:
-						case DataQuest.eStepType.WhisperFinish:
-						case DataQuest.eStepType.CollectFinish:
-							return true;
-					}
-				}
-
-				// Handle Reward Quest here.
-				if (quest is RewardQuest rewardQuest && rewardQuest.QuestGiver == this)
-				{
-					bool done = true;
-
-					foreach (RewardQuest.QuestGoal goal in rewardQuest.Goals)
-						done &= goal.IsAchieved;
-
-					if (done)
-						return true;
-				}
-			}
-
-			return false;
+			return player.HasQuestToFinishAt(this);
 		}
 
 		/// <summary>
@@ -1852,7 +1807,7 @@ namespace DOL.GS
 			if (quest != null)
 			{
 				// Building the quest saves its record, so a full journal refuses first (HearthDAoC).
-				if (QuestJournal.IsFull(player.QuestList.Count))
+				if (QuestJournal.IsFull(player.ActiveQuestCount))
 				{
 					player.Out.SendMessage(QuestJournal.FullText, eChatType.CT_System, eChatLoc.CL_SystemWindow);
 					return false;
@@ -2390,22 +2345,22 @@ namespace DOL.GS
 
 					switch (Faction.GetStandingToFaction(player))
 					{
-						case Faction.Standing.AGGRESIVE:
+						case Faction.Standing.Aggresive:
 						{
 							translationString = "GameNPC.GetAggroLevelString.Aggressive1";
 							break;
 						}
-						case Faction.Standing.HOSTILE:
+						case Faction.Standing.Hostile:
 						{
 							translationString = "GameNPC.GetAggroLevelString.Hostile1";
 							break;
 						}
-						case Faction.Standing.NEUTRAL:
+						case Faction.Standing.Neutral:
 						{
 							translationString = "GameNPC.GetAggroLevelString.Neutral1";
 							break;
 						}
-						case Faction.Standing.FRIENDLY:
+						case Faction.Standing.Friendly:
 						{
 							translationString = "GameNPC.GetAggroLevelString.Friendly1";
 							break;
@@ -2657,7 +2612,7 @@ namespace DOL.GS
 			if (!base.Interact(player))
 				return false;
 
-			if (!GameServer.ServerRules.IsSameRealm(this, player, true) && Faction != null && Faction.GetStandingToFaction(player) >= Faction.Standing.HOSTILE &&
+			if (!GameServer.ServerRules.IsSameRealm(this, player, true) && Faction != null && Faction.GetStandingToFaction(player) >= Faction.Standing.Hostile &&
 				!Quests.QuestTalkTruce.Holds(this, player)) // a quest step's talk target still talks
 			{
 				player.Out.SendMessage(LanguageMgr.GetTranslation(player.Client.Account.Language, "GameNPC.Interact.DirtyLook",
@@ -3012,7 +2967,6 @@ namespace DOL.GS
 
 		public override void ProcessDeath(GameObject killer)
 		{
-			Brain?.KillFSM();
 			FireAmbientSentence(eAmbientTrigger.dying, killer);
 
 			if (ControlledBrain != null)

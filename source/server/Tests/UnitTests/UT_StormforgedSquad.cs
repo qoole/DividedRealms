@@ -46,7 +46,6 @@ public class UT_StormforgedSquad
     private class TestCommander : StormforgedCommander
     {
         public TestCommander(INpcTemplate template) : base(template) { }
-        public override int X => RealX;
         public override int GetModified(eProperty property) => property == eProperty.MaxHealth ? base.GetModified(property) : 100;
     }
     private class TestSupport : StormforgedSupportPet

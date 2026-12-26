@@ -204,7 +204,7 @@ namespace DOL.UnitTests
             SetTime(t0 + duration * 1000 + 1000);
             TickEffectsInStore();
             int afterAStops = Bonus(type);
-            bool bOwnsIcon = y.IsActive && ReferenceEquals(_player.effectListComponent.TryGetEffectFromEffectId(y.Icon), y);
+            bool bOwnsIcon = y.IsActive && ReferenceEquals(_player.effectListComponent.TryGetEffectByTooltipId(y.Icon), y);
 
             // B stops too (the raid disbands): nobody casts anything on the player any more.
             pb.End();
@@ -259,7 +259,7 @@ namespace DOL.UnitTests
             TickEffect.Invoke(null, new object[] { x });
             _player.effectListComponent.BeginTick();
             int whileB = Bonus(type);
-            bool bOwnsIcon = y.IsActive && Listed(y) && ReferenceEquals(_player.effectListComponent.TryGetEffectFromEffectId(y.Icon), y);
+            bool bOwnsIcon = y.IsActive && Listed(y) && ReferenceEquals(_player.effectListComponent.TryGetEffectByTooltipId(y.Icon), y);
 
             pb.End();
             b.effectListComponent.BeginTick();

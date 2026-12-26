@@ -7,7 +7,7 @@ namespace DOL.GS
     {
         private GamePlayer _owner;
 
-        private readonly Dictionary<int, ECSGameEffect> _effectIdToEffect = new();   // Dictionary of effects by their icon ID.
+        private readonly Dictionary<int, ECSGameEffect> _tooltipIdToEffect = new();  // Dictionary of effects by their tooltip ID.
         private EffectHelper.PlayerUpdate _requestedPlayerUpdates;                   // Player updates requested by the effects, to be sent in the next tick.
         private int _lastUpdateEffectsCount;                                         // Number of effects sent in the last player update, used externally.
         private readonly Lock _playerUpdatesLock = new();
@@ -32,42 +32,30 @@ namespace DOL.GS
             }
         }
 
-        public override ECSGameEffect TryGetEffectFromEffectId(int effectId)
+        public override ECSGameEffect TryGetEffectByTooltipId(int tooltipId)
         {
             ECSGameEffect effect;
 
             lock (_effectsLock)
             {
-                _effectIdToEffect.TryGetValue(effectId, out effect);
+                _tooltipIdToEffect.TryGetValue(tooltipId, out effect);
             }
 
             return effect;
         }
 
-        protected override void SetEffectIdToEffect(ECSGameEffect effect)
+        protected override void MapTooltipIdToEffect(ECSGameEffect effect)
         {
             // `_effectsLock` is expected to be acquired already.
-            _effectIdToEffect[effect.Icon] = effect;
-            // Private tooltips are sent separately from the reused visual icon.
-            // The modern client returns that identity when cancelling the buff.
-            if (effect is ECSGameSpellEffect spellEffect &&
-                PacketHandler.PacketLib1110.UsesOwnTooltipIdentity(spellEffect.SpellHandler.Spell.ID))
-                _effectIdToEffect[spellEffect.SpellHandler.Spell.InternalID] = effect;
+            _tooltipIdToEffect[effect.TooltipId] = effect;
         }
 
-        protected override void RemoveEffectIdToEffect(ECSGameEffect effect)
+        protected override void UnmapTooltipIdToEffect(ECSGameEffect effect)
         {
             // `_effectsLock` is expected to be acquired already.
-            RemoveIfCurrent(effect.Icon);
-            if (effect is ECSGameSpellEffect spellEffect &&
-                PacketHandler.PacketLib1110.UsesOwnTooltipIdentity(spellEffect.SpellHandler.Spell.ID))
-                RemoveIfCurrent(spellEffect.SpellHandler.Spell.InternalID);
-
-            void RemoveIfCurrent(int id)
-            {
-                if (_effectIdToEffect.TryGetValue(id, out ECSGameEffect current) && ReferenceEquals(current, effect))
-                    _effectIdToEffect.Remove(id);
-            }
+            // Another effect may have taken this ID since: only remove our own entry.
+            if (_tooltipIdToEffect.TryGetValue(effect.TooltipId, out ECSGameEffect current) && ReferenceEquals(current, effect))
+                _tooltipIdToEffect.Remove(effect.TooltipId);
         }
 
         private void SendPlayerUpdates()
@@ -89,7 +77,7 @@ namespace DOL.GS
             if ((requestedUpdates & EffectHelper.PlayerUpdate.Icons) != 0)
             {
                 _owner.Group?.UpdateMember(_owner, true, false);
-                _owner.Out.SendUpdateIcons(GetEffects(), ref _lastUpdateEffectsCount);
+                _owner.Out.SendUpdateIcons(ref _lastUpdateEffectsCount);
             }
 
             if ((requestedUpdates & EffectHelper.PlayerUpdate.Status) != 0)

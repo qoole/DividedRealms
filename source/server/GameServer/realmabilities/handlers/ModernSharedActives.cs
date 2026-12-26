@@ -219,7 +219,6 @@ namespace DOL.GS.RealmAbilities
             new ModernDecimationDamage(trap.Owner, trap.Spell).StartSpell(target);
             trap.Die(trap);
         }
-        public override void KillFSM() { }
     }
 
     public class ModernAdrenalineRush : ModernGroupRealmAbility
@@ -289,7 +288,7 @@ namespace DOL.GS.RealmAbilities
                     return true;
                 }
             }
-            double block = source.TryBlock(ad, out _);
+            double block = source.TryBlock(ad, false, out _);
             if (block > 0 && block > source.GetPseudoDouble(RandomDeckEvent.Block))
             {
                 ad.BlockChance = block * 100;

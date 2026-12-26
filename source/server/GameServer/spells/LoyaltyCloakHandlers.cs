@@ -147,7 +147,7 @@ namespace DOL.GS.Spells
                 player.RemoveDisabledSkill(skill);
 
             if (refreshed.Count > 0)
-                player.Out.SendDisableSkill(refreshed.Select(s => new Tuple<Skill, int>(s, 0)).ToArray());
+                player.Out.SendDisableSkill(refreshed.Select(s => (s, 0)).ToList());
 
             player.TempProperties.SetProperty(GamePlayer.QUICK_CAST_CHANGE_TICK, 0L);
             MessageToCaster("Your class abilities are ready again.", eChatType.CT_Spell);

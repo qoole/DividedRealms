@@ -459,8 +459,7 @@ public static class TemporaryGroupStableTravel
         return false;
     }
 
-    // NpcMovementComponent toggles PathPoint.FiredFlag as it progresses.  Give
-    // every companion an independent Once-path chain so staggered riders cannot
+    // Give every companion an independent Once-path chain so staggered riders cannot
     // mutate the native rider's route state or each other's route state.
     private static PathPoint CloneRoute(PathPoint route)
     {

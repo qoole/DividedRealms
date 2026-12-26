@@ -227,7 +227,7 @@ namespace DOL.UnitTests
                 first.End();
                 target.effectListComponent.BeginTick();
                 Assert.That(second.IsActive, Is.True);
-                if (playerTarget) Assert.That(target.effectListComponent.TryGetEffectFromEffectId(second.Icon), Is.SameAs(second));
+                if (playerTarget) Assert.That(target.effectListComponent.TryGetEffectByTooltipId(second.Icon), Is.SameAs(second));
                 Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(2.04), "Retired song must not remove the current speed");
                 second.End();
                 target.effectListComponent.BeginTick();

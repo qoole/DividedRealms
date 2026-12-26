@@ -131,9 +131,9 @@ namespace DOL.GS.PacketHandler
 		/// Legacy inventory update. This handler silently
 		/// assumes that a slot on the client matches a slot on the server.
 		/// </summary>
-		protected override void SendInventorySlotsUpdateRange(ICollection<eInventorySlot> slots, eInventoryWindowType windowType)
+		protected override void SendInventorySlotsUpdateRange(List<eInventorySlot> slots, eInventoryWindowType windowType)
 		{
-			SendInventoryUpdatePackets((slots ?? Array.Empty<eInventorySlot>()).Select(SlotEntry), windowType);
+			SendInventoryUpdatePackets((slots ?? []).Select(SlotEntry), windowType);
 		}
 
 		private KeyValuePair<int, DbInventoryItem> SlotEntry(eInventorySlot updatedSlot)

@@ -7,10 +7,10 @@ namespace DOL.GS.Tests;
 [TestFixture]
 public sealed class UT_OwnedPetCombatState
 {
-    private sealed class State : FSMState
+    private sealed class State(eFSMStateType type) : FSMState
     {
         public int Entries, Exits, DrawPulses, ReleasedShots;
-        public State(eFSMStateType type) => StateType = type;
+        public override eFSMStateType StateType { get; } = type;
         public override void Enter() => Entries++;
         public override void Exit() { Exits++; DrawPulses = 0; }
         public override void Think()
@@ -49,14 +49,14 @@ public sealed class UT_OwnedPetCombatState
     }
 
     [Test]
-    public void SharedFsmExplicitReentrySemanticsRemainUnchanged()
+    public void SharedFsmIgnoresSettingTheCurrentStateAgain()
     {
         var fsm = new FSM();
         var combat = new State(eFSMStateType.AGGRO);
         fsm.Add(combat);
         fsm.SetCurrentState(eFSMStateType.AGGRO);
         fsm.SetCurrentState(eFSMStateType.AGGRO);
-        Assert.That(combat.Entries, Is.EqualTo(2));
-        Assert.That(combat.Exits, Is.EqualTo(1));
+        Assert.That(combat.Entries, Is.EqualTo(1));
+        Assert.That(combat.Exits, Is.Zero);
     }
 }

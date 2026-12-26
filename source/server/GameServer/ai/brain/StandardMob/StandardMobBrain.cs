@@ -62,11 +62,6 @@ namespace DOL.AI.Brain
             return true;
         }
 
-        public override void KillFSM()
-        {
-            FSM.KillFSM();
-        }
-
         #region Leash
 
         /// <summary>How far an ordinary mob follows a target before it resets, when it has no tether of its own.</summary>
@@ -776,9 +771,9 @@ namespace DOL.AI.Brain
             if (Body.Faction != null)
             {
                 if (realTarget is GamePlayer realTargetPlayer)
-                    return Body.Faction.GetStandingToFaction(realTargetPlayer) is Faction.Standing.AGGRESIVE;
+                    return Body.Faction.GetStandingToFaction(realTargetPlayer) is Faction.Standing.Aggresive;
                 else if (realTarget is GameBot)
-                    return Body.Faction.GetDefaultStanding() is Faction.Standing.AGGRESIVE &&
+                    return Body.Faction.GetDefaultStanding() is Faction.Standing.Aggresive &&
                         !AutonomousNeutralTownPolicy.IsTownResident(Body);
                 else if (realTarget is GameNPC realTargetNpc && Body.Faction.EnemyFactions.Contains(realTargetNpc.Faction))
                     return true;

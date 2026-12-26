@@ -141,23 +141,22 @@ namespace DOL.GS.Tests
         public void WorkerContextFlowsAndUnevenRoundsDoNotOverlap()
         {
             SynchronizationContext previous = SynchronizationContext.Current;
-            var ambient = new AsyncLocal<int>();
             try
             {
                 using var pool = new GameLoopThreadPoolMultiThreaded(12);
                 pool.Init();
+                var expected = new SynchronizationContext();
+                SynchronizationContext.SetSynchronizationContext(expected);
                 var work = Enumerable.Range(0, 4500).ToList();
                 int wrongContext = 0;
                 var threads = new ConcurrentDictionary<int, byte>();
                 var watch = Stopwatch.StartNew();
                 for (int round = 1; round <= 30; round++)
                 {
-                    ambient.Value = round;
-                    int expected = round;
                     int completed = 0;
                     pool.ExecuteForEach(work, work.Count, i =>
                     {
-                        if (ambient.Value != expected) Interlocked.Increment(ref wrongContext);
+                        if (!ReferenceEquals(SynchronizationContext.Current, expected)) Interlocked.Increment(ref wrongContext);
                         threads.TryAdd(Environment.CurrentManagedThreadId, 0);
                         if (i % 401 == 0) Thread.SpinWait(1000);
                         Interlocked.Increment(ref completed);

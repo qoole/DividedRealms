@@ -489,9 +489,7 @@ public static class AutonomousStableRoutePlanner
         ushort regionId, Vector3 position) =>
         confirmedArrival && alive && IsAuditedMularnLanding(regionId, position);
 
-    // NpcMovementComponent toggles FiredFlag while traversing even a Once
-    // route. Cached topology must therefore be cloned per rider or one horse
-    // can make another skip/reverse a point and appear riderless.
+    // Cached topology is cloned per rider, so no horse can change another one's route.
     internal static PathPoint CloneRoute(PathPoint route)
     {
         PathPoint first = null;

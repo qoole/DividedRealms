@@ -95,27 +95,4 @@ public sealed class UT_QuestJournal
             Assert.That(QuestJournal.WaitingText(28), Does.Not.Contain("\n"));
         });
     }
-
-    // A slot is reused only while no quest holds it: a quest that moved in from past the capacity keeps its slot even
-    // though that slot was queued as free when its previous quest ended.
-    [Test]
-    public void TheFreeSlotIsTheLowestNoQuestHolds()
-    {
-        Assert.Multiple(() =>
-        {
-            Assert.That(QuestJournal.FreeIndex(null), Is.Zero);
-            Assert.That(QuestJournal.FreeIndex(new byte[0]), Is.Zero);
-            Assert.That(QuestJournal.FreeIndex(new byte[] { 0, 1, 2 }), Is.EqualTo(3));
-            Assert.That(QuestJournal.FreeIndex(new byte[] { 0, 2, 3 }), Is.EqualTo(1));
-            Assert.That(QuestJournal.FreeIndex(new byte[] { 1, 2 }), Is.Zero);
-        });
-    }
-
-    [Test]
-    public void AFullJournalsFreeSlotIsPastTheLastOne()
-    {
-        var used = new byte[QuestJournal.Capacity];
-        for (byte i = 0; i < used.Length; i++) used[i] = i;
-        Assert.That(QuestJournal.FreeIndex(used), Is.EqualTo((byte)QuestJournal.Capacity));
-    }
 }

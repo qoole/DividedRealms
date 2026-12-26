@@ -83,8 +83,8 @@ public sealed class UT_FactionReputation
             Assert.That(FactionEmissaryRuntime.DescribeStanding(-130), Is.EqualTo("100/100 (Friendly)"));
             Assert.That(Faction.ClampAggro(140), Is.EqualTo(100));
             Assert.That(Faction.ClampAggro(-140), Is.EqualTo(-100));
-            Assert.That(Faction.StandingForAggro(51), Is.EqualTo(Faction.Standing.HOSTILE));
-            Assert.That(Faction.StandingForAggro(FactionEmissaryRuntime.RequiredAggroForStables), Is.EqualTo(Faction.Standing.NEUTRAL));
+            Assert.That(Faction.StandingForAggro(51), Is.EqualTo(Faction.Standing.Hostile));
+            Assert.That(Faction.StandingForAggro(FactionEmissaryRuntime.RequiredAggroForStables), Is.EqualTo(Faction.Standing.Neutral));
         });
     }
 

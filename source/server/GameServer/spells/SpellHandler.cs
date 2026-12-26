@@ -24,9 +24,6 @@ namespace DOL.GS.Spells
 	{
 		private static readonly Logger log = LoggerManager.Create(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-		// Maximum number of sub-spells to get delve info for.
-		protected const byte MAX_DELVE_RECURSION = 5;
-
 		// Minimum lower variance bound. Not supposed to be changed.
 		private const double MIN_LOWER_VARIANCE_BOUND = 0.208;
 
@@ -105,14 +102,6 @@ namespace DOL.GS.Spells
 		public bool StartReuseTimer => m_startReuseTimer;
 
 		/// <summary>
-		/// Can this spell be queued with other spells?
-		/// </summary>
-		public virtual bool CanQueue
-		{
-			get { return true; }
-		}
-
-		/// <summary>
 		/// Does this spell break stealth on start of cast?
 		/// </summary>
 		public virtual bool UnstealthCasterOnStart
@@ -134,11 +123,6 @@ namespace DOL.GS.Spells
 		/// Ability that casts a spell
 		/// </summary>
 		protected ISpellCastingAbilityHandler m_ability = null;
-
-		/// <summary>
-		/// Stores the current delve info depth
-		/// </summary>
-		private byte m_delveInfoDepth;
 
 		/// <summary>
 		/// AttackData result for this spell, if any
@@ -164,7 +148,7 @@ namespace DOL.GS.Spells
 		{
 			get
 			{
-				if (m_spell.SpellType != eSpellType.None)
+				if (m_spell.SpellType is not eSpellType.Unknown)
 					switch (m_spell.SpellType)
 					{
 						case eSpellType.Bomber:
@@ -594,7 +578,7 @@ namespace DOL.GS.Spells
 				{
 					GameLiving EffectOwner = SelectiveBlindness.EffectSource;
 
-					if (EffectOwner==Target)
+					if (EffectOwner == Target)
 					{
 						if (playerCaster != null && !quiet)
 							playerCaster.Out.SendMessage(string.Format("{0} is invisible to you!", Target.GetName(0, true)), eChatType.CT_Action, eChatLoc.CL_SystemWindow);
@@ -604,7 +588,7 @@ namespace DOL.GS.Spells
 				}
 			}
 
-			if (Target !=null && Target.HasAbility("DamageImmunity") && Spell.SpellType == eSpellType.DirectDamage && Spell.Radius == 0)
+			if (Target != null && Target.HasAbility(Abilities.DamageImmunity) && Spell.IsHarmful && !Spell.IsAoE)
 			{
 				if (!quiet)
 					MessageToCaster("Your target is immune to this effect!", eChatType.CT_SpellResisted);
@@ -1613,7 +1597,7 @@ namespace DOL.GS.Spells
 
 			if (m_caster is GamePlayer playerCaster)
 			{
-				List<Tuple<Skill, int>> toDisable = [];
+				List<(Skill, int)> toDisable = [];
 
 				foreach (var skill in playerCaster.GetAllUsableSkills())
 				{
@@ -1700,7 +1684,7 @@ namespace DOL.GS.Spells
 								list.Add(npc);
 							else if (GameServer.ServerRules.IsAllowedToAttack(Caster, npc, true))
 							{
-								if (!npc.HasAbility("DamageImmunity"))
+								if (!npc.HasAbility(Abilities.DamageImmunity))
 									list.Add(npc);
 							}
 						}
@@ -1828,7 +1812,7 @@ namespace DOL.GS.Spells
 						{
 							if (GameServer.ServerRules.IsAllowedToAttack(Caster, npc, true))
 							{
-								if (!npc.HasAbility("DamageImmunity"))
+								if (!npc.HasAbility(Abilities.DamageImmunity))
 									list.Add(npc);
 							}
 						}
@@ -1854,13 +1838,13 @@ namespace DOL.GS.Spells
 
 									if (EffectOwner == target)
 										(Caster as GamePlayer)?.Out.SendMessage($"{target.GetName(0, true)} is invisible to you!", eChatType.CT_Action, eChatLoc.CL_SystemWindow);
-									else if (!target.HasAbility("DamageImmunity"))
+									else if (!target.HasAbility(Abilities.DamageImmunity))
 										list.Add(target);
 								}
-								else if (!target.HasAbility("DamageImmunity"))
+								else if (!target.HasAbility(Abilities.DamageImmunity))
 									list.Add(target);
 							}
-							else if (!target.HasAbility("DamageImmunity"))
+							else if (!target.HasAbility(Abilities.DamageImmunity))
 								list.Add(target);
 						}
 					}
@@ -2091,7 +2075,7 @@ namespace DOL.GS.Spells
 						if (!GameServer.ServerRules.IsAllowedToAttack(Caster, npc, true))
 							continue;
 
-						if (!npc.HasAbility("DamageImmunity"))
+						if (!npc.HasAbility(Abilities.DamageImmunity))
 							list.Add(npc);
 					}
 
@@ -2714,25 +2698,23 @@ namespace DOL.GS.Spells
 			// (owner, playtest 2026-11-07). Immunities and wards above still apply.
 			double spellResistChance = StormSovereignHandler.IsSovereignStyleSubSpell(Spell.ID) ? 0 : CalculateSpellResistChance(target);
 
-			if (spellResistChance > 0)
-			{
-				double spellResistRoll = Caster.GetPseudoDouble(RandomDeckEvent.Miss);
-				spellResistRoll *= 100;
+			if (spellResistChance <= 0)
+				return false;
 
-				if (Caster is GamePlayer playerCaster && playerCaster.UseDetailedCombatLog)
-					playerCaster.Out.SendMessage($"Target chance to resist: {spellResistChance:0.##} RandomNumber: {spellResistRoll:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
+			double spellResistRoll = Caster.GetPseudoDouble(RandomDeckEvent.Miss);
+			spellResistRoll *= 100;
 
-				if (target is GamePlayer playerTarget && playerTarget.UseDetailedCombatLog)
-					playerTarget.Out.SendMessage($"Your chance to resist: {spellResistChance:0.##} RandomNumber: {spellResistRoll:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
+			if (Caster is GamePlayer playerCaster && playerCaster.UseDetailedCombatLog)
+				playerCaster.Out.SendMessage($"Target chance to resist: {spellResistChance:0.##} RandomNumber: {spellResistRoll:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
-				if (spellResistChance > spellResistRoll)
-				{
-					OnSpellNegated(target, SpellNegatedReason.Resisted);
-					return true;
-				}
-			}
+			if (target is GamePlayer playerTarget && playerTarget.UseDetailedCombatLog)
+				playerTarget.Out.SendMessage($"Your chance to resist: {spellResistChance:0.##} RandomNumber: {spellResistRoll:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
-			return false;
+			if (spellResistChance <= spellResistRoll)
+				return false;
+
+			OnSpellNegated(target, SpellNegatedReason.Resisted);
+			return true;
 		}
 
 		protected virtual void OnSpellNegated(GameLiving target, SpellNegatedReason reason)
@@ -2954,15 +2936,6 @@ namespace DOL.GS.Spells
 		}
 
 		public virtual ECSPulseEffect PulseEffect { get; private set; }
-
-		/// <summary>
-		/// Current depth of delve info
-		/// </summary>
-		public byte DelveInfoDepth
-		{
-			get { return m_delveInfoDepth; }
-			set { m_delveInfoDepth = value; }
-		}
 
 		public static IList<string> GetDelveInfo(SpellHandler spellHandler, Spell spell, GameLiving caster)
 		{

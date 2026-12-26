@@ -90,7 +90,7 @@ namespace DOL.GS
 			{
 				if (owner?.Inventory == null || owner.Inventory.GetItem((eInventorySlot)item.SlotPosition) != item)
 					continue;
-				owner.Out.SendInventorySlotsUpdate(new[] { (eInventorySlot)item.SlotPosition });
+				owner.Out.SendInventorySlotsUpdate([(eInventorySlot) item.SlotPosition]);
 				return;
 			}
 		}
