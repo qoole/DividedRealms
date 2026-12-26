@@ -221,10 +221,6 @@ namespace DOL.AI.Brain
                         MessageToHumanOwner("AI.Brain.Necromancer.ServantFarAwayToCast", eChatType.CT_SpellResisted);
                         break;
 
-                    case CastFailedEventArgs.Reasons.TargetNotInView:
-                        MessageToHumanOwner("AI.Brain.Necromancer.PetCantSeeTarget", eChatType.CT_SpellResisted, Body.Name);
-                        break;
-
                     case CastFailedEventArgs.Reasons.NotEnoughPower:
                         RemoveSpellFromQueue();
                         MessageToHumanOwner("AI.Brain.Necromancer.NoPower", eChatType.CT_SpellResisted, Body.Name);

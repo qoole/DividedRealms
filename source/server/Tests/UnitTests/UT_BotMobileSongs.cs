@@ -183,6 +183,7 @@ namespace DOL.UnitTests
             if (actor is GameNPC npc) npc.castingComponent = (NpcCastingComponent)actor.castingComponent;
             actor.effectListComponent = EffectListComponent.Create(actor);
             actor.attackComponent = new AttackComponent(actor);
+            actor.rangeAttackComponent = new RangeAttackComponent(actor);
             if (actor is GameNPC movingNpc)
             {
                 movingNpc.movementComponent = new NpcMovementComponent(movingNpc);

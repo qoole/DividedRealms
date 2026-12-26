@@ -302,19 +302,14 @@ namespace DOL.GS
                     IGamePlayer playerBot => playerBot.Quickness,
                     _ => owner.GetModified(eProperty.Quickness),
                 };
-                int quickness = Math.Min(250, ownerQuickness); //250 soft cap on quickness
+                int quickness = Math.Min(250, ownerQuickness); // 250 soft cap on quickness.
+                double quicknessMultiplier = GetQuicknessMultiplier(quickness);
 
                 if (bowWeapon)
                 {
                     if (Properties.ALLOW_OLD_ARCHERY)
                     {
-                        //Draw Time formulas, there are very many ...
-                        //Formula 2: y = iBowDelay * ((100 - ((iQuickness - 50) / 5 + iMasteryofArcheryLevel * 3)) / 100)
-                        //Formula 1: x = (1 - ((iQuickness - 60) / 500 + (iMasteryofArcheryLevel * 3) / 100)) * iBowDelay
-                        //Table a: Formula used: drawspeed = bowspeed * (1-(quickness - 50)*0.002) * ((1-MoA*0.03) - (archeryspeedbonus/100))
-                        //Table b: Formula used: drawspeed = bowspeed * (1-(quickness - 50)*0.002) * (1-MoA*0.03) - ((archeryspeedbonus/100 * basebowspeed))
-
-                        speed *= 1.0 - (quickness - 60) * 0.002;
+                        speed *= quicknessMultiplier;
                         double percent;
                         percent = speed * 0.01 * owner.GetModified(eProperty.ArcherySpeed);
                         speed -= percent;
@@ -328,17 +323,17 @@ namespace DOL.GS
                         }
                     }
                     else
-                        speed *= 1.0 - (quickness - 60) * 0.002;
+                        speed *= quicknessMultiplier;
                 }
                 else
-                    speed *= (1.0 - (quickness - 60) * 0.002) * 0.01 * owner.GetModified(eProperty.MeleeSpeed);
+                    speed *= quicknessMultiplier * 0.01 * owner.GetModified(eProperty.MeleeSpeed);
 
                 return (int) Math.Max(minimum, speed * 100);
             }
             else
             {
                 minimum = 500;
-                double speed = NpcWeaponSpeed(mainWeapon) * 100 * (1.0 - (owner.GetModified(eProperty.Quickness) - 60) / 500.0);
+                double speed = NpcWeaponSpeed(mainWeapon) * 100 * GetQuicknessMultiplier(owner.GetModified(eProperty.Quickness));
 
                 if (owner is GameSummonedPet pet)
                 {
@@ -387,6 +382,11 @@ namespace DOL.GS
                 }
 
                 return (int) Math.Max(minimum, speed);
+            }
+
+            static double GetQuicknessMultiplier(int quickness)
+            {
+                return 1.0 - (quickness - 50) * 0.002;
             }
         }
 
@@ -774,60 +774,45 @@ namespace DOL.GS
                                             AutonomousDefensivePull.OwnsRangedPosition(npc)) &&
                                             npc.ActiveWeaponSlot is eActiveWeaponSlot.Distance;
 
-            // NPCs aren't allowed to prepare their ranged attack while moving or out of range.
-            // If we have a running `AttackAction`, let it decide what to do. Not every NPC should start following their target and this allows us to react faster.
-            if (npc.ActiveWeaponSlot is eActiveWeaponSlot.Distance)
+            if (autonomousBowPositioning &&
+                _startAttackTarget != npc.FollowTarget &&
+                !npc.IsWithinRadius(_startAttackTarget, AttackRange - 30))
             {
-                if (!npc.IsWithinRadius(_startAttackTarget, AttackRange - 30))
-                {
-                    if (attackAction == null || !attackAction.OnOutOfRangeOrNoLosRangedAttack())
-                    {
-                        // Default behavior. If `AttackAction` doesn't handle it, tell the NPC to get closer to its target.
-                        StopAttack();
-                        if (autonomousBowPositioning)
-                        {
-                            int desired = BotRangedCombat.BowApproachDistance(npc.MeleeAttackRange, AttackRange);
-                            npc.Follow(_startAttackTarget,
-                                (short)Math.Clamp(desired, 160, short.MaxValue),
-                                (short)Math.Clamp(Math.Max(desired + 200, npc.StickMaximumRange), 200, short.MaxValue));
-                        }
-                        else
-                            npc.Follow(_startAttackTarget, npc.StickMinimumRange, npc.StickMaximumRange);
-                    }
+                // Walk into bow range before drawing.
+                StopAttack();
+                int desired = BotRangedCombat.BowApproachDistance(npc.MeleeAttackRange, AttackRange);
+                npc.Follow(_startAttackTarget,
+                    (short)Math.Clamp(desired, 160, short.MaxValue),
+                    (short)Math.Clamp(Math.Max(desired + 200, npc.StickMaximumRange), 200, short.MaxValue));
+                return;
+            }
 
-                    return;
-                }
+            if (!LivingStartAttack())
+                return;
 
+            npc.TargetObject = _startAttackTarget;
+            npc.TurnTo(_startAttackTarget);
+
+            if (autonomousBowPositioning)
+            {
+                // The bot brain already proved bow range before requesting
+                // the attack.  Face the target and let Aim reach release;
+                // the generic NPC melee-follow order is the animation-reset
+                // loop this autonomous-only branch prevents.
+                npc.StopFollowing();
                 if (npc.IsMoving)
                     npc.StopMoving();
-            }
-
-            if (LivingStartAttack())
-            {
-                npc.TargetObject = _startAttackTarget;
-
-                if (autonomousBowPositioning)
-                {
-                    // The bot brain already proved bow range before requesting
-                    // the attack.  Face the target and let Aim reach release;
-                    // the generic NPC melee-follow order is the animation-reset
-                    // loop this autonomous-only branch prevents.
-                    npc.StopFollowing();
-                    if (npc.IsMoving)
-                        npc.StopMoving();
-                    npc.TurnTo(_startAttackTarget);
-                }
-                else if (_startAttackTarget != npc.FollowTarget)
-                {
-                    if (npc.IsMoving)
-                        npc.StopMoving();
-
-                    npc.TurnTo(_startAttackTarget);
-                    npc.Follow(_startAttackTarget, npc.StickMinimumRange, npc.StickMaximumRange);
-                }
-            }
-            else if (npc.ActiveWeaponSlot is eActiveWeaponSlot.Distance)
                 npc.TurnTo(_startAttackTarget);
+                return;
+            }
+
+            if (_startAttackTarget != npc.FollowTarget)
+            {
+                if (npc.IsMoving)
+                    npc.StopMoving();
+
+                npc.Follow(_startAttackTarget, npc.StickMinimumRange, npc.StickMaximumRange);
+            }
         }
 
         public void StopAttack()

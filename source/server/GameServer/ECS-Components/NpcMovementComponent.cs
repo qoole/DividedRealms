@@ -373,7 +373,7 @@ namespace DOL.GS
 
         public void Follow(GameLiving target, int minDistance, int maxDistance)
         {
-            if (target == null || target.ObjectState is not eObjectState.Active || !Owner.castingComponent.IsAllowedToFollow(target))
+            if (target == null || target.ObjectState is not eObjectState.Active || !Owner.IsAllowedToFollow(target))
                 return;
 
             _seamContinuation = null;
@@ -940,7 +940,7 @@ namespace DOL.GS
             // A bot's mobile song is a cast, but must not freeze its follow
             // route. Ordinary NPC casts and ranged attacks keep their stop rule.
             if (Owner.IsCasting && !BotSongTwistPolicy.HasMobileSongCast(Owner) ||
-                (Owner.IsAttacking && Owner.ActiveWeaponSlot is eActiveWeaponSlot.Distance))
+                Owner.rangeAttackComponent.RangedAttackState is not eRangedAttackState.None)
             {
                 // A party member's cast pauses its formation follow; it moves on the moment the cast ends instead of
                 // standing until its next AI turn re-issues the follow.

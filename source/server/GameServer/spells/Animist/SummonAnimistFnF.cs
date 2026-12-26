@@ -13,7 +13,7 @@ namespace DOL.GS.Spells
     {
         public override string ShortDescription => Spell.ID is >= 62000 and <= 62159
             ? "Places a lightning storm at your ground target for 120 seconds. Fires ranged area lightning and a 350-radius PBAoE every four seconds. No summon recast delay; up to 16 owned lightning storms, including in one area."
-            : "Summons an elemental spirit to attack the target.";
+            : $"Summons an elemental spirit to attack the target{GetFrequencyAndDurationSuffix()}.";
 
         public SummonAnimistFnF(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
 

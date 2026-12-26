@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `0b614d653` | 2026-07-14 |
+| Last merged | `25f281d13` | 2026-07-16 |
 
 ## Setup, once per clone
 
@@ -52,7 +52,7 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`) and non-truncated distances (`23a41f784`) | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`) | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 
@@ -80,6 +80,13 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `763dfd1dc` | Health, power, endurance and concentration percentages are stored, not worked out on each read, and players get one status packet per tick. A class that overrides `Health`, `Mana` or `Endurance` without calling the base setter must also override the percentage. To raise maximum health, override `MaxHealthScalingFactor`, not `MaxHealth` |
 | `f3943156a` to `e3fe8dea1` | Group window: health, icons and map positions are separate packets, and positions go out every 2.5 seconds. Ours also sends the positions of bots |
 | `970282fba` | Pets no longer inherit their owner's speed bonus |
+| `cbe604ce1`, `978b991fc` | Once a mob or pet has started a cast or drawn its bow, it lands at any range and without a line of sight check. Server properties `check_range_at_npc_*_end` and `check_los_during_npc_*` bring the checks back. Bots keep the player's rules: range and sight count until the end |
+| `678b8f16f`, `bf85d0c11`, `096ad8e23` | A mob archer out of range or sight finishes its draw, then walks closer instead of switching to melee. Guards and immobile casters pick another target. A bot still draws its melee weapon when it loses sight, and its brain still decides where a casting bot stands |
+| `ca9effdf6` | Quickness counts from 50 instead of 60, so players and bots swing and shoot slightly faster at the same quickness (about 2%) |
+| `cd2308ada` | Aggressive mobs keep separate line of sight check budgets for players and for other NPCs, so many players nearby no longer stop them from noticing NPCs |
+| `b6317804f` | Armor factor on the character sheet is worked out differently |
+| `2e791235f`, `d73447af2` | Login immunity covers PvP only: an immune player can attack mobs, and takes fall damage |
+| `22c7e9de8` | Spell descriptions show how often and how long an effect works |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
 target, and a Reflex Attack counter still needs a living enemy in range. Core dropped all three.

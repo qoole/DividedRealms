@@ -71,6 +71,22 @@ public class UT_BotRangedCombat
         Assert.That(weapon.Count, Is.EqualTo(1));
     }
 
+    [TestCase(20, eCheckRangeAttackStateResult.Fire)]
+    [TestCase(5000, eCheckRangeAttackStateResult.Stop)]
+    public void BotLosesItsShotAtATargetThatLeftBowRange(int distance, eCheckRangeAttackStateResult expected)
+    {
+        // OpenDAoC lets NPCs land a shot at any range once drawn; bots keep the player's rule.
+        using var language = new PetTestLanguageScope();
+        var bot = (Bot)RuntimeHelpers.GetUninitializedObject(typeof(Bot));
+        bot.Level = 50;
+        bot.PrimeActiveDistanceWeapon(GameInventoryItem.Create(new DbItemUnique(
+            BotRangedCombat.CreateStarter(eRealm.Midgard, eCharacterClass.Warrior, eObjectType.CompositeBow))));
+        var target = (GameNPC)RuntimeHelpers.GetUninitializedObject(typeof(GameNPC));
+        target.X = distance;
+        Assert.That(DOL.GS.ServerProperties.Properties.CHECK_RANGE_AT_NPC_RANGED_ATTACK_END, Is.False);
+        Assert.That(bot.rangeAttackComponent.CheckRangeAttackState(target), Is.EqualTo(expected));
+    }
+
     [Test]
     public void MalformedWeaponIsRejectedAndSameTargetDoesNotRestartAim()
     {

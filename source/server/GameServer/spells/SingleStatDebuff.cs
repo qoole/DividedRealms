@@ -7,7 +7,7 @@ namespace DOL.GS.Spells
     /// </summary>
     public abstract class SingleStatDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatBuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Decreases {TargetPronoun} {PropertyToString(Property1)} by {Spell.Value}.";
+        public override string ShortDescription => $"Decreases {TargetPronoun} {PropertyToString(Property1)} by {Spell.Value}{GetFrequencyAndDurationSuffix()}.";
         public override eBuffBonusCategory BonusCategory1 => eBuffBonusCategory.Debuff;
 
         public override void ApplyEffectOnTarget(GameLiving target)
@@ -91,7 +91,7 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.ArmorAbsorptionDebuff)]
     public class ArmorAbsorptionDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatDebuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Decreases {TargetPronoun} {PropertyToString(Property1)} by {Spell.Value}%.";
+        public override string ShortDescription => $"Decreases {TargetPronoun} {PropertyToString(Property1)} by {Spell.Value}%{GetFrequencyAndDurationSuffix()}.";
         public override eProperty Property1 => eProperty.ArmorAbsorption;
 
         protected override void SendUpdates(GameLiving target) { }
@@ -100,7 +100,7 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.CombatSpeedDebuff)]
     public class CombatSpeedDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatDebuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Decreases {TargetPronoun} attack speed by {Math.Abs(Spell.Value)}%.";
+        public override string ShortDescription => $"Decreases {TargetPronoun} attack speed by {Math.Abs(Spell.Value)}%{GetFrequencyAndDurationSuffix()}.";
         public override eProperty Property1 => eProperty.MeleeSpeed;
 
         protected override void SendUpdates(GameLiving target) { }
@@ -109,7 +109,7 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.MeleeDamageDebuff)]
     public class MeleeDamageDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatDebuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Decreases {TargetPronoun} damage with melee attacks by {Spell.Value}%.";
+        public override string ShortDescription => $"Decreases {TargetPronoun} damage with melee attacks by {Spell.Value}%{GetFrequencyAndDurationSuffix()}.";
         public override eProperty Property1 => eProperty.MeleeDamage;
 
         protected override void SendUpdates(GameLiving target) { }
@@ -118,7 +118,7 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.FatigueConsumptionDebuff)]
     public class FatigueConsumptionDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatDebuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Increases {TargetPronoun} endurance consumption in combat by {Spell.Value}%.";
+        public override string ShortDescription => $"Increases {TargetPronoun} endurance consumption in combat by {Spell.Value}%{GetFrequencyAndDurationSuffix()}.";
         public override eProperty Property1 => eProperty.FatigueConsumption;
 
         protected override void SendUpdates(GameLiving target) { }
@@ -127,7 +127,7 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.FumbleChanceDebuff)]
     public class FumbleChanceDebuff(GameLiving caster, Spell spell, SpellLine line) : SingleStatDebuff(caster, spell, line)
     {
-        public override string ShortDescription => $"Increases {TargetPronoun} fumble chance by {Spell.Value}%.";
+        public override string ShortDescription => $"Increases {TargetPronoun} fumble chance by {Spell.Value}%{GetFrequencyAndDurationSuffix()}.";
         public override eProperty Property1 => eProperty.FumbleChance;
 
         protected override void SendUpdates(GameLiving target) { }
