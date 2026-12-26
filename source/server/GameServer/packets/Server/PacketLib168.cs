@@ -819,7 +819,7 @@ namespace DOL.GS.PacketHandler
 				if (npc.IsUnderwater)
 					flags |= 0x10;
 
-				if ((npc.Flags & GameNPC.eFlags.FLYING) != 0)
+				if ((npc.Flags & GameNPC.eFlags.FLYING) != 0 || npc.movementComponent.IsPathVisualizationActive)
 					flags |= 0x20;
 
 				if (!npc.IsMoving || npc.IsAtDestination)
@@ -2420,7 +2420,7 @@ namespace DOL.GS.PacketHandler
 			}
 
 			// Send List Cast Spells...
-			SendNonHybridSpellLines();
+			SendNonHybridSpellLines(updateInternalCache);
 			// clear trainer cache
 			m_gameClient.TrainerSkillCache = null;
 
@@ -2429,13 +2429,13 @@ namespace DOL.GS.PacketHandler
 		/// <summary>
 		/// Send non hybrid and advanced spell lines
 		/// </summary>
-		public virtual void SendNonHybridSpellLines()
+		public virtual void SendNonHybridSpellLines(bool updateInternalCache)
 		{
 			GamePlayer player = m_gameClient.Player;
 			if (player == null)
 				return;
 
-			var spellsXLines = StormforgedRules.ClientSpellLines(player.GetAllUsableListSpells(true));
+			var spellsXLines = StormforgedRules.ClientSpellLines(player.GetAllUsableListSpells(updateInternalCache));
 
 			int lineIndex = 0;
 			foreach (var spXsl in spellsXLines)

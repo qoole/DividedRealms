@@ -48,7 +48,8 @@ namespace DOL.GS
             if (cost < 0)
             {
                 int basePool = bot.CharacterClass?.ManaStat is eStat stat && stat != eStat.UNDEFINED
-                    ? bot.CalculateMaxMana(bot.Level, bot.GetBaseStat(stat))
+                    ? bot.CalculateMaxMana(bot.Level, bot.GetBaseStat(stat) + bot.GetModifiedFromBuffs((eProperty)stat) +
+                        bot.AbilityBonus[(eProperty)stat] + bot.AbilityBonus[eProperty.Acuity])
                     : bot.MaxMana;
                 cost *= basePool * -0.01;
             }

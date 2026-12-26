@@ -34,7 +34,7 @@ namespace DOL.GS
         public void ForgetDeparted()
         {
             if (AttackState) return;
-            bool idle = !ServiceObjectId.IsActive && ServiceObjectId.PeekAction() is not ServiceObjectId.PendingAction.Add;
+            bool idle = !ServiceObjectId.IsRunning && ServiceObjectId.PeekAction() is not ServiceObjectId.PendingAction.Add;
             if (idle || GameLiving.HasDeparted(_startAttackTarget))
                 _startAttackTarget = null;
             if (idle || GameLiving.HasDeparted(weaponAction?.Target))
@@ -1138,7 +1138,7 @@ namespace DOL.GS
                             string.Format(
                                 LanguageMgr.GetTranslation(((GamePlayer) owner).Client.Account.Language,
                                     "GameLiving.AttackData.InvisibleToYou"), ad.Target.GetName(0, true)),
-                            eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
+                            eChatType.CT_Action, eChatLoc.CL_SystemWindow);
                     ad.AttackResult = eAttackResult.NoValidTarget;
                     SendAttackingCombatMessages(action, ad);
                     return ad;
@@ -1322,7 +1322,7 @@ namespace DOL.GS
                     if (styleDamageCap > 0)
                         stringBuilder.Append($" | StyleDamageCap: {styleDamageCap:0.##}");
 
-                    player.Out.SendMessage(stringBuilder.ToString(), eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                    player.Out.SendMessage(stringBuilder.ToString(), eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
                 }
             }
 
@@ -1532,10 +1532,10 @@ namespace DOL.GS
                 }
 
                 if (ad.Attacker is GamePlayer attacker && attacker.UseDetailedCombatLog)
-                    attacker.Out.SendMessage($"target {message}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                    attacker.Out.SendMessage($"target {message}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                 if (ad.Target is GamePlayer defender && defender.UseDetailedCombatLog)
-                    defender.Out.SendMessage($"your {message}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                    defender.Out.SendMessage($"your {message}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                 if (blockSucceeded)
                     return true;
@@ -1610,10 +1610,10 @@ namespace DOL.GS
                     double guardRoll = owner.GetPseudoDouble(RandomDeckEvent.Block);
 
                     if (source is GamePlayer blockAttk && blockAttk.UseDetailedCombatLog)
-                        blockAttk.Out.SendMessage($"chance to guard: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                        blockAttk.Out.SendMessage($"chance to guard: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                     if (guard.Target is GamePlayer blockTarg && blockTarg.UseDetailedCombatLog)
-                        blockTarg.Out.SendMessage($"chance to be guarded: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                        blockTarg.Out.SendMessage($"chance to be guarded: {guardChance * 100:0.##} rand: {guardRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                     if (guardChance > guardRoll)
                     {
@@ -1708,8 +1708,8 @@ namespace DOL.GS
 
                     if (bodyguard != null)
                     {
-                        playerOwner.Out.SendMessage(string.Format(LanguageMgr.GetTranslation(playerOwner.Client.Account.Language, "GameLiving.CalculateEnemyAttackResult.YouWereProtected"), bodyguard.Name, attacker.Name), eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
-                        bodyguard.Out.SendMessage(string.Format(LanguageMgr.GetTranslation(bodyguard.Client.Account.Language, "GameLiving.CalculateEnemyAttackResult.YouHaveProtected"), playerOwner.Name, attacker.Name), eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
+                        playerOwner.Out.SendMessage(string.Format(LanguageMgr.GetTranslation(playerOwner.Client.Account.Language, "GameLiving.CalculateEnemyAttackResult.YouWereProtected"), bodyguard.Name, attacker.Name), eChatType.CT_Action, eChatLoc.CL_SystemWindow);
+                        bodyguard.Out.SendMessage(string.Format(LanguageMgr.GetTranslation(bodyguard.Client.Account.Language, "GameLiving.CalculateEnemyAttackResult.YouHaveProtected"), playerOwner.Name, attacker.Name), eChatType.CT_Action, eChatLoc.CL_SystemWindow);
 
                         if (attacker == tempPlayerAttacker)
                             tempPlayerAttacker.Out.SendMessage(string.Format(LanguageMgr.GetTranslation(tempPlayerAttacker.Client.Account.Language, "GameLiving.CalculateEnemyAttackResult.YouAttempt"), playerOwner.Name, playerOwner.Name, bodyguard.Name), eChatType.CT_YouHit, eChatLoc.CL_SystemWindow);
@@ -1780,10 +1780,10 @@ namespace DOL.GS
                 if (evadeChance > 0)
                 {
                     if (ad.Attacker is GamePlayer evadeAtk && evadeAtk.UseDetailedCombatLog)
-                        evadeAtk.Out.SendMessage($"target evade%: {evadeChance * 100:0.##} rand: {evadeRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                        evadeAtk.Out.SendMessage($"target evade%: {evadeChance * 100:0.##} rand: {evadeRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                     if (ad.Target is GamePlayer evadeTarg && evadeTarg.UseDetailedCombatLog)
-                        evadeTarg.Out.SendMessage($"your evade%: {evadeChance * 100:0.##} rand: {evadeRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                        evadeTarg.Out.SendMessage($"your evade%: {evadeChance * 100:0.##} rand: {evadeRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                     if (evadeChance > evadeRoll)
                         return eAttackResult.Evaded;
@@ -1798,10 +1798,10 @@ namespace DOL.GS
                     if (parryChance > 0)
                     {
                         if (ad.Attacker is GamePlayer parryAtk && parryAtk.UseDetailedCombatLog)
-                            parryAtk.Out.SendMessage($"target parry%: {parryChance * 100:0.##} rand: {parryRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                            parryAtk.Out.SendMessage($"target parry%: {parryChance * 100:0.##} rand: {parryRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                         if (ad.Target is GamePlayer parryTarg && parryTarg.UseDetailedCombatLog)
-                            parryTarg.Out.SendMessage($"your parry%: {parryChance * 100:0.##} rand: {parryRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                            parryTarg.Out.SendMessage($"your parry%: {parryChance * 100:0.##} rand: {parryRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                         if (parryChance > parryRoll)
                             return eAttackResult.Parried;
@@ -1850,14 +1850,14 @@ namespace DOL.GS
 
                 if (playerAttacker != null && playerAttacker.UseDetailedCombatLog)
                 {
-                    playerAttacker.Out.SendMessage($"miss rate: {missChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                    playerAttacker.Out.SendMessage($"miss rate: {missChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                     if (fumbleChance > 0)
-                        playerAttacker.Out.SendMessage($"chance to fumble: {fumbleChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                        playerAttacker.Out.SendMessage($"chance to fumble: {fumbleChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
                 }
 
                 if (playerTarget != null && playerTarget.UseDetailedCombatLog)
-                    playerTarget.Out.SendMessage($"chance to be missed: {missChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                    playerTarget.Out.SendMessage($"chance to be missed: {missChance * 100:0.##}% rand: {missRoll * 100:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
                 if (missChance > missRoll)
                     return fumbleChance > missRoll ? eAttackResult.Fumbled : eAttackResult.Missed;
@@ -2158,7 +2158,7 @@ namespace DOL.GS
                 if (chance > 0)
                     message += $" ({chance:0.0}%)";
 
-                player.Out.SendMessage(message, eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
+                player.Out.SendMessage(message, eChatType.CT_Action, eChatLoc.CL_SystemWindow);
             }
         }
 
@@ -2406,101 +2406,78 @@ namespace DOL.GS
             if (specLevel > 0)
             {
                 int bonus = owner.GetModified(eProperty.OffhandDamageAndChance);
-                return 25 + specLevel * 68 * 0.01 + bonus;
+                return 0.25 + specLevel * 0.0068 + bonus * 0.01;
             }
 
             return 0;
         }
 
-        public (double, double, double) CalculateHthSwingChances(DbInventoryItem leftWeapon)
+        public (double doubleChance, double tripleChance, double quadChance) CalculateHthSwingChances(DbInventoryItem leftWeapon)
         {
+            /*
+             * https://www.darkageofcamelot.com/2020/07/31/friday-grab-bag-07312020/:
+             * First, only your composite Hand to Hand specialization level (including any amounts over 50) affects triple or quad attack rates.
+             * 10,000 swing tests:
+             * The rates at 50+16 are as follows:
+             * Triple: 16%
+             * Quad: 5.75%
+             * The rates at 44+16 are as follows:
+             * Triple: 14%
+             * Quad: 4.75%
+             * 
+             * Unknown grab bag:
+             * The realm ability raises your chance to get a second attack.
+             * It doesn't directly influence the triple or the quad hit chances,
+             * but it mathematically helps in an indirect way -
+             * your second attack is a prerequisite for your third attack, and so on.
+             * So by increasing your chances to get a second,
+             * you're automatically upping your chances to GET a third, and then a forth.
+             * So the answer is the RA only helps get more double attacks, but the effect will trickle down into your other attacks.
+             * 
+             * https://camelotherald.fandom.com/wiki/Patch_Notes:_Version_1.65
+             * A bug in Savage's chances to triple or quad has been fixed.
+             * Savages should now triple more frequently than before, and quad less frequently than before.
+             * Due to this, overall savage damage should decrease.
+             * 
+             * https://www.tapatalk.com/groups/lighttanksofdaoc/hth-quad-i-noticed-t1604.html
+             * I noticed something interesting with my savage when I used a pierce HTH in my right and slash HTH in my left.
+             * When I did a quad hit, hit number 1 and 3 had the same damage mod and hit 2 and 4 had the same damage mod.
+             * This would mean that hand one can double hit and hand two can double hit. Neither hand triples if this is the case.
+             * Double hits would occur when hand one doubles or hand one singles and hand two fires.
+             * Triple hits require hand two to fire and one hand to double.
+             * Quad hits happen when both hands double.
+             * This would mean that dualist reflexes will increase your chance to triple and quad since both require your left hand to fire.
+             */
+
+            /*
+             * What the 1.65 patch notes describe can be confirmed by looking at data gathered before 1.65,
+             * where triple hit chances dropped to almost 0, fully consumed by quad hit chances:
+             * https://forums.jeuxonline.info/sujet/212949-3/guide-le-sauvage#post4333752
+             * Unfortunately, there is no data post 1.65 to confirm the new rates, or if anything else changed.
+             * 
+             * One interesting thing about the old formula is that it appears to have triple and quad hit chances consuming from double hit chance,
+             * But it's unclear if this is actually how it worked.
+             * 
+             * Both the post on tapatalk and the way the grab bag mentions "10,000 swing tests" suggest the final chances weren't pre-calculated with a formula,
+             * but rather a logic flow was used, where the game would first check if an offhand swing occurred, then each hand would check for a double hit.
+             * This would also make Dualist Reflex naturally "trickles down" to triple and quads hits.
+             */
+
             if (leftWeapon == null)
                 return (0, 0, 0);
 
-            int specLevel = owner.GetModifiedSpecLevel(Specs.HandToHand);
+            double spec = owner.GetModifiedSpecLevel(Specs.HandToHand);
 
-            if (specLevel <= 0 || (eObjectType) leftWeapon.Object_Type is not eObjectType.HandToHand)
+            if (spec <= 0 || (eObjectType) leftWeapon.Object_Type is not eObjectType.HandToHand)
                 return (0, 0, 0);
 
-            double doubleSwingChance = specLevel * 0.5; // specLevel >> 1
-            double tripleSwingChance = specLevel >= 25 ? doubleSwingChance * 0.5 : 0; // specLevel >> 2
-            double quadSwingChance = specLevel >= 40 ? tripleSwingChance * 0.25 : 0; // specLevel >> 4
+            spec *= 0.01;
+            double doubleSwingChance = spec * 0.5;
+            double tripleSwingChance = doubleSwingChance * 0.5;
+            double quadSwingChance = tripleSwingChance * 0.25;
             int bonus = owner.GetModified(eProperty.OffhandDamageAndChance);
             doubleSwingChance += bonus; // It's apparently supposed to only affect double swing chance around 1.65, which puts it more in line with DW / CD.
             return (doubleSwingChance, tripleSwingChance, quadSwingChance);
-        }
-
-        /// <summary>
-        /// Calculates how many times left hand swings
-        /// </summary>
-        public int CalculateLeftHandSwingCount(DbInventoryItem mainWeapon, DbInventoryItem leftWeapon)
-        {
-            // Let's make NPCs require an actual weapon too. It looks silly otherwise.
-            if (!CanUseLefthandedWeapon || leftWeapon == null || (eObjectType) leftWeapon.Object_Type is eObjectType.Shield)
-                return 0;
-
-            if (owner is GameNPC npcOwner && owner is not IGamePlayer)
-            {
-                if (mainWeapon == null || mainWeapon.SlotPosition is not Slot.RIGHTHAND)
-                    return 0;
-
-                double random = owner.GetPseudoDouble(RandomDeckEvent.DualWield) * 100;
-                return random < npcOwner.LeftHandSwingChance ? 1 : 0;
-            }
-
-            GamePlayer playerOwner = owner as GamePlayer;
-            if (owner is not GamePlayer && owner is not IGamePlayer ||
-                (eObjectType)leftWeapon.Object_Type is eObjectType.Shield || mainWeapon == null)
-                return 0;
-
-            if (owner.GetBaseSpecLevel(Specs.Left_Axe) > 0)
-            {
-                if (playerOwner != null && playerOwner.UseDetailedCombatLog)
-                {
-                    // This shouldn't be done here.
-                    double effectiveness = CalculateLeftAxeModifier();
-                    playerOwner.Out.SendMessage($"{Math.Round(effectiveness * 100, 2)}% dmg (after LA penalty)\n", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
-                }
-
-                return 1; // Always use left axe.
-            }
-
-            double leftHandSwingChance = CalculateDwCdLeftHandSwingChance();
-
-            if (leftHandSwingChance > 0)
-            {
-                double random = owner.GetPseudoDouble(RandomDeckEvent.DualWield) * 100;
-
-                if (playerOwner != null && playerOwner.UseDetailedCombatLog)
-                    playerOwner.Out.SendMessage($"OH swing%: {leftHandSwingChance:0.##}\n", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
-
-                return random < leftHandSwingChance ? 1 : 0;
-            }
-
-            (double doubleSwingChance, double tripleSwingChance, double quadSwingChance) = CalculateHthSwingChances(leftWeapon);
-
-            if (doubleSwingChance > 0)
-            {
-                double random = owner.GetPseudoDouble(RandomDeckEvent.DualWield) * 100;
-
-                if (playerOwner != null && playerOwner.UseDetailedCombatLog)
-                    playerOwner.Out.SendMessage( $"Chance for 2 swings: {doubleSwingChance:0.##}% | 3 swings: {tripleSwingChance:0.##}% | 4 swings: {quadSwingChance:0.##}% \n", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
-
-                if (random < doubleSwingChance)
-                    return 1;
-
-                tripleSwingChance += doubleSwingChance;
-
-                if (random < tripleSwingChance)
-                    return 2;
-
-                quadSwingChance += tripleSwingChance;
-
-                if (random < quadSwingChance)
-                    return 3;
-            }
-
-            return 0;
         }
 
         public double CalculateLeftAxeModifier()
@@ -2557,10 +2534,7 @@ namespace DOL.GS
                     return false;
                 }
 
-                // Decrement the count after a duration equal to the attack interval.
-                // We need to make sure it ticks before the attacker's next attack.
-                // We can't do GameLoop.GameLoopTime + AttackData.Interval to calculate when the attack round ends, because AttackAction catches up on lost time caused by the game loop's resolution.
-                new BlockRoundCountDecrementTimer(_owner, Relinquish).Start((int) (attackData.Attacker.attackComponent.attackAction.AttackRoundEndTime - GameLoop.GameLoopTime));
+                new BlockRoundCountDecrementTimer(_owner, Relinquish).Start(attackData.Interval);
                 return true;
             }
 

@@ -152,6 +152,7 @@ namespace DOL.Database
             obj._snapshot = null;
             obj.IsPersisted = false;
             obj.ObjectId = IdGenerator.GenerateID();
+            obj._snapshot = null;
             return obj;
         }
 

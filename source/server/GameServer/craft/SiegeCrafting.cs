@@ -193,7 +193,7 @@ namespace DOL.GS
 			siegeweapon.Z = player.Z;
 			siegeweapon.Realm = player.Realm;
 			siegeweapon.AddToWorld();
-			player.Out.SendMessage($"You deploy the {product.Name}.", eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
+			player.Out.SendMessage($"You deploy the {product.Name}.", eChatType.CT_Action, eChatLoc.CL_SystemWindow);
 		}
 	}
 }

@@ -5,7 +5,6 @@ using System.Reflection;
 using DOL.Events;
 using DOL.GS.Housing;
 using DOL.GS.Keeps;
-using DOL.GS.Utils;
 using DOL.Language;
 using DOL.Logging;
 
@@ -96,9 +95,6 @@ namespace DOL.GS.PacketHandler.Client.v168
             if (ServerProperties.Properties.TELEPORT_LOGIN_BG_LEVEL_EXCEEDED)
                 CheckBGLevelCapForPlayerAndMoveIfNecessary(player);
 
-            // Check realm timer and move player to bind if realm timer is not for this realm.
-            RealmTimer.CheckRealmTimer(player);
-
             if (checkInstanceLogin)
             {
                 if (WorldMgr.Regions[player.CurrentRegionID] == null || player.CurrentRegion == null || player.CurrentRegion.IsInstance)
@@ -175,7 +171,7 @@ namespace DOL.GS.PacketHandler.Client.v168
 
                         if (player.Level > k.BaseLevel)
                         {
-                            player.Out.SendMessage(LanguageMgr.GetTranslation(player.Client.Account.Language, "PlayerInitRequestHandler.LevelCap"), eChatType.CT_YouWereHit, eChatLoc.CL_SystemWindow);
+                            player.Out.SendMessage(LanguageMgr.GetTranslation(player.Client.Account.Language, "PlayerInitRequestHandler.LevelCap"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
                             player.MoveTo((ushort) player.BindRegion, player.BindXpos, player.BindYpos, player.BindZpos, (ushort) player.BindHeading);
                             break;
                         }

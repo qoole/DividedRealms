@@ -249,7 +249,7 @@ namespace DOL.AI.Brain
         {
             // Only start casting if the pet has finished his attack round.
             // This will be false most of the time, unless called from the attack component directly.
-            if (!Body.attackComponent.attackAction.IsAttackRoundFinished)
+            if (Body.attackComponent.weaponAction?.IsAttackRoundFinished == false)
             {
                 MessageToHumanOwner("AI.Brain.Necromancer.CastSpellAfterAction", eChatType.CT_System, Body.Name);
                 return false;

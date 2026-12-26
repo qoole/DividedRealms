@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Threading;
 using DOL.Database;
 using DOL.GS.ServerRules;
 using NUnit.Framework;
@@ -11,84 +10,84 @@ using NUnit.Framework;
 namespace DOL.GS.Tests
 {
     /// <summary>
-    /// Port of the consignment money-row guard from Living Server #562 (commit 930ffa0a39, OpenDAoC-Core e540603f9):
-    /// a consignment merchant whose DbHouseConsignmentMerchant row is missing must not throw after the buyer paid,
-    /// and must say so before any money moves. Real players only (bots don't use consignment merchants).
+    /// A consignment merchant whose DbHouseConsignmentMerchant row is missing must not throw when money is added,
+    /// and must not invent money. Real players only (bots don't use consignment merchants).
     /// </summary>
     [TestFixture, NonParallelizable]
     public sealed class UT_ConsignmentMoneyRecordGuard
     {
-        private static readonly IObjectDatabase EmptyDatabase = DispatchProxy.Create<IObjectDatabase, EmptyReadDatabase>();
         private GameServer _previousServer;
 
         private sealed class InertServer : GameServer
         {
+            public static IObjectDatabase Store;
             protected override IServerRules ServerRulesImpl => new NormalServerRules();
-            protected override IObjectDatabase DataBaseImpl => EmptyDatabase;
+            protected override IObjectDatabase DataBaseImpl => Store;
         }
 
-        /// <summary>Finds nothing: every select is empty, so a consignment merchant's money row is missing.</summary>
-        public class EmptyReadDatabase : DispatchProxy
+        /// <summary>Finds only <see cref="Row"/>; without one, every select is empty.</summary>
+        public class OneRowDatabase : DispatchProxy
         {
+            public DbHouseConsignmentMerchant Row;
+
             protected override object Invoke(MethodInfo method, object[] args)
             {
                 if (method.ReturnType == typeof(bool))
                     return true;
+                if (method.ReturnType == typeof(DbHouseConsignmentMerchant))
+                    return Row;
                 if (method.ReturnType.IsGenericType && typeof(IEnumerable).IsAssignableFrom(method.ReturnType))
-                    return Activator.CreateInstance(typeof(List<>).MakeGenericType(method.ReturnType.GetGenericArguments()[0]));
+                {
+                    Type element = method.ReturnType.GetGenericArguments()[0];
+                    IList list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(element));
+                    if (element == typeof(DbHouseConsignmentMerchant) && Row != null)
+                        list.Add(Row);
+                    return list;
+                }
                 return null;
             }
         }
 
         [SetUp]
-        public void SetUp()
-        {
-            _previousServer = GameServer.Instance;
-            GameServer.LoadTestDouble((InertServer)RuntimeHelpers.GetUninitializedObject(typeof(InertServer)));
-        }
+        public void SetUp() => _previousServer = GameServer.Instance;
 
         [TearDown]
-        public void TearDown() => GameServer.LoadTestDouble(_previousServer);
+        public void TearDown()
+        {
+            GameServer.LoadTestDouble(_previousServer);
+            InertServer.Store = null;
+        }
 
         [Test]
-        public void WithoutMoneyRow_KeepsItsMoneyAndSaysSo()
+        public void WithoutMoneyRow_DoesNotThrowOrInventMoney()
         {
-            GameConsignmentMerchant merchant = UninitializedMerchant<GameConsignmentMerchant>(money: 5_000);
+            UseDatabase(null);
+            ConsignmentState state = new("missing-row-owner");
 
-            Assert.That(merchant.HasMoneyRecord(), Is.False);
-            Assert.DoesNotThrow(() => merchant.TotalMoney += 1_000, "the buy path adds the price after the buyer paid; this used to throw");
-            Assert.DoesNotThrow(() => merchant.TotalMoney = 0);
-            Assert.That(merchant.TotalMoney, Is.EqualTo(5_000), "money that can't be saved isn't changed in memory either");
-            Assert.That(GameConsignmentMerchant.MONEY_RECORD_MISSING_MESSAGE, Does.Contain("could not be loaded"));
+            Assert.DoesNotThrow(() => state.AddMoney(1_000));
+            Assert.DoesNotThrow(() => state.SetTotalMoney(1_000));
+            Assert.That(state.GetTotalMoney(), Is.Zero);
         }
 
         [Test]
         public void WithMoneyRow_SavesTheNewAmount()
         {
             DbHouseConsignmentMerchant row = new() { HouseNumber = 7, Money = 5_000 };
-            RowMerchant merchant = UninitializedMerchant<RowMerchant>(money: 5_000);
-            merchant.Row = row;
+            UseDatabase(row);
+            ConsignmentState state = new("row-owner");
 
-            Assert.That(merchant.HasMoneyRecord(), Is.True);
-            merchant.TotalMoney += 1_000;
+            state.AddMoney(1_000);
 
-            Assert.That(merchant.TotalMoney, Is.EqualTo(6_000));
+            Assert.That(state.GetTotalMoney(), Is.EqualTo(6_000));
             Assert.That(row.Money, Is.EqualTo(6_000));
         }
 
-        public sealed class RowMerchant : GameConsignmentMerchant
+        private static void UseDatabase(DbHouseConsignmentMerchant row)
         {
-            public DbHouseConsignmentMerchant Row;
-            protected override DbHouseConsignmentMerchant LoadMoneyRecord() => Row;
-        }
-
-        private static T UninitializedMerchant<T>(long money) where T : GameConsignmentMerchant
-        {
-            T merchant = (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
-            BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
-            typeof(GameConsignmentMerchant).GetField("_moneyLock", instance)!.SetValue(merchant, new Lock());
-            typeof(GameConsignmentMerchant).GetField("_money", instance)!.SetValue(merchant, money);
-            return merchant;
+            IObjectDatabase database = DispatchProxy.Create<IObjectDatabase, OneRowDatabase>();
+            ((OneRowDatabase)(object)database).Row = row;
+            InertServer.Store = database;
+            GameServer.LoadTestDouble((InertServer)RuntimeHelpers.GetUninitializedObject(typeof(InertServer)));
         }
     }
 }

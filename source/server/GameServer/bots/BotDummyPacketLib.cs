@@ -400,7 +400,7 @@ namespace DOL.GS
         {
         }
 
-        public void SendNonHybridSpellLines()
+        public void SendNonHybridSpellLines(bool updateInternalCache)
         {
         }
 

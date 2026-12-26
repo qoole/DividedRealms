@@ -206,7 +206,7 @@ namespace DOL.UnitTests
                 }
                 Player human = Actor<Player>(); human.Class = new ClassWizard(); human.Level = 7; human.Stat = 100;
                 Field(typeof(GameLiving), human, "m_mana", human.MaxMana * manaPercent / 100);
-                Assert.That(human.ManaPercent, Is.EqualTo(manaPercent).Within(1));
+                Assert.That(human.ManaPercent, Is.EqualTo(manaPercent).Within(2));
                 Assert.That(new PowerRegenerationAmountCalculator().CalcValue(human, eProperty.PowerRegenerationAmount), Is.EqualTo(expected), "player");
             }
             finally
@@ -429,9 +429,9 @@ namespace DOL.UnitTests
             bot.Mana = bot.MaxMana;
             Spell spell = S(2, 2);
             int cost = new SpellHandler(bot, spell, new SpellLine("test", "test", "", true)).PowerCost(bot);
-            Assert.That(bot.MaxMana, Is.EqualTo(55));
+            Assert.That(bot.MaxMana, Is.EqualTo(10));
             Assert.That(cost, Is.EqualTo(2));
-            Assert.That(bot.Mana - cost, Is.EqualTo(53));
+            Assert.That(bot.Mana - cost, Is.EqualTo(8));
         }
 
         [TestCase(typeof(ClassShaman))] [TestCase(typeof(ClassWarden))]

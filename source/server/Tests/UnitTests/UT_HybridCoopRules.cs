@@ -91,9 +91,9 @@ public class UT_HybridCoopRules
     private static Region Region(ushort id)
     {
         var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-        typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new RegionData { Id = id });
+        typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new RegionData { Id = id });
         var zones = new List<Zone>();
-        typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
+        typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
         zones.Add(new Zone(region, 0, "Home", 0, 0, 10000, 10000, 0, false, 0, false, 0, 0, 0, 0, 0));
         zones.Add(new Zone(region, 11, "Frontier", 10000, 0, 10000, 10000, 0, false, 0, false, 0, 0, 0, 0, 0));
         return region;

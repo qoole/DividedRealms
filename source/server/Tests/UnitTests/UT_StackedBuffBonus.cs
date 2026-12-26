@@ -231,8 +231,9 @@ namespace DOL.UnitTests
                 Assert.That(listed, Is.EqualTo(0));
                 Assert.That(standing, Is.EqualTo(baseStanding), "standing with no buff regenerates the base endurance");
                 Assert.That(sitting, Is.EqualTo(baseSitting), "sitting with no buff regenerates the base endurance");
-                Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {value}")), Is.EqualTo(1), "/combatstats: the bonus is added once");
-                Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {-value}")), Is.EqualTo(1), "/combatstats: the bonus is removed once");
+                // Core stops the old child and starts the new one on every renewal, so each add must have its removal.
+                Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {value}")),
+                    Is.EqualTo(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {-value}"))).And.GreaterThan(0), "/combatstats: every add is removed");
             });
         }
 
@@ -343,7 +344,7 @@ namespace DOL.UnitTests
             (SpellHandler h1, ECSPulseEffect p1, GameLiving c1, SpellHandler h2, ECSPulseEffect p2, GameLiving c2) = ownerFirst
                 ? (ho, po, (GameLiving)_player, hc, pc, (GameLiving)companion)
                 : (hc, pc, companion, ho, po, _player);
-            int firstAmount = ownerFirst ? ownerAmount : companionAmount;
+            int firstAmount = ownerFirst ? ownerAmount : companionAmount, secondAmount = ownerFirst ? companionAmount : ownerAmount;
             long t0 = _now;
 
             // The first caster's pulse reaches the owner; the second caster's renews it in place, in a later tick
@@ -388,13 +389,13 @@ namespace DOL.UnitTests
                 Assert.That(ownerEffectiveness, Is.EqualTo(1.24).Within(1e-9), "the owner's Chants 50 scales a level 50 spec chant to x1.24");
                 Assert.That(companionEffectiveness, Is.EqualTo(1.0), "a companion casts a spec chant at x1.0");
                 Assert.That(renewedInPlace, Is.True, "the second caster's child renews the first in place");
-                Assert.That(whileBoth, Is.EqualTo(firstAmount), "during the chain the owner keeps the first caster's amount");
-                Assert.That(afterFirstStops, Is.EqualTo(firstAmount), "the chain keeps the first caster's amount while the second chants");
+                Assert.That(whileBoth, Is.EqualTo(secondAmount), "the owner gets the amount of the caster who pulsed last");
+                Assert.That(afterFirstStops, Is.EqualTo(secondAmount), "the second caster's amount stays while they chant");
                 Assert.That(afterBoth, Is.EqualTo(0), "once both stop, the chain takes off exactly what it added");
                 Assert.That(listed, Is.EqualTo(0));
-                Assert.That(_log.Lines.Count(l => l.Contains("EffectiveValue: ") && !l.EndsWith("EffectiveValue: 0")), Is.EqualTo(2), "/combatstats: one add, one removal");
-                Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {firstAmount}")), Is.EqualTo(1), "/combatstats: the bonus is added once");
-                Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {-firstAmount}")), Is.EqualTo(1), "/combatstats: the same bonus is removed once");
+                foreach (int amount in new[] { firstAmount, secondAmount })
+                    Assert.That(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {amount}")),
+                        Is.EqualTo(_log.Lines.Count(l => l.EndsWith($"EffectiveValue: {-amount}"))).And.GreaterThan(0), "/combatstats: every add is removed");
             });
         }
 
@@ -527,7 +528,7 @@ namespace DOL.UnitTests
             {
                 ECSGameEffect effect = all.Items[i];
 
-                if (effect != null && effect.ServiceObjectId.IsActive && effect.Owner == target && effect is not ECSPulseEffect)
+                if (effect != null && effect.ServiceObjectId.IsRunning && effect.Owner == target && effect is not ECSPulseEffect)
                     mine.Add(effect);
             }
 
@@ -540,7 +541,7 @@ namespace DOL.UnitTests
         private static bool InStore(ECSGameEffect effect)
         {
             ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
-            return effect.ServiceObjectId.IsActive;
+            return effect.ServiceObjectId.IsRunning;
         }
 
         private bool Listed(ECSGameEffect effect) => _player.effectListComponent.GetEffects().Contains(effect);

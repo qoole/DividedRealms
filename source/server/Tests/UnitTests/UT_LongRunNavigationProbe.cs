@@ -107,9 +107,9 @@ namespace DOL.UnitTests
                 {
                     Region region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
                     var list = new List<Zone>();
-                    typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new RegionData { Id = (ushort)regionId });
-                    typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, list);
+                    typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, list);
                     regions[regionId] = region;
                     using var command = db.CreateCommand();
                     command.CommandText = "select ZoneID,Name,OffsetX,OffsetY,Width,Height from Zones where RegionID=" + regionId;

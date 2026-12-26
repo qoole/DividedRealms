@@ -45,9 +45,9 @@ namespace DOL.UnitTests
                 foreach (int regionId in new[] { 1, 21, 51, 100, 101, 129, 151, 181, 200, 201, 221 })
                 {
                     var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-                    typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new RegionData { Id = (ushort)regionId });
-                    typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new List<Zone>());
                     regions[regionId] = region;
                     using var command = db.CreateCommand();
@@ -60,7 +60,7 @@ namespace DOL.UnitTests
                         Zone zone = new(region, id, reader.GetString(1), reader.GetInt32(2) * 8192,
                             reader.GetInt32(3) * 8192, reader.GetInt32(4) * 8192, reader.GetInt32(5) * 8192,
                             id, false, 0, false, 0, 0, 0, 0, 0);
-                        ((List<Zone>)typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+                        ((List<Zone>)typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                             .GetValue(region)).Add(zone);
                         LocalPathfindingMgr.LoadNavMesh(zone);
                         loaded.Add(zone);
@@ -335,9 +335,9 @@ namespace DOL.UnitTests
                 foreach (int regionId in new[] { 1, 10, 21, 51, 100, 101, 129, 151, 181, 200, 201, 221 })
                 {
                     var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-                    typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new RegionData { Id = (ushort)regionId });
-                    typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new List<Zone>());
                     regions[regionId] = region;
                     using var command = db.CreateCommand();
@@ -350,7 +350,7 @@ namespace DOL.UnitTests
                         Zone zone = new(region, id, reader.GetString(1), reader.GetInt32(2) * 8192,
                             reader.GetInt32(3) * 8192, reader.GetInt32(4) * 8192, reader.GetInt32(5) * 8192,
                             id, false, 0, false, 0, 0, 0, 0, 0);
-                        ((List<Zone>)typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+                        ((List<Zone>)typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                             .GetValue(region)).Add(zone);
                         LocalPathfindingMgr.LoadNavMesh(zone);
                         loaded.Add(zone);

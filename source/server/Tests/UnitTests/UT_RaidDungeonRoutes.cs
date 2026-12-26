@@ -125,9 +125,9 @@ namespace DOL.UnitTests
         {
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(Region).GetField("m_regionData", flags).SetValue(region, new RegionData { Id = 51 });
+            typeof(Region).GetField("<RegionData>k__BackingField", flags).SetValue(region, new RegionData { Id = 51 });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", flags).SetValue(region, zones);
+            typeof(Region).GetField("_zones", flags).SetValue(region, zones);
             var zone = new Zone(region, 56, "Aldland", 44 * 8192, 58 * 8192, 65536, 65536, 56, false, 0, false, 0, 0, 0, 0, 0);
             zones.Add(zone);
             _loaded.Add(zone);
@@ -347,9 +347,9 @@ namespace DOL.UnitTests
             ushort regionId = ushort.Parse(parts[1]);
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(Region).GetField("m_regionData", flags).SetValue(region, new RegionData { Id = regionId });
+            typeof(Region).GetField("<RegionData>k__BackingField", flags).SetValue(region, new RegionData { Id = regionId });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", flags).SetValue(region, zones);
+            typeof(Region).GetField("_zones", flags).SetValue(region, zones);
             foreach (string item in parts[2].Split(','))
             {
                 int[] v = item.Split('/').Select(int.Parse).ToArray();
@@ -381,9 +381,9 @@ namespace DOL.UnitTests
             int[] z = parts[2].Split('/').Select(int.Parse).ToArray();
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(Region).GetField("m_regionData", flags).SetValue(region, new RegionData { Id = ushort.Parse(parts[1]) });
+            typeof(Region).GetField("<RegionData>k__BackingField", flags).SetValue(region, new RegionData { Id = ushort.Parse(parts[1]) });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", flags).SetValue(region, zones);
+            typeof(Region).GetField("_zones", flags).SetValue(region, zones);
             var zone = new Zone(region, (ushort)z[0], $"zone {z[0]}", z[1], z[2], 65536, 65536, (ushort)z[0], false, 0, false, 0, 0, 0, 0, 0);
             zones.Add(zone);
             _loaded.Add(zone);
@@ -410,9 +410,9 @@ namespace DOL.UnitTests
         {
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(Region).GetField("m_regionData", flags).SetValue(region, new RegionData { Id = (ushort)regionId });
+            typeof(Region).GetField("<RegionData>k__BackingField", flags).SetValue(region, new RegionData { Id = (ushort)regionId });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", flags).SetValue(region, zones);
+            typeof(Region).GetField("_zones", flags).SetValue(region, zones);
             var zone = new Zone(region, (ushort)zoneId, $"zone {zoneId}", offsetX, offsetY, 65536, 65536, (ushort)zoneId, false, 0, false, 0, 0, 0, 0, 0);
             zones.Add(zone);
             _loaded.Add(zone);
@@ -425,12 +425,12 @@ namespace DOL.UnitTests
         {
             int x = (int)entrance.X, y = (int)entrance.Y, z = (int)entrance.Z;
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            typeof(Region).GetField("<RegionData>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .SetValue(region, new RegionData { Id = (ushort)regionId });
-            typeof(Region).GetField("m_zones", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            typeof(Region).GetField("_zones", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .SetValue(region, new List<Zone>());
             var zone = new Zone(region, (ushort)regionId, $"zone {regionId}", 8192, 8192, 65536, 65536, (ushort)regionId, false, 0, false, 0, 0, 0, 0, 0);
-            ((List<Zone>)typeof(Region).GetField("m_zones", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            ((List<Zone>)typeof(Region).GetField("_zones", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .GetValue(region)).Add(zone);
             _loaded.Add(zone);
             LocalPathfindingMgr.LoadNavMesh(zone);

@@ -26,7 +26,7 @@ namespace DOL.GS.Spells
 
 			if (target is GamePlayer)
 			{
-				((GamePlayer)target).Out.SendMessage(DrainedText(m_caster.GetName(0, true), end), eChatType.CT_YouWereHit, eChatLoc.CL_SystemWindow);
+				((GamePlayer)target).Out.SendMessage(DrainedText(m_caster.GetName(0, true), end), eChatType.CT_System, eChatLoc.CL_SystemWindow);
 			}
 
 			StealEndurance(target,end);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,47 @@ namespace DOL.GS
     /// </summary>
     public static class GamePlayerUtils
     {
+        private static readonly HashSet<eProperty> _bonusesToBeDisplayed =
+        [
+            eProperty.MaxMana,
+            eProperty.MaxHealth,
+            eProperty.HealthRegenerationAmount,
+            eProperty.PowerRegenerationAmount,
+            eProperty.SpellRange,
+            eProperty.ArcheryRange,
+            eProperty.MeleeSpeed,
+            eProperty.MeleeDamage,
+            eProperty.RangedDamage,
+            eProperty.BladeturnReinforcement,
+            eProperty.DefensiveBonus,
+            eProperty.NegativeReduction,
+            eProperty.PieceAblative,
+            eProperty.ReactionaryStyleDamage,
+            eProperty.SpellPowerCost,
+            eProperty.StyleCostReduction,
+            eProperty.ToHitBonus,
+            eProperty.ArcherySpeed,
+            eProperty.ArrowRecovery,
+            eProperty.BuffEffectiveness,
+            eProperty.CastingSpeed,
+            eProperty.OffhandDamageAndChance,
+            eProperty.DebuffEffectiveness,
+            eProperty.Fatigue,
+            eProperty.HealingEffectiveness,
+            eProperty.PowerPool,
+            eProperty.ResistPierce,
+            eProperty.SpellDamage,
+            eProperty.SpellDuration,
+            eProperty.StyleDamage,
+            eProperty.MaxHealthCapBonus,
+            eProperty.BountyPoints,
+            eProperty.XpPoints,
+            eProperty.Conversion,
+            eProperty.StyleAbsorb,
+            eProperty.RealmPoints,
+            eProperty.ArcaneSyphon
+        ];
+
         #region Spot and Area Description / Translation
         /// <summary>
         /// Get Spot Description Checking Any Area with Description or Zone Description
@@ -374,7 +415,7 @@ namespace DOL.GS
 
         public static List<(SpellLine, List<Skill>)> UpdateUsableListSpells(GamePlayer player, List<(SpellLine, List<Skill>)> usableListSpells)
         {
-            // Map existing Tuples by SpellLine ID to reuse the inner List<Skill> objects.
+            // Map existing tuples by SpellLine ID so we can preserve SpellLine objects where appropriate.
             Dictionary<int, (SpellLine, List<Skill>)> existingMap = new(usableListSpells.Count);
 
             foreach (var item in usableListSpells)
@@ -397,28 +438,20 @@ namespace DOL.GS
 
                 foreach (SpellLine sl in spec.GetSpellLinesForLiving(player))
                 {
-                    List<Skill> innerList;
-                    (SpellLine, List<Skill>) tuple;
+                    // Do not reuse the inner List<Skill>; callers may still be reading previous snapshots.
+                    List<Skill> innerList = new();
+                    SpellLine line = sl;
 
                     if (existingMap.TryGetValue(sl.ID, out var existingTuple))
-                    {
-                        innerList = existingTuple.Item2;
-                        innerList.Clear();
-
-                        // If the SpellLine object instance is identical, reuse the Tuple. Otherwise, create a new Tuple with the new SpellLine but the old List.
-                        tuple = existingTuple.Item1 == sl ? existingTuple : new(sl, innerList);
-                    }
-                    else
-                    {
-                        innerList = new();
-                        tuple = new(sl, innerList);
-                    }
+                        line = existingTuple.Item1 == sl ? existingTuple.Item1 : sl;
 
                     // Populate the inner list with skills.
                     SpellLine key = spellsMap.Keys.FirstOrDefault(k => k.ID == sl.ID);
 
                     if (key != null && spellsMap.TryGetValue(key, out List<Skill> spellsInLine))
                         innerList.AddRange(spellsInLine);
+
+                    (SpellLine, List<Skill>) tuple = new(line, innerList);
 
                     if (sl.IsBaseLine)
                         newBase.Add(tuple);
@@ -631,32 +664,8 @@ namespace DOL.GS
             return -1;
         }
 
-        private readonly struct SkillKey : IEquatable<SkillKey>
+        private readonly record struct SkillKey(int Id, byte Type)
         {
-            private readonly int _id;
-            private readonly byte _type;
-
-            public SkillKey(int id, byte type)
-            {
-                _id = id;
-                _type = type;
-            }
-
-            public override int GetHashCode()
-            {
-                return (_id << 5) ^ _type;
-            }
-
-            public override bool Equals(object obj)
-            {
-                return obj is SkillKey other && Equals(other);
-            }
-
-            public bool Equals(SkillKey other)
-            {
-                return _id == other._id && _type == other._type;
-            }
-
             public static SkillKey GetKey(Skill skill)
             {
                 if (skill is Specialization spec)

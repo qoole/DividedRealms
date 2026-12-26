@@ -106,7 +106,7 @@ namespace DOL.GS.Commands
                 return;
             }
 
-            List<GameHouseVault> vaults = house.HousepointItems.Values
+            List<GameHouseVault> vaults = house.HousePointItems.Values
                 .Select(item => item.GameObject as GameHouseVault)
                 .Where(vault => vault != null)
                 .OrderBy(vault => vault.Index)

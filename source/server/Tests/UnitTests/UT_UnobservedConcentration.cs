@@ -200,14 +200,24 @@ namespace DOL.UnitTests
             UnobservedBot caster = Actor<UnobservedBot>();
             UnobservedBot recipient = Actor<UnobservedBot>();
             ECSGameSpellEffect effect = Buff(caster, recipient, "EnduranceRegenBuff");
-            recipient.TestX = 100_000;
-            Pulse(effect);
-            Assert.That(effect.IsDisabling || effect.IsDisabled, Is.True);
-            effect.FinalizeState(EffectListComponent.AddEffectResult.RenewedDisabled);
-            recipient.TestX = 0;
-            Pulse(effect);
-            Assert.That(effect.IsEnabling || effect.IsActive, Is.True);
-            Assert.That(effect.IsEnding || effect.IsEnded, Is.False);
+            int range = GS.ServerProperties.Properties.ENDURANCE_CONCENTRATION_BUFF_RANGE;
+            GS.ServerProperties.Properties.ENDURANCE_CONCENTRATION_BUFF_RANGE = 1500; // 0 means no limit
+
+            try
+            {
+                recipient.TestX = 100_000;
+                Pulse(effect);
+                Assert.That(effect.IsDisabling || effect.IsDisabled, Is.True);
+                effect.FinalizeState(EffectListComponent.AddEffectResult.RenewedDisabled);
+                recipient.TestX = 0;
+                Pulse(effect);
+                Assert.That(effect.IsEnabling || effect.IsActive, Is.True);
+                Assert.That(effect.IsEnding || effect.IsEnded, Is.False);
+            }
+            finally
+            {
+                GS.ServerProperties.Properties.ENDURANCE_CONCENTRATION_BUFF_RANGE = range;
+            }
         }
     }
 }

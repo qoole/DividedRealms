@@ -2066,9 +2066,7 @@ namespace DOL.GS
 		public override void OnUpdateOrCreateForPlayer()
 		{
 			m_lastVisibleToPlayerTick = GameLoop.GameLoopTime;
-
-			if (Brain != null && !Brain.ServiceObjectId.IsActive)
-				Brain.Start();
+			Brain?.Start();
 		}
 
 		/// <summary>
@@ -2080,7 +2078,7 @@ namespace DOL.GS
 		{
 			m_lastVisibleToAutonomousBotTick = GameLoop.GameLoopTime;
 
-			if (Brain != null && !Brain.ServiceObjectId.IsActive)
+			if (Brain != null && !Brain.ServiceObjectId.IsRunning)
 				Brain.Start();
 		}
 
@@ -3041,14 +3039,14 @@ namespace DOL.GS
 					// Owner 2026-10-07: an enemy gamebot's real name showed in the death line. Each viewer reads the name
 					// they see (its race for an enemy realm's gamebot; AutonomousNameMask).
 					foreach (GamePlayer viewer in GetPlayersInRadius(WorldMgr.INFO_DISTANCE))
-						viewer.Out.SendMessage($"{AutonomousNameMask.NameFor(viewer, this, 0, true)} dies!", eChatType.CT_PlayerDied, eChatLoc.CL_SystemWindow);
+						viewer.Out.SendMessage($"{AutonomousNameMask.NameFor(viewer, this, 0, true)} dies!", eChatType.CT_OthersDeath, eChatLoc.CL_SystemWindow);
 				}
 				else
 				{
-					Message.SystemToArea(this, $"{GetName(0, true)} dies!", eChatType.CT_PlayerDied, killer);
+					Message.SystemToArea(this, $"{GetName(0, true)} dies!", eChatType.CT_OthersDeath, killer);
 
 					if (killer is GamePlayer player)
-						player.Out.SendMessage($"{GetName(0, true)} dies!", eChatType.CT_PlayerDied, eChatLoc.CL_SystemWindow);
+						player.Out.SendMessage($"{GetName(0, true)} dies!", eChatType.CT_OthersDeath, eChatLoc.CL_SystemWindow);
 				}
 
 				// Deal out experience, realm points, loot... Based on server rules.

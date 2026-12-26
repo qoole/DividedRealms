@@ -19,10 +19,12 @@ namespace DOL.UnitTests
         [Test]
         public void SleepingNightSpawnSavesItsOwnFlagsOnly()
         {
-            // built without the constructor (it needs a running server); no brain yet = asleep
+            // built without the constructor (it needs a running server); a fresh night brain has not woken it yet
             SleepingGhost ghost = (SleepingGhost)RuntimeHelpers.GetUninitializedObject(typeof(SleepingGhost));
             typeof(GameNPC).GetField("m_brains", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost, new ArrayList());
             typeof(GameNPC).GetField("m_flags", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost, GameNPC.eFlags.GHOST);
+            typeof(GameNPC).GetField("m_ownBrain", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost,
+                RuntimeHelpers.GetUninitializedObject(typeof(DOL.AI.Brain.NightSpawnBrain)));
             Assert.Multiple(() =>
             {
                 Assert.That(ghost.Flags.HasFlag(GameNPC.eFlags.PEACE), Is.True, "asleep: shown peaceful");

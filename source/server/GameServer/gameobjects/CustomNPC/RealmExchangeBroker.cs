@@ -13,7 +13,7 @@ namespace DOL.GS;
 /// placing and pricing the character's own items.
 /// </summary>
 [NPCGuildScript("Realm Exchange")]
-public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
+public sealed partial class RealmExchangeBroker : GameNPC
 {
     public const ushort AlbionOwnerLot = 65001;
     public const ushort MidgardOwnerLot = 65002;
@@ -28,10 +28,8 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
     private const int PageSize = 20;
 
     internal static readonly Lock TransactionLock = new();
-    private readonly Lock _inventoryLock = new();
     private readonly Dictionary<string, GamePlayer> _observers = new(StringComparer.OrdinalIgnoreCase);
 
-    public Lock Lock => _inventoryLock;
     public eInventorySlot FirstClientSlot => eInventorySlot.HousingInventory_First;
     public eInventorySlot LastClientSlot => eInventorySlot.HousingInventory_Last;
     public int FirstDbSlot => (int)eInventorySlot.Consignment_First;
@@ -142,16 +140,18 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
         player.Out.SendMessage($"Your listings - page {page + 1}. Your listings have no total cap and never expire.\n[Previous listing page]  [Next listing page]\n[Browse the exchange]", eChatType.CT_Say, eChatLoc.CL_PopupWindow);
     }
 
+    private bool IsActiveFor(GamePlayer player) => player.ActiveInventoryObject is ListingPageInventory view && view.Broker == this;
+
     private void SetActive(GamePlayer player, string mode)
     {
         player.ActiveInventoryObject?.RemoveObserver(player);
-        player.ActiveInventoryObject = this;
+        // Items are private to each customer, so the active inventory is a view
+        // for this player, not the broker the whole realm shares.
+        player.ActiveInventoryObject = new ListingPageInventory(this, player, player.TempProperties.GetProperty<int>(ListingsPageProperty));
         player.TargetObject = this;
         player.TempProperties.SetProperty(ModeProperty, mode);
         AddObserver(player);
     }
-
-    public string GetOwner(GamePlayer player) => player.InternalID;
 
     public IEnumerable<DbInventoryItem> GetDbItems(GamePlayer player)
     {
@@ -174,7 +174,7 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
 
     public bool SearchInventory(GamePlayer player, MarketSearch.SearchData searchData)
     {
-        if (!CanUseExchange(player) || player.ActiveInventoryObject != this)
+        if (!CanUseExchange(player) || !IsActiveFor(player))
             return false;
         List<DbInventoryItem> all = new MarketSearch(player).FindExchangeItems(searchData, ExchangeOwnerLot);
 
@@ -196,7 +196,7 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
 
     public bool CanHandleMove(GamePlayer player, eInventorySlot fromClientSlot, eInventorySlot toClientSlot)
     {
-        if (!CanUseExchange(player) || player.ActiveInventoryObject != this)
+        if (!CanUseExchange(player) || !IsActiveFor(player))
             return false;
 
         string mode = player.TempProperties.GetProperty(ModeProperty, ModeBrowse);
@@ -217,7 +217,7 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
                 return false;
         }
 
-        return this.CanHandleRequest(fromClientSlot, toClientSlot);
+        return player.ActiveInventoryObject.CanHandleRequest(fromClientSlot, toClientSlot);
     }
 
     public bool MoveItem(GamePlayer player, eInventorySlot fromClientSlot, eInventorySlot toClientSlot, ushort itemCount)
@@ -238,9 +238,10 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
         }
 
         lock (TransactionLock)
+        lock (player.Inventory.Lock)
         {
-            var page = new ListingPageInventory(this, player.TempProperties.GetProperty<int>(ListingsPageProperty));
-            IDictionary<int, DbInventoryItem> updates = GameInventoryObjectExtensions.MoveItem(page, player, fromClientSlot, toClientSlot, itemCount);
+            var page = new ListingPageInventory(this, player, player.TempProperties.GetProperty<int>(ListingsPageProperty));
+            IDictionary<int, DbInventoryItem> updates = GameInventoryObjectExtensions.MoveItemInternal(page, player, fromClientSlot, toClientSlot, itemCount);
             // A broker is shared, but each customer's chest is private. Never
             // broadcast one seller's slot changes to another seller's chest.
             if (updates != null && updates.Count > 0)
@@ -283,7 +284,7 @@ public sealed partial class RealmExchangeBroker : GameNPC, IGameInventoryObject
 
     private bool SetSellPriceCore(GamePlayer player, eInventorySlot clientSlot, uint sellPrice)
     {
-        if (!CanUseExchange(player) || player.ActiveInventoryObject != this || player.TempProperties.GetProperty(ModeProperty, string.Empty) != ModeSell)
+        if (!CanUseExchange(player) || !IsActiveFor(player) || player.TempProperties.GetProperty(ModeProperty, string.Empty) != ModeSell)
             return false;
 
         eInventorySlot mappedSlot = clientSlot + (int)FirstClientSlot;

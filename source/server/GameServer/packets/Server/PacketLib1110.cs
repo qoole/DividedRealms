@@ -123,7 +123,7 @@ namespace DOL.GS.PacketHandler
 					{
 						ISpellHandler spellHandler = gameEffect.SpellHandler;
 
-						if (spellHandler.Spell.IsDynamic || UsesOwnTooltipIdentity(spellHandler.Spell.ID) || m_gameClient.CanSendTooltip(24, spellHandler.Spell.InternalID))
+						if (UsesOwnTooltipIdentity(spellHandler.Spell.ID) || m_gameClient.CanSendTooltip(24, spellHandler.Spell.InternalID))
 							SendDelveInfo(DetailDisplayHandler.DelveSpell(spellHandler));
 					}
 

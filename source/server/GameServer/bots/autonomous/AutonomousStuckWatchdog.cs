@@ -505,7 +505,7 @@ public static class AutonomousStuckWatchdog
             var brain = bot.Brain as BotBrain;
             string own = $"moving={bot.IsMoving} casting={bot.IsCasting} inCombat={bot.InCombat} attacking={bot.IsAttacking} " +
                          $"aggro={brain?.HasAggro == true} resting={bot.IsRecoveryResting} riding={bot.IsOnStableMasterRoute} " +
-                         $"fsm={brain?.FSM?.GetCurrentState()?.StateType} brainActive={bot.Brain?.ServiceObjectId.IsActive == true}";
+                         $"fsm={brain?.FSM?.GetCurrentState()?.StateType} brainActive={bot.Brain?.ServiceObjectId.IsRunning == true}";
             if (bot.Group?.LivingLeader is not GameBot leader || leader == bot)
                 return own + (bot.Group != null ? " partyLeader=self" : string.Empty);
             var leaderBrain = leader.Brain as BotBrain;
@@ -526,7 +526,7 @@ public static class AutonomousStuckWatchdog
     {
         DOL.AI.ABrain brain = bot?.Brain;
         if (brain == null || !bot.IsAlive || bot.ObjectState != GameObject.eObjectState.Active ||
-            brain.ServiceObjectId.IsActive || brain.ServiceObjectId.PeekAction() is ServiceObjectId.PendingAction.Add)
+            brain.ServiceObjectId.IsRunning || brain.ServiceObjectId.PeekAction() is ServiceObjectId.PendingAction.Add)
             return false;
         bool started = brain.Start();
         Log.Warn($"AUTONOMOUS_BRAIN_RESTART bot=\"{ForLog(bot.Name)}\" id={bot.DatabaseID} class=\"{ForLog(bot.ClassName)}\" started={started} " +

@@ -24,9 +24,9 @@ namespace DOL.UnitTests
         public void ZoneWithoutNavmeshKeepsTheSpotInFront()
         {
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(region, new RegionData { Id = 51 });
-            typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(region, new List<Zone>());
             var zone = new Zone(region, 52, "Avalon Isle", 425984, 442368, 65536, 65536, 52, false, 0, false, 0, 0, 0, 0, 0);
             Assert.That(zone.IsPathfindingEnabled, Is.False);

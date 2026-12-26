@@ -11,9 +11,9 @@ namespace DOL.GS
     {
         private const double TIME_TO_TARGET_THRESHOLD_BEFORE_RANGED_SWITCH = 500; // NPCs will switch to ranged if further than melee range + (this * maxSpeed * 0.001).
 
-        private GameNPC _npcOwner;
-        private bool _hasLos;
+        private readonly GameNPC _npcOwner;
         private CheckLosTimer _checkLosTimer;
+        private bool _hasLos;
         private GameObject _losCheckTarget;
         private bool _wasMeleeWeaponSwitchForced; // Used to prevent NPCs from switching to their ranged weapon automatically if they explicitly switched to a melee weapon during combat.
 
@@ -238,7 +238,7 @@ namespace DOL.GS
             if (Properties.CHECK_LOS_BEFORE_NPC_RANGED_ATTACK)
             {
                 if (_checkLosTimer == null)
-                    _checkLosTimer = new(_npcOwner, _target, this);
+                    _checkLosTimer = new(_npcOwner, this, _target);
                 else if (_losCheckTarget != _target)
                 {
                     _hasLos = false;
@@ -268,6 +268,8 @@ namespace DOL.GS
                 _checkLosTimer = null;
             }
 
+            _hasLos = false;
+            _losCheckTarget = null;
             _wasMeleeWeaponSwitchForced = false;
             base.CleanUp();
         }
@@ -334,14 +336,14 @@ namespace DOL.GS
             _npcOwner.TurnTo(_target);
         }
 
-        public class CheckLosTimer : ECSGameTimerWrapperBase
+        private class CheckLosTimer : ECSGameTimerWrapperBase
         {
-            private GameNPC _npcOwner;
+            private readonly GameNPC _npcOwner;
+            private readonly NpcAttackAction _attackAction;
             private GameObject _target;
-            private NpcAttackAction _attackAction;
             private GamePlayer _losChecker;
 
-            public CheckLosTimer(GameObject owner, GameObject target, NpcAttackAction attackAction) : base(owner)
+            public CheckLosTimer(GameObject owner, NpcAttackAction attackAction, GameObject target) : base(owner)
             {
                 _npcOwner = owner as GameNPC;
                 _attackAction = attackAction;
@@ -352,6 +354,8 @@ namespace DOL.GS
             {
                 if (newTarget == null)
                 {
+                    _target = null;
+                    _losChecker = null;
                     Stop();
                     return;
                 }
@@ -362,31 +366,34 @@ namespace DOL.GS
 
                     if (_npcOwner.Brain is IControlledBrain brain)
                         _losChecker = brain.GetPlayerOwner();
-                    if (_target is GamePlayer targetPlayer)
+                    else if (_target is GamePlayer targetPlayer)
                         _losChecker = targetPlayer;
                     else if (_target is GameNPC npcTarget && npcTarget.Brain is IControlledBrain targetBrain)
                         _losChecker = targetBrain.GetPlayerOwner();
+                    else
+                        _losChecker = null;
                 }
 
-                // Don't bother starting the timer if there's no one to perform the LoS check.
+                // If there's no LoS checker, stop the timer and force LoS.
                 if (_losChecker == null)
                 {
                     _attackAction.ForceLos();
+                    Stop();
                     return;
                 }
 
-                if (!IsAlive && _losChecker != null)
-                {
-                    Start(1);
-                    Interval = LosCheckInterval;
-                }
+                Start(0);
+                Interval = LosCheckInterval;
             }
 
             protected override int OnTick(ECSGameTimer timer)
             {
-                // We normally rely on `AttackActon.CleanUp()` to stop this timer.
-                if (!_npcOwner.attackComponent.AttackState || _npcOwner.ObjectState is not eObjectState.Active)
+                if (_losChecker == null ||
+                    !_npcOwner.attackComponent.AttackState ||
+                    _npcOwner.ObjectState is not eObjectState.Active)
+                {
                     return 0;
+                }
 
                 // Run 24: the checker (a player or a pet's player owner) can be gone by the time the timer ticks
                 // (NullReferenceException in TimerService); fall back to the forced LoS like "no checker" above.

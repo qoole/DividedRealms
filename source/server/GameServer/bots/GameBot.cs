@@ -560,7 +560,8 @@ namespace DOL.GS
             if (CharacterClass == null || CharacterClass.ManaStat == eStat.UNDEFINED)
                 return 0;
 
-            return Math.Max(5, level * 5 + (manaStat - 50));
+            // The same pool as GamePlayer.CalculateMaxMana.
+            return (int) (level * (manaStat + 145) / 41.0) + 5;
         }
 
         #endregion
@@ -1421,7 +1422,7 @@ namespace DOL.GS
                 eRealm.Albion => eChatType.CT_KilledByAlb,
                 eRealm.Midgard => eChatType.CT_KilledByMid,
                 eRealm.Hibernia => eChatType.CT_KilledByHib,
-                _ => eChatType.CT_PlayerDied,
+                _ => eChatType.CT_OthersDeath,
             };
             bool killerIsPlayerLike = owner is GamePlayer || owner is GameBot { IsAutonomousWorldBot: true };
             foreach (GamePlayer player in ClientService.Instance.GetPlayersOfRegion(region))

@@ -4,7 +4,6 @@ using DOL.Events;
 using DOL.GS.Effects;
 using DOL.GS.PacketHandler;
 using DOL.GS.PropertyCalc;
-using DOL.GS.Utils;
 using System;
 using System.Collections.Generic;
 using static DOL.GS.GameObject;

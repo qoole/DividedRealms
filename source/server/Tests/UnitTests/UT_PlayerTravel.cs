@@ -108,7 +108,7 @@ public class UT_PlayerTravel
     {
         var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
         Zone zone = new(region, 1, "Test", 0, 0, 65536, 65536, 1, false, 0, false, 0, 0, 0, 0, 0);
-        typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new List<Zone> { zone });
+        typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new List<Zone> { zone });
         return (region, zone);
     }
 

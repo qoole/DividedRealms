@@ -180,16 +180,16 @@ namespace DOL.UnitTests
                     Properties.FORCE_MOB_AUTOSET_STATS = enabled;
                     bot.Level = 10;
                     Assert.That(bot.Intelligence, Is.EqualTo(75));
-                    Assert.That(bot.MaxMana, Is.EqualTo(75));
+                    Assert.That(bot.MaxMana, Is.EqualTo(58));
                     Raw(bot, "m_mana", 900);
                     bot.Level = 6;
                     Assert.That(bot.Intelligence, Is.EqualTo(71));
-                    Assert.That(bot.MaxMana, Is.EqualTo(51));
-                    Assert.That(bot.Mana, Is.EqualTo(51));
+                    Assert.That(bot.MaxMana, Is.EqualTo(36));
+                    Assert.That(bot.Mana, Is.EqualTo(36));
                     bot.SetStats(new DbMob { Intelligence = 900, Strength = 900 });
                     Assert.That(bot.Intelligence, Is.EqualTo(71));
                     bot.Level = 10;
-                    Assert.That(bot.Mana, Is.EqualTo(51), "A stat-only level assignment does not refill");
+                    Assert.That(bot.Mana, Is.EqualTo(36), "A stat-only level assignment does not refill");
                     Assert.That(bot.Strength, Is.EqualTo(60));
                 }
             }
@@ -312,15 +312,15 @@ namespace DOL.UnitTests
                 ClassId=(int)eCharacterClass.Wizard, RaceId=(int)eRace.Briton, Level=6, Health=12, Mana=9, Endurance=20 };
             var first = new GameBot(record); _constructed.Add(first);
             Assert.That(first.Level, Is.EqualTo(6)); Assert.That(first.Intelligence, Is.EqualTo(71));
-            Assert.That(first.MaxMana, Is.EqualTo(51)); Assert.That(first.Mana, Is.EqualTo(9));
+            Assert.That(first.MaxMana, Is.EqualTo(36)); Assert.That(first.Mana, Is.EqualTo(9));
             first.Level = 10;
             Invoke(first, "ApplyLevelStatGrowth", 10);
-            Assert.That(first.Intelligence, Is.EqualTo(75)); Assert.That(first.MaxMana, Is.EqualTo(75));
+            Assert.That(first.Intelligence, Is.EqualTo(75)); Assert.That(first.MaxMana, Is.EqualTo(58));
             Assert.That(first.Mana, Is.EqualTo(9)); Assert.That(first.Health, Is.EqualTo(12));
             var saved = JsonSerializer.Deserialize<OfflineWorldBotRecord>(JsonSerializer.Serialize(first.PrepareAutonomousStateSnapshot()));
             var reloaded = new GameBot(saved); _constructed.Add(reloaded);
             Assert.That(reloaded.Level, Is.EqualTo(10)); Assert.That(Stats(reloaded), Is.EqualTo(Stats(first)));
-            Assert.That(reloaded.MaxMana, Is.EqualTo(75)); Assert.That(reloaded.Mana, Is.EqualTo(9));
+            Assert.That(reloaded.MaxMana, Is.EqualTo(58)); Assert.That(reloaded.Mana, Is.EqualTo(9));
         }
 
         [TestCase(true)]

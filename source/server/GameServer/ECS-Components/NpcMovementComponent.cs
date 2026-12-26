@@ -562,6 +562,8 @@ namespace DOL.GS
             base.DisableTurning(add);
         }
 
+        public bool IsPathVisualizationActive => _pathVisualization != null;
+
         public void TogglePathVisualization()
         {
             // Toggle visualization for both `Pathfinder` (pathfinding) and `PathPoint` (patrols, horse routes).

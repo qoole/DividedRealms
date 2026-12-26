@@ -205,13 +205,13 @@ namespace DOL.GS.Tests
             foreach (int[] sizes in new[] { new[] { 0, 1, 0 }, new[] { 1, 0 }, new[] { 0, 3, 0, 200, 1, 0 }, new[] { 64, 64 } })
             {
                 int next = 0;
-                List<IReadOnlyList<int>> shards = new();
+                List<int>[] shards = new List<int>[sizes.Length];
                 int[] starts = new int[sizes.Length];
 
                 for (int i = 0; i < sizes.Length; i++)
                 {
                     starts[i] = next;
-                    shards.Add(Enumerable.Range(next, sizes[i]).ToArray());
+                    shards[i] = Enumerable.Range(next, sizes[i]).ToList();
                     next += sizes[i];
                 }
 
@@ -226,7 +226,7 @@ namespace DOL.GS.Tests
         {
             using var pool = new GameLoopThreadPoolMultiThreaded(4);
             pool.Init();
-            IReadOnlyList<int>[] shards = { Enumerable.Range(0, 50).ToArray(), Enumerable.Range(50, 50).ToArray() };
+            List<int>[] shards = { Enumerable.Range(0, 50).ToList(), Enumerable.Range(50, 50).ToList() };
             int ran = 0;
 
             Assert.Throws<InvalidOperationException>(() => pool.ExecuteForEachSharded(shards, new[] { 0, 50 }, 100, item =>

@@ -186,14 +186,13 @@ namespace DOL.UnitTests
             Assert.That(weapon.Target, Is.SameAs(other), "a delayed hit still owns its target");
         }
 
-        private sealed class TestStatic : GenericBase
+        private sealed class TestStatic : RealmAbilityStaticItemBase
         {
             public TestStatic(GamePlayer caster)
             {
-                m_caster = caster;
-                m_lifeTime = 1;
-                m_pulseFrequency = 1;
-                m_radius = 100;
+                _caster = caster;
+                Field(typeof(RealmAbilityStaticItemBase), "_expireTick").SetValue(this, long.MaxValue);
+                Field(typeof(RealmAbilityStaticItemBase), "_pulseFrequency").SetValue(this, 1);
                 // Private test region, no live zone service.
                 SubZoneObject = null;
                 CurrentRegion = new Region(new RegionData { Id = 79, Name = "test", Description = "test", Mobs = [] });
@@ -205,8 +204,8 @@ namespace DOL.UnitTests
             protected override ushort GetStaticModel() => 1;
             protected override ushort GetStaticEffect() => 1;
             protected override void CastSpell(GameLiving target) { }
-            public int Pulses => getCurrentPulse();
-            public ECSGameTimer Timer => (ECSGameTimer)Field(typeof(GenericBase), "m_pulseTimer").GetValue(this);
+            public int Pulses => CurrentPulse;
+            public ECSGameTimer Timer => (ECSGameTimer)Field(typeof(RealmAbilityStaticItemBase), "_timer").GetValue(this);
             public int Handlers => GameEventMgr.Census(o => ReferenceEquals(o, this)).DetachedTargets;
         }
 
@@ -232,8 +231,7 @@ namespace DOL.UnitTests
                 switch (end)
                 {
                     case "expire":
-                        timer.Tick();
-                        Assert.That(field.Pulses, Is.EqualTo(1));
+                        Field(typeof(RealmAbilityStaticItemBase), "_expireTick").SetValue(field, 0L);
                         timer.Tick();
                         break;
                     case "delete":

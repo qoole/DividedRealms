@@ -50,8 +50,8 @@ namespace DOL.UnitTests
             _time = GameLoop.GameLoopTime;
             typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, 120000L);
             _region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new RegionData { Id = 100 });
-            typeof(Region).GetField("m_zones", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new List<Zone>());
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new RegionData { Id = 100 });
+            typeof(Region).GetField("_zones", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new List<Zone>());
         }
 
         [TearDown]

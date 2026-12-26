@@ -92,9 +92,9 @@ namespace DOL.UnitTests
             _time = GameLoop.GameLoopTime;
             typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, 120000L);
             _region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new RegionData { Id = 100 });
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, new RegionData { Id = 100 });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, zones);
+            typeof(Region).GetField("_zones", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_region, zones);
             zones.Add(new Zone(_region, 100, "Test terrain", 0, 0, 10000, 10000, 100, false, 0, false, 0, 0, 0, 0, 0));
         }
 

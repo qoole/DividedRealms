@@ -160,7 +160,7 @@ public sealed class UT_RvrPartyContacts : RvrBotFixture
     {
         var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
         GameObject[] objects = [_one, _two, _enemy];
-        typeof(Region).GetField("m_objects", Hidden)!.SetValue(region, objects);
+        typeof(Region).GetField("_objects", Hidden)!.SetValue(region, objects);
         _enemy.CurrentRegion = region;
         Assert.That(Note(_one, _enemy, 10), Is.True);
         Bot replacement = Live(_enemy.ObjectID, _enemy.Realm);

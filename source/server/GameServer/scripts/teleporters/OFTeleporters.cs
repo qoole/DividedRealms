@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using DOL.AI.Brain;
 using DOL.Database;
@@ -290,7 +289,7 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location still exists
-                                    ArrayList houses = (ArrayList) HouseMgr.GetHousesCloseToSpot(
+                                    var houses = HouseMgr.GetHousesCloseToSpot(
                                         (ushort) player.BindHouseRegion,
                                         player.BindHouseXpos, player.BindHouseYpos, 700);
                                     if (houses.Count == 0)
@@ -302,9 +301,8 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location contains a bind stone
-                                    House targetHouse = (House) houses[0];
-                                    IDictionary<uint, DbHouseHookPointItem>
-                                        hookpointItems = targetHouse.HousepointItems;
+                                    House targetHouse = houses[0];
+                                    var hookpointItems = targetHouse.HousePointItems;
                                     Boolean hasBindstone = false;
 
                                     foreach (KeyValuePair<uint, DbHouseHookPointItem> targetHouseItem in hookpointItems)
@@ -412,7 +410,7 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location still exists
-                                    ArrayList houses = (ArrayList) HouseMgr.GetHousesCloseToSpot(
+                                    var houses = HouseMgr.GetHousesCloseToSpot(
                                         (ushort) player.BindHouseRegion,
                                         player.BindHouseXpos, player.BindHouseYpos, 700);
                                     if (houses.Count == 0)
@@ -424,9 +422,8 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location contains a bind stone
-                                    House targetHouse = (House) houses[0];
-                                    IDictionary<uint, DbHouseHookPointItem>
-                                        hookpointItems = targetHouse.HousepointItems;
+                                    House targetHouse = houses[0];
+                                    var hookpointItems = targetHouse.HousePointItems;
                                     Boolean hasBindstone = false;
 
                                     foreach (KeyValuePair<uint, DbHouseHookPointItem> targetHouseItem in hookpointItems)
@@ -534,7 +531,7 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location still exists
-                                    ArrayList houses = (ArrayList) HouseMgr.GetHousesCloseToSpot(
+                                    var houses = HouseMgr.GetHousesCloseToSpot(
                                         (ushort) player.BindHouseRegion,
                                         player.BindHouseXpos, player.BindHouseYpos, 700);
                                     if (houses.Count == 0)
@@ -546,9 +543,8 @@ namespace DOL.GS.Scripts
                                     }
 
                                     // Check if the house at the player's house bind location contains a bind stone
-                                    House targetHouse = (House) houses[0];
-                                    IDictionary<uint, DbHouseHookPointItem>
-                                        hookpointItems = targetHouse.HousepointItems;
+                                    House targetHouse = houses[0];
+                                    var hookpointItems = targetHouse.HousePointItems;
                                     Boolean hasBindstone = false;
 
                                     foreach (KeyValuePair<uint, DbHouseHookPointItem> targetHouseItem in hookpointItems)

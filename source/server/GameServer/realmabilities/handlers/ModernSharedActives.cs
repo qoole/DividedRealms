@@ -284,8 +284,8 @@ namespace DOL.GS.RealmAbilities
                 {
                     ad.ParryChance = parry * 100;
                     result = Redirect(ad, source, eAttackResult.Parried);
-                    (target as GamePlayer)?.Out.SendMessage($"{source.GetName(0, true)} parries an attack for you!", eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
-                    (source as GamePlayer)?.Out.SendMessage($"You parry an attack for {target.GetName(0, false)}!", eChatType.CT_Missed, eChatLoc.CL_SystemWindow);
+                    (target as GamePlayer)?.Out.SendMessage($"{source.GetName(0, true)} parries an attack for you!", eChatType.CT_Action, eChatLoc.CL_SystemWindow);
+                    (source as GamePlayer)?.Out.SendMessage($"You parry an attack for {target.GetName(0, false)}!", eChatType.CT_Action, eChatLoc.CL_SystemWindow);
                     return true;
                 }
             }

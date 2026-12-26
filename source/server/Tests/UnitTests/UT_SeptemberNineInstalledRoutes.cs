@@ -35,10 +35,10 @@ namespace DOL.UnitTests
                 foreach (int id in new[] {1,10,100,101,200,201})
                 {
                     var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-                    typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+                    typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                         .SetValue(region, new RegionData {Id=(ushort)id});
                     var zones = new List<Zone>();
-                    typeof(Region).GetField("m_zones",BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region,zones);
+                    typeof(Region).GetField("_zones",BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region,zones);
                     regions[id] = region;
                     using var cmd = db.CreateCommand();
                     cmd.CommandText = "select ZoneID,Name,OffsetX,OffsetY,Width,Height from Zones where RegionID=" + id;

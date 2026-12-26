@@ -47,7 +47,7 @@ public class UT_PlayerTravelInstalledMesh
             }
 
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(region, new RegionData { Id = entrance.SourceRegion });
             using (var command = db.CreateCommand())
             {
@@ -60,7 +60,7 @@ public class UT_PlayerTravelInstalledMesh
                 zone = new(region, id, reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3),
                     reader.GetInt32(4), reader.GetInt32(5), id, false, 0, false, 0, 0, 0, 0, 0);
             }
-            typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(region, new List<Zone> { zone });
             LocalPathfindingMgr.LoadNavMesh(zone);
             var nav = PathfindingProvider.LocalPathfindingMgr;
@@ -116,7 +116,7 @@ public class UT_PlayerTravelInstalledMesh
                 ushort id = (ushort)reader.GetInt32(0);
                 zone = new(region, id, town, reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3), reader.GetInt32(4), id, false, 0, false, 0, 0, 0, 0, 0);
             }
-            typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new List<Zone> { zone });
+            typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new List<Zone> { zone });
             LocalPathfindingMgr.LoadNavMesh(zone);
             var nav = PathfindingProvider.LocalPathfindingMgr;
             Assert.That(nav.HasNavmesh(zone), Is.True);

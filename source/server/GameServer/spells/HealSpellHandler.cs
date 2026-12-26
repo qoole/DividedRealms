@@ -144,7 +144,7 @@ namespace DOL.GS.Spells
             effectiveness *= 1 + HealingReceivedBuffSpellHandler.Percent(target) * 0.01;
 
             if (Caster is GamePlayer spellCaster && spellCaster.UseDetailedCombatLog && effectiveness != 1)
-                spellCaster.Out.SendMessage($"heal effectiveness: {effectiveness:0.##}", eChatType.CT_DamageAdd, eChatLoc.CL_SystemWindow);
+                spellCaster.Out.SendMessage($"heal effectiveness: {effectiveness:0.##}", eChatType.CT_ResistsChanged, eChatLoc.CL_SystemWindow);
 
             amount *= RelicMgr.GetRelicBonusModifier(Caster, eRelicType.Magic);
             amount *= effectiveness * DOL.GS.RealmAbilities.ModernMasteryOfConcentration.SpellFactor(Caster, SpellLine);
@@ -276,13 +276,6 @@ namespace DOL.GS.Spells
 
         public override void CalculateDamageVariance(GameLiving target, out double min, out double max)
         {
-            if (m_spellLine.KeyName is GlobalSpellsLines.Item_Effects)
-            {
-                min = 0.75;
-                max = 1.25;
-                return;
-            }
-
             if (m_spellLine.KeyName is GlobalSpellsLines.Potions_Effects)
             {
                 min = 1.00;
@@ -290,7 +283,7 @@ namespace DOL.GS.Spells
                 return;
             }
 
-            if (m_spellLine.KeyName is GlobalSpellsLines.Combat_Styles_Effect)
+            if (m_spellLine.KeyName is GlobalSpellsLines.Combat_Styles_Effect or  GlobalSpellsLines.Item_Effects)
             {
                 min = max = 1.25;
                 return;

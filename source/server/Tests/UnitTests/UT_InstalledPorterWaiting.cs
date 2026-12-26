@@ -26,8 +26,8 @@ public class UT_InstalledPorterWaiting
             foreach (ushort id in new ushort[] {1,100,200})
             {
                 var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-                typeof(Region).GetField("m_regionData",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(region,new RegionData{Id=id});
-                typeof(Region).GetField("m_zones",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(region,new List<Zone>());
+                typeof(Region).GetField("<RegionData>k__BackingField",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(region,new RegionData{Id=id});
+                typeof(Region).GetField("_zones",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(region,new List<Zone>());
                 regions[id] = region;
             }
             using (var q = db.CreateCommand())

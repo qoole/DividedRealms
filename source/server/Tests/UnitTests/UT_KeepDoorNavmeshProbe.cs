@@ -54,9 +54,9 @@ namespace DOL.UnitTests
         private Region LoadRegion(int id)
         {
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new RegionData { Id = (ushort)id });
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, new RegionData { Id = (ushort)id });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
+            typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
             using var cmd = _db.CreateCommand();
             cmd.CommandText = "select ZoneID,Name,OffsetX,OffsetY,Width,Height from Zones where RegionID=" + id;
             using var rows = cmd.ExecuteReader();

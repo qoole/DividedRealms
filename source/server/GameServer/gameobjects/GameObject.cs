@@ -187,7 +187,7 @@ namespace DOL.GS
 		/// <summary>
 		/// Holds all areas this object is currently within
 		/// </summary>
-		public virtual IList<IArea> CurrentAreas
+		public virtual List<IArea> CurrentAreas
 		{
 			get => CurrentZone.GetAreasOfSpot(this);
 			set { }
@@ -348,7 +348,15 @@ namespace DOL.GS
         }
 
         // From True165 9b51be6da: a living object with any health left never shows 0%, so the client doesn't play its death early.
-        public virtual byte HealthPercent => (byte) (MaxHealth <= 0 || Health <= 0 ? 0 : Math.Clamp(Health * 100 / MaxHealth, 1, 100));
+        public virtual byte HealthPercent
+        {
+            get
+            {
+                int maxHealth = MaxHealth;
+                return (byte) (maxHealth <= 0 || Health <= 0 ? 0 : Math.Clamp(Health * 100 / maxHealth, 1, 100));
+            }
+        }
+
         public virtual byte HealthPercentGroupWindow => HealthPercent;
 
         public virtual string GetName(int article, bool firstLetterUppercase, string lang, ITranslatableObject obj)

@@ -219,10 +219,10 @@ namespace DOL.UnitTests
         internal static Region BuildRegion(SQLiteConnection db, int regionId, List<Zone> loaded)
         {
             var region = (Region)RuntimeHelpers.GetUninitializedObject(typeof(Region));
-            typeof(Region).GetField("m_regionData", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(Region).GetField("<RegionData>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(region, new RegionData { Id = (ushort)regionId });
             var zones = new List<Zone>();
-            typeof(Region).GetField("m_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
+            typeof(Region).GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(region, zones);
             using var command = db.CreateCommand();
             command.CommandText = "select ZoneID,Name,OffsetX,OffsetY,Width,Height from Zones where RegionID=@region";
             command.Parameters.AddWithValue("@region", regionId);

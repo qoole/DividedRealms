@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `5969de844` | 2026-03-22 |
+| Last merged | `d15534653` | 2026-05-31 |
 
 ## Setup, once per clone
 
@@ -33,7 +33,8 @@ git fetch opendaoc
    change can come in through a second file that did not conflict.
 4. Keep each file's line endings. `git diff --cached HEAD --shortstat` should be about the same with and without
    `--ignore-space-at-eol`.
-5. Build, run the tests, commit, and update the tables here.
+5. Delete `source/server/build/Tests` when package versions changed, or the test run fails to load `Tests.dll`.
+6. Build, run the tests, commit, and update the tables here.
 
 Never squash or rebase these merges: that loses the record of what is already merged.
 
@@ -46,6 +47,24 @@ change inside the merge and list it below. Git will not offer it again.
 |---|---|---|
 | `4d486cd32` | Realm buffs no longer reach the caster's whole group and pets | Group buffs and the bots depend on it |
 | `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
+
+Files still on our version, to be merged by hand:
+
+| Files | What Core did | Why it waits |
+|---|---|---|
+| `ECS-Components/NpcMovementComponent.cs`, `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how NPCs step along a path | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
+
+Taken, but these change how the game plays and nobody has seen them in the game yet:
+
+| Core commit | What changes |
+|---|---|
+| `7ca97273d` | Power pool: much smaller at low level (level 1 about 10, was about 55), slightly larger at 50 with high acuity. Bots follow the same formula |
+| `068076224` | Hand to Hand extra swings use a new formula |
+| `c03822a01` | Instant debuffs interrupt |
+| `16fa2c467` | Heal procs no longer vary |
+| `dadcf6ba1`, `43924def4` | Out of combat speed default, hasteners |
+| `5429dbd62` | Chat types and colours follow newer clients; system messages use type 0x12 instead of 0x00 |
 
 `73a3cbc18` (range check on pet spells) is in, except for spells with range 0: one item buff has no range.
 
