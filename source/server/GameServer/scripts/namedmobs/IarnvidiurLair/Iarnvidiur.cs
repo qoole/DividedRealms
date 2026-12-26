@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
@@ -166,13 +165,13 @@ namespace DOL.AI.Brain
 		{
 			if (Body.IsAlive && HasAggro)
 			{
-				List<GameLiving> enemies = AggroList.Keys.ToList();
+				List<GameLiving> enemies = GetUnorderedAggroList();
 				foreach (GameLiving player in EncounterTargets.InRadius(Body, 2500))
 				{
 					if (player != null)
 					{
 						if (player.IsAlive && EncounterTargets.NotGm(player))
-							AggroList.TryAdd(player, new());
+							AddNewToAggroList(player);
 					}
 				}
 

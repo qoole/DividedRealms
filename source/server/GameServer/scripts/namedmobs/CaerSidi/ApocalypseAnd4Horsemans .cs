@@ -2411,7 +2411,7 @@ namespace DOL.AI.Brain
                     foreach (GameLiving actor in DOL.GS.EpicEncounterActors.Nearby(Body, 1800))
                     {
                         if (actor != null && actor.IsAlive)
-                            AggroList.TryAdd(actor, new(200));
+                            AddNewToAggroList(actor, 200);
                     }
                     Body.SetGroundTarget(Body.X, Body.Y, Body.Z - 750);
                     if (!Body.IsCasting)

@@ -256,7 +256,7 @@ namespace DOL.AI.Brain
                 {
 					if(player != null)
                     {
-						if(player.IsAlive && AggroList.ContainsKey(player) && EncounterTargets.NotGm(player))
+						if(player.IsAlive && IsInAggroList(player) && EncounterTargets.NotGm(player))
                         {
 							if(!player.IsWithinRadius(Body,200))
                             {

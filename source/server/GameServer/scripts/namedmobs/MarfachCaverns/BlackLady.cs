@@ -334,12 +334,12 @@ namespace DOL.AI.Brain
                     if(player.IsAlive && player.IsVisibleTo(Body) && EncounterTargets.NotGm(player) && (EncounterTargets.ClassId(player) == 6 || EncounterTargets.ClassId(player) == 10 || EncounterTargets.ClassId(player) == 48
                     || EncounterTargets.ClassId(player) == 46 || EncounterTargets.ClassId(player) == 47 || EncounterTargets.ClassId(player) == 42 || EncounterTargets.ClassId(player) == 28 || EncounterTargets.ClassId(player) == 26))
                     {
-                        if (AggroList.TryAdd(player, new(150)))
+                        if (AddNewToAggroList(player, 150))
                             Body.StartAttack(player);
                     }
                     else
                     {
-                        if (AggroList.TryAdd(player, new(10)))
+                        if (AddNewToAggroList(player, 10))
                             Body.StartAttack(player);
                     }
                 }

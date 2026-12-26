@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `c0476c41b` | 2026-07-29 |
+| Last merged | `48d60bf14` | 2026-07-31 |
 
 ## Setup, once per clone
 
@@ -99,6 +99,8 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `72bf0389b` | A queued spell of an NPC is checked for line of sight again. Runs through the same code as the Necromancer servant |
 | `f815b1253` | Area effects lose duration toward the edge only on players and guards, not on pets or mobs |
 | `0837f95e1`, `7eadab9a2` | Parthanan farms rewritten, and day and night spawns get their brain when they are created |
+| `e2893f92e`, `8f90af69e` | The aggro list of mobs and pets is now `AggroTable` with a threat strategy per kind of brain. Aggro falls off more gently with distance (a third at 1,500 units). Our rules were moved onto it: stealth, leashing, defensive companions, forgetting departed livings, turret reach. Boss scripts add raiders with `AddNewToAggroList`. `BotBrain` keeps its own list |
+| `098878c01` | A mob out of combat with an empty aggro list regenerates 10% of its health per tick, was 12.5% |
 | `22c7e9de8` | Spell descriptions show how often and how long an effect works |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
@@ -111,12 +113,14 @@ percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.
 
 ## Core bugs found while merging
 
-Both were found by reading the code, are still on Core's master `3eca66d34`, and have not been reported or reproduced there.
+These were found by reading the code or by our own tests, are still on Core's master `3eca66d34`, and have not been reported or reproduced there.
 
 - `RealmAbilityStaticItemBase.RemoveFromWorld` calls the global `GameEventMgr.RemoveHandler` for a handler that was added
   on the caster, so the handler is never removed.
 - A dying NPC sets `CurrentPathPoint = null`, which also drops its path ID, so a patrolling mob would stop patrolling after
   its first death. Fixed here in `Path.WithPathPoint`.
+- `AggroTable.GetOrdered` computes `skip + take`, which overflows when `take` is left at `int.MaxValue`, so any skip gives an
+  empty list. Legion's throw is the only caller that skips: on Core he never throws anyone. Fixed here.
 
 ## Sending a fix to OpenDAoC-Core
 

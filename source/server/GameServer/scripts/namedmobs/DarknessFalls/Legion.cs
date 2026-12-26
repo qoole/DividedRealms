@@ -321,11 +321,6 @@ namespace DOL.AI.Brain
                 CanThrow = false;
                 Array.Clear(addsSpawned, 0, addsSpawned.Length);
 
-                if (Port_Enemys.Count > 0)//clear port players
-                    Port_Enemys.Clear();
-                if (randomlyPickedPlayers.Count > 0)//clear randomly picked players
-                    randomlyPickedPlayers.Clear();
-
                 var throwPlayer = Body.TempProperties.GetProperty<ECSGameTimer>("legion_throw");//cancel teleport
                 if (throwPlayer != null)
                 {
@@ -475,8 +470,6 @@ namespace DOL.AI.Brain
             }
         }
         #region Legion Port
-        List<GameLiving> Port_Enemys = new List<GameLiving>();
-        List<GameLiving> randomlyPickedPlayers = new List<GameLiving>();
         public void BroadcastMessage(String message)
         {
             foreach (GamePlayer player in Body.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
@@ -484,56 +477,28 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_ChatWindow);
             }
         }
-        public static List<T> GetRandomElements<T>(IEnumerable<T> list, int elementsCount)//pick X elements from list
-        {
-            return list.OrderBy(x => Guid.NewGuid()).Take(elementsCount).ToList();
-        }
-        private static int topPlayersToIngore = 5;//we determine here how many players from top aggro table will be ignored in teleporting
-        private static Random random = new Random();
+
         private int ThrowPlayer(ECSGameTimer timer)
         {
             if (Body.IsAlive && HasAggro)
             {
-                IDictionary<GameLiving, AggroAmount> aggroList = (Body.Brain as LegionBrain).AggroList;
-                IOrderedEnumerable<KeyValuePair<GameLiving, AggroAmount>> tempAggroTable = aggroList.OrderByDescending(x => x.Value.Effective).Skip(topPlayersToIngore).OrderBy(x => random.Next());
-                foreach(KeyValuePair<GameLiving, AggroAmount> items in tempAggroTable)
+                // From an ordered aggro list, ignore the first 5 entities. Then take 8~16 random players.
+                // 1.2 (epic wave 3): bots on his aggro list are thrown too when his bot displacement is on (shipped on):
+                // a thrown bot walks across Behemoth's hall to its zone point, as players do (EpicEncounterTactics.Legion.cs,
+                // EncounterDisplacementRecovery's way out), and is recalled to its party only when it can't (1.2 Legion).
+                List<GameLiving> randomlyPickedPlayers = GetOrderedAggroList(5).Where(x =>
                 {
-                    // 1.2 (epic wave 3): bots on his aggro list are thrown too when his bot displacement is on (shipped on):
-                    // a thrown bot walks across Behemoth's hall to its zone point, as players do (EpicEncounterTactics.Legion.cs,
-                    // EncounterDisplacementRecovery's way out), and is recalled to its party only when it can't (1.2 Legion).
-                    if (items.Key != null && items.Key.IsAlive &&
-                        (items.Key is GamePlayer || items.Key is GameBot && EncounterTargets.DisplacesBots(Body)) && items.Key is GameLiving player)
-                    {
-                        if (!Port_Enemys.Contains(player))
-                        {
-                            Port_Enemys.Add(player);
-                            //log.Debug($"Adding player: Name = {player.Name}");
-                        }
-                    }
-                }
+                    return x.IsAlive && (x is GamePlayer || x is GameBot && EncounterTargets.DisplacesBots(Body)) &&
+                        EncounterTargets.NotGm(x) && x.IsWithinRadius(Body, 2500);
+                }).OrderBy(static x => Util.Random(int.MaxValue - 1)).Take(Util.Random(8, 16)).ToList();
 
-                if (Port_Enemys.Count > 0)
-                {
-                    randomlyPickedPlayers = GetRandomElements(Port_Enemys, Util.Random(8, 16));//pick 5-8players from list to new list
+                // An encounter throw, not a party portal: companions stay down fighting Legion instead of
+                // being dragged up into Behemoth's hall, whose way down is a zone point (bots walk to it)
+                // (2026-10-30 livestream: "the bots get stuck on the platform once you teleport back").
+                foreach (GameLiving player in randomlyPickedPlayers)
+                    EncounterDisplacement.Move(player, 249, 48200, 49566, 20833, 1028, DisplacementKind.Teleport, Body);
 
-                    if (randomlyPickedPlayers.Count > 0)
-                    {
-                        foreach (GameLiving player in randomlyPickedPlayers)
-                        {
-                            if (player != null && player.IsAlive && EncounterTargets.NotGm(player) && player.IsWithinRadius(Body, 2500))
-                            {
-                                // An encounter throw, not a party portal: companions stay down fighting Legion instead of
-                                // being dragged up into Behemoth's hall, whose way down is a zone point (bots walk to it)
-                                // (2026-10-30 livestream: "the bots get stuck on the platform once you teleport back").
-                                EncounterDisplacement.Move(player, 249, 48200, 49566, 20833, 1028, DisplacementKind.Teleport, Body);
-                                //player.BroadcastUpdate();
-                            }
-                        }
-                        randomlyPickedPlayers.Clear();//clear list after port
-                    }
-                }
                 CanThrow = false;// set to false, so can throw again
-                Port_Enemys.Clear();
             }
             return 0;
         }

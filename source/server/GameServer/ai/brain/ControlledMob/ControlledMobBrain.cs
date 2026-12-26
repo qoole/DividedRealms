@@ -810,19 +810,6 @@ namespace DOL.AI.Brain
 			return AggroLevel > 0 && !ownerToCheck.IsObjectGreyCon(target) && GameServer.ServerRules.IsAllowedToAttack(Body, target, true);
 		}
 
-		protected override bool ShouldBeRemovedFromAggroList(GameLiving living)
-		{
-			if (base.ShouldBeRemovedFromAggroList(living))
-				return true;
-
-			// Pets forget about mezzed and rooted players.
-			if (living.IsMezzed)
-				return true;
-
-			ECSGameEffect root = EffectListService.GetEffectOnTarget(living, eEffect.MovementSpeedDebuff);
-			return root != null && root.SpellHandler.Spell.Value == 99;
-		}
-
 		/// <summary>
 		/// Perform some checks on 'm_orderAttackTarget'. Returns it if it's still a valid target, sets it to null otherwise.
 		/// Offline DAoC 2026-11-05: the field is read once. NpcService threw a NullReferenceException here (an Animist
@@ -846,7 +833,7 @@ namespace DOL.AI.Brain
 				EpicEncounterTactics.PetMustNotHit(body, target) ||
 				!target.IsAlive ||
 				target.ObjectState is not GameObject.eObjectState.Active ||
-				LosesStealthedTarget(target) ||
+				LosesStealthedTarget(this, target) ||
 				!GameServer.ServerRules.IsAllowedToAttack(body, target, true))
 			{
 				Interlocked.CompareExchange(ref m_orderAttackTarget, null, target);
@@ -854,6 +841,11 @@ namespace DOL.AI.Brain
 			}
 
 			return target;
+		}
+
+		protected override AggroTable BuildAggroTable()
+		{
+			return new(new ControlledNpcThreatStrategy(this));
 		}
 
 		protected override GameLiving CalculateNextAttackTarget()
@@ -868,7 +860,7 @@ namespace DOL.AI.Brain
 		{
             if (CompanionEngagementMode.DefensiveLeader(Body) != null || PlayerGroupOrders.Restricts(Body) || PartyCamp.Restricts(Body))
             {
-                foreach (GameLiving enemy in AggroList.Keys)
+                foreach (GameLiving enemy in GetUnorderedAggroList())
                     if (!CompanionEngagementMode.Allows(Body, enemy)) RemoveFromAggroList(enemy);
                 if (Body.TargetObject is GameLiving current && !CompanionEngagementMode.Allows(Body, current))
                 {
@@ -879,7 +871,7 @@ namespace DOL.AI.Brain
                 }
             }
 			// Epic wave 3 (1.2): a bot's pet never takes a target no pet may hit (Funus, whom a pet's hit heals to full).
-			foreach (GameLiving enemy in AggroList.Keys)
+			foreach (GameLiving enemy in GetUnorderedAggroList())
 				if (EpicEncounterTactics.PetMustNotHit(Body, enemy)) RemoveFromAggroList(enemy);
 			if (Body.TargetObject is GameLiving forbidden && EpicEncounterTactics.PetMustNotHit(Body, forbidden))
 			{
@@ -1064,5 +1056,23 @@ namespace DOL.AI.Brain
 		public override bool CheckFormation(ref int x, ref int y, ref int z) { return false; }
 
 		#endregion
+
+		protected class ControlledNpcThreatStrategy : ThreatStrategy
+		{
+			public ControlledNpcThreatStrategy(StandardMobBrain owner) : base(owner) { }
+
+			public override bool ShouldBeRemoved(GameLiving target)
+			{
+				if (base.ShouldBeRemoved(target))
+					return true;
+
+				// Pets forget about mezzed and rooted players.
+				if (target.IsMezzed)
+					return true;
+
+				ECSGameEffect root = EffectListService.GetEffectOnTarget(target, eEffect.MovementSpeedDebuff);
+				return root != null && root.SpellHandler.Spell.Value == 99;
+			}
+		}
 	}
 }

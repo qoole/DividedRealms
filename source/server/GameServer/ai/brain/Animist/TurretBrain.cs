@@ -94,7 +94,7 @@ namespace DOL.AI.Brain
         {
             GameLiving best = null;
             int bestDistance = int.MaxValue;
-            foreach (GameLiving living in AggroList.Keys)
+            foreach (GameLiving living in GetUnorderedAggroList())
             {
                 if (living == null || !living.IsAlive || living.ObjectState != GameObject.eObjectState.Active ||
                     living.CurrentRegion != Body.CurrentRegion || !GameServer.ServerRules.IsAllowedToAttack(Body, living, true))

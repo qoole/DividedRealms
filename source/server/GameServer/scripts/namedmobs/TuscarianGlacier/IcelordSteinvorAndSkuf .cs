@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
@@ -226,13 +225,13 @@ namespace DOL.AI.Brain
         {
             if (Body.IsAlive)
             {
-                List<GameLiving> enemies = AggroList.Keys.ToList();
+                List<GameLiving> enemies = GetUnorderedAggroList();
                 foreach (GameLiving player in EncounterTargets.InRadius(Body, 1100))
                 {
                     if (player != null)
                     {
                         if (player.IsAlive && EncounterTargets.NotGm(player))
-                            AggroList.TryAdd(player, new());
+                            AddNewToAggroList(player);
                     }
                 }
                 if (enemies.Count == 0)
@@ -710,13 +709,11 @@ namespace DOL.AI.Brain
 {
     public class EffectMobBrain : StandardMobBrain
     {
-        private static readonly Logging.Logger log = Logging.LoggerManager.Create(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
         public EffectMobBrain()
             : base()
         {
-            AggroLevel = 0;
-            AggroRange = 0;
+            AggroLevel = 100;
+            AggroRange = 2500;
             ThinkInterval = 1500;
         }
         public override void Think()
@@ -728,7 +725,7 @@ namespace DOL.AI.Brain
                     if (player != null)
                     {
                         if (player.IsAlive && EncounterTargets.NotGm(player))
-                            AggroList.TryAdd(player, new(100));
+                            AddNewToAggroList(player, 100);
                     }
                 }
             }

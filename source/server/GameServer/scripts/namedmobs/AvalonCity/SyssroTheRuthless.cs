@@ -433,7 +433,7 @@ namespace DOL.AI.Brain
             {
 				if(player != null)
                 {
-					if(player.IsAlive && EncounterTargets.NotGm(player) && !AggroList.ContainsKey(player))
+					if(player.IsAlive && EncounterTargets.NotGm(player) && !IsInAggroList(player))
 						AddToAggroList(player, 200);
                 }
 				if(player == null || !player.IsAlive)

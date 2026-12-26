@@ -69,7 +69,7 @@ namespace DOL.Database
 
         public void TakeSnapshot()
         {
-            // Called when an object as been created and its properties initialized.
+            // Called when an object has been created and its properties initialized.
             // Creates a copy of itself to be able to keep track of dirty properties.
             _snapshot = (DataObject) MemberwiseClone();
             _snapshot.Dirty = false;
@@ -121,7 +121,10 @@ namespace DOL.Database
         {
             // If there's no snapshot, we can't know what changed.
             if (_snapshot == null)
+            {
+                LastTimeRowUpdated = DateTime.UtcNow;
                 return tableHandler.UpdateElementBindings.ToList();
+            }
 
             List<ElementBinding> dirtyBindings = new();
 
@@ -141,7 +144,10 @@ namespace DOL.Database
             }
 
             if (dirtyBindings.Count > 0 && tableHandler.LastUpdatedBinding != null)
+            {
+                LastTimeRowUpdated = DateTime.UtcNow;
                 dirtyBindings.Add(tableHandler.LastUpdatedBinding);
+            }
 
             return dirtyBindings;
         }

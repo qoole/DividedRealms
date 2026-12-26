@@ -489,16 +489,10 @@ namespace DOL.AI.Brain
                     if (EncounterTargets.ClassId(player) is 48 or 47 or 42 or 46) //bard,druid,menta,warden
                     {
                         if (Body.TargetObject != player)
-                        {
-                            if (!AggroList.ContainsKey(player))
-                                AddToAggroList(player, 400);
-                        }
+                            AddToAggroList(player);
                     }
                     else
-                    {
-                        if (!AggroList.ContainsKey(player))
-                            AddToAggroList(player, 10);
-                    }
+                        AddToAggroList(player);
                 }
             }
 

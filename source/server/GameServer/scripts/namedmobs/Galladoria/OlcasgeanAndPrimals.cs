@@ -1317,7 +1317,7 @@ namespace DOL.AI.Brain
                 if (player != null)
                 {
                     if (player.IsAlive && EncounterTargets.NotGm(player))
-                        AggroList.TryAdd(player, new(100));
+                        AddNewToAggroList(player, 100);
                 }
             }
             Point3D point1 = new Point3D();
@@ -1952,7 +1952,7 @@ namespace DOL.AI.Brain
                     if (player != null)
                     {
                         if (player.IsAlive && EncounterTargets.NotGm(player))
-                            AggroList.TryAdd(player, new(100));
+                            AddNewToAggroList(player, 100);
                     }
                 }
                 if (CanSpawnFire == false)
@@ -2311,7 +2311,7 @@ namespace DOL.AI.Brain
                     GameLiving target = Body.TargetObject as GameLiving;
                     if (!target.IsWithinRadius(spawn, 900) && target != null && target.IsAlive)
                     {
-                        if (AggroList.TryRemove(target, out _))
+                        if (RemoveFromAggroList(target))
                         {
                             CalculateNextAttackTarget();
                             CanSwitchTarget = false;

@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Timers;
 using DOL.AI.Brain;
 using DOL.Events;
 using DOL.GS;
 using DOL.Database;
 using DOL.GS.Movement;
 using DOL.GS.ServerProperties;
-using Timer = System.Timers.Timer;
 
 //Mob with packageid="HostBaf" in same region as bosss will come if he is pulled/aggroed
 //Make sure to add that packageid to Host rooms, unless it will not bring a friends!
@@ -458,7 +456,7 @@ namespace DOL.AI.Brain
                 {
                     if (player != null)
                     {
-                        if (player.IsAlive && EncounterTargets.NotGm(player) && !AggroList.ContainsKey(player))
+                        if (player.IsAlive && EncounterTargets.NotGm(player) && !IsInAggroList(player))
                             AddToAggroList(player, 10);
                     }
                 }
@@ -477,7 +475,7 @@ namespace DOL.AI.Brain
                                 HostBrain brain = (HostBrain)npc.Brain;
                                 if (target != null)
                                 {
-                                    brain.AddToAggroList(target, 10);
+                                    brain.AddToAggroList(target);
                                     npc.StartAttack(target);
                                 }
                                 BafHost = true;

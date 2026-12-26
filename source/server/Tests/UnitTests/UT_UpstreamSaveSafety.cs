@@ -197,7 +197,8 @@ namespace DOL.UnitTests
             Assert.That(item.Dirty, Is.True);
             var fields = item.GetDirtyBindings(new DataTableHandler(typeof(DbInventoryItem)));
             Assert.That(fields.Select(field => field.ColumnName), Does.Contain(nameof(DbInventoryItem.Cooldown)));
-            Assert.That(item.LastTimeRowUpdated, Is.EqualTo(default(DateTime)));
+            Assert.That(fields.Count(field => field.ColumnName == nameof(DataObject.LastTimeRowUpdated)), Is.EqualTo(1));
+            Assert.That(item.LastTimeRowUpdated, Is.Not.EqualTo(default(DateTime)), "a row about to be written is stamped");
         }
 
         private static SqliteObjectDatabase Open(string path)

@@ -219,9 +219,9 @@ namespace DOL.AI.Brain
             RetainCommittedDungeonPull(pull.IsAlive, pull.CurrentRegion == Body.CurrentRegion,
                 AggroList.ContainsKey(pull), GameLoop.GameLoopTime, _committedDungeonPullUntil);
 
-        public virtual void AddToAggroList(GameLiving living, long aggroAmount)
+        public virtual void AddToAggroList(GameLiving living, long aggroAmount = 0, bool ignoreConfusion = false)
         {
-            if (Body.IsConfused || !Body.IsAlive || living == null)
+            if ((!ignoreConfusion && Body.IsConfused) || !Body.IsAlive || living == null)
                 return;
 
             ForceAddToAggroList(living, aggroAmount);
@@ -304,9 +304,9 @@ namespace DOL.AI.Brain
             }
         }
 
-        public virtual void RemoveFromAggroList(GameLiving living)
+        public virtual bool RemoveFromAggroList(GameLiving living)
         {
-            AggroList.TryRemove(living, out _);
+            return AggroList.TryRemove(living, out _);
         }
 
         private void ForgetDepartedAggro()

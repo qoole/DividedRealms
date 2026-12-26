@@ -786,7 +786,6 @@ namespace DOL.GS
                 return;
 
             npc.TargetObject = _startAttackTarget;
-            npc.TurnTo(_startAttackTarget);
 
             if (autonomousBowPositioning)
             {
@@ -806,6 +805,7 @@ namespace DOL.GS
                 if (npc.IsMoving)
                     npc.StopMoving();
 
+                npc.TurnTo(_startAttackTarget);
                 npc.Follow(_startAttackTarget, npc.StickMinimumRange, npc.StickMaximumRange);
             }
         }

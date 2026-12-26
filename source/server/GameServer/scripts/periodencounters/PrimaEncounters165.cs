@@ -84,7 +84,7 @@ namespace DOL.GS.Scripts
 
         public override void Die(GameObject killer)
         {
-            List<GameLiving> revenge = (Brain as StandardMobBrain)?.GetOrderedAggroList().Select(e => e.Living)
+            List<GameLiving> revenge = (Brain as StandardMobBrain)?.GetOrderedAggroList()
                 .Where(l => l != null && l.IsAlive).ToList() ?? [];
             int x = X, y = Y, z = Z;
             ushort heading = Heading;
@@ -405,7 +405,7 @@ namespace DOL.AI.Brain
                     if (HasAggro)
                     {
                         _spotted.Clear();
-                        _spotted.AddRange(GetOrderedAggroList().Select(e => e.Living).Where(l => l != null));
+                        _spotted.AddRange(GetOrderedAggroList().Where(l => l != null));
                         _state = State.Fleeing;
                         _leg = 0;
                         Body.StopAttack();
@@ -414,7 +414,7 @@ namespace DOL.AI.Brain
                     }
                     break;
                 case State.Fleeing:
-                    foreach (GameLiving l in GetOrderedAggroList().Select(e => e.Living))
+                    foreach (GameLiving l in GetOrderedAggroList())
                         if (l != null && !_spotted.Contains(l))
                             _spotted.Add(l);
                     Body.StopAttack();

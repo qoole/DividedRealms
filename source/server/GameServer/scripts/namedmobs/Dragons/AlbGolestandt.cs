@@ -334,8 +334,8 @@ namespace DOL.AI.Brain
 		public override void Think()
 		{
             bool encounterAggro = CheckProximityAggro();
-            EncounterAdds.Tick(Body, AggroList.Select(static entry => entry.Key), encounterAggro, IsRestless);
-            if (encounterAggro) DragonDiagnostics.Fighting(Body, AggroList.Count);
+            EncounterAdds.Tick(Body, GetUnorderedAggroList(), encounterAggro, IsRestless);
+            if (encounterAggro) DragonDiagnostics.Fighting(Body, AggroCount);
 			// The reset waits until the dragon has been out of combat for EpicEncounterMechanics.ResetQuietMilliseconds, as
 			// every other scripted boss's does: in a 200-bot fight the list can be empty for a moment (a tether leash
 			// clears it, and the proximity check is skipped during the 6 s breath cast) and the dragon healed to full on
@@ -668,7 +668,7 @@ namespace DOL.AI.Brain
 						if (!GlareRoam_Enemys.Contains(player))
 							GlareRoam_Enemys.Add(player);
 
-						AggroList.TryAdd(player, new(100));
+						AddToAggroList(player);
 					}
 				}
 				if (GlareRoam_Enemys.Count > 0)
@@ -848,7 +848,7 @@ namespace DOL.AI.Brain
 		private int ThrowRaiders(ECSGameTimer timer)
 		{
 			if (Body.IsAlive && HasAggro && !IsRestless)
-				DragonEncounterThrow.Throw(Body, AggroList.Keys);
+				DragonEncounterThrow.Throw(Body, GetUnorderedAggroList());
 			CanThrow = false;// set to false, so can throw again
 			return 0;
 		}
