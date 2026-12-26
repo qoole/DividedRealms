@@ -13,7 +13,7 @@ namespace DOL.GS
     /// </summary>
     public static partial class EpicEncounterTactics
     {
-        /// <summary>One griffon's loop (TorstFlyingPath / HurikaFlyingPath, in order) and where it spawns.</summary>
+        /// <summary>One griffon's loop (Torst.PatrolPoints without his spawn / Hurika.PatrolPoints, in order) and where it spawns.</summary>
         public sealed record GriffonPatrol(string Boss, Vector3 Spawn, Vector3[] Loop);
 
         public static readonly GriffonPatrol[] GriffonPatrols =

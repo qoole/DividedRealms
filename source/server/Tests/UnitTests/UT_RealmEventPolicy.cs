@@ -85,10 +85,9 @@ namespace DOL.Tests
         public void UnsupportedGlacierGriffonPatrolCannotIssueFlightMovement()
         {
             Assert.That(EpicEncounterMechanics.AllowGlacierGriffonPatrol, Is.False);
-            // No Body exists: the disabled mechanism must return before even
-            // reading/moving an actor, without changing the dragon flight code.
-            Assert.DoesNotThrow(() => new DOL.AI.Brain.TorstBrain().TorstFlyingPath());
-            Assert.DoesNotThrow(() => new DOL.AI.Brain.HurikaBrain().HurikaFlyingPath());
+            // Neither griffon gets a path to fly (UT_BossGriffons plays both settings).
+            foreach (string griffon in new[] { nameof(Torst), nameof(Hurika) })
+                Assert.That(EpicEncounterMechanics.On(nameof(EpicEncounterMechanics.AllowGlacierGriffonPatrol), griffon), Is.False);
         }
 
         [Test]
