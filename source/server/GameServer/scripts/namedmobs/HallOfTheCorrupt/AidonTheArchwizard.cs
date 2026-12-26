@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Threading;
 using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
@@ -12,6 +14,12 @@ namespace DOL.GS
         public AidonTheArchwizard() : base()
         {
         }
+        private List<GameNPC> _illusions = [];
+        /// <summary>One of his own illusions of this kind is alive in the world.</summary>
+        public bool HasIllusion<T>() where T : GameNPC => _illusions.Exists(npc => npc is T && IsLivingIllusion(npc));
+        public bool HasIllusions => _illusions.Exists(IsLivingIllusion);
+        public void AddIllusion(GameNPC illusion) => _illusions = [.. _illusions.FindAll(IsLivingIllusion), illusion];
+        private static bool IsLivingIllusion(GameNPC npc) => npc.IsAlive && npc.ObjectState == eObjectState.Active;
         public override int GetResist(eDamageType damageType)
         {
             switch (damageType)
@@ -93,8 +101,6 @@ namespace DOL.GS
             template.AddNPCEquipment(eInventorySlot.TwoHandWeapon, 1166, 0, 94);
             Inventory = template.CloseTemplate();
             SwitchWeapon(eActiveWeaponSlot.TwoHanded);
-            AidonTheArchwizardBrain.IsPulled = false;
-            AidonTheArchwizardBrain.CanCast = false;
 
             VisibleActiveWeaponSlots = 34;
             MeleeDamageType = eDamageType.Crush;
@@ -163,8 +169,8 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool IsPulled = false;
-        public static bool spawn_copies = false;
+        public bool IsPulled = false;
+        public bool spawn_copies = false;
         /// <summary>
         /// Living Server 1.2 (owner 2026-11-12: "hall of corrupt needs fixing"). His illusions leave when he resets, after
         /// EVERY fight (pure). Before, they left only after the first one: the flag below was never cleared, while every
@@ -179,11 +185,9 @@ namespace DOL.AI.Brain
         public override void OnAttackedByEnemy(AttackData ad)
         {
             RemoveAdds = false; // a new fight: its illusions leave again when he resets
-            if (spawn_copies == false)
-            {
+            // Hits come from several threads at once: only the first one calls them.
+            if (!Interlocked.Exchange(ref spawn_copies, true))
                 SpawnCopies();
-                spawn_copies = true;
-            }
             if (Body.IsAlive)
             {
                 foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
@@ -209,7 +213,7 @@ namespace DOL.AI.Brain
             }
             base.OnAttackedByEnemy(ad);
         }
-        public static bool CanCast = false;
+        public bool CanCast = false;
         public bool SpawnCopiesAgain = false;
         private bool RemoveAdds = false;
         public override void Think()
@@ -223,14 +227,9 @@ namespace DOL.AI.Brain
                 spawn_copies = false;
                 CanCast = false;
                 SpawnCopiesAgain = false;
-                AidonCopyFire.CopyCountFire = 0;
-                AidonCopyIce.CopyCountIce = 0;
-                AidonCopyAir.CopyCountAir = 0;
-                AidonCopyEarth.CopyCountEarth = 0;
                 if (IllusionsLeaveNow(false, RemoveAdds))
                 {
-                    // The whole dungeon, not 2,500 around him: an illusion that chased a raider out of that circle stayed,
-                    // and the zeroed counters let the next pull call its twin.
+                    // The whole dungeon, not 2,500 around him: an illusion that chased a raider out of that circle stayed.
                     int left = 0;
                     foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
                     {
@@ -287,7 +286,7 @@ namespace DOL.AI.Brain
         }
         private int SpawnMoreCopies(ECSGameTimer timer)
         {
-            if (HasAggro && AidonCopyFire.CopyCountFire == 0 && AidonCopyIce.CopyCountIce == 0 && AidonCopyAir.CopyCountAir == 0 && AidonCopyEarth.CopyCountEarth == 0)
+            if (HasAggro && Body is AidonTheArchwizard aidon && !aidon.HasIllusions)
             {
                 switch (Util.Random(1, 4))
                 {
@@ -299,6 +298,7 @@ namespace DOL.AI.Brain
                         Add3.CurrentRegionID = 277;
                         Add3.Heading = 3059;
                         Add3.AddToWorld();
+                        aidon.AddIllusion(Add3);
                         break;
                     case 2:
                         AidonCopyFire Add1 = new AidonCopyFire();
@@ -308,6 +308,7 @@ namespace DOL.AI.Brain
                         Add1.CurrentRegionID = 277;
                         Add1.Heading = 1015;
                         Add1.AddToWorld();
+                        aidon.AddIllusion(Add1);
                         break;
                     case 3:
                         AidonCopyEarth Add4 = new AidonCopyEarth();
@@ -317,6 +318,7 @@ namespace DOL.AI.Brain
                         Add4.CurrentRegionID = 277;
                         Add4.Heading = 1019;
                         Add4.AddToWorld();
+                        aidon.AddIllusion(Add4);
                         break;
                     case 4:
                         AidonCopyIce Add2 = new AidonCopyIce();
@@ -326,6 +328,7 @@ namespace DOL.AI.Brain
                         Add2.CurrentRegionID = 277;
                         Add2.Heading = 3008;
                         Add2.AddToWorld();
+                        aidon.AddIllusion(Add2);
                         break;
                 }
             }
@@ -334,7 +337,9 @@ namespace DOL.AI.Brain
         }
         public void SpawnCopies()
         {
-            if (AidonCopyFire.CopyCountFire == 0)
+            if (Body is not AidonTheArchwizard aidon)
+                return;
+            if (!aidon.HasIllusion<AidonCopyFire>())
             {
                 AidonCopyFire Add1 = new AidonCopyFire();
                 Add1.X = 31649;
@@ -343,8 +348,9 @@ namespace DOL.AI.Brain
                 Add1.CurrentRegionID = 277;
                 Add1.Heading = 1015;
                 Add1.AddToWorld();
+                aidon.AddIllusion(Add1);
             }
-            if (AidonCopyIce.CopyCountIce == 0)
+            if (!aidon.HasIllusion<AidonCopyIce>())
             {
                 AidonCopyIce Add2 = new AidonCopyIce();
                 Add2.X = 31083;
@@ -353,8 +359,9 @@ namespace DOL.AI.Brain
                 Add2.CurrentRegionID = 277;
                 Add2.Heading = 3008;
                 Add2.AddToWorld();
+                aidon.AddIllusion(Add2);
             }
-            if (AidonCopyAir.CopyCountAir == 0)
+            if (!aidon.HasIllusion<AidonCopyAir>())
             {
                 AidonCopyAir Add3 = new AidonCopyAir();
                 Add3.X = 31080;
@@ -363,8 +370,9 @@ namespace DOL.AI.Brain
                 Add3.CurrentRegionID = 277;
                 Add3.Heading = 3059;
                 Add3.AddToWorld();
+                aidon.AddIllusion(Add3);
             }
-            if (AidonCopyEarth.CopyCountEarth == 0)
+            if (!aidon.HasIllusion<AidonCopyEarth>())
             {
                 AidonCopyEarth Add4 = new AidonCopyEarth();
                 Add4.X = 31637;
@@ -373,6 +381,7 @@ namespace DOL.AI.Brain
                 Add4.CurrentRegionID = 277;
                 Add4.Heading = 1019;
                 Add4.AddToWorld();
+                aidon.AddIllusion(Add4);
             }
         }
         public Spell m_AidonBoss_DD;
@@ -457,12 +466,6 @@ namespace DOL.GS
         {
             get { return 5000; }
         }
-        public static int CopyCountFire = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --CopyCountFire;
-            base.ProcessDeath(killer);
-        }
         public override short Dexterity { get => base.Dexterity; set => base.Dexterity = 200; }
         public override short Piety { get => base.Piety; set => base.Piety = 200; }
         public override short Intelligence { get => base.Intelligence; set => base.Intelligence = 200; }
@@ -488,7 +491,6 @@ namespace DOL.GS
             SwitchWeapon(eActiveWeaponSlot.TwoHanded);
             VisibleActiveWeaponSlots = 34;
             MeleeDamageType = eDamageType.Crush;
-            ++CopyCountFire;
 
             Size = 55;
             Level = 75;
@@ -579,12 +581,6 @@ namespace DOL.GS
         {
             get { return 5000; }
         }
-        public static int CopyCountIce = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --CopyCountIce;
-            base.ProcessDeath(killer);
-        }
         public override short Dexterity { get => base.Dexterity; set => base.Dexterity = 200; }
         public override short Piety { get => base.Piety; set => base.Piety = 200; }
         public override short Intelligence { get => base.Intelligence; set => base.Intelligence = 200; }
@@ -610,7 +606,6 @@ namespace DOL.GS
             SwitchWeapon(eActiveWeaponSlot.TwoHanded);
             VisibleActiveWeaponSlots = 34;
             MeleeDamageType = eDamageType.Crush;
-            ++CopyCountIce;
 
             Size = 55;
             Level = 75;
@@ -702,12 +697,6 @@ namespace DOL.GS
         {
             get { return 5000; }
         }
-        public static int CopyCountAir = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --CopyCountAir;
-            base.ProcessDeath(killer);
-        }
         public override short Dexterity { get => base.Dexterity; set => base.Dexterity = 200; }
         public override short Piety { get => base.Piety; set => base.Piety = 200; }
         public override short Intelligence { get => base.Intelligence; set => base.Intelligence = 200; }
@@ -733,7 +722,6 @@ namespace DOL.GS
             SwitchWeapon(eActiveWeaponSlot.TwoHanded);
             VisibleActiveWeaponSlots = 34;
             MeleeDamageType = eDamageType.Crush;
-            ++CopyCountAir;
 
             Size = 55;
             Level = 75;
@@ -823,12 +811,6 @@ namespace DOL.GS
         {
             get { return 5000; }
         }
-        public static int CopyCountEarth = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --CopyCountEarth;
-            base.ProcessDeath(killer);
-        }
         public override short Dexterity { get => base.Dexterity; set => base.Dexterity = 200; }
         public override short Piety { get => base.Piety; set => base.Piety = 200; }
         public override short Intelligence { get => base.Intelligence; set => base.Intelligence = 200; }
@@ -854,7 +836,6 @@ namespace DOL.GS
             SwitchWeapon(eActiveWeaponSlot.TwoHanded);
             VisibleActiveWeaponSlots = 34;
             MeleeDamageType = eDamageType.Crush;
-            ++CopyCountEarth;
 
             Size = 55;
             Level = 75;

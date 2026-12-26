@@ -23,16 +23,16 @@ namespace DOL.GS.Tests
         [Test]
         public void ThreePullsNeverLeaveMoreThanFourBehind()
         {
-            // The script's own bookkeeping, replayed: a pull clears the flag and calls four illusions when the counters
-            // read zero; a reset zeroes the counters and sweeps when the rule says so.
-            int alive = 0, counters = 0;
+            // The script's own bookkeeping, replayed: a pull clears the flag and calls each illusion of which none lives;
+            // a reset sweeps when the rule says so. UT_BossAddsThatReallyLive runs the script itself.
+            int alive = 0;
             bool left = true;
             for (int pull = 1; pull <= 3; pull++)
             {
                 left = false;                                   // OnAttackedByEnemy
-                if (counters == 0) { alive += 4; counters = 4; } // SpawnCopies
+                if (alive == 0) alive = 4;                      // SpawnCopies
                 Assert.That(alive, Is.EqualTo(4), $"pull {pull}");
-                counters = 0;                                   // the raid died: he resets
+                // the raid died: he resets
                 if (Aidon.IllusionsLeaveNow(false, left)) { alive = 0; left = true; }
                 Assert.That(alive, Is.Zero, $"after reset {pull}");
             }
