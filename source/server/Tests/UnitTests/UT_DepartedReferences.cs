@@ -90,7 +90,6 @@ namespace DOL.UnitTests
             Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(monster, new System.Threading.Lock());
             Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
                 .GetConstructor(Type.EmptyTypes).Invoke(null));
-            typeof(GameLiving).GetProperty("LastInterrupter").SetValue(monster, deleted);
             var action = (NpcAttackAction)RuntimeHelpers.GetUninitializedObject(typeof(NpcAttackAction));
             Field(typeof(AttackAction), "_target").SetValue(action, deleted);
             Field(typeof(NpcAttackAction), "_losCheckTarget").SetValue(action, deleted);
@@ -100,7 +99,6 @@ namespace DOL.UnitTests
 
             Assert.Multiple(() =>
             {
-                Assert.That(monster.LastInterrupter, Is.Null);
                 Assert.That(monster.XPGainers.Keys, Is.EquivalentTo(new GameLiving[] { deleted, alive }),
                     "a monster's damage credit decides XP and loot: it is never pruned");
                 Assert.That(Field(typeof(AttackAction), "_target").GetValue(action), Is.Null);
@@ -128,41 +126,21 @@ namespace DOL.UnitTests
                 "a bot or player that hit it can still be owed realm points");
         }
 
-        [Test]
-        public void AMonsterStillInTheWorldIsKept()
+        /// <summary>The attacker tracker's timer drops the last interrupter once the interrupt is over (OpenDAoC-Core 08c896ac0).</summary>
+        [TestCase(-1, true)]
+        [TestCase(1000, false)]
+        public void OnlyAnExpiredInterruptForgetsItsInterrupter(int remaining, bool forgotten)
         {
-            GameNPC monster = Bare<GameNPC>(GameObject.eObjectState.Active);
             GameNPC other = Bare<GameNPC>(GameObject.eObjectState.Active);
-            Field(typeof(GameLiving), "XpGainersLock").SetValue(monster, new System.Threading.Lock());
-            Field(typeof(GameLiving), "m_xpGainers").SetValue(monster, new Dictionary<GameLiving, double>());
-            Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(monster, new System.Threading.Lock());
-            Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
-                .GetConstructor(Type.EmptyTypes).Invoke(null));
-            typeof(GameLiving).GetProperty("LastInterrupter").SetValue(monster, other);
-            typeof(GameLiving).GetField("_interruptTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(monster, GameLoop.GameLoopTime + 60_000);
+            var tracker = (AttackerTracker)RuntimeHelpers.GetUninitializedObject(typeof(AttackerTracker));
+            Field(typeof(AttackerTracker), "_lock").SetValue(tracker, new System.Threading.Lock());
+            Field(typeof(AttackerTracker), "_lastInterrupter").SetValue(tracker, other);
+            Field(typeof(AttackerTracker), "_interruptExpireTime").SetValue(tracker, GameLoop.GameLoopTime + remaining);
 
-            monster.ForgetDeparted();
+            typeof(AttackerTracker).GetMethod("TryClearInterrupt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(tracker, null);
 
-            Assert.That(monster.LastInterrupter, Is.SameAs(other), "an interrupt still running keeps its interrupter");
-        }
-
-        /// <summary>Port of OpenDAoC-Core 08c896ac0: an expired interrupt no longer holds its interrupter.</summary>
-        [Test]
-        public void AnExpiredInterruptForgetsItsInterrupter()
-        {
-            GameNPC monster = Bare<GameNPC>(GameObject.eObjectState.Active);
-            GameNPC other = Bare<GameNPC>(GameObject.eObjectState.Active);
-            Field(typeof(GameLiving), "XpGainersLock").SetValue(monster, new System.Threading.Lock());
-            Field(typeof(GameLiving), "m_xpGainers").SetValue(monster, new Dictionary<GameLiving, double>());
-            Field(typeof(GameObject), "_objectInRadiusCachesLock").SetValue(monster, new System.Threading.Lock());
-            Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
-                .GetConstructor(Type.EmptyTypes).Invoke(null));
-            typeof(GameLiving).GetProperty("LastInterrupter").SetValue(monster, other);
-            typeof(GameLiving).GetField("_interruptTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(monster, GameLoop.GameLoopTime - 1);
-
-            monster.ForgetDeparted();
-
-            Assert.That(monster.LastInterrupter, Is.Null);
+            Assert.That(Field(typeof(AttackerTracker), "_lastInterrupter").GetValue(tracker), forgotten ? Is.Null : Is.SameAs(other));
         }
 
         [TestCase(false, false, false)]

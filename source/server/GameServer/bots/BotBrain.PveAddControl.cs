@@ -111,7 +111,7 @@ namespace DOL.AI.Brain
                         continue;
                     if (spell.HasRecastDelay && spell.RecastDelay >= EmergencyRecastMilliseconds && !emergency)
                         continue;
-                    if (spell.CastTime > 0 && !spell.Uninterruptible && bot.IsBeingInterrupted ||
+                    if (spell.CastTime > 0 && !spell.Uninterruptible && bot.IsInterruptedOrSelfInterrupted() ||
                         !bot.IsWithinRadius(add, spell.CalculateEffectiveRange(bot)) ||
                         !NeedsOffensiveSpellApplication(add, spell) ||
                         !BotGroupSupport.HasCorpseLineOfSight(bot, add))
@@ -164,7 +164,7 @@ namespace DOL.AI.Brain
             if (bot == null || target is not { IsAlive: true } || EpicEncounterTactics.HoldRank(spell) < 0 || spell.Level > bot.Level ||
                 bot.IsIncapacitated || bot.IsCasting || bot.castingComponent?.HasPendingSkillRequests == true ||
                 bot.GetSkillDisabledDuration(spell) > 0 || bot.Mana < bot.PowerCost(spell) ||
-                spell.CastTime > 0 && !spell.Uninterruptible && bot.IsBeingInterrupted)
+                spell.CastTime > 0 && !spell.Uninterruptible && bot.IsInterruptedOrSelfInterrupted())
                 return false;
             GameObject previous = bot.TargetObject;
             bot.TargetObject = target;
@@ -205,7 +205,7 @@ namespace DOL.AI.Brain
         {
             GameBot bot = BotBody;
             long now = GameLoop.GameLoopTime;
-            if (bot?.Group == null || bot.IsIncapacitated || bot.IsCasting || bot.IsBeingInterrupted ||
+            if (bot?.Group == null || bot.IsIncapacitated || bot.IsCasting || bot.IsInterruptedOrSelfInterrupted() ||
                 bot.castingComponent?.HasPendingSkillRequests == true || now < _nextCelerityLook ||
                 bot.ManaPercent < HealerCelerityPowerPercent)
                 return false;

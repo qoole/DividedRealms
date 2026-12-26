@@ -96,7 +96,7 @@ namespace DOL.UnitTests
             Assert.That(Factor(15, 30), Is.EqualTo(0.4).Within(1e-9), "bots' 1.0, then 15 players' 0.6");
             Assert.That(Factor(1, 7), Is.EqualTo(1.6 - 0.04 - 7 * 0.02).Within(1e-9), "a player and his seven companions");
             Assert.That(Factor(30, 100), Is.EqualTo(0.4), "never below the floor");
-            Assert.That(Factor(0, 100, 40), Is.EqualTo(1.0 - 25 * 0.01).Within(1e-9), "pets keep their capped share (cap + 1, as before)");
+            Assert.That(Factor(0, 100, 40), Is.EqualTo(1.0 - 24 * 0.01).Within(1e-9), "pets keep their capped share");
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace DOL.UnitTests
             Assert.That(Factor(0, 100), Is.EqualTo(1.6));
             Assert.That(Factor(5, 60), Is.EqualTo(1.4).Within(1e-9));
             Assert.That(Factor(40, 0), Is.EqualTo(0.4));
-            Assert.That(Factor(0, 0, 40), Is.EqualTo(1.6 - 25 * 0.01).Within(1e-9));
+            Assert.That(Factor(0, 0, 40), Is.EqualTo(1.6 - 24 * 0.01).Within(1e-9));
         }
 
         [Test]

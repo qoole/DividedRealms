@@ -191,9 +191,6 @@ namespace DOL.AI.Brain
                 return;
             }
 
-            if (Body.IsAttacking)
-                Disengage();
-
             Body.Follow(Owner, MIN_OWNER_FOLLOW_DIST, MAX_OWNER_FOLLOW_DIST);
         }
 

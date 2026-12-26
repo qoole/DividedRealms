@@ -35,7 +35,7 @@ namespace DOL.AI.Brain
             foreach (Spell spell in BotPvpCrowdControlPolicy.Order(BotBody.CrowdControlSpells))
             {
                 if (spell.Level>Body.Level || Body.GetSkillDisabledDuration(spell)>0 || Body.Mana<BotBody.PowerCost(spell) ||
-                    spell.CastTime>0 && Body.IsBeingInterrupted && !spell.Uninterruptible) continue;
+                    spell.CastTime>0 && Body.IsInterruptedOrSelfInterrupted() && !spell.Uninterruptible) continue;
                 bool area = BotPvpCrowdControlPolicy.IsAreaMez(spell);
                 // #152: an area mez is an opener. After an attempt it waits out the 60 s mez immunity it hands out.
                 if (area && !BotPvpCrowdControlPolicy.AreaMezReady(now, _lastPvpAreaMez)) continue;
@@ -90,7 +90,7 @@ namespace DOL.AI.Brain
             !bot.IsIncapacitated && !bot.IsSilenced && !bot.IsCasting && bot.castingComponent?.HasPendingSkillRequests != true &&
             SpellReady(bot, bot.CrowdControlSpells, null, spell =>
                 spell.Target == eSpellTarget.ENEMY && spell.SpellType == eSpellType.Mesmerize && spell.Radius == 0 &&
-                spell.Range > 0 && (spell.CastTime <= 0 || spell.Uninterruptible || !bot.IsBeingInterrupted) &&
+                spell.Range > 0 && (spell.CastTime <= 0 || spell.Uninterruptible || !bot.IsInterruptedOrSelfInterrupted()) &&
                 bot.IsWithinRadius(target, spell.CalculateEffectiveRange(bot)));
 
         // Retargeting does not redirect a harmful cast already accepted by the spell handler.

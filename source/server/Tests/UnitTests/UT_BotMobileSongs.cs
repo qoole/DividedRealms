@@ -50,7 +50,6 @@ namespace DOL.UnitTests
             public override bool IsMoving => Moving;
             public override bool IsAttacking => Attacking;
             public override bool IsCasting => castingComponent.IsCasting;
-            public override bool IsBeingInterrupted => false;
             public override int X => 0;
             public override int Y => 0;
             public override int Z => 0;

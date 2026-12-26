@@ -75,7 +75,7 @@ namespace DOL.GS
         public static double ProjectedHealthPercent(int health, int maxHealth, double incoming) =>
             100.0 * (health + Math.Max(0, incoming)) / Math.Max(1, maxHealth);
 
-        internal static bool UnderAttack(GameBot bot) => bot.IsInterrupted ||
+        internal static bool UnderAttack(GameBot bot) => bot.IsInterrupted(out _) ||
             GameLoop.GameLoopTime - bot.LastAttackedByEnemyTick < 3000 ||
             bot.attackComponent.AttackerTracker.Attackers.Any(a => a.IsAlive && a.TargetObject == bot);
 

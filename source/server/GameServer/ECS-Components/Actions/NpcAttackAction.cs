@@ -76,7 +76,7 @@ namespace DOL.GS
                 ? (eCharacterClass)rangedBot.CharacterClass.ID
                 : eCharacterClass.Unknown;
             bool botCanUseRanged = rangedBot != null && BotRangedCombat.CanUse(rangedBot, distanceWeapon);
-            if (!_npcOwner.IsBeingInterrupted &&
+            if (!_npcOwner.IsInterruptedOrSelfInterrupted() &&
                 distanceWeapon != null &&
                 BotRangedCombat.AllowsAutomaticNpcRangedSwitch(isGameBot, botClass, botCanUseRanged) &&
                 !_npcOwner.IsWithinRadius(_target, meleeAttackRange) &&

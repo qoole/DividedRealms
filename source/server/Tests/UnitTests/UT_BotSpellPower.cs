@@ -47,7 +47,6 @@ namespace DOL.UnitTests
             public override bool IsMoving => false;
             public override bool IsCrowdControlled => false;
             public override bool InCombat => false;
-            public override bool IsBeingInterrupted => false;
             public override int GetBaseStat(eStat stat) => 100;
             public override int GetModifiedSpecLevel(string keyName) => Level;
             public override int GetModified(eProperty p) => p == eProperty.MaxMana
@@ -806,6 +805,7 @@ namespace DOL.UnitTests
                 Field(typeof(GameNPC), npc, "m_spells", new List<Spell>());
             }
             actor.castingComponent = CastingComponent.Create(actor);
+            actor.attackComponent ??= new AttackComponent(actor);
             if (actor is GameNPC npcActor)
                 npcActor.castingComponent = (NpcCastingComponent)actor.castingComponent;
             actor.effectListComponent = EffectListComponent.Create(actor);

@@ -56,7 +56,6 @@ public sealed class UT_RvrPartyComparison : RvrBotFixture
         public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
         public override bool IsAlive => Health > 0 && ObjectState == GameObject.eObjectState.Active;
         public override bool IsMoving => false;
-        public override bool IsBeingInterrupted => false;
         public override bool InCombat => false;
         public override int GetModified(eProperty property) => property == eProperty.SpellRange ? 100 : 0;
         public override int GetSkillDisabledDuration(Skill skill) => Cooldown;

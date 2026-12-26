@@ -205,8 +205,7 @@ namespace DOL.UnitTests
         {
             Bot caster = MakeBot(new ClassCabalist());
             Enemy target = Actor<Enemy>();
-            Field(typeof(GameLiving), caster, "<LastInterrupter>k__BackingField", target);
-            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime - 1);
+            Interrupt(caster, target, GameLoop.GameLoopTime - 1);
             var method = typeof(BotBrain).GetMethod("TryEngageUnderMeleePressure", Hidden);
             Assert.That(method.Invoke(B(caster), new object[] { target }), Is.False);
         }
@@ -281,7 +280,7 @@ namespace DOL.UnitTests
             Field(typeof(GameLiving), caster, "m_abilities", new Dictionary<string, Ability>());
             Field(typeof(GameLiving), caster, "_abilitiesLock", new System.Threading.Lock());
             Field(typeof(GameBot), caster, "<IsAutonomousWorldBot>k__BackingField", true);
-            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime + 1000);
+            Interrupt(caster, target, GameLoop.GameLoopTime + 1000);
             B(caster).SpellResult = false;
             B(caster).AddToAggroList(target, 10);
             B(caster).AttackMostWanted();
@@ -348,7 +347,7 @@ namespace DOL.UnitTests
             caster.TargetObject = target;
             Field(typeof(GameBot), caster, "<IsAutonomousWorldBot>k__BackingField", true);
             Field(typeof(GameBot), caster, "<IsTemporaryGroupHelper>k__BackingField", temporary);
-            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime + 1000);
+            Interrupt(caster, target, GameLoop.GameLoopTime + 1000);
             Assert.That(B(caster).IsActive, Is.True);
             B(caster).AttackMostWanted();
             Assert.That(caster.TargetObject, Is.SameAs(target));
@@ -1030,6 +1029,12 @@ namespace DOL.UnitTests
         private static List<GameLiving> Members(Group group) => (List<GameLiving>)typeof(Group).GetField("_groupMembers", Hidden).GetValue(group);
         private static void Add(Group group, GameLiving member) { Members(group).Add(member); member.Group = group; }
         private static void Remove(GameLiving member) { Members(member.Group).Remove(member); member.Group = null; }
+        private static void Interrupt(GameLiving living, GameLiving interrupter, long expireTime)
+        {
+            living.attackComponent ??= new AttackComponent(living);
+            Field(typeof(AttackerTracker), living.attackComponent.AttackerTracker, "_lastInterrupter", interrupter);
+            Field(typeof(AttackerTracker), living.attackComponent.AttackerTracker, "_interruptExpireTime", expireTime);
+        }
         private static void Field(Type type, object owner, string name, object value) => type.GetField(name, Hidden).SetValue(owner, value);
         private static AttackData Hit(GameLiving attacker, GameLiving target) => new()
         { Attacker = attacker, Target = target, AttackType = AttackData.eAttackType.MeleeOneHand, AttackResult = eAttackResult.HitUnstyled, Damage = 1 };

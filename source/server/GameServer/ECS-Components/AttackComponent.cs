@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using DOL.AI.Brain;
@@ -21,8 +22,8 @@ namespace DOL.GS
     public class AttackComponent : IServiceObject
     {
         public GameLiving owner;
-        public WeaponAction weaponAction; // This represents the current weapon action, which may become outdated when resolving ranged attacks.
         public AttackAction attackAction;
+        public WeaponAction weaponAction; // This represents the current weapon action, which will be stale when resolving ranged attacks.
         public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.AttackComponent);
         public AttackerTracker AttackerTracker { get; private set; }
 
@@ -58,8 +59,7 @@ namespace DOL.GS
         {
             if (owner.ObjectState is not eObjectState.Active)
             {
-                attackAction.CleanUp();
-                ServiceObjectStore.Remove(this);
+                Stop();
                 return;
             }
 
@@ -70,7 +70,16 @@ namespace DOL.GS
             }
 
             if (!attackAction.Tick())
-                ServiceObjectStore.Remove(this);
+                Stop();
+        }
+
+        private void Stop()
+        {
+            attackAction.CleanUp();
+            weaponAction = null;
+            _startAttackTarget = null;
+            _startAttackRequested = false;
+            ServiceObjectStore.Remove(this);
         }
 
         public void AddAttacker(AttackData attackData)
@@ -2019,7 +2028,7 @@ namespace DOL.GS
             }
         }
 
-        private void BroadcastObserverMessage(AttackData ad)
+        private static void BroadcastObserverMessage(AttackData ad)
         {
             string message = ad.AttackResult switch
             {

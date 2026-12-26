@@ -3516,7 +3516,7 @@ namespace DOL.GS
             if (IsCasting || castingComponent.HasPendingSkillRequests)
                 return true;
 
-            if (BotArcheryShots.HoldShotUnderMeleePressure(IsInterrupted,
+            if (BotArcheryShots.HoldShotUnderMeleePressure(IsInterrupted(out _),
                     attackComponent?.AttackerTracker?.Attackers?.OfType<GameLiving>().Any(attacker => attacker.IsAlive &&
                         attacker != this && IsWithinRadius(attacker, MeleeAttackRange + 100)) == true) &&
                 Brain is BotBrain archerBrain)

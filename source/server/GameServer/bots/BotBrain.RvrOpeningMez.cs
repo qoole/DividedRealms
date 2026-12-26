@@ -15,7 +15,7 @@ public partial class BotBrain
     private bool ReadyForPartyMez(Spell spell, GameLiving centre, long now) =>
         spell is { SpellType: eSpellType.Mesmerize, Target: eSpellTarget.ENEMY, Range: > 0 } &&
         spell.Level <= Body.Level && Body.GetSkillDisabledDuration(spell) <= 0 && Body.Mana >= BotBody.PowerCost(spell) &&
-        (spell.CastTime <= 0 || spell.Uninterruptible || !Body.IsBeingInterrupted) &&
+        (spell.CastTime <= 0 || spell.Uninterruptible || !Body.IsInterruptedOrSelfInterrupted()) &&
         (spell.Radius <= 0 || BotPvpCrowdControlPolicy.AreaMezReady(now, _lastPvpAreaMez)) &&
         Body.IsWithinRadius(centre, spell.CalculateEffectiveRange(Body)) && !LivingHasEffect(centre, spell);
 

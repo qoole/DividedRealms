@@ -650,16 +650,12 @@ namespace DOL.GS
             }
         }
 
-		public void salvage()
+		public void Salvage()
 		{
-			if (Owner is not GamePlayer player) return;
-			if (player.GetCraftingSkillValue(eCraftingSkill.SiegeCrafting) == -1)
-			{
-				player.Out.SendMessage("You must be a Siege weapon crafter to salvage it.", eChatType.CT_Say, eChatLoc.CL_SystemWindow);
-				return;
-			}
-			player.SalvageSiegeWeapon(this);
+			if (Owner is GamePlayer player)
+				GS.Salvage.BeginWork(player, this);
 		}
+
 		#endregion
 		#region private methods
 		private void BroadcastAnimation()

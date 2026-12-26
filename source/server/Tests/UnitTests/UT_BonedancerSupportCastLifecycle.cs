@@ -38,7 +38,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         public override byte Level { get => TestLevel; set => TestLevel = value; }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;
@@ -58,7 +57,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         public override byte Level { get => TestLevel; set => TestLevel = value; }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;
@@ -76,7 +74,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         private Player() : base(null, null) { }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;
@@ -95,7 +92,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         public override byte Level { get => TestLevel; set => TestLevel = value; }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;
@@ -115,7 +111,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         public override byte Level { get => TestLevel; set => TestLevel = value; }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;
@@ -133,7 +128,6 @@ public sealed class UT_BonedancerSupportCastLifecycle
         private BoneMage() : base(null) { }
         public override bool IsAlive => true;
         public override bool IsCrowdControlled => false;
-        public override bool IsBeingInterrupted => false;
         public override int Health { get; set; } = 100;
         public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; } = 100;

@@ -72,6 +72,7 @@ namespace DOL.Database
             // Called when an object has been created and its properties initialized.
             // Creates a copy of itself to be able to keep track of dirty properties.
             _snapshot = (DataObject) MemberwiseClone();
+            _snapshot._snapshot = null;
             _snapshot.Dirty = false;
             // The clone copied this object's previous snapshot, so every save kept the one before it and each saved
             // object held all its past versions (6,000 bots: 41,293 bot records 20 minutes in; heap dump 2026-10-15).

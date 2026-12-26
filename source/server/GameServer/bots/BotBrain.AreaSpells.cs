@@ -244,7 +244,7 @@ namespace DOL.AI.Brain
                     EndPointBlankWalk(true, 5_000);
                     return false;
                 }
-                if (Body.IsInterrupted || EnemyOnCaster())
+                if (Body.IsInterrupted(out _) || EnemyOnCaster())
                 {
                     EndPointBlankWalk(true, BotAoePolicy.PointBlankBackoffMilliseconds);
                     return false;
@@ -270,7 +270,7 @@ namespace DOL.AI.Brain
                 return true; // still walking: this owns the turn
             }
 
-            if (now < _nextPointBlankLook || Body.IsBeingInterrupted || now < _pointBlankBackoffUntil ||
+            if (now < _nextPointBlankLook || Body.IsInterruptedOrSelfInterrupted() || now < _pointBlankBackoffUntil ||
                 _pointBlankFailures >= BotAoePolicy.PointBlankFailuresPerFight ||
                 CompanionEngagementMode.StanceOf(Body, out _) == CompanionStance.Passive)  // /bots stance passive
                 return false;
@@ -282,7 +282,7 @@ namespace DOL.AI.Brain
             BotAoePolicy.Blast blast = EvaluateBlast(Body, best);
             if (blast.Worthwhile)
                 return CastPointBlank(best, blast.Hits);
-            if (!BotAoePolicy.MayWalkIn(HasGroupToHoldTheMonsters(), false, Body.IsBeingInterrupted, now,
+            if (!BotAoePolicy.MayWalkIn(HasGroupToHoldTheMonsters(), false, Body.IsInterruptedOrSelfInterrupted(), now,
                     _pointBlankBackoffUntil, _pointBlankFailures) || Body.MaxSpeed <= 0 || HasBlastPlayerLike())
                 return false;
 

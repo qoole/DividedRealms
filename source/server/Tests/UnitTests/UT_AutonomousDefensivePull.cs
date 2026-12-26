@@ -48,7 +48,7 @@ namespace DOL.UnitTests
             public void Disengage() { }
             public void CheckAggressionStateOnPlayerOrder() { }
             public void Follow(GameObject target) { }
-            public void FollowOwner() { }
+            public void FollowOwner() { } public void ResumeWalkState() { }
             public void Stay() { }
             public void ComeHere() { }
             public void Goto(GameObject target) { }

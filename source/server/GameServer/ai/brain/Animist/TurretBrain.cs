@@ -162,7 +162,7 @@ namespace DOL.AI.Brain
                 return false;
 
             // A non-player caster still under an interrupt is refused without a message; wait it out instead.
-            if (!spell.IsInstantCast && !spell.Uninterruptible && Body.InterruptRemainingDuration > 0)
+            if (!spell.IsInstantCast && !spell.Uninterruptible && Body.GetInterruptRemainingDuration() > 0)
                 return false;
 
             if (spell.IsPBAoE)

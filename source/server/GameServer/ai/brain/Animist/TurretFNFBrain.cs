@@ -136,7 +136,7 @@ namespace DOL.AI.Brain
                 return !_owner.Body.IsWithinRadius(target, reach);
             }
 
-            public override GameLiving SelectTarget(ReadOnlySpan<TargetCandidate> candidates)
+            public override GameLiving SelectTarget(ReadOnlySpan<AggroTable.TargetCandidate> candidates)
             {
                 if (candidates.Length == 0 ||
                     _owner.Body is not TurretPet turretPet ||

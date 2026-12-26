@@ -11,25 +11,20 @@ namespace DOL.UnitTests
     [TestFixture]
     public class UT_NightSpawnFlags
     {
-        private sealed class SleepingGhost : NightSpawn
-        {
-            public eFlags Saved => FlagsToSave;
-        }
-
         [Test]
-        public void SleepingNightSpawnSavesItsOwnFlagsOnly()
+        public void SleepingNightSpawnKeepsItsOwnFlagsApart()
         {
-            // built without the constructor (it needs a running server); a fresh night brain has not woken it yet
-            SleepingGhost ghost = (SleepingGhost)RuntimeHelpers.GetUninitializedObject(typeof(SleepingGhost));
+            // built without the constructor (it needs a running server)
+            NightSpawn ghost = (NightSpawn)RuntimeHelpers.GetUninitializedObject(typeof(NightSpawn));
             typeof(GameNPC).GetField("m_brains", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost, new ArrayList());
             typeof(GameNPC).GetField("m_flags", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost, GameNPC.eFlags.GHOST);
-            typeof(GameNPC).GetField("m_ownBrain", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ghost,
-                RuntimeHelpers.GetUninitializedObject(typeof(DOL.AI.Brain.NightSpawnBrain)));
+            ghost.SetHidden(true);
             Assert.Multiple(() =>
             {
                 Assert.That(ghost.Flags.HasFlag(GameNPC.eFlags.PEACE), Is.True, "asleep: shown peaceful");
                 Assert.That(ghost.Flags.HasFlag(GameNPC.eFlags.CANTTARGET), Is.True);
-                Assert.That(ghost.Saved, Is.EqualTo(GameNPC.eFlags.GHOST), "saved without the asleep flags");
+                Assert.That(typeof(GameNPC).GetField("m_flags", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ghost),
+                    Is.EqualTo(GameNPC.eFlags.GHOST), "SaveIntoDatabase writes this field, without the asleep flags");
             });
         }
     }

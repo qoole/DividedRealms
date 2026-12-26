@@ -237,7 +237,7 @@ namespace DOL.GS
                         return;
                     case "interrupted":
                         Interlocked.Increment(ref stats.Interrupted);
-                        stats.Reason("interrupted" + (handler.Caster.IsMoving ? " while moving" : handler.Caster.IsBeingInterrupted ? " by an attack" : ""));
+                        stats.Reason("interrupted" + (handler.Caster.IsMoving ? " while moving" : handler.Caster.IsInterruptedOrSelfInterrupted() ? " by an attack" : ""));
                         if (Verbose)
                             Write("interrupted", bot, new { pet, spell = SpellInfo(handler.Spell), moving = handler.Caster.IsMoving });
                         return;
@@ -249,7 +249,7 @@ namespace DOL.GS
                 string reason = state.LastMessageTick == GameLoop.GameLoopTime && !string.IsNullOrEmpty(state.LastMessage)
                     ? state.LastMessage
                     : !string.IsNullOrEmpty(handler.RefuseReason) ? "refused: " + handler.RefuseReason
-                    : handler.Caster.IsBeingInterrupted ? "interrupted before casting"
+                    : handler.Caster.IsInterruptedOrSelfInterrupted() ? "interrupted before casting"
                     : $"refused without a message ({handler.GetType().Name})";
                 stats.Reason(reason);
                 Remember(bot, $"refused {handler.Spell.Name}: {reason}");

@@ -78,6 +78,12 @@ namespace DOL.AI.Brain
             Follow(BotBody?.Owner);
         }
 
+        public virtual void ResumeWalkState()
+        {
+            if (WalkState is eWalkState.Follow)
+                FollowOwner();
+        }
+
         public virtual void Stay()
         {
             WalkState = eWalkState.Stay;
@@ -3800,7 +3806,7 @@ namespace DOL.AI.Brain
                 // End our own staff swings/chase before considering a spell.
                 // Otherwise each new swing refreshes the self interrupt forever.
                 // Actual incoming interruption still goes through native rules.
-                if (rangedCaster && !Body.IsInterrupted && Body.attackComponent.AttackState)
+                if (rangedCaster && !Body.IsInterrupted(out _) && Body.attackComponent.AttackState)
                     Body.StopAttack();
 
                 if (!UsesDefensiveOnlyPet)
@@ -4125,7 +4131,7 @@ namespace DOL.AI.Brain
             // force the melee fallback.
             // LastInterrupter retains the last actor indefinitely; identity is
             // not proof of a current hit once the interruption window expires.
-            bool actuallyUnderAttack = SpellCastPushback.RequiresMeleeFallback(Body, Body.IsInterrupted,
+            bool actuallyUnderAttack = SpellCastPushback.RequiresMeleeFallback(Body, Body.IsInterrupted(out _),
                 target == _recentDirectAttacker &&
                 GameLoop.GameLoopTime - _recentDirectAttackTick <= 5_000);
             if (!actuallyUnderAttack)
@@ -4851,7 +4857,7 @@ namespace DOL.AI.Brain
                         instantOffense = instantOffense.OrderByDescending(BotCasterPriority.IsDamage);
                     foreach (Spell spell in instantOffense)
                     {
-                        bool meleePressure = Body.IsInterrupted &&
+                        bool meleePressure = Body.IsInterrupted(out _) &&
                             Body.IsWithinRadius(Body.TargetObject, Body.MeleeAttackRange + 35);
                         if (!BotCasterPriority.AllowInstant(spell, PrefersCurrentSpellRange(), meleePressure))
                         {
@@ -4911,7 +4917,7 @@ namespace DOL.AI.Brain
                     if (livingTarget?.TargetObject == Body && Body.IsWithinRadius(Body.TargetObject, 500))
                         ccChance = 95;
 
-                    if ((!PrefersCurrentSpellRange() || Body.IsInterrupted) && Util.Chance(ccChance))
+                    if ((!PrefersCurrentSpellRange() || Body.IsInterrupted(out _)) && Util.Chance(ccChance))
                     {
                         foreach (Spell spell in BotBody.CrowdControlSpells)
                         {
@@ -5010,10 +5016,10 @@ namespace DOL.AI.Brain
                               BotBody.PowerCost) ?? TemporaryCompanionBalance.HighestSpell(spellsToCast)
                         : spellsToCast[Util.Random(spellsToCast.Count - 1)]);
 
-                    if (spellToCast.Uninterruptible || !Body.IsBeingInterrupted)
+                    if (spellToCast.Uninterruptible || !Body.IsInterruptedOrSelfInterrupted())
                         casted = CheckOffensiveSpells(spellToCast);
                     else if (shamanHybrid && ShamanBotCombatPolicy.HoldMeleeForCast(true,
-                                 Body.IsInterrupted, Body.IsSelfInterrupted))
+                                 Body.IsInterrupted(out _), Body.IsSelfInterrupted()))
                     {
                         // A ready nuke or an expired damage over time ends the
                         // melee: stop swinging so the Shaman's own swing timer
@@ -5022,7 +5028,7 @@ namespace DOL.AI.Brain
                         return true;
                     }
                     else
-                        BotTesterLog.Skipped(Body, spellToCast, Body.IsInterrupted
+                        BotTesterLog.Skipped(Body, spellToCast, Body.IsInterrupted(out _)
                             ? "cast: chosen, but the bot is being hit" : "cast: chosen, waiting for its own swing");
                     // Bots never use Quickcast. Instants remain available above;
                     // an interrupted ordinary cast waits for its legal window.
@@ -5260,7 +5266,7 @@ namespace DOL.AI.Brain
                 Body.Mana < BotBody.PowerCost(spell))
                 return false;
 
-            if (spell.CastTime > 0 && Body.IsBeingInterrupted && !spell.Uninterruptible)
+            if (spell.CastTime > 0 && Body.IsInterruptedOrSelfInterrupted() && !spell.Uninterruptible)
                 return false;
 
             if (Body.GetSkillDisabledDuration(spell) > 0)
@@ -5790,7 +5796,7 @@ namespace DOL.AI.Brain
                 if (spell.Level > Body.Level || Body.Mana < BotBody.PowerCost(spell) ||
                     !BotBody.CanAffordConcentration(spell) ||
                     BotSongTwistPolicy.IsReservedPulse(BotBody, spell) ||
-                    spell.NeedInstrument || (!spell.Uninterruptible && Body.IsBeingInterrupted) ||
+                    spell.NeedInstrument || (!spell.Uninterruptible && Body.IsInterruptedOrSelfInterrupted()) ||
                     (spell.HasRecastDelay && Body.GetSkillDisabledDuration(spell) > 0))
                 {
                     return false;
@@ -5949,7 +5955,7 @@ namespace DOL.AI.Brain
         bool CheckHealSpell(Spell spell)
         {
             return spell != null
-                && (!BotBody.IsInterrupted || spell.IsInstantCast)
+                && (!BotBody.IsInterrupted(out _) || spell.IsInstantCast)
                 && (!spell.HasRecastDelay || BotBody.GetSkillDisabledDuration(spell) <= 0)
                 && BotBody.Mana >= BotBody.PowerCost(spell);
         }
@@ -6265,7 +6271,7 @@ namespace DOL.AI.Brain
             bool canCastInstantHeal = CheckHealSpell(BotBody.HealInstant);
             bool canCastInstantGroupHeal = CheckHealSpell(BotBody.HealInstantGroup);
 
-            if (BotBody.IsInterrupted && !canCastInstantHeal && !canCastInstantGroupHeal)
+            if (BotBody.IsInterrupted(out _) && !canCastInstantHeal && !canCastInstantGroupHeal)
                 return false;
 
             bool isCastingHeal = BotBody.IsCasting && BotBody.castingComponent.SpellHandler.Spell.IsHealing &&
@@ -6651,7 +6657,7 @@ namespace DOL.AI.Brain
                     // A melee healer's own last swing (Friar, Bard) still blocks a cast for a moment after the
                     // attack stops; the cast would only be refused. Hold the turn and heal once it clears.
                     if (HealWaitsForOwnSwing(spellToCast.IsInstantCast, spellToCast.Uninterruptible,
-                            BotBody.IsSelfInterrupted, BotBody.IsInterrupted))
+                            BotBody.IsSelfInterrupted(), BotBody.IsInterrupted(out _)))
                     {
                         BotGroupSupport.CancelHeal(BotBody);
                         return true;
@@ -6864,7 +6870,7 @@ namespace DOL.AI.Brain
                 {
                     ReportResurrectionBlock(resurrection, Body.IsCasting ? "casting another spell" :
                         BotBody.Mana < BotBody.PowerCost(resurrection) ? $"not enough power to cast ({BotBody.Mana}/{BotBody.PowerCost(resurrection)})" :
-                        BotBody.IsInterrupted ? "being interrupted" : "resurrection on recast");
+                        BotBody.IsInterrupted(out _) ? "being interrupted" : "resurrection on recast");
                     return false;
                 }
                 // A real player is raised where the caster stands: clear what would hit them first (play test 2026-10-28).
