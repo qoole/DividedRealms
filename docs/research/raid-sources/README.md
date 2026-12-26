@@ -16,6 +16,9 @@ and the hand notes say how the script differs.
 | [web-midgard-hibernia.md](web-midgard-hibernia.md) | Midgard and Hibernia bosses from period and later sources |
 | [code-repos.md](code-repos.md) | Other code: OpenDAoC upstream, the Offline DAoC forks, Dawn of Light, playerbots designs; what to take and the licences |
 
+Written later: [original-fights](../original-fights/README.md) documents 21 of these fights one by one (December 2026), checked
+against saved pages. It also corrects two points in the files above.
+
 Not reached from the sessions that wrote these: pages that exist only on the Wayback Machine (the shell's proxy refused
 them in pass 2, and WebFetch refused them in pass 3). The URLs are in wayback-gaps.md and wayback-pass2.md, and all of
 them are now one job for the owner's PC tool, `tools/wayback-fetch/jobs/b-raid-gaps.json`.
