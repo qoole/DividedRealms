@@ -375,7 +375,7 @@ namespace DOL.AI.Brain
 			AggroLevel = 100;
 			AggroRange = 800;
 		}
-		public static bool IsPulled = false;
+		public bool IsPulled = false;
 		private bool SpawnAdds1 = false;
 		private bool SpawnAdds2 = false;
 		private bool SpawnAdds3 = false;
@@ -393,10 +393,10 @@ namespace DOL.AI.Brain
 			}
 		}
 		#region Worm Dot
-		public static bool CanCast2 = false;
-		public static bool StartCastDOT = false;
-		public static GameLiving randomtarget2 = null;
-		public static GameLiving RandomTarget2
+		public bool CanCast2 = false;
+		public bool StartCastDOT = false;
+		public GameLiving randomtarget2 = null;
+		public GameLiving RandomTarget2
 		{
 			get { return randomtarget2; }
 			set { randomtarget2 = value; }
@@ -424,7 +424,7 @@ namespace DOL.AI.Brain
 					if (CanCast2 == false)
 					{
 						GameLiving Target = Enemys_To_DOT[Util.Random(0, Enemys_To_DOT.Count - 1)];//pick random target from list
-						RandomTarget2 = Target;//set random target to static RandomTarget
+						RandomTarget2 = Target;
 						new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastDOT), 2000);
 						CanCast2 = true;
 					}
@@ -458,10 +458,10 @@ namespace DOL.AI.Brain
 		}
 		#endregion
 		#region Worm DD
-		public static bool CanCast = false;
-		public static bool StartCastDD = false;
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public bool CanCast = false;
+		public bool StartCastDD = false;
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -489,7 +489,7 @@ namespace DOL.AI.Brain
 					if (CanCast == false)
 					{
 						GameLiving Target = Enemys_To_DD[Util.Random(0, Enemys_To_DD.Count - 1)];//pick random target from list
-						RandomTarget = Target;//set random target to static RandomTarget
+						RandomTarget = Target;
 						new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastDD), 5000);
 						BroadcastMessage(String.Format(Body.Name + " starts casting void magic at " + RandomTarget.Name + "."));
 						// Living Server 1.2: the raid hears it too (EncounterSignals): 1,100 cold within 550 of the raider, in 5 s.
@@ -525,14 +525,14 @@ namespace DOL.AI.Brain
 			return 0;
 		}
 		#endregion
-		public static GameNPC spiritmob = null;
-		public static GameNPC SpiritMob
+		public GameNPC spiritmob = null;
+		public GameNPC SpiritMob
 		{
 			get { return spiritmob; }
 			set { spiritmob = value; }
 		}
-		public static GameLiving playerrezzed = null;
-		public static GameLiving PlayerRezzed
+		public GameLiving playerrezzed = null;
+		public GameLiving PlayerRezzed
 		{
 			get { return playerrezzed; }
 			set { playerrezzed = value; }
@@ -551,6 +551,8 @@ namespace DOL.AI.Brain
 				CanCast = false;
 				RandomTarget = null;
 				RandomTarget2 = null;
+				SpiritMob = null;
+				PlayerRezzed = null;
 				CanKillSpirit = false;
 				SpawnAdds1 = false;
 				SpawnAdds2 = false;

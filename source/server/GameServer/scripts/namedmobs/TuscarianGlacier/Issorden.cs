@@ -52,7 +52,6 @@ namespace DOL.GS
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60162545);
             LoadTemplate(npcTemplate);
-            IssordenBrain.BafMobs = false;
             Faction = FactionMgr.GetFactionByID(140);
 
             IssordenBrain sbrain = new IssordenBrain();
@@ -80,7 +79,7 @@ namespace DOL.AI.Brain
         }
         private GameLiving RandomTarget;
         private ECSGameTimer _boltTimer;
-        public static bool BafMobs = false;
+        public bool BafMobs = false;
         private bool PrepareBolt = false;
         public override void Think()
         {

@@ -183,7 +183,7 @@ namespace DOL.AI.Brain
             return 0;
         }
         private bool RemoveAdds = false;
-        public static bool spam_teleport = false;
+        public bool spam_teleport = false;
         public override void Think()
         {
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))

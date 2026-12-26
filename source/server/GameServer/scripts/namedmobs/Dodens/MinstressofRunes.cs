@@ -143,14 +143,14 @@ namespace DOL.AI.Brain
 		};
 		#endregion
 		#region Nearsight
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
 		}
-		public static bool CanCast = false;
-		public static bool StartCastNS = false;
+		public bool CanCast = false;
+		public bool StartCastNS = false;
 		List<GameLiving> Enemys_To_NS = new List<GameLiving>();
 		private int PickRandomTarget(ECSGameTimer timer)
 		{
@@ -172,7 +172,7 @@ namespace DOL.AI.Brain
 				if (CanCast == false)
 				{
 					GameLiving Target = Enemys_To_NS[Util.Random(0, Enemys_To_NS.Count - 1)];//pick random target from list
-					RandomTarget = Target;//set random target to static RandomTarget
+					RandomTarget = Target;
 					BroadcastMessage(RandomTarget.Name + " can no longer see properly in the vicinity!");
 					new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(ResetDot), 2000);
 					CanCast = true;
