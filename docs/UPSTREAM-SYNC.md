@@ -34,7 +34,13 @@ git fetch opendaoc
 4. Keep each file's line endings. `git diff --cached HEAD --shortstat` should be about the same with and without
    `--ignore-space-at-eol`.
 5. Delete `source/server/build/Tests` when package versions changed, or the test run fails to load `Tests.dll`.
-6. Build, run the tests, commit, and update the tables here.
+6. Build, run the server tests and the launcher tests, which compare the launcher's setting defaults with the server's.
+7. If a script under `namedmobs` changed, run `python source/tools/epic_encounter_catalog.py` and read the difference.
+8. Commit, and update the tables here.
+
+After the merge to `3eca66d34`, 415 of the encounter catalog's 876 rules wait for a new hand check, because Core edited the
+boss scripts. The rules the bots use (`EpicEncounterTactics.Catalog.cs`) came out the same. Hand notes for Aros, Mistress
+of Runes, Hamar, Caithor, Oreye'yed Oghamist and Eyes Watching You still point at old lines, so the catalog check fails.
 
 Never squash or rebase these merges: that loses the record of what is already merged.
 

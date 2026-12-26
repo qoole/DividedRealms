@@ -88,7 +88,7 @@ public static class ServerSettings
 
         new("player_run_speed_percent", "server", Groups[4], "Run speed", ServerSettingKind.Whole, "100", 50, 300,
             "Base run speed of players and their companions, in percent. Buffs, sprint and mounts add on top."),
-        new("enable_pve_speed", "server", Groups[4], "Faster outside combat", ServerSettingKind.Switch, "True", 0, 1,
+        new("enable_pve_speed", "server", Groups[4], "Faster outside combat", ServerSettingKind.Switch, "False", 0, 1,
             "25% faster running when not in combat and not in an RvR zone."),
         new("mount_any_level_full_speed", "rates", Groups[4], "Full-speed mounts", ServerSettingKind.Switch, "False", 0, 1,
             "Personal mounts ride at the level 35+ speed at any level and also work in RvR zones."),
