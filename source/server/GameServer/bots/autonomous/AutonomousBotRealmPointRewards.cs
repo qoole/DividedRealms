@@ -146,8 +146,8 @@ public static class AutonomousBotRealmPointRewards
         GameLiving owner = ResolveRootRewardOwner(living) ?? living;
         if (owner.Realm == eRealm.None || (DOL.GS.ServerRules.HybridCoopRules.Enabled ? !DOL.GS.ServerRules.HybridCoopRules.RewardEnemies(owner, victim) : owner.Realm == victim.Realm)) return;
         string force = victim.TempProperties.GetProperty<string>("RvrEventForce") ?? "";
-        RvrLog.Info($"RVR_BOT_KILLED victim={victim.Name} id={victim.DatabaseID} realm={GlobalConstants.RealmToName(victim.Realm)} " +
-                    $"goal={AutonomousObjectiveAssignments.KindFor(victim)} force={force} killer=\"{owner.Name}\" killerRealm={GlobalConstants.RealmToName(owner.Realm)} " +
+        RvrLog.Info($"RVR_BOT_KILLED victim={victim.Name} id={victim.DatabaseID} realm={victim.Realm.ToString()} " +
+                    $"goal={AutonomousObjectiveAssignments.KindFor(victim)} force={force} killer=\"{owner.Name}\" killerRealm={owner.Realm.ToString()} " +
                     $"killerType={owner.GetType().Name} region={victim.CurrentRegionID} zone=\"{victim.CurrentZone?.Description}\" " +
                     $"at={victim.X},{victim.Y},{victim.Z}");
     }

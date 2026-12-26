@@ -99,7 +99,7 @@ public static class AutonomousBotChat
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["{realm}"] = GlobalConstants.RealmToName(context.Realm),
+            ["{realm}"] = context.Realm.ToString(),
             ["{zone}"] = Fallback(context.ZoneName, "this area"),
             ["{monster}"] = Fallback(context.MonsterName, "the local creatures"),
             ["{npc}"] = Fallback(context.NpcName, "the nearest trainer"),

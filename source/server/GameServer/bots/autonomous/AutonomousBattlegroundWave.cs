@@ -301,7 +301,7 @@ public static class AutonomousBattlegroundWave
                     wave.Going = false;
                     wave.GatherSince = now;
                     GoingSeen.TryRemove((bracket.RegionId, bot.Realm), out _);
-                    Log.Info($"BG_WAVE_SPENT battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+                    Log.Info($"BG_WAVE_SPENT battleground={bracket.Name} realm={bot.Realm.ToString()} " +
                              $"nearKeep={wave.NearKeep} inside={wave.Total} diedToGuards={wave.DiedToGuards} diedOther={wave.DiedOther}");
                     going = false;
                 }
@@ -319,7 +319,7 @@ public static class AutonomousBattlegroundWave
                 wave.DiedToGuards = 0;
                 wave.DiedOther = 0;
                 going = true;
-                Log.Info($"BG_WAVE_ASSAULT battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{central.Name}\" " +
+                Log.Info($"BG_WAVE_ASSAULT battleground={bracket.Name} realm={bot.Realm.ToString()} keep=\"{central.Name}\" " +
                          $"gathered={wave.Gathered} needed={WaveSize(wave.Total)} patienceNeeded={PatienceWaveSize(wave.Total)} inside={wave.Total} " +
                          $"minutes={(now - wave.GatherSince) / 60_000.0:0.0} withOtherRealm={otherGoing} guardLevel={guardLevel} strongNeeded={strengthNeeded}");
             }
@@ -329,7 +329,7 @@ public static class AutonomousBattlegroundWave
                 string at = wave.Staging is { } s ? $"{s.X:0},{s.Y:0},{s.Z:0}" : "none";
                 // Once a minute per realm (owner's PC, build 3d67b6f: 16 minutes of "Gathering for the assault" and nothing
                 // in the log to say how many had gathered).
-                Log.Info($"BG_WAVE_STATUS battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{central.Name}\" " +
+                Log.Info($"BG_WAVE_STATUS battleground={bracket.Name} realm={bot.Realm.ToString()} keep=\"{central.Name}\" " +
                          $"inside={wave.Total} gathered={wave.Gathered} gatheredInCombat={wave.GatheredInCombat} needed={WaveSize(wave.Total)} " +
                          $"patienceNeeded={PatienceWaveSize(wave.Total)} waitedSeconds={(wave.Going ? 0 : (now - wave.GatherSince) / 1000)} " +
                          $"staging={at} nearKeep={wave.NearKeep} holderNearKeep={wave.HolderNearKeep} going={(gatesDown ? "gates-down" : !wave.Staging.HasValue ? "no-staging" : wave.Going ? "yes" : "no")} " +

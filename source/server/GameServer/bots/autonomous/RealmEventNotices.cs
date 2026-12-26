@@ -35,7 +35,7 @@ namespace DOL.GS
         {
             var slots = new Dictionary<string, string>(StringComparer.Ordinal) { ["keep"] = AutonomousRvrEventLayer.Place(objectiveName) };
             if (enemy != eRealm.None)
-                slots["enemy"] = GlobalConstants.RealmToName(enemy);
+                slots["enemy"] = enemy.ToString();
             return slots;
         }
 
@@ -95,7 +95,7 @@ namespace DOL.GS
                     var players = ClientService.Instance.GetPlayersOfRealm(notice.Key.Item2);
                     // A notice with a sound (the raid call's horn) is logged, so a play test can see it went out.
                     if (notice.Value.Sound > 0)
-                        NoticeLog.Info($"REALM_SCREEN_NOTICE event={notice.Key.Item1} realm={GlobalConstants.RealmToName(notice.Key.Item2)} " +
+                        NoticeLog.Info($"REALM_SCREEN_NOTICE event={notice.Key.Item1} realm={notice.Key.Item2.ToString()} " +
                                        $"players={players.Count} sound={notice.Value.Sound} text=\"{notice.Value.Text}\"");
                     foreach (GamePlayer player in players)
                     {

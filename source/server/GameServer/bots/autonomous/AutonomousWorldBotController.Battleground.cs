@@ -336,7 +336,7 @@ namespace DOL.GS
             long waveMs = AutonomousBattlegroundWave.GoingMilliseconds(bot.CurrentRegionID, bot.Realm, now);
             // pending=True: the order was given this turn and the mover has not taken it yet, so moving, path and dest are
             // still those of the previous order (build ea882e6: "dest" next to the bot was the staging hold, not the route).
-            Log.Info($"BG_STORM_TRACE bot={bot.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{keep.Name}\" step={step} " +
+            Log.Info($"BG_STORM_TRACE bot={bot.Name} realm={bot.Realm.ToString()} keep=\"{keep.Name}\" step={step} " +
                      $"wave={(waveMs < 0 ? "-" : $"{waveMs / 1000}s")} pending={mover?.HasPendingMoveRequest} at={bot.X},{bot.Y},{bot.Z} " +
                      $"toLord={(int)bot.GetDistanceTo(lord)} lordAt={lord.X},{lord.Y},{lord.Z} " +
                      $"gate={(gate == null ? "none" : $"{gate.DoorId}@{gate.X},{gate.Y},{gate.Z} alive={gate.IsAlive} state={gate.State} toGate={(int)bot.GetDistanceTo(gate)}")} " +
@@ -446,7 +446,7 @@ namespace DOL.GS
         public static bool KeepsGatePassed(bool passed, bool nearLord, bool sameKeep) => passed && nearLord && sameKeep;
 
         private static string Holder(AbstractGameKeep keep) =>
-            keep.Realm == eRealm.None ? "its neutral guards" : GlobalConstants.RealmToName(keep.Realm);
+            keep.Realm == eRealm.None ? "its neutral guards" : keep.Realm.ToString();
 
         /// <summary>
         /// The main door a storm marches on while one stands closed: the way in, in keep order (StormDoorIndex), or null.
@@ -626,7 +626,7 @@ namespace DOL.GS
             bot.StopMoving();
             if (!bot.MoveTo((ushort)exit.RegionID, (int)arrival.X, (int)arrival.Y, (int)arrival.Z, (ushort)exit.Heading))
                 return false;
-            Log.Info($"AUTONOMOUS_BATTLEGROUND_EXIT bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} level={bot.Level} " +
+            Log.Info($"AUTONOMOUS_BATTLEGROUND_EXIT bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} level={bot.Level} " +
                      $"battleground={here.Name} destination=\"{exit.TeleportID}\"");
             bot.ForcePathReplot();
             AutonomousStuckWatchdog.MarkProgress(bot, eAutonomousProgressKind.Movement);

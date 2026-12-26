@@ -305,7 +305,7 @@ namespace DOL.GS
             }
             catch (Exception exception)
             {
-                Log.Error($"PLAYER_EVENT_SPAWN_FAILED kind={ev.Kind} class={order.Class} realm={GlobalConstants.RealmToName(order.Realm)}", exception);
+                Log.Error($"PLAYER_EVENT_SPAWN_FAILED kind={ev.Kind} class={order.Class} realm={order.Realm.ToString()}", exception);
                 return null;
             }
         }

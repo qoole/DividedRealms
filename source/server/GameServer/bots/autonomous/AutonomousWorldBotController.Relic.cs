@@ -62,7 +62,7 @@ public sealed partial class AutonomousWorldBotController
         if (held || cornered)
         {
             if (_relicCarrierFleeing && Log.IsInfoEnabled)
-                Log.Info($"RELIC_CARRIER_CORNERED bot=\"{bot.Name}\" id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+                Log.Info($"RELIC_CARRIER_CORNERED bot=\"{bot.Name}\" id={bot.DatabaseID} realm={bot.Realm.ToString()} " +
                     $"reason={(held ? "crowd-controlled" : "blocked")} region={bot.CurrentRegionID} x={bot.X} y={bot.Y} z={bot.Z}");
             _relicCarrierFleeing = false;
             return false;
@@ -117,7 +117,7 @@ public sealed partial class AutonomousWorldBotController
         {
             _rvrDestination = null;
             if (Log.IsInfoEnabled)
-                Log.Info($"RELIC_CAPTURE relic=\"{carried.Name}\" carrier={bot.Name} realm={GlobalConstants.RealmToName(bot.Realm)} pad=\"{home.Name}\" path=controller");
+                Log.Info($"RELIC_CAPTURE relic=\"{carried.Name}\" carrier={bot.Name} realm={bot.Realm.ToString()} pad=\"{home.Name}\" path=controller");
             SetRvrStatus(bot, "Relic captured", "Relic delivered to the home shrine", carried.Name);
             return true;
         }
@@ -194,7 +194,7 @@ public sealed partial class AutonomousWorldBotController
         if (now - _carrierStuckLoggedTick < 120_000 && now >= _carrierStuckLoggedTick) return;
         _carrierStuckLoggedTick = now;
         if (Log.IsWarnEnabled)
-            Log.Warn($"RELIC_CARRIER_STUCK bot=\"{bot.Name}\" id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} relic=\"{carried.Name}\" " +
+            Log.Warn($"RELIC_CARRIER_STUCK bot=\"{bot.Name}\" id={bot.DatabaseID} realm={bot.Realm.ToString()} relic=\"{carried.Name}\" " +
                 $"reason=\"{reason}\" status=\"{bot.PersistentRecord?.Activity}\" region={bot.CurrentRegionID} x={bot.X} y={bot.Y} z={bot.Z}");
     }
 
@@ -282,7 +282,7 @@ public sealed partial class AutonomousWorldBotController
             RelicReadySince.TryRemove(relic, out _);
             if (Log.IsInfoEnabled)
                 Log.Info($"RELIC_CARRIER_CHOSEN relic=\"{relic.Name}\" bot=\"{bot.Name}\" id={bot.DatabaseID} class={bot.CharacterClass?.Name} " +
-                    $"realm={GlobalConstants.RealmToName(bot.Realm)} health={bot.Health}/{bot.MaxHealth} choice={choice} fromShrine={mounted}");
+                    $"realm={bot.Realm.ToString()} health={bot.Health}/{bot.MaxHealth} choice={choice} fromShrine={mounted}");
         }
         SetRvrStatus(bot, pickedUp ? "Returning relic" : "Rallying at relic", relic.Name,
             pickedUp ? "Real relic secured; escorts follow the carrier home" : $"Not yet: {refusal}");

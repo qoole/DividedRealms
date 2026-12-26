@@ -289,7 +289,7 @@ public static class AutonomousBotVoices
     public static string EnemyOf(eRealm realm, Random random)
     {
         eRealm[] others = new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(r => r != realm).ToArray();
-        return others.Length == 0 ? null : GlobalConstants.RealmToName(others[random.Next(others.Length)]);
+        return others.Length == 0 ? null : (others[random.Next(others.Length)]).ToString();
     }
 
     /// <summary>A frontier keep of the realm and the zone it stands in (so a line names a real pair).</summary>
@@ -332,7 +332,7 @@ public static class AutonomousBotVoices
             ["me"] = bot.Name,
             ["class"] = (bot.CharacterClass?.Name ?? bot.ClassName)?.ToLowerInvariant(),
             ["level"] = bot.Level.ToString(),
-            ["realm"] = GlobalConstants.RealmToName(bot.Realm),
+            ["realm"] = bot.Realm.ToString(),
             ["zone"] = zone,
             ["monster"] = monster,
             ["monsters"] = monster == null ? null : VC.Plural(monster),

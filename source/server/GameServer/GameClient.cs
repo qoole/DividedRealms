@@ -106,6 +106,39 @@ namespace DOL.GS
             ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
+        public void HandleCriticalServiceException(Exception exception, string serviceName)
+        {
+            if (log.IsErrorEnabled)
+                log.Error($"Handling a critical exception in {serviceName} for {this}.");
+
+            GamePlayer player = Player;
+
+            // If the player is in game, send them back to the character screen instead of disconnecting.
+            // The link death path shouldn't be used here. It happens because of a server-side issue,
+            // and keeping the player link-dead until the timer expires would be frustrating.
+            if (player != null && ClientState is eClientState.Playing)
+            {
+                GameServiceUtils.KickPlayerToCharScreen(player);
+                return;
+            }
+
+            // Disconnect the client. Ask the client application to close first and flush the packet,
+            // otherwise the client can stay unresponsive / requires alt-f4 after the connection is dropped.
+            try
+            {
+                Out?.SendPlayerQuit(true);
+                PacketProcessor?.SendPendingPackets();
+            }
+            catch (Exception e)
+            {
+                if (log.IsErrorEnabled)
+                    log.Error($"Couldn't send the quit packet to {this} before disconnecting.", e);
+            }
+
+            // ServiceObjectId.Unregister() will be called by ClientService.OnClientDisconnect().
+            Disconnect();
+        }
+
         public bool CanSendTooltip(int type, int id)
         {
             ConcurrentDictionary<int, long> innerDict = _tooltipRequestTimes.GetOrAdd(type, static _ => new());
@@ -119,24 +152,41 @@ namespace DOL.GS
 
         public async Task LoadPlayer(int accountIndex)
         {
-            DbCoreCharacter dolChar = Account.Characters[accountIndex];
-            ActiveCharIndex = 0;
+            DbCoreCharacter[] characters = Account.Characters;
 
-            foreach (var ch in Account.Characters)
+            if (characters == null || (uint) accountIndex >= (uint) characters.Length || characters[accountIndex] == null)
             {
-                if (ch.ObjectId == dolChar.ObjectId)
-                    break;
-                ActiveCharIndex++;
+                ActiveCharIndex = -1;
+                Player = null;
+                return;
             }
 
-            GameEventMgr.Notify(DatabaseEvent.CharacterSelected, null, new CharacterEventArgs(dolChar, this));
-            await DOLDB<DbCoreCharacter>.FillObjectRelationsAsync(dolChar);
+            string objectId = characters[accountIndex].ObjectId;
+
+            // Account.Characters is loaded at login and may be stale if the character was edited
+            // externally while the client stayed on the character screen, so we reload it.
+            DbCoreCharacter character = await DOLDB<DbCoreCharacter>.FindObjectByKeyAsync(objectId);
+
+            if (character == null)
+            {
+                if (log.IsErrorEnabled)
+                    log.Error($"Character '{objectId}' could not be loaded from the database.");
+
+                ActiveCharIndex = -1;
+                Player = null;
+                return;
+            }
+
+            characters[accountIndex] = character;
+            ActiveCharIndex = accountIndex;
+            GameEventMgr.Notify(DatabaseEvent.CharacterSelected, null, new CharacterEventArgs(character, this));
+
             Assembly gameServerAssembly = Assembly.GetAssembly(typeof(GameServer));
             object playerObject = null;
 
             try
             {
-                playerObject = gameServerAssembly.CreateInstance(Properties.PLAYER_CLASS, false, BindingFlags.CreateInstance, null, [this, dolChar], null, null);
+                playerObject = gameServerAssembly.CreateInstance(Properties.PLAYER_CLASS, false, BindingFlags.CreateInstance, null, [this, character], null, null);
             }
             catch (Exception e)
             {
@@ -150,7 +200,7 @@ namespace DOL.GS
                 {
                     try
                     {
-                        playerObject = assembly.CreateInstance(Properties.PLAYER_CLASS, false, BindingFlags.CreateInstance, null, [this, dolChar], null, null);
+                        playerObject = assembly.CreateInstance(Properties.PLAYER_CLASS, false, BindingFlags.CreateInstance, null, [this, character], null, null);
                     }
                     catch (Exception e)
                     {
@@ -170,10 +220,10 @@ namespace DOL.GS
                 if (log.IsErrorEnabled)
                     log.Error($"Could not instantiate player class '{Properties.PLAYER_CLASS}', using '{nameof(GamePlayer)}' instead!");
 
-                player = new(this, dolChar);
+                player = new(this, character);
             }
 
-            await player.LoadFromDatabaseAsync(dolChar);
+            await player.LoadFromDatabaseAsync(character);
             Player = player;
         }
 

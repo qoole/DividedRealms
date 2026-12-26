@@ -7,7 +7,7 @@ namespace DOL.UnitTests
     public class UT_AutonomousGroupSessionId
     {
         [TestCase(eRealm.Albion, "albion-")]
-        [TestCase(eRealm._FirstPlayerRealm, "albion-")]
+        [TestCase(RealmRange.FirstPlayer, "albion-")]
         [TestCase(eRealm.Midgard, "midgard-")]
         [TestCase(eRealm.Hibernia, "hibernia-")]
         public void GroupIdsNameTheRealm(eRealm realm, string prefix)

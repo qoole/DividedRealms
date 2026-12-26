@@ -200,9 +200,13 @@ namespace DOL.GS.PacketHandler.Client.v168
                             return;
                         }
 
+                        await client.LoadPlayer(i);
+
+                        if (client.Player == null)
+                            break;
+
                         charFound = true;
                         selectedChar = client.Account.Characters[i].Name;
-                        await client.LoadPlayer(i);
                         break;
                     }
                 }

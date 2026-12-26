@@ -57,7 +57,7 @@ public static class AutonomousLivingWorld
             if (!IsNewSession(true, inSession, goneSince, now))
                 continue;
             InSession[realm] = true;
-            Log.Info($"LIVING_SESSION_START realm={GlobalConstants.RealmToName(realm)} away_minutes={(goneSince > 0 ? (now - goneSince) / 60_000 : -1)}");
+            Log.Info($"LIVING_SESSION_START realm={realm.ToString()} away_minutes={(goneSince > 0 ? (now - goneSince) / 60_000 : -1)}");
             Run("session storylines", () => AutonomousBotStorylines.OnSessionStart(realm));
             Run("session debates", () => AutonomousBotDebates.OnSessionStart(realm, now));
             Run("session tales", () => AutonomousTales.OnSessionStart(realm, now));

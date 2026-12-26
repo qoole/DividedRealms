@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System;
+using System.Numerics;
 using System.Threading;
 
 namespace DOL.GS
@@ -27,6 +28,12 @@ namespace DOL.GS
             ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
+        public void HandleCriticalServiceException(Exception exception, string serviceName)
+        {
+            ServiceObjectId.Unregister();
+            Owner?.HandleCriticalServiceException(exception, serviceName);
+        }
+
         public static MovementComponent Create(GameLiving living)
         {
             if (living is GameNPC npc)
@@ -52,6 +59,7 @@ namespace DOL.GS
         {
             // Must be called every time the entity is teleported or moved by other means than this component.
             _ownerPosition = new(Owner.X, Owner.Y, Owner.Z);
+            Owner.SubZoneObject?.CheckForRelocation();
         }
 
         protected virtual void TickInternal()
@@ -59,7 +67,7 @@ namespace DOL.GS
             if (!_relocationCheckPending && !GameServiceUtils.ShouldTick(_nextRelocationCheckTick))
                 return;
 
-            Owner.SubZoneObject.CheckForRelocation();
+            Owner.SubZoneObject?.CheckForRelocation();
             _nextRelocationCheckTick = GameLoop.GameLoopTime + SUBZONE_RELOCATION_CHECK_INTERVAL;
             _relocationCheckPending = false;
         }

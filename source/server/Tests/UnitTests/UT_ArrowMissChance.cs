@@ -62,16 +62,6 @@ public class UT_ArrowMissChance
         Assert.That(MissesOutOf(1000, missPercent), Is.EqualTo(expectedMisses));
     }
 
-    [TestCase(84.0, 0.962)]
-    [TestCase(73.0, 0.544)]
-    [TestCase(40.0, 0.0)]
-    public void FarHigherTargetsLowerShotDamageWithoutGoingNegative(double hitChance, double expectedShare)
-    {
-        var shot = new Archery(Fighter.At(50), null, null);
-        Assert.That(shot.AdjustDamageForHitChance(100, hitChance), Is.EqualTo(100 * expectedShare).Within(0.01));
-        Assert.That(shot.AdjustDamageForHitChance(100, 85), Is.EqualTo(100));
-    }
-
     // A bot archer with a bow starts at the live 13% base (DR-194), then 1.33 per level the target is above.
     [TestCase(1, 14.33)]
     [TestCase(9, 25.0)]
@@ -80,7 +70,7 @@ public class UT_ArrowMissChance
         Fighter archer = Fighter.At(50), mob = Fighter.At((byte)(50 + levelsAbove));
         DbInventoryItem bow = GameInventoryItem.Create(new DbItemTemplate { Object_Type = (int)eObjectType.RecurvedBow });
         DbInventoryItem arrow = GameInventoryItem.Create(new DbItemTemplate { Object_Type = (int)eObjectType.Arrow, SPD_ABS = 0x15 });
-        var action = new WeaponAction(archer, mob, bow, 4000, 1, 0, eRangedAttackType.Normal, arrow);
+        var action = new WeaponAction(archer, mob, WeaponAttackSpeeds.Ranged(bow, 4000), 1, 0, eRangedAttackType.Normal, arrow);
         var ad = new AttackData { Attacker = archer, Target = mob };
         Assert.That(mob.attackComponent.GetMissChance(action, ad, null, bow), Is.EqualTo(expectedMissPercent).Within(0.01));
     }

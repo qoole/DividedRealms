@@ -23,7 +23,7 @@ namespace DOL.GS.PropertyCalc
             if (living is not GamePlayer player)
             {
                 if (living is IGamePlayer bot && bot.CharacterClass?.ManaStat is eStat stat && stat != eStat.UNDEFINED)
-                    return ApplyBonuses(living, bot.CalculateMaxMana(bot.Level, living.GetModified((eProperty)stat)));
+                    return ApplyBonuses(living, bot.CalculateMaxMana(bot.Level, ManaStatValue(living, bot.CharacterClass.ID, stat)));
                 // Vampiir bots: no mana stat, so Strength sizes the pool, as for Vampiir players below.
                 if (living is IGamePlayer vampiir && vampiir.CharacterClass?.ID == (int)eCharacterClass.Vampiir)
                     return ApplyBonuses(living, vampiir.CalculateMaxMana(vampiir.Level, living.GetModified(eProperty.Strength)));
@@ -54,8 +54,21 @@ namespace DOL.GS.PropertyCalc
                     return 0;
             }
 
-            int manaBase = player.CalculateMaxMana(player.Level, player.GetModified((eProperty) manaStat));
+            int manaBase = player.CalculateMaxMana(player.Level, ManaStatValue(player, player.CharacterClass.ID, manaStat));
             return ApplyBonuses(living, manaBase);
+        }
+
+        private static int ManaStatValue(GameLiving living, int classId, eStat manaStat)
+        {
+            int value = living.GetModified((eProperty) manaStat);
+
+            // Special rule for Nightshade.
+            // 1.62 made them benefit from Augmented Acuity, but `StatCalculator` doesn't add it to strength to prevent melee damage from increasing too.
+            // It's also unclear if both Augmented Strength and Augmented Acuity should contribute, but this is currently the case.
+            if ((eCharacterClass) classId is eCharacterClass.Nightshade)
+                value += living.AbilityBonus[eProperty.Acuity];
+
+            return value;
         }
 
         private static int ApplyBonuses(GameLiving living, int manaBase)

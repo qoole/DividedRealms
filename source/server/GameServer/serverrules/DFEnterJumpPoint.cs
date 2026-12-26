@@ -104,10 +104,10 @@ namespace DOL.GS.ServerRules
 			DarknessFallOwner = newOwner;
 
 			if (oldOwner != eRealm.None)
-				BroadcastMessage(string.Format("{0} will lose access to Darkness Falls in 15 minutes!", GlobalConstants.RealmToName(oldOwner)), eRealm.None);
+				BroadcastMessage(string.Format("{0} will lose access to Darkness Falls in 15 minutes!", oldOwner.ToString()), eRealm.None);
 			if (newOwner != eRealm.None)
 			{
-				string messageDFGetControl = string.Format("The forces of {0} have gained access to Darkness Falls!", GlobalConstants.RealmToName(newOwner));
+				string messageDFGetControl = string.Format("The forces of {0} have gained access to Darkness Falls!", newOwner.ToString());
 				BroadcastMessage(messageDFGetControl, eRealm.None);
 				// Living Server 1.2: Darkness Falls changing hands is a screen-centre line too (at most every 15 minutes).
 				LoreAtmosphere.DarknessFallsChanged(messageDFGetControl);
@@ -160,10 +160,10 @@ namespace DOL.GS.ServerRules
 				}
 
 				DarknessFallOwner = NewDFOwner;
-				p.Out.SendMessage(string.Format("New DF Owner set to {0}", GlobalConstants.RealmToName(NewDFOwner)), eChatType.CT_System, eChatLoc.CL_SystemWindow);
+				p.Out.SendMessage(string.Format("New DF Owner set to {0}", NewDFOwner.ToString()), eChatType.CT_System, eChatLoc.CL_SystemWindow);
 			}
 			else
-				p.Out.SendMessage(string.Format("DF Owner is already set to {0}", GlobalConstants.RealmToName(NewDFOwner)), eChatType.CT_System, eChatLoc.CL_SystemWindow);
+				p.Out.SendMessage(string.Format("DF Owner is already set to {0}", NewDFOwner.ToString()), eChatType.CT_System, eChatLoc.CL_SystemWindow);
 		}
 	}
 }

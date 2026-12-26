@@ -24,9 +24,14 @@ namespace DOL.GS
         private readonly int _intervalOffset;      // Difference between the scheduled attack time and now (normally zero or negative).
         private readonly Style _combatStyle;
 
+        // Final attack speeds.
+        // The dual wield speed is the capped average
+        // of the uncapped main and left hand speeds.
+        private readonly int _mainHandAttackSpeed;
+        private readonly int _leftHandAttackSpeed;
+        private readonly int _dualWieldAttackSpeed;
+
         // Set by Execute().
-        private int _mainHandAttackSpeed;
-        private int _leftHandAttackSpeed;
         private int _extraSwings;
         private int _attackSpeed;
         private int _interval;                     // Attack speed + interval offset (provided by AttackAction).
@@ -49,10 +54,7 @@ namespace DOL.GS
         public WeaponAction(
             GameLiving owner,
             GameLiving target,
-            DbInventoryItem attackWeapon,
-            DbInventoryItem leftWeapon,
-            int mainHandAttackSpeed,
-            int leftHandAttackSpeed,
+            WeaponAttackSpeeds weaponAttackSpeeds,
             double effectiveness,
             int intervalOffset,
             Style combatStyle,
@@ -60,10 +62,11 @@ namespace DOL.GS
         {
             _owner = owner;
             _target = target;
-            _attackWeapon = attackWeapon;
-            _leftWeapon = leftWeapon;
-            _mainHandAttackSpeed = mainHandAttackSpeed;
-            _leftHandAttackSpeed = leftHandAttackSpeed;
+            _attackWeapon = weaponAttackSpeeds.MainWeapon;
+            _leftWeapon = weaponAttackSpeeds.LeftWeapon;
+            _mainHandAttackSpeed = weaponAttackSpeeds.MainHandSpeed;
+            _leftHandAttackSpeed = weaponAttackSpeeds.LeftHandSpeed;
+            _dualWieldAttackSpeed = weaponAttackSpeeds.DualWieldSpeed;
             _effectiveness = effectiveness;
             _intervalOffset = intervalOffset;
             _combatStyle = combatStyle;
@@ -74,8 +77,7 @@ namespace DOL.GS
         public WeaponAction(
             GameLiving owner,
             GameLiving target,
-            DbInventoryItem attackWeapon,
-            int mainHandAttackSpeed,
+            WeaponAttackSpeeds weaponAttackSpeeds,
             double effectiveness,
             int intervalOffset,
             eRangedAttackType rangedAttackType,
@@ -83,8 +85,8 @@ namespace DOL.GS
         {
             _owner = owner;
             _target = target;
-            _attackWeapon = attackWeapon;
-            _mainHandAttackSpeed = mainHandAttackSpeed;
+            _attackWeapon = weaponAttackSpeeds.MainWeapon;
+            _mainHandAttackSpeed = weaponAttackSpeeds.MainHandSpeed;
             _effectiveness = effectiveness;
             _intervalOffset = intervalOffset;
             ActiveWeaponSlot = owner.ActiveWeaponSlot;
@@ -121,8 +123,8 @@ namespace DOL.GS
 
                 if (i % 2 == 0)
                 {
-                    lastExtraWeapon = _leftWeapon;
-                    extraAttackData = InitiateAttack(_leftWeapon, null);
+                    lastExtraWeapon = _leftWeapon ?? _attackWeapon;
+                    extraAttackData = InitiateAttack(lastExtraWeapon, null);
                 }
                 else
                 {
@@ -218,7 +220,12 @@ namespace DOL.GS
                 if (npcOwner.LeftHandSwingChance <= 0)
                     return 0;
 
-                DualWieldMechanic = DualWieldMechanic.Classic;
+                // An NPC with LeftHandSwingChance > 0 but nothing in its left hand doesn't actually dual wield,
+                // and is meant to perform a double attack with its main hand instead.
+                // Treating it as dual wield would make it attack faster than intended,
+                // since the left hand attack speed is 0.
+                if (_leftWeapon != null)
+                    DualWieldMechanic = DualWieldMechanic.Classic;
 
                 if (!shouldRollExtraSwings)
                     return 0;
@@ -482,10 +489,12 @@ namespace DOL.GS
             if (_extraSwings > 0)
             {
                 if (isDualWieldAttack)
+                {
                     usedHand = 2;
 
-                if (_combatStyle == null)
-                    animationId = -2; // Virtual code for both weapons swing animation.
+                    if (_combatStyle == null)
+                        animationId = -2; // Virtual code for both weapons swing animation.
+                }
             }
             else if (_attackWeapon != null)
             {
@@ -501,7 +510,7 @@ namespace DOL.GS
             // This must be done before the attack is initiated so that the attack data uses the correct interval.
             _attackSpeed = usedHand switch
             {
-                2 => AttackComponent.AttackSpeed(_mainHandAttackSpeed, _leftHandAttackSpeed),
+                2 => _dualWieldAttackSpeed,
                 1 => _leftHandAttackSpeed,
                 _ => _mainHandAttackSpeed
             };
@@ -693,8 +702,8 @@ namespace DOL.GS
                     // Don't use regular attacking code to avoid Reflex Attack triggering itself.
                     // Currently Reflex Attack simply does damage and doesn't trigger procs or damage adds / shields.
 
-                    target.attackComponent.GetWeaponAttackSpeeds(target.ActiveWeapon, target.ActiveLeftWeapon, out int mainHandAttackSpeed, out int leftHandAttackSpeed);
-                    WeaponAction weaponAction = new(target, attacker, target.ActiveWeapon, null, mainHandAttackSpeed, 0, 1.0, 0, null, 0);
+                    WeaponAttackSpeeds weaponAttackSpeeds = target.attackComponent.GetWeaponAttackSpeeds(target.ActiveWeapon);
+                    WeaponAction weaponAction = new(target, attacker, weaponAttackSpeeds, 1.0, 0, null, 0);
 
                     // The counter ignores where the target is looking, but still needs a living enemy in range.
                     if (weaponAction.CheckAttackPrecondition(true).HasValue)
@@ -712,7 +721,8 @@ namespace DOL.GS
 
                     if (modern)
                     {
-                        WeaponAction offhandAction = new(target, attacker, target.ActiveWeapon, target.ActiveLeftWeapon, mainHandAttackSpeed, leftHandAttackSpeed, 1.0, 0, null, 0);
+                        WeaponAttackSpeeds dualWieldSpeeds = target.attackComponent.GetWeaponAttackSpeeds(target.ActiveWeapon, target.ActiveLeftWeapon);
+                        WeaponAction offhandAction = new(target, attacker, dualWieldSpeeds, 1.0, 0, null, 0);
                         offhandAction.DetermineDualWieldMechanic();
 
                         if (attacker.IsAlive && offhandAction.DualWieldMechanic is DualWieldMechanic.Classic)

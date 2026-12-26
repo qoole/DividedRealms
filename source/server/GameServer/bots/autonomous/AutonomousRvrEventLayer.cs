@@ -179,7 +179,7 @@ public static partial class AutonomousRvrEventLayer
                 // One relic campaign per relic keep: another realm's would have its steps taken over.
                 if (Campaigns.TryGetValue(target.Id, out RelicCampaign other) && other.Attacker != attacker)
                 {
-                    reason = $"{GlobalConstants.RealmToName(other.Attacker)} is already on a relic campaign against {target.Name}.";
+                    reason = $"{other.Attacker.ToString()} is already on a relic campaign against {target.Name}.";
                     return false;
                 }
                 int[] held = HeldSentinelKeeps(target);
@@ -217,7 +217,7 @@ public static partial class AutonomousRvrEventLayer
                     running.AttackerRealm == attacker && !running.DefenseReaction)
                 {
                     Campaigns.Remove(target.Id);
-                    reason = $"{target.Name}: the relic siege by {GlobalConstants.RealmToName(attacker)} is already under way.";
+                    reason = $"{target.Name}: the relic siege by {attacker.ToString()} is already under way.";
                     if (DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer)) is { IsInfoEnabled: true } endedLog) endedLog.Info(
                         $"RVR_RELIC_CAMPAIGN_ENDED relic={target.Id} attacker={attacker} reason=\"relic siege already running\"");
                     return true;
@@ -317,7 +317,7 @@ public static partial class AutonomousRvrEventLayer
             SupersedeAutomaticSieges(Events[target.Id], now);
             RealmEventNotices.Queue(target.Id, attacker, $"Warbands are marching on {Place(target.Name)}. Join the assault as you arrive!",
                 "siege_attack", RealmEventNotices.KeepSlots(target.Name, target.OwningRealm));
-            RealmEventRecords.Begin(target.Id, target.Name, target.IsRelicKeep ? "Relic keep" : "Keep", GlobalConstants.RealmToName(attacker), "Forced continuous siege; defender: " + GlobalConstants.RealmToName(target.OwningRealm));
+            RealmEventRecords.Begin(target.Id, target.Name, target.IsRelicKeep ? "Relic keep" : "Keep", attacker.ToString(), "Forced continuous siege; defender: " + target.OwningRealm.ToString());
             // Staged assault: the attackers gather at their physical siege camp and the battle opens
             // when enough are there (or at the one-hour deadline with a viable force). Arriving one
             // at a time, attackers fed a defended keep piecemeal and no keep was ever taken.
@@ -644,8 +644,8 @@ public static partial class AutonomousRvrEventLayer
                 RealmSiegeReady.Remove(force.Realm);
                 RealmLastAttackTick[force.Realm] = nowTick;
                 if (Log.IsInfoEnabled) Log.Info($"RVR_EVENT_OPENED target={selected.Id} name=\"{selected.Name}\" relic={selected.IsRelicKeep} " +
-                         $"attacker={GlobalConstants.RealmToName(force.Realm)} defender={GlobalConstants.RealmToName(selected.OwningRealm)} warband={force.GroupId} size={force.MemberCount}");
-                RealmEventRecords.Begin(selected.Id, selected.Name, selected.IsRelicKeep ? "Relic keep" : "Keep", GlobalConstants.RealmToName(force.Realm), "Automatic continuous siege; defender: " + GlobalConstants.RealmToName(selected.OwningRealm));
+                         $"attacker={force.Realm.ToString()} defender={selected.OwningRealm.ToString()} warband={force.GroupId} size={force.MemberCount}");
+                RealmEventRecords.Begin(selected.Id, selected.Name, selected.IsRelicKeep ? "Relic keep" : "Keep", force.Realm.ToString(), "Automatic continuous siege; defender: " + selected.OwningRealm.ToString());
                 if (!StagedAssault)
                     StartBattle(active, nowTick, "automatic assault opened; each assigned bot converges without formation staging");
                 else
@@ -823,7 +823,7 @@ public static partial class AutonomousRvrEventLayer
             {
                 active.AllyArrived = true;
                 var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-                if (log.IsInfoEnabled) log.Info($"RVR_ALLY_COLUMN_ARRIVED target={active.TargetId} realm={GlobalConstants.RealmToName(active.AttackerRealm)} " +
+                if (log.IsInfoEnabled) log.Info($"RVR_ALLY_COLUMN_ARRIVED target={active.TargetId} realm={active.AttackerRealm.ToString()} " +
                     $"marched={active.MarchedAttackers} assigned={active.Attackers.Values.Sum()} minutes={(nowTick - active.CreatedTick) / 60_000d:0.#}");
             }
         }
@@ -853,16 +853,16 @@ public static partial class AutonomousRvrEventLayer
         };
         Events[target.Id] = retake;
         BeginMuster(retake, nowTick, RetakeMusterMilliseconds);
-        string loser = GlobalConstants.RealmToName(retaker);
+        string loser = retaker.ToString();
         RealmEventNotices.Queue(target.Id, retaker, $"{Place(target.Name)} has fallen! Rally at the outpost: we take it back.",
-            "keep_lost", new Dictionary<string, string>(RealmEventNotices.KeepSlots(target.Name, newOwner)) { ["winner"] = GlobalConstants.RealmToName(newOwner) });
+            "keep_lost", new Dictionary<string, string>(RealmEventNotices.KeepSlots(target.Name, newOwner)) { ["winner"] = newOwner.ToString() });
         RealmEventNotices.QueueScreen(target.Id, retaker, $"{loser} rallies to retake {Place(target.Name)}!", AnnouncementKind.RvrBattleground);
         RealmEventNotices.QueueScreen(target.Id, newOwner, $"{loser} is rallying to take back {Place(target.Name)}!", AnnouncementKind.RvrBattleground);
         RealmEventRecords.Begin(target.Id, target.Name, target.IsRelicKeep ? "Relic keep" : "Keep", loser,
             "Retake attempt after a player captured the keep; one try");
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
         if (log.IsInfoEnabled) log.Info($"RVR_RETAKE_STARTED target={target.Id} keep=\"{target.Name}\" retaker={loser} " +
-            $"holder={GlobalConstants.RealmToName(newOwner)} cap={retake.RetakeCap} musterMinutes={RetakeMusterMilliseconds / 60_000}");
+            $"holder={newOwner.ToString()} cap={retake.RetakeCap} musterMinutes={RetakeMusterMilliseconds / 60_000}");
     }
 
     private static void BeginMuster(ActiveEvent active, long nowTick, long milliseconds = HomeMusterMilliseconds)
@@ -898,7 +898,7 @@ public static partial class AutonomousRvrEventLayer
         active.DefenseMusterDeadlineTick = nowTick + milliseconds;
         active.DefenseMusterStartTick = nowTick;
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-        if (log.IsInfoEnabled) log.Info($"RVR_DEFENSE_MUSTER target={active.TargetId} defenders={GlobalConstants.RealmToName(active.DefenderRealm)} " +
+        if (log.IsInfoEnabled) log.Info($"RVR_DEFENSE_MUSTER target={active.TargetId} defenders={active.DefenderRealm.ToString()} " +
             $"cap={(active.DefenseReaction ? ResponseCap(true, active.DefenseScale) : DefenderCapFor(active))} minutes={milliseconds / 60_000}");
     }
 
@@ -995,7 +995,7 @@ public static partial class AutonomousRvrEventLayer
         if (!home.DefenseMustering) BeginDefenseMuster(home, nowTick);
         GoStraightInWhenUnderFire(home, nowTick);
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-        if (log.IsInfoEnabled) log.Info($"RVR_HOME_DEFENSE_BREAKOFF force={force.GroupId} realm={GlobalConstants.RealmToName(force.Realm)} " +
+        if (log.IsInfoEnabled) log.Info($"RVR_HOME_DEFENSE_BREAKOFF force={force.GroupId} realm={force.Realm.ToString()} " +
             $"from={source.TargetId} to={home.TargetId} size={force.MemberCount} defenders={home.Defenders.Values.Sum()}/{DefenderCapFor(home)} " +
             (attack != null ? $"attackLeft={attack.Attackers.Values.Sum()}" : $"defenseLeft={source.Defenders.Values.Sum()}"));
         LiveObjective target = objectives.FirstOrDefault(objective => objective.Id == home.TargetId) ?? home.Target;
@@ -1063,10 +1063,10 @@ public static partial class AutonomousRvrEventLayer
         active.AttackObserved = true;
         active.DefenseCalledTick = nowTick;
         RealmEventNotices.Queue(active.TargetId, active.DefenderRealm,
-            $"Scouts report {GlobalConstants.RealmToName(active.AttackerRealm)}'s army marching on {Place(active.Target.Name)}! Gather to defend it.",
+            $"Scouts report {active.AttackerRealm.ToString()}'s army marching on {Place(active.Target.Name)}! Gather to defend it.",
             "siege_defend", RealmEventNotices.KeepSlots(active.Target.Name, active.AttackerRealm));
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-        if (log.IsInfoEnabled) log.Info($"RVR_DEFENSE_CALLED target={active.TargetId} defenders={GlobalConstants.RealmToName(active.DefenderRealm)} " +
+        if (log.IsInfoEnabled) log.Info($"RVR_DEFENSE_CALLED target={active.TargetId} defenders={active.DefenderRealm.ToString()} " +
             $"marched={active.MarchedAttackers} cap={DefenderCapFor(active)} reason=\"scouts saw the army march\"");
     }
 
@@ -1136,19 +1136,19 @@ public static partial class AutonomousRvrEventLayer
         var slots = new Dictionary<string, string>(StringComparer.Ordinal) { ["keep"] = Place(keep) };
         if (captured && winner != eRealm.None && winner != defender)
         {
-            slots["winner"] = GlobalConstants.RealmToName(winner);
-            slots["loser"] = GlobalConstants.RealmToName(defender);
-            slots["enemy"] = GlobalConstants.RealmToName(audience == winner ? defender : winner);
+            slots["winner"] = winner.ToString();
+            slots["loser"] = defender.ToString();
+            slots["enemy"] = (audience == winner ? defender : winner).ToString();
             return (audience == winner ? "keep_won" : audience == defender ? "keep_lost" : "keep_other", slots);
         }
         if (audience == defender)
         {
-            slots["enemy"] = GlobalConstants.RealmToName(attacker);
+            slots["enemy"] = attacker.ToString();
             return ("siege_held", slots);
         }
         if (audience == attacker)
         {
-            slots["enemy"] = GlobalConstants.RealmToName(defender);
+            slots["enemy"] = defender.ToString();
             return ("siege_failed", slots);
         }
         return (null, slots);
@@ -1648,11 +1648,11 @@ public static partial class AutonomousRvrEventLayer
             "siege_defend", RealmEventNotices.KeepSlots(active.Target.Name, active.AttackerRealm));
         if (active.ThirdRealm.Count > 0) RealmEventNotices.Queue(active.TargetId, OtherRealm(active),
             $"The armies at {Place(active.Target.Name)} are committed to battle. Watch their flanks, warbands!");
-        string attacker = GlobalConstants.RealmToName(active.AttackerRealm);
+        string attacker = active.AttackerRealm.ToString();
         RealmEventNotices.QueueScreen(active.TargetId, active.AttackerRealm, $"Our army has laid siege to {(active.RelicKeep ? "the relic keep " : "")}{Place(active.Target.Name)}!", AnnouncementKind.RvrBattleground);
         RealmEventNotices.QueueScreen(active.TargetId, active.DefenderRealm, $"{Place(active.Target.Name)} is under siege by {attacker}!", AnnouncementKind.RvrBattleground);
         RealmEventNotices.QueueScreen(active.TargetId, OtherRealm(active),
-            $"{attacker} has laid siege to {GlobalConstants.RealmToName(active.DefenderRealm)}'s {(active.RelicKeep ? "relic keep " : "")}{Place(active.Target.Name)}.", AnnouncementKind.RvrBattleground);
+            $"{attacker} has laid siege to {active.DefenderRealm.ToString()}'s {(active.RelicKeep ? "relic keep " : "")}{Place(active.Target.Name)}.", AnnouncementKind.RvrBattleground);
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
         if (log.IsInfoEnabled) log.Info($"RVR_SIEGE_STARTED target={active.TargetId} reason=\"{reason}\" " +
             $"present={Attendance(active, active.AttackerRealm, nowTick)}/{Attendance(active, active.DefenderRealm, nowTick)}/{Attendance(active, OtherRealm(active), nowTick)}");
@@ -1966,7 +1966,7 @@ public static partial class AutonomousRvrEventLayer
         {
             active = (nowTick + BattleLifetimeMilliseconds, new Dictionary<eRealm, Dictionary<string, int>>());
             CarrierEvents[carrierId] = active;
-            RealmEventRecords.Begin(carrierId, carrier.Name, "Relic", GlobalConstants.RealmToName(carrier.OwningRealm), "Relic escort / interception");
+            RealmEventRecords.Begin(carrierId, carrier.Name, "Relic", carrier.OwningRealm.ToString(), "Relic escort / interception");
             RealmEventRecords.Progress(carrierId, "Battle", "Relic escort / interception", 0, 0);
         }
         if (!active.Participants.TryGetValue(force.Realm, out Dictionary<string, int> realmParticipants))
@@ -2118,7 +2118,7 @@ public static partial class AutonomousRvrEventLayer
                         : winner == eRealm.None
                         ? $"{name} has been secured at a shrine. The struggle on the road has ended."
                         : realm == winner ? $"{name} is safe in our shrine! Honour to its bearers and defenders."
-                        : $"{GlobalConstants.RealmToName(winner)} has secured {name} at a shrine. Our struggle on the road is over.",
+                        : $"{winner.ToString()} has secured {name} at a shrine. Our struggle on the road is over.",
                         // The world news tells the shrine's realm in a bot's words; the other realms keep the notice.
                         realm == winner ? "-" : null);
             }
@@ -2166,13 +2166,13 @@ public static partial class AutonomousRvrEventLayer
                 RealmEventNotices.Queue(keepId, realm, $"The relic has left {Place(active.Target.Name)}! The battle continues on the road; its fate is not yet decided.",
                     realm == active.DefenderRealm ? "-" : null);
             RealmEventRecords.Finish(keepId, "Relic taken", "Relic removed; the battle continued as an escort/interception event.");
-            RealmEventRecords.Begin(carrierId, carrierAnchor?.Name ?? active.Target.Name, "Relic", GlobalConstants.RealmToName(active.AttackerRealm), "Continued from " + active.Target.Name);
+            RealmEventRecords.Begin(carrierId, carrierAnchor?.Name ?? active.Target.Name, "Relic", active.AttackerRealm.ToString(), "Continued from " + active.Target.Name);
             RealmEventRecords.Progress(carrierId, "Battle", "Relic escort / interception", active.Attackers.Values.Sum() + active.Defenders.Values.Sum() + active.ThirdRealm.Values.Sum(), 0);
             CarrierOrigins[carrierId] = (keepId, active.AttackerRealm);
             Events.Remove(keepId);
             Cooldowns[keepId] = nowTick + TargetCooldownMilliseconds;
             var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-            if (log.IsInfoEnabled) log.Info($"RVR_RELIC_CARRIER_EVENT carrier={carrierId} from={keepId} attacker={GlobalConstants.RealmToName(active.AttackerRealm)} " +
+            if (log.IsInfoEnabled) log.Info($"RVR_RELIC_CARRIER_EVENT carrier={carrierId} from={keepId} attacker={active.AttackerRealm.ToString()} " +
                 $"escorts={active.Attackers.Values.Sum()} defenders={active.Defenders.Values.Sum()} third={active.ThirdRealm.Values.Sum()} " +
                 $"windowMinutes={CarrierEventMilliseconds / 60_000}");
         }

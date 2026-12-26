@@ -40,7 +40,7 @@ namespace DOL.GS.Commands
             var ev = WaveSurvivalEvent.Create(player, waves, only);
             PlayerEventArmy.Add(ev);
             DisplayMessage(client, $"Wave survival started here: {ev.Waves} waves of " +
-                $"{string.Join(" and ", ev.Attackers.Select(GlobalConstants.RealmToName))} attackers at level {ev.Level}. " +
+                $"{string.Join(" and ", ev.Attackers.Select(realm => realm.ToString()))} attackers at level {ev.Level}. " +
                 $"Wave 1 comes in {WaveSurvivalEvent.FirstWaveMilliseconds / 1000} seconds. Use /wavestop to end it.");
         }
     }
@@ -69,14 +69,14 @@ namespace DOL.GS.Commands
             if (args.Length > 1 && args[1].Equals("status", StringComparison.OrdinalIgnoreCase))
             {
                 DisplayMessage(client, running == null ? "No keep attack is running."
-                    : $"{GlobalConstants.RealmToName(running.Attacker)} on {running.Keep.Name}: {running.Alive} attackers in the field, " +
+                    : $"{running.Attacker.ToString()} on {running.Keep.Name}: {running.Alive} attackers in the field, " +
                       $"{running.Left} still to come, {running.Killed} fallen, {(GameLoop.GameLoopTime - running.StartedTick) / 60_000} of " +
                       $"{KeepDefenseEvent.LimitMinutes} minutes.");
                 return;
             }
             if (running != null)
             {
-                DisplayMessage(client, $"A keep attack is already running ({GlobalConstants.RealmToName(running.Attacker)} on " +
+                DisplayMessage(client, $"A keep attack is already running ({running.Attacker.ToString()} on " +
                     $"{running.Keep.Name}, called by {running.Starter.Name}). Only one runs at a time.");
                 return;
             }
@@ -96,8 +96,8 @@ namespace DOL.GS.Commands
             var ev = KeepDefenseEvent.Create(player, keep, attacker);
             PlayerEventArmy.Add(ev);
             GameWideAnnouncements.Queue(AnnouncementKind.RvrBattleground,
-                $"{KeepDefenseEvent.ArmySize} {GlobalConstants.RealmToName(attacker)} attackers with siege engines march on {keep.Name}!");
-            DisplayMessage(client, $"{GlobalConstants.RealmToName(attacker)} attacks {keep.Name}: {KeepDefenseEvent.ArmySize} level 50 " +
+                $"{KeepDefenseEvent.ArmySize} {attacker.ToString()} attackers with siege engines march on {keep.Name}!");
+            DisplayMessage(client, $"{attacker.ToString()} attacks {keep.Name}: {KeepDefenseEvent.ArmySize} level 50 " +
                 $"attackers in waves of {KeepDefenseEvent.WaveSize}, the first in {KeepDefenseEvent.FirstWaveMilliseconds / 1000} seconds, " +
                 $"for up to {KeepDefenseEvent.LimitMinutes} minutes. Use /defstop to call it off.");
         }

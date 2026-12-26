@@ -44,9 +44,9 @@ public sealed record ChatNewsItem(string Topic, eRealm Realm, DateTime When)
         Add("raid", Raid);
         Add("boss", Boss);
         Add("zone", Zone);
-        if (Enemy != eRealm.None) Add("enemy", GlobalConstants.RealmToName(Enemy));
-        if (Winner != eRealm.None) Add("winner", GlobalConstants.RealmToName(Winner));
-        if (Loser != eRealm.None) Add("loser", GlobalConstants.RealmToName(Loser));
+        if (Enemy != eRealm.None) Add("enemy", Enemy.ToString());
+        if (Winner != eRealm.None) Add("winner", Winner.ToString());
+        if (Loser != eRealm.None) Add("loser", Loser.ToString());
         if (Size > 0) Add("size", Size.ToString());
         return slots;
     }
@@ -307,8 +307,8 @@ public static class AutonomousChatNews
             return;
         Invalidate(item.Realm);
         if (Log.IsInfoEnabled)
-            Log.Info($"CHAT_NEWS topic={item.Topic} realm={GlobalConstants.RealmToName(item.Realm)} keep=\"{item.Keep}\" relic=\"{item.Relic}\" raid=\"{item.Raid}\" " +
-                     $"winner={GlobalConstants.RealmToName(item.Winner)} loser={GlobalConstants.RealmToName(item.Loser)}");
+            Log.Info($"CHAT_NEWS topic={item.Topic} realm={item.Realm.ToString()} keep=\"{item.Keep}\" relic=\"{item.Relic}\" raid=\"{item.Raid}\" " +
+                     $"winner={item.Winner.ToString()} loser={item.Loser.ToString()}");
         if (!voice)
             return;
         long now = GameLoop.GameLoopTime;
@@ -442,7 +442,7 @@ public static class AutonomousChatNews
             var slots = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["keep"] = AutonomousRvrEventLayer.Place(siege.KeepName),
-                ["enemy"] = GlobalConstants.RealmToName(enemy),
+                ["enemy"] = enemy.ToString(),
             };
             string zone = zoneOf?.Invoke(siege.RegionId, siege.X, siege.Y);
             if (!string.IsNullOrWhiteSpace(zone))

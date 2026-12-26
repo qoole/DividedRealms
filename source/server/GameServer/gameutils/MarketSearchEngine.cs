@@ -163,15 +163,8 @@ namespace DOL.GS
             if (lot == RealmExchangeBroker.AlbionOwnerLot) return eRealm.Albion;
             if (lot == RealmExchangeBroker.MidgardOwnerLot) return eRealm.Midgard;
             if (lot == RealmExchangeBroker.HiberniaOwnerLot) return eRealm.Hibernia;
-            if (lot > 0)
-            {
-                if (lot <= 1382)
-                    return eRealm.Albion;
-                else if (lot <= 2573)
-                    return eRealm.Midgard;
-                else if (lot <= 4398)
-                    return eRealm.Hibernia;
-            }
+            if (lot > 0 && Housing.HouseMgr.GetHouse(lot) is { } house)
+                return house.Realm;
 
             return eRealm.None;
         }

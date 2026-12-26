@@ -96,7 +96,7 @@ namespace DOL.GS.Quests
         public static Guide Find(eRealm realm, string name)
         {
             Load();
-            string realmName = GlobalConstants.RealmToName(realm);
+            string realmName = realm.ToString();
             if (_guides.TryGetValue($"{realmName}|{name}", out Guide guide)) return guide;
             return _guides.Values.FirstOrDefault(g => string.Equals(g.Realm, realmName, StringComparison.OrdinalIgnoreCase) &&
                                                       g.Name.Contains(name, StringComparison.OrdinalIgnoreCase));

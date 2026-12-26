@@ -366,7 +366,7 @@ public static class AutonomousChatQuestions
                 if (string.IsNullOrEmpty(bot.Name))
                     return null;
                 if (System.Text.RegularExpressions.Regex.IsMatch(t, @"\b(thy|be|art|ye)\b"))
-                    return random.Next(2) == 0 ? $"they call me {bot.Name}" : $"{bot.Name}, of {GlobalConstants.RealmToName(bot.Realm)}";
+                    return random.Next(2) == 0 ? $"they call me {bot.Name}" : $"{bot.Name}, of {bot.Realm.ToString()}";
                 return random.Next(3) switch { 0 => bot.Name, 1 => $"its {bot.Name}", _ => $"{bot.Name}, why?" };
             case "group":
                 return bot.GroupSize > 1

@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `49711a476` | 2026-11-30 |
+| Last merged | `3eca66d34` | 2026-12-25 |
 
 ## Setup, once per clone
 
@@ -53,6 +53,7 @@ change inside the merge and list it below. Git will not offer it again.
 | `9a8ea3f82` | Items with a reuse timer are no longer saved every time | The remaining time would not be written, so a logout would restore more of the timer than was left |
 | `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
+| `e679aa32e` | Moves every project and package to .NET 11 | Players' installs and our build use .NET 10. The rest of the merge builds on .NET 10. A pull request to Core needs the .NET 11 SDK |
 | `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half. Core's tests for this were changed to match |
 | `31f930e88` | Keeps the part of a path that fits when the buffer is too small | Part of the pathfinding files. It can't happen in ours: a path has at most 256 points and the buffer holds 512 |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
@@ -118,6 +119,16 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `ff62648be` | A monster that can't path back to its spawn point is teleported there, unless it was charmed in the last minute. Never a gamebot |
+| `fee63f01e` | A monster with a double attack but no second weapon no longer attacks faster than intended |
+| `9e07c9dcc` | Dual wield speed is the average of both weapons before the minimum is applied. Bots keep the player's 1.5 second minimum |
+| `f3484bb5a` | Spells and bolts no longer lose damage because the target is hard to hit. Our own fix to that rule for archery is gone with it |
+| `9dd36371d` | A Nightshade's power pool comes from Strength plus Augmented Acuity, was Dexterity. Bots follow the same rule |
+| `4c2ed9bd2` | Snares and roots replace each other by effect group instead of always. We have not checked the groups in our world |
+| `0e81760a2` | Proc buffs are compared by the spell they trigger. Core throws when that spell is missing, ours doesn't |
+| `3eca66d34` | Heal messages show the critical part first, then what was really restored. This replaces our own fix |
+| `658afe6be` | A pet that can't reach its owner is moved to them from any distance, was 1,024 |
+| `783eb61a5` | The character is read from the database again when it enters the world |
 | `49711a476` | An Animist can aim in the air. The turret is planted on walkable ground within 16 units of the ground target, or the cast is refused. Our mobile pets still appear beside the caster |
 | `2fdd85b27` | The Bladeturn from Woodspirit effects covers only the nearest allies, up to the number in the spell's value |
 | `f6e1650b1`, `face2ba1a`, `fdee2b391`, `732ed6ac7` | Brains, effects and timers sleep until they are due instead of being checked every tick, and effects that never expire or pulse are not tracked at all. A sleeping brain is registered but not running, so our stuck-bot watchdog and the wake-up of monsters near bots now ask `IsRegistered` |

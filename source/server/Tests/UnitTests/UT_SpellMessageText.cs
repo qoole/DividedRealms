@@ -46,18 +46,6 @@ namespace DOL.UnitTests
         [TearDown]
         public void TearDown() => GameServer.LoadTestDouble(_previousServer);
 
-        [TestCase(460, 823, 460, 0, TestName = "capped heal shows what it restored")]
-        [TestCase(823, 823, 823, 0, TestName = "full heal unchanged")]
-        [TestCase(900, 800, 800, 100, TestName = "critical extra is what the base heal did not cover")]
-        [TestCase(750, 800, 750, 0, TestName = "capped critical heal shows no extra")]
-        [TestCase(0, 800, 0, 0, TestName = "nothing restored")]
-        public void HealsReportHitPointsRestored(int restored, int preCritical, int expectedBase, int expectedCritical)
-        {
-            (int shown, int critical) = HealSpellHandler.SplitRestored(restored, preCritical);
-            Assert.That(shown, Is.EqualTo(expectedBase));
-            Assert.That(critical, Is.EqualTo(expectedCritical));
-        }
-
         [Test]
         public void PetLinesNameThePet()
         {

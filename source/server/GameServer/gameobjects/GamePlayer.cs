@@ -2523,9 +2523,6 @@ namespace DOL.GS
              * Extra points added through ITEMS, however, does increase the size of your power pool.
              */
 
-            // Since 1.62, Augmented Acuity is supposed to increase Nightshade's power pool, but without increasing their actual stat.
-            // This isn't implemented currently.
-
             /*
              * Current formula is within -1 to +1 mana (ignoring a few outliers) of the values displayed on Pendragon when leveling up or training.
              * Tested between level 1 and 50, and with a mana stat between 60 and 233.
@@ -3589,13 +3586,7 @@ namespace DOL.GS
                 if (RealmLevel > 0)
                     RR = RealmLevel / 10 + 1;
 
-                string realm = string.Empty;
-                if (Realm == eRealm.Albion)
-                    realm = "Albion";
-                else if (Realm == eRealm.Midgard)
-                    realm = "Midgard";
-                else
-                    realm = "Hibernia";
+                string realm = Realm.ToString();
 
                 string gender = Gender == eGender.Female ? "Female" : "Male";
 
@@ -4661,26 +4652,10 @@ namespace DOL.GS
                 ChampionRules.RemindToVisitKing(this);
             IsLevelSecondStage = false;
             int isHardcore = 0;
-            int realm = 0;
+            int realm = (int) Realm;
 
             if (HCFlag)
                 isHardcore = 1;
-
-            switch (Realm)
-            {
-                case eRealm._FirstPlayerRealm:
-                    realm = 1;
-                    break;
-                case eRealm.Midgard:
-                    realm = 2;
-                    break;
-                case eRealm._LastPlayerRealm:
-                    realm = 3;
-                    break;
-                default:
-                    realm = 0;
-                    break;
-            }
 
             Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.OnLevelUp.YouRaise", Level), eChatType.CT_Important, eChatLoc.CL_SystemWindow);
             Out.SendMessage(LanguageMgr.GetTranslation(Client.Account.Language, "GamePlayer.OnLevelUp.YouAchieved", Level), eChatType.CT_ScreenCenter, eChatLoc.CL_SystemWindow);
@@ -7969,6 +7944,14 @@ namespace DOL.GS
             return true;
         }
 
+        public override void HandleCriticalServiceException(Exception exception, string serviceName)
+        {
+            if (log.IsErrorEnabled)
+                log.Error($"Kicking {this} to the character screen following a critical exception in {serviceName}.");
+
+            GameServiceUtils.KickPlayerToCharScreen(this);
+        }
+
         /// <summary>
         /// Marks this player as deleted
         /// </summary>
@@ -10870,20 +10853,6 @@ namespace DOL.GS
                 Inventory.SaveIntoDatabase(InternalID);
                 LootBadLuckStore.Save(this); // random item bad luck kept across logins (loot-rules SaveBadLuck)
                 RestExperience.Save(this); // DR-196 rest experience pool
-
-                DbCoreCharacter cachedCharacter = null;
-
-                foreach (DbCoreCharacter accountChar in Client.Account.Characters)
-                {
-                    if (accountChar.ObjectId == InternalID)
-                    {
-                        cachedCharacter = accountChar;
-                        break;
-                    }
-                }
-
-                if (cachedCharacter != null)
-                    cachedCharacter = DBCharacter;
 
                 SaveActiveQuestParameters();
 

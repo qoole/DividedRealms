@@ -130,7 +130,7 @@ namespace DOL.GS.Commands
 		private static void Budget(GameClient client, GamePlayer player, long now)
 		{
 			int bots = AutonomousBotChatCoordinator.RealmBots(player.Realm);
-			client.Out.SendMessage($"Chat budget for {GlobalConstants.RealmToName(player.Realm)}, {bots} gamebots online, hour {DateTime.Now.Hour} (lines a minute):",
+			client.Out.SendMessage($"Chat budget for {player.Realm.ToString()}, {bots} gamebots online, hour {DateTime.Now.Hour} (lines a minute):",
 				eChatType.CT_System, eChatLoc.CL_SystemWindow);
 			void Line(string label, AutonomousChatBudget.Channel channel, long key, int count)
 			{

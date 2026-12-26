@@ -161,8 +161,8 @@ public static class TemporaryGroupStableTravel
             eRealm owner = RealmTerritory.OwnerOf(player.CurrentRegionID, player.CurrentZone?.ID ?? ushort.MaxValue);
             Log.Info($"{(botLed ? "BOT_LED_NO_FOLLOW" : "BOT_NO_FOLLOW")} reason=enemy_realm player=\"{player.Name}\" " +
                      $"leader=\"{bot.Group?.LivingLeader?.Name}\" firstBot=\"{bot.Name}\" kind={(bot.IsTemporaryGroupHelper ? "companion" : "gamebot")} " +
-                     $"realm={GlobalConstants.RealmToName(bot.Realm)} to={player.CurrentRegionID}:{player.X},{player.Y},{player.Z} " +
-                     $"zone=\"{player.CurrentZone?.Description}\" owner={GlobalConstants.RealmToName(owner)}");
+                     $"realm={bot.Realm.ToString()} to={player.CurrentRegionID}:{player.X},{player.Y},{player.Z} " +
+                     $"zone=\"{player.CurrentZone?.Description}\" owner={owner.ToString()}");
         }
         return true;
     }

@@ -648,7 +648,7 @@ public static class AutonomousBotDebates
         if (story == null)
             MarkHeard(realm, scene.Id, heard);
         if (Log.IsInfoEnabled)
-            Log.Info($"BOT_DEBATE_START realm={GlobalConstants.RealmToName(realm)} scene={scene.Id} speakers={cast.Count}");
+            Log.Info($"BOT_DEBATE_START realm={realm.ToString()} scene={scene.Id} speakers={cast.Count}");
     }
 
     /// <summary>
@@ -697,7 +697,7 @@ public static class AutonomousBotDebates
             return;
         }
         if (Log.IsInfoEnabled)
-            Log.Info($"BOT_DEBATE_START realm={GlobalConstants.RealmToName(realm)} scene={scene.Id} speakers={cast.Count} tale=1 teller=\"{teller.Name}\"");
+            Log.Info($"BOT_DEBATE_START realm={realm.ToString()} scene={scene.Id} speakers={cast.Count} tale=1 teller=\"{teller.Name}\"");
     }
 
     /// <summary>The pause before the next piece of a beat its speaker split (it is still typing): 2-6 seconds by its length.</summary>
@@ -768,7 +768,7 @@ public static class AutonomousBotDebates
             {
                 roleSpoke = false;
                 if (Log.IsInfoEnabled)
-                    Log.Info($"BOT_DEBATE_RECAST realm={GlobalConstants.RealmToName(realm)} scene={running.Scene.Id} role={beat.Role} beat={running.Beat}");
+                    Log.Info($"BOT_DEBATE_RECAST realm={realm.ToString()} scene={running.Scene.Id} role={beat.Role} beat={running.Beat}");
             }
             long waited = running.WaitingSince == 0 ? 0 : now - running.WaitingSince;
             // A storyline's protagonist is never replaced: a busy one is waited for (up to three minutes), and one who
@@ -784,7 +784,7 @@ public static class AutonomousBotDebates
                     {
                         running.WaitingSince = now;
                         if (tale && Log.IsInfoEnabled)
-                            Log.Info($"BOT_DEBATE_WAIT realm={GlobalConstants.RealmToName(realm)} scene={running.Scene.Id} role={beat.Role} beat={running.Beat} reason=\"the teller is busy\"");
+                            Log.Info($"BOT_DEBATE_WAIT realm={realm.ToString()} scene={running.Scene.Id} role={beat.Role} beat={running.Beat} reason=\"the teller is busy\"");
                     }
                     running.Beat--;
                     running.NextAt = now + BusyRetryMs;
@@ -822,7 +822,7 @@ public static class AutonomousBotDebates
                     {
                         running.WaitingSince = now;
                         if (Log.IsInfoEnabled)
-                            Log.Info($"BOT_DEBATE_WAIT realm={GlobalConstants.RealmToName(realm)} scene={running.Scene.Id} role={beat.Role} beat={running.Beat}");
+                            Log.Info($"BOT_DEBATE_WAIT realm={realm.ToString()} scene={running.Scene.Id} role={beat.Role} beat={running.Beat}");
                     }
                     running.Beat--; // retry this beat
                     running.NextAt = now + BusyRetryMs;
@@ -854,7 +854,7 @@ public static class AutonomousBotDebates
             {
                 case RoomDecision.Wait:
                     if (running.RoomWaits++ == 0 && Log.IsInfoEnabled)
-                        Log.Info($"BOT_DEBATE_WAIT realm={GlobalConstants.RealmToName(realm)} scene={running.Scene.Id} role={beat.Role} beat={running.Beat} reason=\"no room in /faction\"");
+                        Log.Info($"BOT_DEBATE_WAIT realm={realm.ToString()} scene={running.Scene.Id} role={beat.Role} beat={running.Beat} reason=\"no room in /faction\"");
                     running.Beat--;
                     running.NextAt = now + RoomRetryMs;
                     return;
@@ -1095,7 +1095,7 @@ public static class AutonomousBotDebates
             if (Scenes.Remove(realm, out Running running))
             {
                 if (Log.IsInfoEnabled)
-                    Log.Info($"BOT_DEBATE_END realm={GlobalConstants.RealmToName(realm)} scene={running.Scene.Id} reason=\"{reason}\"");
+                    Log.Info($"BOT_DEBATE_END realm={realm.ToString()} scene={running.Scene.Id} reason=\"{reason}\"");
                 if (running.StoryKey != null)
                     AutonomousBotStorylines.OnEpisodeEnded(realm, running.StoryKey, running.Scene.Id, reason == "finished", DateTime.UtcNow);
                 if (running.TaleTopic != null)
@@ -1199,7 +1199,7 @@ public static class AutonomousBotDebates
                     }
                     catch (Exception exception)
                     {
-                        Log.Warn($"Bot debates: could not reset heard scenes for {GlobalConstants.RealmToName((eRealm)realm)}", exception);
+                        Log.Warn($"Bot debates: could not reset heard scenes for {((eRealm)realm).ToString()}", exception);
                     }
                 }
                 if (adds.Length > 0)

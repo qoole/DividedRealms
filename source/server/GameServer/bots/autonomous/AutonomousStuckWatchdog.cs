@@ -413,7 +413,7 @@ public static class AutonomousStuckWatchdog
             string state = DescribeRescueState(bot);
             string reason = $"no movement for {PartyTravelStallThreshold.TotalMinutes:0} minutes while travelling as a party";
             Log.Warn($"AUTONOMOUS_PARTY_TRAVEL_STALL bot=\"{ForLog(bot.Name)}\" id={bot.DatabaseID} level={bot.Level} " +
-                     $"realm={GlobalConstants.RealmToName(bot.Realm)} activity=\"{ForLog(bot.PersistentRecord.Activity)}\" " +
+                     $"realm={bot.Realm.ToString()} activity=\"{ForLog(bot.PersistentRecord.Activity)}\" " +
                      $"goal=\"{ForLog(currentGoal)}\" at={bot.CurrentRegionID}:{bot.X},{bot.Y},{bot.Z} {state}");
             AutonomousBotGroupCoordinator.EndPvePartyBeforeIndividualRecovery(bot, reason);
             return false;
@@ -643,7 +643,7 @@ public static class AutonomousStuckWatchdog
             (expedition == null ? "selected a different goal" : "retained expedition membership and returning to the encounter");
         record.LastMeaningfulProgressUtc = now.ToString("O");
         Log.Warn($"{logMarker} bot=\"{ForLog(bot.Name)}\" id={bot.DatabaseID} level={bot.Level} " +
-                 $"realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
+                 $"realm={bot.Realm.ToString()} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
                  $"goal=\"{ForLog(oldGoal)}\" target=\"{ForLog(oldTarget)}\" activity=\"{ForLog(oldActivity)}\" " +
                  $"destination=\"{ForLog(oldDestination)}\" recovery={record.RecoveryCount} " +
                  $"from={oldRegion}:{oldX},{oldY},{oldZ} to={capital.RegionId}:{capital.X},{capital.Y},{capital.Z} {state}");
@@ -699,7 +699,7 @@ public static class AutonomousStuckWatchdog
             record.LastMeaningfulProgressUtc = now.ToString("O");
         }
         Log.Warn($"AUTONOMOUS_RAID_STUCK_RECOVERY bot=\"{ForLog(bot.Name)}\" id={bot.DatabaseID} level={bot.Level} " +
-                 $"realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
+                 $"realm={bot.Realm.ToString()} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
                  $"activity=\"{ForLog(oldActivity)}\" from={oldRegion}:{oldX},{oldY},{oldZ} to={region}:{(int)spot.X},{(int)spot.Y},{(int)spot.Z} " +
                  $"near=\"{ForLog(near)}\" snapped={snapped} instead=\"the capital\"");
         MarkProgress(bot, eAutonomousProgressKind.Recovery, now);
@@ -741,7 +741,7 @@ public static class AutonomousStuckWatchdog
             record.LastMeaningfulProgressUtc = now.ToString("O");
         }
         Log.Warn($"{logMarker} bot=\"{ForLog(bot.Name)}\" id={bot.DatabaseID} level={bot.Level} " +
-                 $"realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
+                 $"realm={bot.Realm.ToString()} class=\"{ForLog(bot.ClassName)}\" reason=\"{ForLog(reason)}\" " +
                  $"activity=\"{ForLog(oldActivity)}\" from={oldRegion}:{oldX},{oldY},{oldZ} " +
                  $"to=player:{ForLog(leader.Name)} {leader.CurrentRegionID}:{leader.X},{leader.Y},{leader.Z}");
         MarkProgress(bot, eAutonomousProgressKind.Recovery, now);

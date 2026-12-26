@@ -2351,7 +2351,7 @@ public static class AutonomousChatFieldTalk
     private static string EnemyWord(eRealm realm, Random random)
     {
         eRealm[] others = new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(r => r != realm).ToArray();
-        return RealmWord(GlobalConstants.RealmToName(others[random.Next(others.Length)]), random);
+        return RealmWord((others[random.Next(others.Length)]).ToString(), random);
     }
 
     private static string RealmWord(string realm, Random random) => realm?.ToLowerInvariant() switch
@@ -2513,7 +2513,7 @@ public static class AutonomousChatFieldTalk
             }
             AbstractGameKeep any = own.FirstOrDefault() ?? keeps.FirstOrDefault(keep => keep.OriginalRealm == realm);
             view = new WorldView(own.Select(keep => keep.Name).ToArray(), own.Where(keep => keep.InCombat).Select(keep => keep.Name).ToArray(),
-                lost.Select(keep => keep.Name).ToArray(), lost.Select(keep => GlobalConstants.RealmToName(keep.Realm)).ToArray(), relicsHeld, relicsLost,
+                lost.Select(keep => keep.Name).ToArray(), lost.Select(keep => keep.Realm.ToString()).ToArray(), relicsHeld, relicsLost,
                 any?.CurrentRegion?.GetZone(any.X, any.Y)?.Description);
         }
         catch

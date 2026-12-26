@@ -24,7 +24,7 @@ public sealed class FishingSpot
     [JsonPropertyName("Realm")]
     public string RealmName
     {
-        get => GlobalConstants.RealmToName(Realm);
+        get => Realm.ToString();
         set => Realm = Enum.TryParse(value, true, out eRealm realm) ? realm : eRealm.None;
     }
 
@@ -276,7 +276,7 @@ public static class FishingSpots
                 }
 
                 currentRealm = spot.Realm;
-                string realmName = spot.Realm == eRealm.None ? "Anywhere" : GlobalConstants.RealmToName(spot.Realm);
+                string realmName = spot.Realm == eRealm.None ? "Anywhere" : spot.Realm.ToString();
                 lines.Add(spot.Realm == playerRealm || canTravelAnywhere || spot.Realm == eRealm.None ? $"-- {realmName} --" : $"-- {realmName} (enemy territory) --");
             }
 
@@ -345,7 +345,7 @@ public static class FishingSpots
 
         if (spot.Realm != eRealm.None && spot.Realm != player.Realm && !IsGm(player))
         {
-            Tell(player, $"{spot.Name} is in {GlobalConstants.RealmToName(spot.Realm)}'s territory. You can only travel to your own realm's fishing spots.");
+            Tell(player, $"{spot.Name} is in {spot.Realm.ToString()}'s territory. You can only travel to your own realm's fishing spots.");
 
             return false;
         }

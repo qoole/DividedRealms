@@ -150,8 +150,8 @@ public sealed class LivingServerTestCommandHandler : AbstractCommandHandler, ICo
                 eRealm raidRealm = words.Contains("mid") ? eRealm.Midgard : words.Contains("hib") ? eRealm.Hibernia
                     : words.Contains("alb") ? eRealm.Albion : realm;
                 Say(client, AutonomousRealmRaid.StartAutomaticForTest(raidRealm, words.Contains("dragon"), out why)
-                    ? $"{GlobalConstants.RealmToName(raidRealm)} raid opened: {why}. Watch the launcher's Realm Events tab."
-                    : $"No {GlobalConstants.RealmToName(raidRealm)} raid: {why}.");
+                    ? $"{raidRealm.ToString()} raid opened: {why}. Watch the launcher's Realm Events tab."
+                    : $"No {raidRealm.ToString()} raid: {why}.");
                 return;
             }
             case "lore":

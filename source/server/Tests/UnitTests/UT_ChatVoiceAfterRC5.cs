@@ -108,7 +108,7 @@ namespace DOL.GS.Tests
             _ when Regex.IsMatch(expression, "present|joined|Sum|RecruitCap|Required") => "93",
             _ when expression.Contains("Hub") => "Caer Diogel",
             _ when expression.Contains("RaidName") || expression.Contains("Definition.Name") || expression.Contains("definition.Name") => "Krondon",
-            _ when expression.Contains("RealmToName") || expression == "loser" => "Midgard",
+            _ when expression.EndsWith(".ToString()") || expression == "loser" => "Midgard",
             _ when expression.Contains("CarrierTargets") || expression == "name" => "Scabbard of Excalibur",
             _ when Regex.IsMatch(expression, "present|joined|Sum|RecruitCap|Required") => "93",
             _ when expression.Contains("boss") => "Orylle",

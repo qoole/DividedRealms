@@ -363,7 +363,7 @@ namespace DOL.GS
                 Definition chosen = ChooseAutomatic(realm);
                 if (chosen == null)
                 {
-                    Log.Info($"REALM_RAID_SCHEDULE_SKIPPED realm={GlobalConstants.RealmToName(realm)} online={online} reason=\"no encounter available (respawning or on cooldown)\"");
+                    Log.Info($"REALM_RAID_SCHEDULE_SKIPPED realm={realm.ToString()} online={online} reason=\"no encounter available (respawning or on cooldown)\"");
                     continue;
                 }
                 // 1.2: the boss's tale first, then the call (AutonomousRealmRaid.Call.cs); the raid forms when the tale ends.
@@ -371,12 +371,12 @@ namespace DOL.GS
                     continue;
                 if (Start(chosen.Id, realm, out string reason))
                 {
-                    Log.Info($"REALM_RAID_SCHEDULED event={chosen.Id} realm={GlobalConstants.RealmToName(realm)} online={online} required={Raids[chosen.Id].Required} " +
+                    Log.Info($"REALM_RAID_SCHEDULED event={chosen.Id} realm={realm.ToString()} online={online} required={Raids[chosen.Id].Required} " +
                              $"recruitCap={Raids[chosen.Id].RecruitCap} {SizeField(Raids[chosen.Id])} nextMinutes={minutes}");
                 }
                 else
                 {
-                    Log.Warn($"REALM_RAID_SCHEDULE_FAILED event={chosen.Id} realm={GlobalConstants.RealmToName(realm)} online={online} reason=\"{reason}\"");
+                    Log.Warn($"REALM_RAID_SCHEDULE_FAILED event={chosen.Id} realm={realm.ToString()} online={online} reason=\"{reason}\"");
                     // An open-world boss its hub can't reach doesn't take the realm's next slots too (RealmRaidOpenWorld).
                     if (chosen.IsOpenWorld) Cooldowns[chosen.Id] = now + RealmRaidOpenWorld.FailedStartCooldownMilliseconds;
                 }
@@ -419,7 +419,7 @@ namespace DOL.GS
                 long now = GameLoop.GameLoopTime;
                 NextScheduled[realm] = now + RealmRaidRecruitmentPolicy.NextScheduleMilliseconds(RealmRaidRecruitmentPolicy.ScheduleMinutes, Random.Shared.NextDouble());
                 reason = $"{opened.Definition.Name}: {opened.Required} must gather, up to {opened.RecruitCap} recruited";
-                Log.Info($"REALM_RAID_SCHEDULED event={id} realm={GlobalConstants.RealmToName(realm)} online={OnlineLevelFifty(realm)} required={opened.Required} " +
+                Log.Info($"REALM_RAID_SCHEDULED event={id} realm={realm.ToString()} online={OnlineLevelFifty(realm)} required={opened.Required} " +
                          $"recruitCap={opened.RecruitCap} {SizeField(opened)} forced=tale");
                 return true;
             }
@@ -457,7 +457,7 @@ namespace DOL.GS
                 Raid opened = Raids[chosen.Id];
                 reason = $"{chosen.Name}: {opened.Required} of {online} free level 50s must gather (at least 15 minutes), up to {opened.RecruitCap} recruited" +
                          (opened.Sizing is { } sizing && sizing.Percent != 100 ? $"; {sizing.Percent:0.#}% of its full {sizing.FullRequired} ({sizing.Why})" : "");
-                Log.Info($"REALM_RAID_SCHEDULED event={chosen.Id} realm={GlobalConstants.RealmToName(realm)} online={online} required={opened.Required} " +
+                Log.Info($"REALM_RAID_SCHEDULED event={chosen.Id} realm={realm.ToString()} online={online} required={opened.Required} " +
                          $"recruitCap={opened.RecruitCap} {SizeField(opened)} forced=lstest");
                 return true;
             }
@@ -863,14 +863,14 @@ namespace DOL.GS
                 if (playtestSize > 0)
                     Log.Info($"REALM_RAID_PLAYTEST_START event={id} size={playtestSize} required={raid.Required} hub=\"{raid.Hub.Name}\" " +
                              $"focus=\"{string.Join(',', playtestFocus ?? [])}\" reserved={recruits.Sum(p => p.Length)}");
-                if (sizing != null) Log.Info(RealmRaidRecruitmentPolicy.SizedLine(id, GlobalConstants.RealmToName(realm), sizing));
+                if (sizing != null) Log.Info(RealmRaidRecruitmentPolicy.SizedLine(id, realm.ToString(), sizing));
                 // One raid in twenty has a raider who can't wait for the final encounter (bot_living_leeroy).
                 raid.LeeroyRolled = AutonomousRaidLeeroy.On && AutonomousRaidLeeroy.RollForRaid(Random.Shared.NextDouble());
                 if (raid.DungeonRoute != null) raid.DungeonRoute.LeeroyRolled = raid.LeeroyRolled;
                 if (raid.LeeroyRolled) Log.Info($"RAID_LEEROY_ROLLED event={id}");
                 RealmEventRecords.Begin(id, definition.Name, definition.IsNeutral ? "Neutral raid" : definition.IsDungeon ? "Epic dungeon" :
                     definition.IsOpenWorld ? RealmRaidOpenWorld.Kind : "Dragon",
-                    GlobalConstants.RealmToName(realm), (forced ? "Forced" : "Automatic") + " rally via " + raid.Hub.Name);
+                    realm.ToString(), (forced ? "Forced" : "Automatic") + " rally via " + raid.Hub.Name);
                 raid.ForcedParties.AddRange(recruits);
                 foreach (GameBot bot in recruits.SelectMany(p => p)) Reserve(bot, raid);
                 string startCondition = playtestSize > 0
@@ -883,7 +883,7 @@ namespace DOL.GS
                 if (playtestSize > 0)
                     RealmEventNotices.QueueScreen(id, realm, $"A {definition.Name} raid is forming at {raid.Hub.Name}.", AnnouncementKind.PveRealmEvent);
                 else
-                    RealmEventNotices.QueueScreen(id, realm, RealmRaidRecruitmentPolicy.CallLine(GlobalConstants.RealmToName(realm), definition.Name, raid.Hub.Name),
+                    RealmEventNotices.QueueScreen(id, realm, RealmRaidRecruitmentPolicy.CallLine(realm.ToString(), definition.Name, raid.Hub.Name),
                         AnnouncementKind.PveRealmEvent, RealmRaidRecruitmentPolicy.CallHornSound);
                 // Living Server 1.2: the place's own line for the realm, after the forming notice (docs/LORE.md).
                 if (GameWideAnnouncements.Enabled(AnnouncementKind.PveRealmEvent))
@@ -2208,7 +2208,7 @@ namespace DOL.GS
 
         private static string CompletionReason(Raid raid, string won) =>
             CompletionOutcome(raid.FinalKillCredited, raid.BeatenBy) == BeatenPrefix
-                ? $"{BeatenPrefix}: {GlobalConstants.RealmToName(raid.BeatenBy)}'s expedition killed the final encounter first."
+                ? $"{BeatenPrefix}: {raid.BeatenBy.ToString()}'s expedition killed the final encounter first."
                 : won;
 
         public static GameLiving[] SupportMembers(GameBot bot)
@@ -2609,7 +2609,7 @@ namespace DOL.GS
         {
             using (AiProfile.Lock(Sync, AiSystem.LockRaid)) return Definitions.Select(d =>
             {
-                if (Raids.TryGetValue(d.Id, out var r)) return new Summary(d.Id, d.Name, GlobalConstants.RealmToName(d.Realm),
+                if (Raids.TryGetValue(d.Id, out var r)) return new Summary(d.Id, d.Name, d.Realm.ToString(),
                     r.Started ? "RAID — " + ((r.Transit ?? r.DungeonRoute)?.Status ?? r.DragonFight?.Status ?? (DragonLanded(r) ? "underway" : "waiting for dragon landing")) :
                     $"Raid rally — {(r.Forced ? "forced" : "automatic")} — {(r.HubDeparted ? "travel/final staging" : r.Hub.Name)}" +
                         (r.Forced ? $" — starts when {r.Required} are staged (fewer after {RealmRaidRecruitmentPolicy.ForcedPatienceMilliseconds / 60_000} minutes)" + (!DragonLanded(r) ? " and the dragon lands" : "") :
@@ -2628,7 +2628,7 @@ namespace DOL.GS
                     respawn = Math.Max(respawn, Bosses.GetValueOrDefault(d.Id + "/" + type)?.RespawnRemainingMilliseconds ?? 0);
                 long cooldown = Math.Max(0, Cooldowns.GetValueOrDefault(d.Id) - GameLoop.GameLoopTime);
                 string state = Available(d.Id) ? "Available" : respawn > 0 ? "Respawning" : cooldown > 0 ? "Event cooldown" : "Encounter unavailable";
-                return new Summary(d.Id, d.Name, GlobalConstants.RealmToName(d.Realm), state, 0, 0,
+                return new Summary(d.Id, d.Name, d.Realm.ToString(), state, 0, 0,
                     d.SuggestedBots, Math.Max(respawn, cooldown));
             }).ToArray();
         }

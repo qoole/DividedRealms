@@ -80,7 +80,7 @@ namespace DOL.GS.Commands
                 .Select(entry => $"[{entry.CharacterClass}]")
                 .ToArray();
             string links = string.Join('\n', choices.Chunk(4).Select(chunk => string.Join("   ", chunk)));
-            return $"Choose a {GlobalConstants.RealmToName(realm)} companion to add to your group:\n\n{links}\n\nClick one class name.";
+            return $"Choose a {realm.ToString()} companion to add to your group:\n\n{links}\n\nClick one class name.";
         }
 
         /// <summary>/spawn specs: every class with its builds on one line, named after the spec line each trains highest.</summary>
@@ -93,7 +93,7 @@ namespace DOL.GS.Commands
                     ? $"[{entry.CharacterClass}]"
                     : string.Join("   ", options.Select(option => $"[{entry.CharacterClass} ({option.Label})]"));
             });
-            return $"Choose a {GlobalConstants.RealmToName(realm)} companion and its build:\n\n{string.Join('\n', lines)}\n\n" +
+            return $"Choose a {realm.ToString()} companion and its build:\n\n{string.Join('\n', lines)}\n\n" +
                    "Click one. In a macro: /spawn <class> <spec>, for example /spawn healer augmentation.";
         }
 
@@ -184,7 +184,7 @@ namespace DOL.GS.Commands
             var entries = TemporaryGroupClassCatalog.ForRealm(client.Player.Realm)
                 .Select(entry => $"{entry.CharacterClass} ({entry.Role})")
                 .ToArray();
-            DisplayMessage(client, $"{GlobalConstants.RealmToName(client.Player.Realm)} Classic + SI classes:");
+            DisplayMessage(client, $"{client.Player.Realm.ToString()} Classic + SI classes:");
             foreach (string line in entries.Chunk(4).Select(chunk => string.Join("  |  ", chunk)))
                 DisplayMessage(client, line);
             DisplayMessage(client, "Use /spawn <class name> [spec] to create a temporary same-level party helper (for example /spawn wizard fire).");
@@ -261,7 +261,7 @@ namespace DOL.GS.Commands
 
             if (!TemporaryGroupClassCatalog.TryResolve(realm, classText, out characterClass))
             {
-                problem = $"'{classText}' is not a Classic + SI {GlobalConstants.RealmToName(realm)} class. Type /classes or /spawn specs.";
+                problem = $"'{classText}' is not a Classic + SI {realm.ToString()} class. Type /classes or /spawn specs.";
                 return false;
             }
             if (string.IsNullOrEmpty(specText))

@@ -402,7 +402,7 @@ namespace DOL.GS
                 else
                 {
                     if (before != definition.Realm)
-                        guest.Out.SendMessage($"Play test: your realm is {GlobalConstants.RealmToName(definition.Realm)} for this raid.",
+                        guest.Out.SendMessage($"Play test: your realm is {definition.Realm.ToString()} for this raid.",
                             eChatType.CT_System, eChatLoc.CL_SystemWindow);
                     if (hub != null)
                         guest.MoveTo(hub.Region, (int)hub.Center.X, (int)hub.Center.Y, (int)hub.Center.Z, guest.Heading);
@@ -579,7 +579,7 @@ namespace DOL.GS
                         if (home != eRealm.None && guest.Realm != home)
                         {
                             guest.Realm = home;
-                            guest.Out.SendMessage($"Play test over: your realm is {GlobalConstants.RealmToName(home)} again.",
+                            guest.Out.SendMessage($"Play test over: your realm is {home.ToString()} again.",
                                 eChatType.CT_System, eChatLoc.CL_SystemWindow);
                         }
                         EndGuest(GameServer.Database, account, homePrivLevel, () => SaveCharacter(guest));

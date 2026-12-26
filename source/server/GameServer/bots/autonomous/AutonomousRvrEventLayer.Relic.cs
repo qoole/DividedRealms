@@ -56,7 +56,7 @@ public static partial class AutonomousRvrEventLayer
     {
         CarrierMountedSeen.Remove(carrierId);
         var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-        if (log.IsInfoEnabled) log.Info($"RVR_RELIC_CARRIER_ENDED carrier={carrierId} outcome={outcome} winner={GlobalConstants.RealmToName(winner)}");
+        if (log.IsInfoEnabled) log.Info($"RVR_RELIC_CARRIER_ENDED carrier={carrierId} outcome={outcome} winner={winner.ToString()}");
     }
 
     /// <summary>Whether a relic campaign for this relic keep is open (tests, dashboard).</summary>

@@ -56,7 +56,7 @@ namespace DOL.GS
             }
             catch (Exception e)
             {
-                GameServiceUtils.HandleServiceException(e, Instance.ServiceName, castingComponent, castingComponent.Owner);
+                GameServiceUtils.HandleServiceException(e, Instance.ServiceName, castingComponent);
 
                 // A spell handler exception must never leave IsCasting latched
                 // forever.  The service still records the full exception above,

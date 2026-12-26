@@ -120,7 +120,7 @@ public sealed partial class AutonomousWorldBotController
             if (outcome.Result != RvrScanResult.Noticed)
                 continue;
             if (Log.IsInfoEnabled)
-                Log.Info($"RVR_NOTICE bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{target.Name}\" " +
+                Log.Info($"RVR_NOTICE bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} target=\"{target.Name}\" " +
                          $"kind={kind} distance={distance} reasonFactors={AutonomousRvrPerception.Describe(outcome.Factors)} " +
                          $"chance={outcome.Chance:0.###} time_since_first_los_ms={outcome.SinceFirstSightMilliseconds} delayMs={outcome.DelayMilliseconds} " +
                          $"awareness={Properties.RVR_BOT_AWARENESS} region={bot.CurrentRegionID}");

@@ -1865,7 +1865,7 @@ namespace DOL.GS
                     _noPartyRouteSinceTick = now;
                     ResetRouteOrderState();
                     AutonomousStuckWatchdog.MarkProgress(bot, eAutonomousProgressKind.Recovery);
-                    Log.Info($"AUTONOMOUS_PARTY_NO_ROUTE_RECALL bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+                    Log.Info($"AUTONOMOUS_PARTY_NO_ROUTE_RECALL bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} " +
                              $"from={fromRegion}:{fromX},{fromY} to={capital.RegionId} target=\"{destinationLabel}\"");
                     SetStatus(bot, "Going home to rejoin the party", GoalText(), $"No legal way from here to the party's {destinationLabel}");
                     return true;
@@ -3477,7 +3477,7 @@ namespace DOL.GS
             if (_soloRvrBorderKeep == null && AutonomousRvrStaging.TryGetNearestBorderKeep(bot, out var nearest))
             {
                 _soloRvrBorderKeep = nearest;
-                Log.Info($"RVR_BORDER_STAGING bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{nearest.Name}\" from={bot.CurrentRegionID}:{bot.X},{bot.Y}");
+                Log.Info($"RVR_BORDER_STAGING bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} keep=\"{nearest.Name}\" from={bot.CurrentRegionID}:{bot.X},{bot.Y}");
             }
             if (_soloRvrBorderKeep is not AutonomousRvrStaging.BorderKeep keep)
             {
@@ -3866,7 +3866,7 @@ namespace DOL.GS
             if (_campSearchSinceTick == 0 || nowTick < _campSearchSinceTick) { _campSearchSinceTick = nowTick; return; }
             if (!CampSearchIsStale(_campSearchSinceTick, nowTick)) return;
             Log.Warn($"AUTONOMOUS_CAMP_SEARCH_RESET bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                     $"realm={GlobalConstants.RealmToName(bot.Realm)} region={bot.CurrentRegionID} group={(int)(bot.Group?.MemberCount ?? 0)} " +
+                     $"realm={bot.Realm.ToString()} region={bot.CurrentRegionID} group={(int)(bot.Group?.MemberCount ?? 0)} " +
                      $"objective={AutonomousObjectiveAssignments.KindFor(bot)} deathSteps={_deathDifficultySteps} " +
                      $"failedCamps={_recentFailedSoloCamps.Count} failedTargets={_recentFailedSoloTargets.Count} " +
                      $"rejectedDungeons={_rejectedDungeonCamps.Count} giveUps={HasRecentGiveUps(bot)} minutes={(nowTick - _campSearchSinceTick) / 60_000}");
@@ -4856,7 +4856,7 @@ namespace DOL.GS
                 var bands = new System.Text.StringBuilder();
                 foreach (eRealm realm in CoverageRealms)
                 {
-                    bands.Append(' ').Append(GlobalConstants.RealmToName(realm)).Append('=');
+                    bands.Append(' ').Append(realm.ToString()).Append('=');
                     for (int band = 0; band < CoverageBands; band++)
                         bands.Append(band == 0 ? "" : ",").Append(coverage[(int)realm - 1, band]);
                 }
@@ -5032,7 +5032,7 @@ namespace DOL.GS
                 _observedDeathCount = deathCount;
                 _lastEngagedCon = null;
                 if (BotDiagnostics.Enabled) Log.Warn($"AUTONOMOUS_DEATH_ENEMY_REALM bot={bot.Name} id={bot.DatabaseID} " +
-                         $"level={bot.Level} realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{bot.ClassName}\" deaths={deathCount} " +
+                         $"level={bot.Level} realm={bot.Realm.ToString()} class=\"{bot.ClassName}\" deaths={deathCount} " +
                          $"killer=\"{bot.LastDeathKillerName}\" kept_target=\"{_camp?.MonsterName}\" max_con={MaximumTargetCon(groupSize)} " +
                          $"region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z}");
                 SetStatus(bot, "Recovering from defeat", GoalText(),
@@ -5080,7 +5080,7 @@ namespace DOL.GS
             if (bot.PersistentRecord != null)
                 bot.PersistentRecord.CurrentCampId = string.Empty;
             if (BotDiagnostics.Enabled) Log.Warn($"AUTONOMOUS_DEATH_ROUTE_REPLAN bot={bot.Name} id={bot.DatabaseID} " +
-                     $"level={bot.Level} realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{bot.ClassName}\" deaths={deathCount} " +
+                     $"level={bot.Level} realm={bot.Realm.ToString()} class=\"{bot.ClassName}\" deaths={deathCount} " +
                      $"failed_target=\"{failedTarget}\" killer=\"{bot.LastDeathKillerName}\" new_max_con={MaximumTargetCon(groupSize)} " +
                      $"no_xp_death_streak={_recentSoloDeathsWithoutExperience} " +
                      $"recovery_wait_ms={Math.Max(0, _soloDeathRecoveryUntilTick - nowTick)} " +
@@ -5793,7 +5793,7 @@ namespace DOL.GS
                             return true;
                         if (AutonomousZoneSeamBlocks.ReportFailure(bot.Realm, bot.CurrentRegionID, currentZone.ID,
                                 destinationZone.ID, bot.DatabaseID))
-                            Log.Warn($"AUTONOMOUS_ZONE_SEAM_BLOCKED realm={GlobalConstants.RealmToName(bot.Realm)} " +
+                            Log.Warn($"AUTONOMOUS_ZONE_SEAM_BLOCKED realm={bot.Realm.ToString()} " +
                                      $"region={bot.CurrentRegionID} from=\"{currentZone.Description}\" to=\"{destinationZone.Description}\" " +
                                      $"hours={AutonomousZoneSeamBlocks.BlockDuration.TotalHours:0} destinationBlocked=" +
                                      $"{AutonomousZoneSeamBlocks.IsDestinationBlocked(bot.Realm, bot.CurrentRegionID, destinationZone.ID)}");
@@ -5828,7 +5828,7 @@ namespace DOL.GS
                         _resolvedBoundaryStep = null;
                         _resolvedBoundaryZone = null;
                         Log.Warn($"AUTONOMOUS_ZONE_SEAM_CYCLE bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                                 $"realm={GlobalConstants.RealmToName(bot.Realm)} region={bot.CurrentRegionID} zone={currentZone.ID} " +
+                                 $"realm={bot.Realm.ToString()} region={bot.CurrentRegionID} zone={currentZone.ID} " +
                                  $"position={bot.X},{bot.Y},{bot.Z} goalZone={destinationZone.ID} goal={(int)destination.X},{(int)destination.Y},{(int)destination.Z} " +
                                  $"step={(int)resolved.Inside.X},{(int)resolved.Inside.Y}>{(int)resolved.Outside.X},{(int)resolved.Outside.Y} " +
                                  $"activity=\"{bot.PersistentRecord?.Activity}\"");
@@ -5921,7 +5921,7 @@ namespace DOL.GS
             }
             if (System.Threading.Interlocked.Increment(ref _routeStallTraces) > 6) return;
             string mover = bot.movementComponent is NpcMovementComponent npcMover ? npcMover.DescribeRouteState() : "-";
-            Log.Info($"AUTONOMOUS_ROUTE_STALL_TRACE bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+            Log.Info($"AUTONOMOUS_ROUTE_STALL_TRACE bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} " +
                      $"region={bot.CurrentRegionID} position={(int)current.X},{(int)current.Y},{(int)current.Z} " +
                      $"destination={(int)destination.X},{(int)destination.Y},{(int)destination.Z} {mover}");
         }
@@ -6016,7 +6016,7 @@ namespace DOL.GS
                     _routeStallReplans, rejectedCorner, out Vector3 recovery))
             {
                 Log.Warn($"AUTONOMOUS_ROUTE_RECOVERY bot={bot.Name} id={bot.DatabaseID} " +
-                         $"level={bot.Level} realm={GlobalConstants.RealmToName(bot.Realm)} class=\"{bot.ClassName}\" " +
+                         $"level={bot.Level} realm={bot.Realm.ToString()} class=\"{bot.ClassName}\" " +
                          $"goal=\"{bot.PersistentRecord?.CurrentGoal}\" target=\"{bot.PersistentRecord?.TargetName}\" " +
                          $"region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z} " +
                          $"destination={(int)destination.X},{(int)destination.Y},{(int)destination.Z} " +
@@ -6582,7 +6582,7 @@ namespace DOL.GS
             _pendingStableChoice = null;
             _nextStableCheckTick = 0;
             Log.Warn($"AUTONOMOUS_STABLE_APPROACH_FAILED bot=\"{bot.Name}\" id={bot.DatabaseID} level={bot.Level} " +
-                     $"realm={GlobalConstants.RealmToName(bot.Realm)} group=\"{_groupDirective?.GroupId}\" master=\"{stable.Master.Name}\" " +
+                     $"realm={bot.Realm.ToString()} group=\"{_groupDirective?.GroupId}\" master=\"{stable.Master.Name}\" " +
                      $"ticket=\"{stable.Ticket.Id_nb}\" region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z} " +
                      $"reason=\"{reason}\" retryAfterSeconds=600");
         }

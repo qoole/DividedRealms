@@ -504,7 +504,7 @@ public static class AutonomousTales
                     break;
                 Remember(TellerKey(realm, slot), $"{chosen.Id}|{chosen.Name}");
                 taken.Add(chosen.Id);
-                Log.Info($"TALE_TELLER realm={GlobalConstants.RealmToName(realm)} slot={slot} bot=\"{chosen.Name}\" type={chosen.Type} level={chosen.Level}");
+                Log.Info($"TALE_TELLER realm={realm.ToString()} slot={slot} bot=\"{chosen.Name}\" type={chosen.Type} level={chosen.Level}");
             }
             known = Tellers(realm);
         }
@@ -520,7 +520,7 @@ public static class AutonomousTales
             .Select(bot => new TellerCandidate(bot.DatabaseID, bot.Name, AutonomousBotPersonality.For(bot).Type, bot.Level)), ids);
         if (standInPick is not TellerCandidate stand)
             return null;
-        Log.Info($"TALE_STANDIN realm={GlobalConstants.RealmToName(realm)} bot=\"{stand.Name}\" level={stand.Level} " +
+        Log.Info($"TALE_STANDIN realm={realm.ToString()} bot=\"{stand.Name}\" level={stand.Level} " +
                  $"reason=\"the realm's storytellers ({string.Join(" or ", known.Select(k => k.Name))}) are not online\"");
         return online.FirstOrDefault(bot => bot.DatabaseID == stand.Id);
     }
@@ -569,7 +569,7 @@ public static class AutonomousTales
             state.Answers.Clear();
             state.RaidRumourNext = false;
         }
-        Log.Info($"TALE_START realm={GlobalConstants.RealmToName(realm)} scene={scene.Id} teller=\"{teller.Name}\" asked_by=\"{askedBy?.Name ?? "a bot"}\"");
+        Log.Info($"TALE_START realm={realm.ToString()} scene={scene.Id} teller=\"{teller.Name}\" asked_by=\"{askedBy?.Name ?? "a bot"}\"");
         return true;
     }
 
@@ -605,7 +605,7 @@ public static class AutonomousTales
         // A raid's tale that did not start is asked for again (or given up) by the raid.
         if (raidCall != null)
             AutonomousRealmRaid.TaleStartResult(realm, raidCall, false, reason);
-        Log.Info($"TALE_NOT_STARTED realm={GlobalConstants.RealmToName(realm)} scene={scene?.Id} reason=\"{reason}\"");
+        Log.Info($"TALE_NOT_STARTED realm={realm.ToString()} scene={scene?.Id} reason=\"{reason}\"");
     }
 
     /// <summary>
@@ -644,7 +644,7 @@ public static class AutonomousTales
                 state.Due.Add((now + 8_000, () => SayAfter(realm, tellerId, "listener",
                     CutShort[Random.Shared.Next(CutShort.Length)].Replace("{teller}", teller ?? "the teller"))));
         }
-        Log.Info($"TALE_END realm={GlobalConstants.RealmToName(realm)} scene={scene.Id} teller=\"{teller}\" finished={finished} lines={linesSaid} reason=\"{reason}\"");
+        Log.Info($"TALE_END realm={realm.ToString()} scene={scene.Id} teller=\"{teller}\" finished={finished} lines={linesSaid} reason=\"{reason}\"");
     }
 
     /// <summary>
@@ -697,7 +697,7 @@ public static class AutonomousTales
             if (!first)
                 Log.Info(AutonomousChatExchange.DroppedLog("tale_after", realm, exchange, now - since, why));
             else
-                Log.Info($"TALE_AFTER_NOT_SAID realm={GlobalConstants.RealmToName(realm)} role={role} reason={why}");
+                Log.Info($"TALE_AFTER_NOT_SAID realm={realm.ToString()} role={role} reason={why}");
             return;
         }
         RealmState state = State(realm);
@@ -714,7 +714,7 @@ public static class AutonomousTales
     {
         LoreBible.Boss boss = LoreBible.Current.BossById(loreId);
         string raidId = RaidIdFor(loreId, realm);
-        string realmName = GlobalConstants.RealmToName(realm);
+        string realmName = realm.ToString();
         // Why the rumour is not a raid this time, for the log (null: it is).
         RealmState state = State(realm);
         bool asked;
@@ -830,7 +830,7 @@ public static class AutonomousTales
             if (said)
                 lock (state)
                     state.Answers.Add(answer);
-            Log.Info($"TALE_ASIDE realm={GlobalConstants.RealmToName(realm)} scene={playing.Id} player=\"{player.Name}\" said={said}");
+            Log.Info($"TALE_ASIDE realm={realm.ToString()} scene={playing.Id} player=\"{player.Name}\" said={said}");
             return said;
         }
         if (!IsRequest(message) || AutonomousBotDebates.IsRunning(realm))
@@ -846,7 +846,7 @@ public static class AutonomousTales
         {
             // Owner's PC, 2026-11-12: "tell the one about golestandt" four minutes after a tale got nothing at all. A bot now
             // says so, the way a player would.
-            Log.Info($"TALE_REQUEST realm={GlobalConstants.RealmToName(realm)} player=\"{player.Name}\" started=False reason=\"a tale was told less than {RequestGapMs / 60_000} minutes ago\"");
+            Log.Info($"TALE_REQUEST realm={realm.ToString()} player=\"{player.Name}\" started=False reason=\"a tale was told less than {RequestGapMs / 60_000} minutes ago\"");
             return TrySay(realm, 0, "player", "answerer", JustTold[Random.Shared.Next(JustTold.Length)], AutonomousChatExchange.NewId()) == null;
         }
         LoreBible bible = LoreBible.Current;
@@ -855,7 +855,7 @@ public static class AutonomousTales
         // A player who asks gets the tale even when both storytellers are out: another veteran tells it (as for a raid).
         if (TryStart(realm, loreId, player, out string why, standIn: true))
             return true;
-        Log.Info($"TALE_REQUEST realm={GlobalConstants.RealmToName(realm)} player=\"{player.Name}\" about={loreId ?? "any"} started=False reason=\"{why}\"");
+        Log.Info($"TALE_REQUEST realm={realm.ToString()} player=\"{player.Name}\" about={loreId ?? "any"} started=False reason=\"{why}\"");
         (long Id, string Name)[] known2 = Tellers(realm);
         if (known2.Length == 0 || known2.Any(k => AutonomousBotRegistry.TryGet(k.Id, out GameBot bot) && Speaks(bot, realm)))
             return false;

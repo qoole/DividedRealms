@@ -127,7 +127,7 @@ namespace DOL.GS
             _replanStepBacks++;
             if (BotDiagnostics.Enabled)
                 Log.Info($"AUTONOMOUS_REPLAN_STEP_BACK result=walking way={way} bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                         $"class=\"{bot.ClassName}\" realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{threat.Name}\" " +
+                         $"class=\"{bot.ClassName}\" realm={bot.Realm.ToString()} target=\"{threat.Name}\" " +
                          $"targetLevel={threat.Level} threats={threats} margin={margin} walk={(walk < 0 ? "-" : walk.ToString("0"))} " +
                          $"waiting=\"{waiting}\" region={bot.CurrentRegionID} zone=\"{bot.CurrentZone?.Description}\" " +
                          $"at={bot.X},{bot.Y},{bot.Z}");

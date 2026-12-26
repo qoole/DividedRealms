@@ -91,7 +91,7 @@ public static class AutonomousRvrDashboard
                 npc.IsAlive && npc.ObjectState == GameObject.eObjectState.Active && npc.Realm == eRealm.None &&
                 npc is not GameBot && npc is not GameKeepGuard && (npc.Flags & GameNPC.eFlags.PEACE) == 0);
             result[index] = new(bracket.Name, bracket.MinLevel, bracket.MaxLevel, central?.Name ?? string.Empty,
-                central == null ? string.Empty : central.Realm == eRealm.None ? "Neutral" : GlobalConstants.RealmToName(central.Realm),
+                central == null ? string.Empty : central.Realm == eRealm.None ? "Neutral" : central.Realm.ToString(),
                 Inside(eRealm.Albion), Inside(eRealm.Midgard), Inside(eRealm.Hibernia),
                 Travelling(eRealm.Albion), Travelling(eRealm.Midgard), Travelling(eRealm.Hibernia), monsters);
             if (central != null && logStatus)
@@ -135,7 +135,7 @@ public static class AutonomousRvrDashboard
         int Near(eRealm realm) => bots.Count(bot => bot.IsAlive && bot.Realm == realm && bot.CurrentRegionID == bracket.RegionId &&
             bot.IsWithinRadius(keepPoint, 2500));
         DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrDashboard)).Info(
-            $"BG_KEEP_STATUS battleground={bracket.Name} keep=\"{central.Name}\" holder={(central.Realm == eRealm.None ? "Neutral" : GlobalConstants.RealmToName(central.Realm))} " +
+            $"BG_KEEP_STATUS battleground={bracket.Name} keep=\"{central.Name}\" holder={(central.Realm == eRealm.None ? "Neutral" : central.Realm.ToString())} " +
             $"doors={doors.Count(door => door.IsAlive)}/{doors.Length} doorHealth={(doors.Length == 0 ? 0 : doors.Min(door => door.HealthPercent))} " +
             $"guards={guards.Count(guard => guard.IsAlive)}/{guards.Length} lord={(lord == null ? "none" : lord.IsAlive ? lord.HealthPercent + "%" : "dead")} " +
             // The keep's level and the levels it gives (a capture used to raise Thidranki from 1 to 4: guards 28 to 33).
@@ -175,7 +175,7 @@ public static class AutonomousRvrDashboard
                         keep.CurrentRegion.Time - keep.LastAttackedByEnemyTick < 120_000) ||
                         keep.Guards.Values.Any(guard => guard.IsAlive && guard.LastAttackedByEnemyTick > 0 && guard.InCombat);
                     string forces = FormatForces(battle);
-                    return new Objective(keep.IsRelic ? "Relic keep" : "Keep", keep.Name, GlobalConstants.RealmToName(keep.Realm),
+                    return new Objective(keep.IsRelic ? "Relic keep" : "Keep", keep.Name, keep.Realm.ToString(),
                         battle?.Kind ?? (attacked ? "Under attack — no organized siege" : "Secure"), keep.CurrentRegion.Description,
                         "", forces, $"rvr-keep-{keep.KeepID}",
                         AutonomousRvrEventLayer.CooldownRemaining($"rvr-keep-{keep.KeepID}", GameLoop.GameLoopTime),
@@ -186,10 +186,10 @@ public static class AutonomousRvrDashboard
                 GameLiving carrier = relic.CurrentCarrier;
                 long remaining = AutonomousRvrEventLayer.CarrierRemainingMilliseconds(
                     AutonomousRvrEventLayer.RelicCarrierTargetId(relic), GameLoop.GameLoopTime);
-                return new Objective("Relic", relic.Name, relic.Realm == eRealm.None ? "In transit" : GlobalConstants.RealmToName(relic.Realm),
+                return new Objective("Relic", relic.Name, relic.Realm == eRealm.None ? "In transit" : relic.Realm.ToString(),
                     carrier != null ? remaining > 0 ? "SIEGE — relic escort / interception" : "ESCORT / INTERCEPTION" : relic.IsMounted ? "At shrine" : "DROPPED — recoverable",
                     carrier?.CurrentZone?.Description ?? relic.CurrentZone?.Description ?? "Unknown", carrier?.Name ?? "",
-                    $"Original realm: {GlobalConstants.RealmToName(relic.OriginalRealm)} · {relic.RelicType}" +
+                    $"Original realm: {relic.OriginalRealm.ToString()} · {relic.RelicType}" +
                     (remaining > 0 ? $" · Battle: {(int)TimeSpan.FromMilliseconds(remaining).TotalMinutes}m left" : ""),
                     AutonomousRvrEventLayer.RelicCarrierTargetId(relic));
             });
@@ -204,9 +204,9 @@ public static class AutonomousRvrDashboard
                 string force = bot.TempProperties.GetProperty<string>("RvrEventForce") ?? $"rvr-{bot.DatabaseID}";
                 var raid = AutonomousRealmRaid.GetView(bot.Group);
                 if (raid != null) return new Participant(raid.EventId, $"Party: {bot.Group?.LivingLeader?.Name}", bot.Name,
-                    GlobalConstants.RealmToName(bot.Realm), bot.CurrentZone?.Description ?? "Unknown", bot.PersistentRecord?.Activity ?? "", bot.X, bot.Y, bot.Z);
+                    bot.Realm.ToString(), bot.CurrentZone?.Description ?? "Unknown", bot.PersistentRecord?.Activity ?? "", bot.X, bot.Y, bot.Z);
                 return forceTargets.TryGetValue(force, out string target)
-                    ? new Participant(target, force, bot.Name, GlobalConstants.RealmToName(bot.Realm), bot.CurrentZone?.Description ?? "Unknown",
+                    ? new Participant(target, force, bot.Name, bot.Realm.ToString(), bot.CurrentZone?.Description ?? "Unknown",
                         bot.PersistentRecord?.Activity ?? "", bot.X, bot.Y, bot.Z) : null;
             }).Where(p => p != null).ToArray();
             string json = JsonSerializer.Serialize(new Snapshot(DateTime.UtcNow, true, keeps.Concat(relics).Concat(raids).ToArray(), participants,
@@ -234,13 +234,13 @@ public static class AutonomousRvrDashboard
         eRealm thirdRealm = ThirdRealm(battle.Attacker, battle.Defender);
         TimeSpan remaining = TimeSpan.FromMilliseconds(battle.RemainingMilliseconds);
         if (battle.BattleStarted)
-            return $"{GlobalConstants.RealmToName(battle.Attacker)}: {battle.Attackers} assigned / {battle.PresentAttackers} present · " +
-                $"{GlobalConstants.RealmToName(battle.Defender)}: {battle.Defenders} assigned / {battle.PresentDefenders} present · " +
-                $"{GlobalConstants.RealmToName(thirdRealm)}: {battle.ThirdRealm} assigned / {battle.PresentThirdRealm} present · " +
+            return $"{battle.Attacker.ToString()}: {battle.Attackers} assigned / {battle.PresentAttackers} present · " +
+                $"{battle.Defender.ToString()}: {battle.Defenders} assigned / {battle.PresentDefenders} present · " +
+                $"{thirdRealm.ToString()}: {battle.ThirdRealm} assigned / {battle.PresentThirdRealm} present · " +
                 $"Battle: {(int)remaining.TotalHours}h {remaining.Minutes:00}m left";
-        return $"Present / cap (assigned)\n{GlobalConstants.RealmToName(battle.Attacker)}: {battle.PresentAttackers}/{battle.CapPerRealm} ({battle.Attackers})\n" +
-               $"{GlobalConstants.RealmToName(battle.Defender)}: {battle.PresentDefenders}/{battle.CapPerRealm} ({battle.Defenders})\n" +
-               $"{GlobalConstants.RealmToName(thirdRealm)}: {battle.PresentThirdRealm}/{battle.CapPerRealm} ({battle.ThirdRealm})\n" +
+        return $"Present / cap (assigned)\n{battle.Attacker.ToString()}: {battle.PresentAttackers}/{battle.CapPerRealm} ({battle.Attackers})\n" +
+               $"{battle.Defender.ToString()}: {battle.PresentDefenders}/{battle.CapPerRealm} ({battle.Defenders})\n" +
+               $"{thirdRealm.ToString()}: {battle.PresentThirdRealm}/{battle.CapPerRealm} ({battle.ThirdRealm})\n" +
                "Attackers prepare first; opposing realms respond to actual fighting\n" +
                (battle.MusterRemainingMilliseconds > 0
                    ? $"Gathering: marching in {Math.Max(1, (int)Math.Ceiling(battle.MusterRemainingMilliseconds / 60_000d))}m\n"
@@ -255,7 +255,7 @@ public static class AutonomousRvrDashboard
             // Every capture, frontier and battleground alike (battleground keeps had no capture line at all).
             DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrDashboard)).Info(
                 $"RVR_KEEP_TAKEN keep=\"{taken.Keep.Name}\" id={taken.Keep.KeepID} region={taken.Keep.Region} " +
-                $"realm={GlobalConstants.RealmToName(taken.Keep.Realm)} battleground={BattlegroundBrackets.IsBattlegroundRegion(taken.Keep.Region)}");
+                $"realm={taken.Keep.Realm.ToString()} battleground={BattlegroundBrackets.IsBattlegroundRegion(taken.Keep.Region)}");
             AutonomousRvrEventLayer.EndTarget($"rvr-keep-{taken.Keep.KeepID}", GameLoop.GameLoopTime, taken.Keep.Realm);
         }
     }

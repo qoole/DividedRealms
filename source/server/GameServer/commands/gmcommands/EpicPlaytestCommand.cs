@@ -39,7 +39,7 @@ public sealed class EpicPlaytestCommandHandler : AbstractCommandHandler, IComman
                 foreach (var d in AutonomousRealmRaid.Definitions)
                 {
                     var hub = RealmRaidMuster.Hubs.FirstOrDefault(h => h.Event == d.Id);
-                    Say(client, $"{d.Id}: {d.Name} ({GlobalConstants.RealmToName(d.Realm)}), period size {d.SuggestedBots}, hub {hub?.Name ?? "none"}");
+                    Say(client, $"{d.Id}: {d.Name} ({d.Realm.ToString()}), period size {d.SuggestedBots}, hub {hub?.Name ?? "none"}");
                 }
                 return;
             case "status":

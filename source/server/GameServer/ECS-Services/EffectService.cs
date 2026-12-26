@@ -62,7 +62,7 @@ namespace DOL.GS
             }
             catch (Exception e)
             {
-                GameServiceUtils.HandleServiceException(e, Instance.ServiceName, effect, effect.Owner);
+                GameServiceUtils.HandleServiceException(e, Instance.ServiceName, effect);
             }
         }
 

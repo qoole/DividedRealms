@@ -226,7 +226,7 @@ public static class AutonomousRoleplayers
             }
             Due.TryRemove(realm, out _);
             AutonomousBotChatCoordinator.Note(AutonomousChatThreads.Faction(realm), rp, line, "chat");
-            Log.Info($"ROLEPLAY_AMBIENT realm={GlobalConstants.RealmToName(realm)} bot=\"{rp.Name}\"" + (waiting ? $" waited_s={(now - due.Since) / 1_000}" : ""));
+            Log.Info($"ROLEPLAY_AMBIENT realm={realm.ToString()} bot=\"{rp.Name}\"" + (waiting ? $" waited_s={(now - due.Since) / 1_000}" : ""));
             if (Random.Shared.NextDouble() < 0.6)
                 Mock(rp, realm, now, exchange);
         }
@@ -263,7 +263,7 @@ public static class AutonomousRoleplayers
                 mocked = AutonomousBotChatCoordinator.BroadcastFaction(mocker.Name, realm, mock);
             if (!mocked)
                 return;
-            Log.Info($"ROLEPLAY_MOCK realm={GlobalConstants.RealmToName(realm)} bot=\"{rp.Name}\" mocker=\"{mocker.Name}\"");
+            Log.Info($"ROLEPLAY_MOCK realm={realm.ToString()} bot=\"{rp.Name}\" mocker=\"{mocker.Name}\"");
             AutonomousLivingServer.Later(rp, 6_000 + Random.Shared.Next(8_000), () => AutonomousLivingServer.CanTalk(rp), () =>
             {
                 if (!AutonomousBotVoices.TryEventLine(rp, "roleplay", out string answer, "answer", new Dictionary<string, string> { ["target"] = mocker.Name }))

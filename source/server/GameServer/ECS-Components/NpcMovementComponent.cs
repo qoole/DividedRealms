@@ -1147,6 +1147,9 @@ namespace DOL.GS
         {
             // Non-pet NPCs are teleported to the closest reachable node from a reverse-path.
             // The teleport can cover a large distance in some cases, for example when both the NPC and the player are on a mesh island.
+
+            // NPCs attempting to return to their spawn point and that weren't recently charmed are simply teleported there.
+
             // NPCs that are in combat and can't be teleported receive a damage immunity ability and start regenerating HP.
             // This helps against exploits and misplaced NPCs.
 
@@ -1161,6 +1164,15 @@ namespace DOL.GS
 
                 if (jumped)
                     return;
+
+                if (Owner is not GameBot &&
+                    Owner.Brain.FSM?.GetCurrentState().StateType is eFSMStateType.RETURN_TO_SPAWN &&
+                    !Owner.WasRecentlyCharmed &&
+                    Owner.MoveInRegion(Owner.CurrentRegionID, Owner.SpawnPoint.X, Owner.SpawnPoint.Y, Owner.SpawnPoint.Z, Owner.SpawnHeading))
+                {
+                    Owner.Brain.FSM?.SetCurrentState(eFSMStateType.WAKING_UP);
+                    return;
+                }
 
                 // Bots follow the player rules: no immunity or free healing for one that can't reach its target.
                 if (Owner is not GameBot && (Owner.InCombat || Owner.Brain is StandardMobBrain { HasAggro: true }))
@@ -1197,16 +1209,12 @@ namespace DOL.GS
 
             static bool TeleportPetToFloorBeneathOwner(NpcMovementComponent component, ControlledMobBrain petBrain)
             {
-                const int MAX_TELEPORT_TRIGGER_RANGE = 1024;
-                const int MAX_FLOOR_SEARCH_DEPTH = 1024;
+                const int MAX_FLOOR_SEARCH_DEPTH = 2048;
                 const int MIN_TELEPORT_DISTANCE = 128;
 
                 GamePlayer playerOwner = petBrain.GetPlayerOwner();
 
                 if (DragonCombatGeometry.IsRecoveringFromThrow(playerOwner))
-                    return false;
-
-                if (!component.Owner.IsWithinRadius(playerOwner, MAX_TELEPORT_TRIGGER_RANGE))
                     return false;
 
                 Vector3 playerOwnerPos = new(playerOwner.X, playerOwner.Y, playerOwner.Z);

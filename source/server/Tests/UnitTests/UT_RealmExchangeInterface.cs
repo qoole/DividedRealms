@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using DOL.Database;
+using DOL.GS.Housing;
 using DOL.GS.ServerRules;
 using DOL.UnitTests;
 using NUnit.Framework;
@@ -128,6 +129,10 @@ public sealed class UT_RealmExchangeInterface
     {
         // DR-161: the Market Explorer listed Realm Exchange goods (owner lots 65001-65003, no consignment merchant),
         // so every buy failed with "I can't find the consignment merchant for this item!".
+        // The Market Explorer takes a listing's realm from the house it's in.
+        FieldInfo houses = typeof(HouseMgr).GetField("_houseList", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousHouses = houses.GetValue(null);
+        houses.SetValue(null, new Dictionary<ushort, Dictionary<int, House>> { [2] = new() { [120] = new GameHouse(new DbHouse { HouseNumber = 120, Model = 1 }) } });
         DbInventoryItem houseItem = Listing("Market cloth house", 120, eObjectType.Cloth, 10);
         Add(houseItem);
         Add(Listing("Market cloth exchange alb", RealmExchangeBroker.AlbionOwnerLot, eObjectType.Cloth, 10));
@@ -154,6 +159,7 @@ public sealed class UT_RealmExchangeInterface
         }
         finally
         {
+            houses.SetValue(null, previousHouses);
             ServerProperties.Properties.MARKET_SEARCH_LIMIT = previousLimit;
         }
     }

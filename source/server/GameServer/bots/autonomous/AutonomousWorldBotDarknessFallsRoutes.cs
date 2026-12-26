@@ -172,7 +172,7 @@ public sealed partial class AutonomousWorldBotController
         if (capital.RegionId == 0 || !bot.MoveTo(capital.RegionId, capital.X, capital.Y, capital.Z, bot.Heading))
             return false;
         Log.Warn($"AUTONOMOUS_DF_EXIT_HOLD_RELOCATED bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                 $"realm={GlobalConstants.RealmToName(bot.Realm)} from=249:{(int)current.X},{(int)current.Y},{(int)current.Z} " +
+                 $"realm={bot.Realm.ToString()} from=249:{(int)current.X},{(int)current.Y},{(int)current.Z} " +
                  $"to={capital.Name} probes={_darknessFallsExitCandidateWindow}");
         _darknessFallsLastExitProbeKey = null;
         _darknessFallsNextExitProbeTick = 0;

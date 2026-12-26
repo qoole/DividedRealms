@@ -243,9 +243,9 @@ public static class AutonomousBotBonds
         });
         int after = ScoreOf(row);
         if (!IsFriend(before) && IsFriend(after))
-            Log.Info($"BOND_FRIENDS bot=\"{bot.Name}\" other=\"{other.Name}\" realm={GlobalConstants.RealmToName(bot.Realm)} score={after}");
+            Log.Info($"BOND_FRIENDS bot=\"{bot.Name}\" other=\"{other.Name}\" realm={bot.Realm.ToString()} score={after}");
         else if (!IsGrudge(before) && IsGrudge(after))
-            Log.Info($"BOND_GRUDGE bot=\"{bot.Name}\" other=\"{other.Name}\" realm={GlobalConstants.RealmToName(bot.Realm)} score={after}");
+            Log.Info($"BOND_GRUDGE bot=\"{bot.Name}\" other=\"{other.Name}\" realm={bot.Realm.ToString()} score={after}");
         if (!known)
             ForgetExtra(bot.DatabaseID, other.DatabaseID);
         return !IsFriend(before) && IsFriend(after);
@@ -293,7 +293,7 @@ public static class AutonomousBotBonds
             if (!AutonomousBotChatCoordinator.BroadcastFaction(speaker.Name, realm, line))
                 return;
             AutonomousBotChatCoordinator.Note(AutonomousChatThreads.Faction(realm), speaker, line, "chat");
-            Log.Info($"BOND_TALK topic={topic} bot=\"{speaker.Name}\" other=\"{otherName}\" realm={GlobalConstants.RealmToName(realm)}");
+            Log.Info($"BOND_TALK topic={topic} bot=\"{speaker.Name}\" other=\"{otherName}\" realm={realm.ToString()}");
             React(realm, speaker, other, topic, slots);
         });
     }

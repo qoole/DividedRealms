@@ -118,7 +118,7 @@ namespace DOL.GS
         {
             int id = bot.CharacterClass?.ID ?? 0;
             // The three Maulers share one class name; the realm tells them apart in the report.
-            string name = Spells.ModernMauler.IsMauler(id) ? $"Mauler ({GlobalConstants.RealmToName(bot.Realm)})" : bot.ClassName ?? bot.CharacterClass?.Name;
+            string name = Spells.ModernMauler.IsMauler(id) ? $"Mauler ({bot.Realm.ToString()})" : bot.ClassName ?? bot.CharacterClass?.Name;
             ClassStats stats = Classes.GetOrAdd(id, _ => new ClassStats { ClassId = id, Name = name });
             stats.Bots.TryAdd(BotKey(bot), 0);
             return stats;

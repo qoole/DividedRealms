@@ -234,7 +234,7 @@ public static class AutonomousEpicSpecialForces
         Log.Info(ArrivedLine(call.RaidId, call.Realm, joined, call.Members, call.Reason, History(call.RaidId).Select(r => r.ToString())));
         if (joined == 0) return;
         GameWideAnnouncements.Queue(AnnouncementKind.PveRealmEvent,
-            $"The {GuildName} answer {GlobalConstants.RealmToName(call.Realm)}'s call at {call.RaidName}!");
+            $"The {GuildName} answer {call.Realm.ToString()}'s call at {call.RaidName}!");
         RealmEventNotices.Queue(call.RaidId, call.Realm,
             $"{joined} of the {GuildName} have arrived at the hub and are marching to join the {call.RaidName} expedition.");
     }
@@ -247,7 +247,7 @@ public static class AutonomousEpicSpecialForces
 
     /// <summary>The realm by its name: eRealm.Albion shares its value with _FirstPlayerRealm, so ToString() can print that.</summary>
     public static string ArrivedLine(string raidId, eRealm realm, int joined, int asked, string reason, IEnumerable<string> history) =>
-        $"REALM_RAID_SPECIAL_FORCES_ARRIVED event={raidId} realm={GlobalConstants.RealmToName(realm)} members={joined} asked={asked} " +
+        $"REALM_RAID_SPECIAL_FORCES_ARRIVED event={raidId} realm={realm.ToString()} members={joined} asked={asked} " +
         $"reason=\"{reason}\" history=\"{string.Join(",", history ?? [])}\"";
 
     private static GameBot Create(eRealm realm, eCharacterClass characterClass, ushort region, Vector3 post, int party, int slot, ISet<string> names)
@@ -277,7 +277,7 @@ public static class AutonomousEpicSpecialForces
         }
         catch (Exception exception)
         {
-            Log.Error($"Could not create an {GuildName} {characterClass} for {GlobalConstants.RealmToName(realm)}", exception);
+            Log.Error($"Could not create an {GuildName} {characterClass} for {realm.ToString()}", exception);
             return null;
         }
     }

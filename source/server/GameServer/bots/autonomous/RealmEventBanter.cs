@@ -68,7 +68,7 @@ namespace DOL.GS
         {
             if (winner != eRealm.None)
                 return winner == audience ? $"{name} is ours! Raise our banners and honour those who fought for it."
-                    : $"{name} has fallen to {GlobalConstants.RealmToName(winner)}. Tend the wounded; this struggle is not over.";
+                    : $"{name} has fallen to {winner.ToString()}. Tend the wounded; this struggle is not over.";
             if (failedRally) return defender ? $"The enemy muster at {name} has broken up. The walls remain ours; stay watchful."
                 : $"The muster for {name} failed to gather enough fighters in time. Stand down, warbands; there will be another campaign.";
             if (timedOut) return defender ? $"We held {name}! The enemy's time is spent and our banners still fly."

@@ -110,7 +110,7 @@ namespace DOL.GS
             if (_refusalLogged.TryGetValue(key, out long last) && now - last < 30_000 && now >= last) return;
             _refusalLogged[key] = now;
             int onPad = CurrentRelicPad?.GetEnemiesOnPad() ?? 0;
-            log.Info($"RELIC_PICKUP_REFUSED relic=\"{Name}\" bot={bot.Name} realm={GlobalConstants.RealmToName(bot.Realm)} reason={refusal} " +
+            log.Info($"RELIC_PICKUP_REFUSED relic=\"{Name}\" bot={bot.Name} realm={bot.Realm.ToString()} reason={refusal} " +
                 $"onPad={onPad}/{Properties.RELIC_PLAYERS_REQUIRED_ON_PAD} mounted={IsMounted} distance={(int)bot.GetDistanceTo(this)} " +
                 $"region={bot.CurrentRegionID} x={bot.X} y={bot.Y} z={bot.Z}");
         }
@@ -271,7 +271,7 @@ namespace DOL.GS
         public override IList GetExamineMessages(GamePlayer player)
         {
             IList messages = base.GetExamineMessages(player);
-            messages.Add(IsMounted ? $"It is owned by {(player.Realm == Realm ? "your realm" : GlobalConstants.RealmToName(Realm))}." : "It is without owner, take it!");
+            messages.Add(IsMounted ? $"It is owned by {(player.Realm == Realm ? "your realm" : Realm.ToString())}." : "It is without owner, take it!");
             return messages;
         }
 
@@ -458,7 +458,7 @@ namespace DOL.GS
                     }
 
                     if (log.IsInfoEnabled)
-                        log.Info($"RELIC_RETURNED relic=\"{Name}\" pad=\"{target.Name}\" realm={GlobalConstants.RealmToName(target.Realm)} reason=timer " +
+                        log.Info($"RELIC_RETURNED relic=\"{Name}\" pad=\"{target.Name}\" realm={target.Realm.ToString()} reason=timer " +
                             $"groundSeconds={(GameLoop.GameLoopTime - _timeRelicOnGround) / 1000}");
                     _returnRelicTimer?.Stop();
                     _returnRelicTimer = null;
@@ -554,7 +554,7 @@ namespace DOL.GS
                 if (home != null && RelicPadTakesOver(home, false))
                 {
                     if (log.IsInfoEnabled)
-                        log.Info($"RELIC_CAPTURE relic=\"{Name}\" carrier={carrierBot.Name} realm={GlobalConstants.RealmToName(carrierBot.Realm)} pad=\"{home.Name}\" path=carrier-timer");
+                        log.Info($"RELIC_CAPTURE relic=\"{Name}\" carrier={carrierBot.Name} realm={carrierBot.Realm.ToString()} pad=\"{home.Name}\" path=carrier-timer");
                     return 0;
                 }
             }
@@ -596,7 +596,7 @@ namespace DOL.GS
                         PlayerLoosesRelic(false);
                     }
                     else if (log.IsInfoEnabled)
-                        log.Info($"RELIC_RETURNED relic=\"{Name}\" pad=\"{back.Name}\" realm={GlobalConstants.RealmToName(back.Realm)} reason=not-in-backpack");
+                        log.Info($"RELIC_RETURNED relic=\"{Name}\" pad=\"{back.Name}\" realm={back.Realm.ToString()} reason=not-in-backpack");
                 }
                 return 0;
             }

@@ -90,13 +90,13 @@ namespace DOL.GS
 
             switch (realm)
             {
-                case eRealm._FirstPlayerRealm:
+                case RealmRange.FirstPlayer:
                 {
                     color = 16711680;
                     avatarUrl = string.Empty;
                     break;
                 }
-                case eRealm._LastPlayerRealm:
+                case RealmRange.LastPlayer:
                 {
                     color = 32768;
                     avatarUrl = string.Empty;
@@ -156,13 +156,13 @@ namespace DOL.GS
 
             if (relic.CurrentCarrier != null && !returning)
             {
-                string message = LanguageMgr.GetTranslation(ServerProperties.Properties.SERV_LANGUAGE, "GameRelicPad.MountRelic.Stored", relic.CurrentCarrier.Name, GlobalConstants.RealmToName(relic.CurrentCarrier.Realm), relic.Name, Name);
+                string message = LanguageMgr.GetTranslation(ServerProperties.Properties.SERV_LANGUAGE, "GameRelicPad.MountRelic.Stored", relic.CurrentCarrier.Name, relic.CurrentCarrier.Realm.ToString(), relic.Name, Name);
 
                 if (GameWideAnnouncements.Enabled(AnnouncementKind.RvrBattleground))
                     LoreAtmosphere.NoteNews();   // realm news: atmosphere lines wait (Living Server 1.2)
                 foreach (GamePlayer otherPlayer in GameWideAnnouncements.Enabled(AnnouncementKind.RvrBattleground) ? ClientService.Instance.GetPlayers() : [])
                 {
-                    otherPlayer.Out.SendMessage(LanguageMgr.GetTranslation(otherPlayer.Client.Account.Language, "GameRelicPad.MountRelic.Captured", GlobalConstants.RealmToName(relic.CurrentCarrier.Realm), relic.Name), eChatType.CT_ScreenCenterSmaller, eChatLoc.CL_SystemWindow);
+                    otherPlayer.Out.SendMessage(LanguageMgr.GetTranslation(otherPlayer.Client.Account.Language, "GameRelicPad.MountRelic.Captured", relic.CurrentCarrier.Realm.ToString(), relic.Name), eChatType.CT_ScreenCenterSmaller, eChatLoc.CL_SystemWindow);
                     otherPlayer.Out.SendMessage($"{message}\n{message}\n{message}", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
                 }
 
@@ -211,7 +211,7 @@ namespace DOL.GS
 
             if (relic.CurrentCarrier != null)
             {
-                string message = LanguageMgr.GetTranslation(ServerProperties.Properties.SERV_LANGUAGE, "GameRelicPad.RemoveRelic.Removed", relic.CurrentCarrier.Name, GlobalConstants.RealmToName((eRealm)relic.CurrentCarrier.Realm), relic.Name, Name);
+                string message = LanguageMgr.GetTranslation(ServerProperties.Properties.SERV_LANGUAGE, "GameRelicPad.RemoveRelic.Removed", relic.CurrentCarrier.Name, relic.CurrentCarrier.Realm.ToString(), relic.Name, Name);
 
                 foreach (GamePlayer otherPlayer in GameWideAnnouncements.Enabled(AnnouncementKind.RvrBattleground) ? ClientService.Instance.GetPlayers() : [])
                     otherPlayer.Out.SendMessage($"{message}\n{message}\n{message}", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
@@ -340,7 +340,7 @@ namespace DOL.GS
                 else
                 {
                     if (log.IsDebugEnabled)
-                        log.Debug($"Player realm {GlobalConstants.RealmToName(player.Realm)} wrong realm on attempt to capture relic {relicOnPlayer.Name} of realm {GlobalConstants.RealmToName(relicOnPlayer.Realm)} on pad of realm {GlobalConstants.RealmToName(_parent.Realm)}");
+                        log.Debug($"Player realm {player.Realm.ToString()} wrong realm on attempt to capture relic {relicOnPlayer.Name} of realm {relicOnPlayer.Realm.ToString()} on pad of realm {_parent.Realm.ToString()}");
                 }
             }
         }

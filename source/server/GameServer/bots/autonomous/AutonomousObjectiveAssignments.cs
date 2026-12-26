@@ -366,7 +366,7 @@ public static class AutonomousObjectiveAssignments
                     if (useRvr) currentRvr++;
                     DOL.Logging.LoggerManager.Create(typeof(AutonomousObjectiveAssignments)).Warn(
                         $"AUTONOMOUS_GROUP_MATCHMAKING_TIMEOUT bot=\"{bot.Name}\" id={bot.DatabaseID} " +
-                        $"realm={GlobalConstants.RealmToName(bot.Realm)} level={bot.Level} waitedMinutes=20 fallback={fallback}");
+                        $"realm={bot.Realm.ToString()} level={bot.Level} waitedMinutes=20 fallback={fallback}");
                     Assign(bot, fallback, bucket.Key, ++_epoch);
                     bot.PersistentRecord.CurrentCampId = string.Empty;
                     bot.PersistentRecord.TargetName = string.Empty;
@@ -608,12 +608,12 @@ public static class AutonomousObjectiveAssignments
             {
                 kind = solo;
                 DOL.Logging.LoggerManager.Create(typeof(AutonomousObjectiveAssignments)).Debug(
-                    $"AUTONOMOUS_GROUP_HEALER_SHORT bot=\"{bot.Name}\" realm={GlobalConstants.RealmToName(bot.Realm)} level={bot.Level} assigned={kind}");
+                    $"AUTONOMOUS_GROUP_HEALER_SHORT bot=\"{bot.Name}\" realm={bot.Realm.ToString()} level={bot.Level} assigned={kind}");
             }
         }
         OfflineWorldBotRecord record = bot.PersistentRecord;
         // eRealm.Albion and _FirstPlayerRealm share a value; ToString() labelled Albion assignments "_firstplayerrealm-...".
-        string assignment = $"{GlobalConstants.RealmToName(bucket.Realm).ToLowerInvariant()}-{bucket.Band}-{epoch}-{kind}";
+        string assignment = $"{bucket.Realm.ToString().ToLowerInvariant()}-{bucket.Band}-{epoch}-{kind}";
         if (string.Equals(record.ObjectiveKind, kind.ToString(), StringComparison.Ordinal) &&
             string.Equals(record.ObjectiveAssignmentId, assignment, StringComparison.Ordinal))
             return;

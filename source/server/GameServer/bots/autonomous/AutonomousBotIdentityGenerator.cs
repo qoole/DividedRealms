@@ -198,7 +198,7 @@ namespace DOL.GS
                 throw new ArgumentOutOfRangeException(nameof(realm));
             ClassChoice choice = realmChoices.FirstOrDefault(entry => entry.CharacterClass == characterClass);
             if (choice == null)
-                throw new ArgumentException($"{characterClass} is not an available {GlobalConstants.RealmToName(realm)} bot class.", nameof(characterClass));
+                throw new ArgumentException($"{characterClass} is not an available {realm.ToString()} bot class.", nameof(characterClass));
             if (gender is not eGender.Male and not eGender.Female)
                 throw new ArgumentOutOfRangeException(nameof(gender));
 
@@ -285,7 +285,7 @@ namespace DOL.GS
                     return candidate;
             }
 
-            throw new InvalidOperationException($"Unable to produce another unique {GlobalConstants.RealmToName(realm)} {gender} bot name.");
+            throw new InvalidOperationException($"Unable to produce another unique {realm.ToString()} {gender} bot name.");
         }
 
         private static string Normalize(string name)

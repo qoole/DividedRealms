@@ -51,8 +51,8 @@ public sealed partial class AutonomousWorldBotController
         bot.StopAttack();
         bot.TargetObject = null;
         _pvpWatch = null;
-        Log.Info($"AUTONOMOUS_PVP_STALEMATE bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{target.Name}\" " +
-                 $"targetRealm={GlobalConstants.RealmToName(target.Realm)} region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z} seconds={(now - _pvpWatchSince) / 1000}");
+        Log.Info($"AUTONOMOUS_PVP_STALEMATE bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} target=\"{target.Name}\" " +
+                 $"targetRealm={target.Realm.ToString()} region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z} seconds={(now - _pvpWatchSince) / 1000}");
         return true;
     }
 
@@ -88,7 +88,7 @@ public sealed partial class AutonomousWorldBotController
             bot.TargetObject = null;
         if (!brain.HasAggro && brain.FSM.GetCurrentState()?.StateType == eFSMStateType.AGGRO)
             brain.FSM.SetCurrentState(eFSMStateType.IDLE);
-        if (BotDiagnostics.Enabled) Log.Info($"AUTONOMOUS_CROSS_FLOOR_ENEMY bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+        if (BotDiagnostics.Enabled) Log.Info($"AUTONOMOUS_CROSS_FLOOR_ENEMY bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} " +
                  $"target=\"{target.Name}\" heightAbove={target.Z - bot.Z} region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z}");
         return true;
     }
@@ -141,8 +141,8 @@ public sealed partial class AutonomousWorldBotController
         bot.StopMovingOnPath();
         bot.TargetObject = null;
         _reachWatch = null;
-        if (BotDiagnostics.Enabled) Log.Info($"AUTONOMOUS_UNREACHABLE_TARGET bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{target.Name}\" " +
-                 $"targetRealm={GlobalConstants.RealmToName(target.Realm)} heightAbove={target.Z - bot.Z} region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z}");
+        if (BotDiagnostics.Enabled) Log.Info($"AUTONOMOUS_UNREACHABLE_TARGET bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} target=\"{target.Name}\" " +
+                 $"targetRealm={target.Realm.ToString()} heightAbove={target.Z - bot.Z} region={bot.CurrentRegionID} position={bot.X},{bot.Y},{bot.Z}");
         return true;
     }
 

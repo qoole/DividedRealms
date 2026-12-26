@@ -59,18 +59,18 @@ namespace DOL.GS
 
         /// <summary>The line for a raid's final boss defeat ("Albion's forces have defeated Legion in Darkness Falls!").</summary>
         public static string FinalBossDefeated(eRealm realm, string boss, string place) =>
-            $"{GlobalConstants.RealmToName(realm)}'s forces have defeated {boss} in {place}!";
+            $"{realm.ToString()}'s forces have defeated {boss} in {place}!";
 
         public static string RaidDefeated(eRealm realm, string boss, string place) =>
             // A dragon raid's place is the dragon itself (2026-10-30).
             string.Equals(boss, place, StringComparison.Ordinal)
-                ? $"{GlobalConstants.RealmToName(realm)}'s expedition has been driven off by {boss}!"
-                : $"{GlobalConstants.RealmToName(realm)}'s expedition has been driven out of {place} by {boss}!";
+                ? $"{realm.ToString()}'s expedition has been driven off by {boss}!"
+                : $"{realm.ToString()}'s expedition has been driven out of {place} by {boss}!";
 
         /// <summary>The line for a battleground keep siege starting ("Albion's forces have laid siege to Dun Abermenai in Abermenai!").</summary>
         public static string BattlegroundSiegeStarted(eRealm attacker, string keep, string battleground, eRealm holder) =>
             holder == eRealm.None
-                ? $"{GlobalConstants.RealmToName(attacker)}'s forces are assaulting the unclaimed {keep} in {battleground}!"
-                : $"{GlobalConstants.RealmToName(attacker)}'s forces have laid siege to {GlobalConstants.RealmToName(holder)}'s {keep} in {battleground}!";
+                ? $"{attacker.ToString()}'s forces are assaulting the unclaimed {keep} in {battleground}!"
+                : $"{attacker.ToString()}'s forces have laid siege to {holder.ToString()}'s {keep} in {battleground}!";
     }
 }

@@ -96,7 +96,7 @@ namespace DOL.GS.Tests
                     string[] lores = Tales.LoreIdsForRaid(id, realm);
                     Assert.That(lores, Is.Not.Empty, $"{id}: no boss's tale leads to this raid");
                     Assert.That(tales.Any(t => VC.RealmFits(t.Realm, realm) && lores.Contains(Tales.LoreIdOf(t.Topic))), Is.True,
-                        $"{id}: {GlobalConstants.RealmToName(realm)} has no tale of {string.Join(" or ", lores)} to tell before the raid");
+                        $"{id}: {realm.ToString()} has no tale of {string.Join(" or ", lores)} to tell before the raid");
                 }
             });
             Assert.That(Tales.LoreIdsForRaid("dungeon-hibernia-marfach", eRealm.Hibernia),

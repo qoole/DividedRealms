@@ -135,7 +135,7 @@ namespace DOL.GS.Tests
                     var slots = new Dictionary<string, string>(StringComparer.Ordinal)
                     {
                         ["me"] = speaker.Name, ["class"] = speaker.ClassName.ToLowerInvariant(), ["level"] = speaker.Level.ToString(),
-                        ["realm"] = GlobalConstants.RealmToName(realm), ["zone"] = "the hills", ["bubbles"] = "4", ["player"] = "Wynn",
+                        ["realm"] = realm.ToString(), ["zone"] = "the hills", ["bubbles"] = "4", ["player"] = "Wynn",
                     };
                     var request = new VC.Request(kind, speaker, slots, recent, now, random) { Intent = intent, Answers = answers, LocalHour = 20 };
                     pool.Picks++;

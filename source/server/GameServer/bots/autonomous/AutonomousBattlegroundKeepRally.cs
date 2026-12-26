@@ -530,10 +530,10 @@ public static class AutonomousBattlegroundKeepRally
                 (rally.Point, rally.GuardClear, rally.Bearing) = (plan.Point, plan.GuardClear, plan.Bearing);
                 rally.ResolvedAt = now;
                 if (plan.Point is { } at)
-                    Log.Info($"BG_RALLY_PLACED battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{keep.Name}\" " +
+                    Log.Info($"BG_RALLY_PLACED battleground={bracket.Name} realm={bot.Realm.ToString()} keep=\"{keep.Name}\" " +
                              $"point={at.X:0},{at.Y:0},{at.Z:0} gate={rally.GateId} bearing={plan.Bearing:0} " +
                              $"apart={(plan.FromOtherRally >= float.MaxValue ? "none" : $"{plan.FromOtherRally:0}")} " +
-                             $"separated={plan.Apart} others={string.Join(";", others.Select(other => $"{GlobalConstants.RealmToName(other.Realm)}@{other.Placed.Point.X:0},{other.Placed.Point.Y:0}"))}");
+                             $"separated={plan.Apart} others={string.Join(";", others.Select(other => $"{other.Realm.ToString()}@{other.Placed.Point.X:0},{other.Placed.Point.Y:0}"))}");
             }
             if (rally.Point is not { } point)
             {
@@ -562,7 +562,7 @@ public static class AutonomousBattlegroundKeepRally
                 if (atRally && rally.Rallied >= ReinforcementBatch(rally.Needed))
                 {
                     int joined = Commit(rally, bot.Realm, bracket.RegionId, point);
-                    Log.Info($"BG_RALLY_REINFORCE battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{keep.Name}\" " +
+                    Log.Info($"BG_RALLY_REINFORCE battleground={bracket.Name} realm={bot.Realm.ToString()} keep=\"{keep.Name}\" " +
                              $"joined={joined} engaged={rally.Engaged} lord={lord.HealthPercent}%");
                     if (rally.Committed.Contains(bot.DatabaseID))
                         return new Order(Step.Storm, point, $"{rally.Engaged} went up for {lord.Name}");
@@ -580,7 +580,7 @@ public static class AutonomousBattlegroundKeepRally
                 rally.Engaged = 0;
                 int going = Commit(rally, bot.Realm, bracket.RegionId, point);
                 int players = rally.RalliedPlayers;
-                Log.Info($"BG_RALLY_STORM battleground={bracket.Name} realm={GlobalConstants.RealmToName(bot.Realm)} keep=\"{keep.Name}\" " +
+                Log.Info($"BG_RALLY_STORM battleground={bracket.Name} realm={bot.Realm.ToString()} keep=\"{keep.Name}\" " +
                          $"going={going} players={players} needed={rally.Needed} modelled={rally.Modelled} inside={rally.Inside} " +
                          $"lordLevel={lord.Level} lord={lord.HealthPercent}% minutes={(now - rally.GatherSince) / 60_000.0:0.0} " +
                          $"withOtherRealm={otherStorming} rally={point.X:0},{point.Y:0},{point.Z:0} gate={rally.GateId}");
@@ -600,8 +600,8 @@ public static class AutonomousBattlegroundKeepRally
             if (!Rallies.TryGetValue((region, realm), out Rally rally) || rally.Point == null) continue;
             lock (rally)
                 parts.Add(rally.Storming
-                    ? $"{GlobalConstants.RealmToName(realm)}:storming {rally.Committed.Count}/{rally.Engaged} rallied={rally.Rallied}"
-                    : $"{GlobalConstants.RealmToName(realm)}:rallying {rally.Rallied}/{rally.Needed}");
+                    ? $"{realm.ToString()}:storming {rally.Committed.Count}/{rally.Engaged} rallied={rally.Rallied}"
+                    : $"{realm.ToString()}:rallying {rally.Rallied}/{rally.Needed}");
         }
         return string.Join(";", parts);
     }
@@ -667,7 +667,7 @@ public static class AutonomousBattlegroundKeepRally
             string over = AttemptOver(rally.Engaged, rally.Committed.Count, lord.HealthPercent, rally.LowestPercent, now - rally.LastProgress);
             if (over != null)
             {
-                Log.Info($"BG_RALLY_REGROUP battleground={bracket.Name} realm={GlobalConstants.RealmToName(realm)} keep=\"{keep.Name}\" " +
+                Log.Info($"BG_RALLY_REGROUP battleground={bracket.Name} realm={realm.ToString()} keep=\"{keep.Name}\" " +
                          $"reason=\"{over}\" engaged={rally.Engaged} standing={rally.Committed.Count} lord={lord.HealthPercent}% " +
                          $"lowest={rally.LowestPercent}% minutes={(now - rally.AttemptSince) / 60_000.0:0.0}");
                 Reset(rally, now);
@@ -697,7 +697,7 @@ public static class AutonomousBattlegroundKeepRally
             // How far the other attacking realm's rally stands (d64d005: both at one point).
             float apart = NearestOtherRally(point, OtherRallies(bracket.RegionId, realm, keep, now).Select(other => other.Placed.Point).ToArray());
             // Once a minute per realm (3b808b4: 46 minutes of "rallying 0/32" and nothing to say where the rally stood).
-            Log.Info($"BG_RALLY_STATUS battleground={bracket.Name} realm={GlobalConstants.RealmToName(realm)} keep=\"{keep.Name}\" " +
+            Log.Info($"BG_RALLY_STATUS battleground={bracket.Name} realm={realm.ToString()} keep=\"{keep.Name}\" " +
                      $"state={(rally.Storming ? "storming" : "gathering")} rallying={rally.Rallied} players={rally.RalliedPlayers} " +
                      $"needed={rally.Needed} modelled={rally.Modelled} inside={rally.Inside} " +
                      $"point={point.X:0},{point.Y:0},{point.Z:0} gate={rally.GateId} guardClear={(rally.GuardClear >= float.MaxValue ? "none" : $"{rally.GuardClear:0}")} " +

@@ -90,7 +90,7 @@ public static class AutonomousRumours
             bool cares = (realm is eRealm.Albion or eRealm.Midgard or eRealm.Hibernia) &&
                          ClientService.Instance.GetPlayersOfRealm(realm).Any(player => Cares(player.Level, npc.Level));
             // For in-game checks (2026-10-27: a day without a named rumour): every rare named respawn and whether anyone cares.
-            Log.Debug($"RUMOUR_NAMED_CHECK target=\"{npc.Name}\" level={npc.Level} zone=\"{zone.Description}\" lands={GlobalConstants.RealmToName(realm)} caring_player={cares}");
+            Log.Debug($"RUMOUR_NAMED_CHECK target=\"{npc.Name}\" level={npc.Level} zone=\"{zone.Description}\" lands={realm.ToString()} caring_player={cares}");
             if (!cares)
                 return;
             long spawned = npc.SpawnTick;
@@ -104,7 +104,7 @@ public static class AutonomousRumours
                     !RealmMayHear(realm, now) || !AboutIsFresh(key, NamedRest, now))
                     return 0;
                 var slots = new Dictionary<string, string> { ["target"] = monster.Name, ["place"] = zone.Description };
-                Tell(realm, "named_up", slots, now, key, $"RUMOUR_NAMED realm={GlobalConstants.RealmToName(realm)} target=\"{monster.Name}\" zone=\"{zone.Description}\"",
+                Tell(realm, "named_up", slots, now, key, $"RUMOUR_NAMED realm={realm.ToString()} target=\"{monster.Name}\" zone=\"{zone.Description}\"",
                     () => monster.IsAlive && monster.ObjectState == GameObject.eObjectState.Active && monster.SpawnTick == spawned);
                 return 0;
             }, 60_000 + Random.Shared.Next(180_000));
@@ -139,7 +139,7 @@ public static class AutonomousRumours
         about = $"{named.Name} (level {named.Level}) in {named.CurrentZone.Description}";
         GameNPC monster = named;
         string outcome = Tell(player.Realm, "named_up", slots, GameLoop.GameLoopTime, null,
-            $"RUMOUR_NAMED realm={GlobalConstants.RealmToName(player.Realm)} target=\"{named.Name}\" zone=\"{named.CurrentZone.Description}\" forced=lstest",
+            $"RUMOUR_NAMED realm={player.Realm.ToString()} target=\"{named.Name}\" zone=\"{named.CurrentZone.Description}\" forced=lstest",
             () => monster.IsAlive && monster.ObjectState == GameObject.eObjectState.Active);
         // The reasons, told apart (in-game checks 2026-10-28 and 2026-11-08: "no bot had a line" was shown for a held line).
         switch (outcome)
@@ -200,7 +200,7 @@ public static class AutonomousRumours
                 int alive = guards.Count(guard => guard.IsAlive);
                 // For in-game checks: how close a keep comes to "wide open" (2026-10-27: a day of sieges and no keep rumour).
                 if (guards.Length >= MinimumGuards && alive < guards.Length * 0.6)
-                    Log.Debug($"RUMOUR_KEEP_CHECK hearer={GlobalConstants.RealmToName(realm)} keep=\"{keep.Name}\" guards={alive}/{guards.Length}");
+                    Log.Debug($"RUMOUR_KEEP_CHECK hearer={realm.ToString()} keep=\"{keep.Name}\" guards={alive}/{guards.Length}");
                 string key = $"keep:{keep.KeepID}";
                 if (!IsThin(guards.Length, alive) || !AboutIsFresh(key, KeepRest, now))
                     continue;
@@ -211,7 +211,7 @@ public static class AutonomousRumours
                     ["enemy"] = AutonomousLivingServer.RealmPlural(keep.Realm),
                 };
                 AbstractGameKeep thin = keep;
-                Tell(realm, "keep_thin", slots, now, key, $"RUMOUR_KEEP realm={GlobalConstants.RealmToName(realm)} keep=\"{keep.Name}\" guards={alive}/{guards.Length}",
+                Tell(realm, "keep_thin", slots, now, key, $"RUMOUR_KEEP realm={realm.ToString()} keep=\"{keep.Name}\" guards={alive}/{guards.Length}",
                     () => thin.Realm != realm);
                 break;
             }

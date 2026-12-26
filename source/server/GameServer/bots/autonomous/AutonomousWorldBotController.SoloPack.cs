@@ -124,7 +124,7 @@ namespace DOL.GS
                     return true;
                 case SoloApproachAction.SkipCamp:
                     Log.Info($"AUTONOMOUS_SOLO_PACK_SKIP stage=approach bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                             $"class=\"{bot.ClassName}\" realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{threat.Name}\" " +
+                             $"class=\"{bot.ClassName}\" realm={bot.Realm.ToString()} target=\"{threat.Name}\" " +
                              $"targetLevel={threat.Level} con={con} adds={adds} allowed={allowed} camp=\"{_camp?.Id}\" " +
                              $"region={bot.CurrentRegionID} at={threat.X},{threat.Y},{threat.Z}");
                     RejectDungeonRoute(bot, $"{threat.Name} (level {threat.Level}) guards the room with {adds} more in reach; too many to pull alone");
@@ -143,7 +143,7 @@ namespace DOL.GS
                     brain.FSM.SetCurrentState(eFSMStateType.AGGRO);
                     if (BotDiagnostics.Enabled)
                         Log.Info($"AUTONOMOUS_SOLO_ROOM_PULL leaving={leaving} bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                                 $"class=\"{bot.ClassName}\" realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{threat.Name}\" " +
+                                 $"class=\"{bot.ClassName}\" realm={bot.Realm.ToString()} target=\"{threat.Name}\" " +
                                  $"targetLevel={threat.Level} con={con} adds={adds} ranged={pullDistance > 0} " +
                                  $"distance={bot.GetDistanceTo(threat)} camp=\"{_camp?.Id}\" region={bot.CurrentRegionID}");
                     SetStatus(bot, $"Pulling {threat.Name}", GoalText(),
@@ -179,7 +179,7 @@ namespace DOL.GS
                 return true;
             }
             Log.Info($"AUTONOMOUS_SOLO_PACK_SKIP stage=camp bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
-                     $"class=\"{bot.ClassName}\" realm={GlobalConstants.RealmToName(bot.Realm)} target=\"{_camp.MonsterName}\" " +
+                     $"class=\"{bot.ClassName}\" realm={bot.Realm.ToString()} target=\"{_camp.MonsterName}\" " +
                      $"dense={_soloPackDenseTargets} allowed={SoloAllowedAdds(bot)} camp=\"{_camp.Id}\" region={bot.CurrentRegionID} " +
                      $"at={bot.X},{bot.Y},{bot.Z}");
             _soloPackDenseSince = 0;
@@ -224,7 +224,7 @@ namespace DOL.GS
             _soloFleeUntilTick = now + AutonomousSoloPackPolicy.FightingRetreatMilliseconds;
             _soloFleeLastHitTick = Math.Max(now, bot.LastAttackedByEnemyTick);
             Log.Info($"AUTONOMOUS_SOLO_FIGHTING_RETREAT bot={bot.Name} id={bot.DatabaseID} level={bot.Level} class=\"{bot.ClassName}\" " +
-                     $"realm={GlobalConstants.RealmToName(bot.Realm)} hp={bot.HealthPercent} foes={foes.Length} idle={idle.Length} " +
+                     $"realm={bot.Realm.ToString()} hp={bot.HealthPercent} foes={foes.Length} idle={idle.Length} " +
                      $"near=\"{idle[0].Name}\" camp=\"{_camp?.Id}\" region={bot.CurrentRegionID} at={bot.X},{bot.Y},{bot.Z}");
             SetStatus(bot, $"Falling back from {idle[0].Name}", GoalText(),
                 $"{foes.Length} on the bot and more about to join: stepping out of their reach to fight there", idle[0].Name);

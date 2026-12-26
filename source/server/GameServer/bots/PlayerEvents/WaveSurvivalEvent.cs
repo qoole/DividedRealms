@@ -116,7 +116,7 @@ namespace DOL.GS
                 if (Wave >= Waves) { End($"all {Waves} waves beaten"); return; }
                 _nextWaveTick = now + BreakMilliseconds;
                 PlayerEventArmy.Tell(Audience(), $"Wave {Wave} of {Waves} beaten! Wave {Wave + 1} ({WaveSize(Wave + 1)} " +
-                    $"{GlobalConstants.RealmToName(RealmFor(Attackers, Wave + 1))}) comes in {BreakMilliseconds / 1000} seconds.");
+                    $"{(RealmFor(Attackers, Wave + 1)).ToString()}) comes in {BreakMilliseconds / 1000} seconds.");
                 return;
             }
             if (now < _nextWaveTick) return;
@@ -133,7 +133,7 @@ namespace DOL.GS
             for (int i = 0; i < size; i++)
                 Queue(new SpawnOrder(realm, PlayerEventArmy.ClassFor(realm, offset + i), Level, Region,
                     Spot, 1_600, 2_200, $"Wave {Wave} attack on {Starter.Name}'s position"));
-            PlayerEventArmy.Tell(Audience(), $"Wave {Wave} of {Waves}: {size} {GlobalConstants.RealmToName(realm)} attackers are coming!");
+            PlayerEventArmy.Tell(Audience(), $"Wave {Wave} of {Waves}: {size} {realm.ToString()} attackers are coming!");
         }
 
         public override bool Think(BotBrain brain, GameBot bot, long now)
@@ -155,6 +155,6 @@ namespace DOL.GS
 
         public override string Status() =>
             $"wave={Wave}/{Waves} running={_waveRunning} alive={Alive} queued={Queued} killed={Killed} level={Level} " +
-            $"attackers={string.Join("+", (Attackers ?? []).Select(GlobalConstants.RealmToName))}";
+            $"attackers={string.Join("+", (Attackers ?? []).Select(realm => realm.ToString()))}";
     }
 }

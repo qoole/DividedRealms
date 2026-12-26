@@ -93,7 +93,7 @@ namespace DOL.UnitTests
             SubZoneObject sub = npc.SubZoneObject;
             sub.DestinationSubZone.AddObject(sub.Node);
             zone.OnObjectAddedToZone();
-            sub.OnSubZoneTransition();
+            sub.OnSubZoneRelocation();
             return npc;
         }
 

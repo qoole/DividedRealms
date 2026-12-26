@@ -201,21 +201,54 @@ public sealed class UT_DeadEventFixes
         Assert.That(owner.BaseBuffBonusCategory[eProperty.StunDurationReduction], Is.Zero);
     }
 
+    public class CharacterRow : DispatchProxy
+    {
+        public DbCoreCharacter Row;
+
+        protected override object Invoke(MethodInfo method, object[] args) =>
+            method.Name == "FindObjectByKey" && method.ReturnType == typeof(DbCoreCharacter) ? Row : throw new InvalidOperationException(method.Name);
+    }
+
+    private sealed class CharacterServerScope : IDisposable
+    {
+        private readonly GameServer _previous = GameServer.Instance;
+
+        private sealed class Server : GameServer
+        {
+            public IObjectDatabase Rows;
+            protected override IObjectDatabase DataBaseImpl => Rows;
+        }
+
+        public CharacterServerScope(DbCoreCharacter row)
+        {
+            IObjectDatabase rows = DispatchProxy.Create<IObjectDatabase, CharacterRow>();
+            ((CharacterRow)(object)rows).Row = row;
+            var server = (Server)RuntimeHelpers.GetUninitializedObject(typeof(Server));
+            server.Rows = rows;
+            GameServer.LoadTestDouble(server);
+        }
+
+        public void Dispose() => GameServer.LoadTestDouble(_previous);
+    }
+
     [Test]
     public void SelectingACharacterRaisesCharacterSelected()
     {
         var client = (GameClient) RuntimeHelpers.GetUninitializedObject(typeof(GameClient));
-        var character = new DbCoreCharacter();
-        typeof(GameClient).GetField("<Account>k__BackingField", Hidden).SetValue(client, new DbAccount { Characters = [character] });
+        var listed = new DbCoreCharacter();
+        var loaded = new DbCoreCharacter();
+        typeof(GameClient).GetField("<Account>k__BackingField", Hidden).SetValue(client, new DbAccount { Characters = [listed] });
         DbCoreCharacter seen = null;
         DOLEventHandler handler = (e, sender, args) => seen = ((CharacterEventArgs) args).Character;
         GameEventMgr.AddHandler(DatabaseEvent.CharacterSelected, handler);
 
         try
         {
-            // There's no database here, so loading fails. The event comes first, so that it can repair the row before it's read.
-            Assert.Catch(() => client.LoadPlayer(0).GetAwaiter().GetResult());
-            Assert.That(seen, Is.SameAs(character));
+            // The row is read again before the character enters the world. The event gets that row, so that it can repair it before it's used.
+            // There's no world here, so building the player fails.
+            using var server = new CharacterServerScope(loaded);
+            try { client.LoadPlayer(0).GetAwaiter().GetResult(); } catch { }
+            Assert.That(seen, Is.SameAs(loaded));
         }
         finally
         {

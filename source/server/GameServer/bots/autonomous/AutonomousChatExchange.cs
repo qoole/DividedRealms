@@ -101,11 +101,11 @@ public static class AutonomousChatExchange
 
     /// <summary>The log line of a feature that is waiting for its turn (chat_audit.py checks that its exchange is said).</summary>
     public static string DueLog(string feature, eRealm realm, long exchange, string detail = "") =>
-        $"LIVING_FEATURE_DUE feature={feature} realm={GlobalConstants.RealmToName(realm)} ex={exchange}{detail}";
+        $"LIVING_FEATURE_DUE feature={feature} realm={realm.ToString()} ex={exchange}{detail}";
 
     /// <summary>The log line of a due feature that gave up without a line (no_audience: nobody was left to hear it).</summary>
     public static string DroppedLog(string feature, eRealm realm, long exchange, long waitedMs, string reason) =>
-        $"LIVING_FEATURE_DROPPED feature={feature} realm={GlobalConstants.RealmToName(realm)} ex={exchange} waited_s={waitedMs / 1_000} reason={reason ?? "held"}";
+        $"LIVING_FEATURE_DROPPED feature={feature} realm={realm.ToString()} ex={exchange} waited_s={waitedMs / 1_000} reason={reason ?? "held"}";
 
     /// <summary>A line of a running debate, storyline, dunce scene or tale (AutonomousBotDebates): it owns /faction while it
     /// plays. (PC check 2026-11-10, build cf2c873: a tale's lines were tagged "tale", which this did not know, so the tale held

@@ -103,7 +103,7 @@ namespace DOL.UnitTests
                     {
                         if (npc.ObjectState == GameObject.eObjectState.Active)
                             npc.Delete();
-                        npc.SubZoneObject.OnSubZoneTransition();
+                        npc.SubZoneObject.OnSubZoneRelocation();
                     }
                 }
                 finally

@@ -806,7 +806,7 @@ namespace DOL.GS
             }
             AutonomousStuckWatchdog.MarkProgress(this, eAutonomousProgressKind.StableTravel);
             if (BotDiagnostics.Enabled) log.Info($"AUTONOMOUS_STABLE_ROUTE_BOARD bot=\"{Name}\" id={DatabaseID} level={Level} " +
-                     $"realm={GlobalConstants.RealmToName(Realm)} destination=\"{StableRouteDestination}\" ticket=\"{ticket?.Name}\" " +
+                     $"realm={Realm.ToString()} destination=\"{StableRouteDestination}\" ticket=\"{ticket?.Name}\" " +
                      $"endpoint={_stableRouteEndpoint.X},{_stableRouteEndpoint.Y},{_stableRouteEndpoint.Z}");
             return true;
         }
@@ -880,7 +880,7 @@ namespace DOL.GS
                              $"region={CurrentRegionID} from={arrival} to={floor}");
                 AutonomousStuckWatchdog.MarkProgress(this, eAutonomousProgressKind.StableTravel);
                 if (BotDiagnostics.Enabled) log.Info($"AUTONOMOUS_STABLE_ROUTE_ARRIVE bot=\"{Name}\" id={DatabaseID} level={Level} " +
-                         $"realm={GlobalConstants.RealmToName(Realm)} destination=\"{completedDestination}\" position={X},{Y},{Z}");
+                         $"realm={Realm.ToString()} destination=\"{completedDestination}\" position={X},{Y},{Z}");
             }
         }
 
@@ -913,7 +913,7 @@ namespace DOL.GS
             if (_stableRouteMount?.ObjectState is not eObjectState.Active)
             {
                 log.Warn($"AUTONOMOUS_STABLE_ROUTE_FAIL bot=\"{Name}\" id={DatabaseID} level={Level} " +
-                         $"realm={GlobalConstants.RealmToName(Realm)} destination=\"{StableRouteDestination}\" reason=\"authoritative taxi left world before arrival\"");
+                         $"realm={Realm.ToString()} destination=\"{StableRouteDestination}\" reason=\"authoritative taxi left world before arrival\"");
                 CompleteStableMasterRoute();
                 return;
             }
@@ -3118,7 +3118,7 @@ namespace DOL.GS
 
             string path = arrivedTrained ? "arrived-trained" : "earlier-launcher-bot";
             log.Info($"AUTONOMOUS_STARTER_GEAR bot=\"{Name}\" id={DatabaseID} level={Level} class=\"{ClassName}\" " +
-                     $"realm={GlobalConstants.RealmToName(Realm)} path={path} pieces={result.Pieces.Count} " +
+                     $"realm={Realm.ToString()} path={path} pieces={result.Pieces.Count} " +
                      $"items=\"{AutonomousStarterGear.Describe(result.Pieces)}\"" +
                      (result.Given ? " coin=unchanged" : $" reason=\"{result.Reason}\" retry=next-login"));
             if (!result.Given)

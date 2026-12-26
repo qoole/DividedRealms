@@ -142,7 +142,7 @@ namespace DOL.UnitTests
             {
                 foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })
                     Assert.That(AutonomousEpicSpecialForces.ArrivedLine("summoners-albion", realm, 24, 24, "a wipe at Grand Summoner Govannon", ["Interrupted"]),
-                        Does.Contain($" realm={GlobalConstants.RealmToName(realm)} members=24 asked=24 "));
+                        Does.Contain($" realm={realm.ToString()} members=24 asked=24 "));
                 Assert.That(AutonomousEpicSpecialForces.ArrivedLine("summoners-albion", eRealm.Albion, 0, 24, "r", null),
                     Does.Contain("realm=Albion ").And.Not.Contain("_FirstPlayerRealm").And.EndsWith("history=\"\""));
             });

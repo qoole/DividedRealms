@@ -53,10 +53,10 @@ public static partial class AutonomousBotGroupCoordinator
     private static int _nextGroupNumber;
     private static readonly string RuntimeGroupToken = Guid.NewGuid().ToString("N")[..6];
 
-    // eRealm.Albion and eRealm._FirstPlayerRealm share the value 1, so ToString()
+    // eRealm.Albion and RealmRange.FirstPlayer share the value 1, so ToString()
     // named Albion groups "_firstplayerrealm-..." in the launcher and the logs.
     public static string SessionId(eRealm realm, int number) =>
-        $"{GlobalConstants.RealmToName(realm).ToLowerInvariant()}-{RuntimeGroupToken}-{number:000}";
+        $"{realm.ToString().ToLowerInvariant()}-{RuntimeGroupToken}-{number:000}";
 
     public sealed record SharedCamp(string Id, string MonsterName, string ZoneName, ushort RegionId, int X, int Y, int Z, bool IsDungeon, bool IsFrontier, int TargetLevel = 0);
     public sealed record Directive(string GroupId, string Phase, string SharedGoal, string Status, eAutonomousObjectiveKind ObjectiveKind, GameBot Leader,
@@ -2216,7 +2216,7 @@ public static partial class AutonomousBotGroupCoordinator
             Session session = StartFormation(group, leader, rolledSize, objectiveKind, () => passClock.ElapsedMilliseconds, out bool deferred);
             if (deferred)
             {
-                Log.Info($"AUTONOMOUS_GROUP_FORMATION_DEFERRED realm={GlobalConstants.RealmToName(leader.Realm)} " +
+                Log.Info($"AUTONOMOUS_GROUP_FORMATION_DEFERRED realm={leader.Realm.ToString()} " +
                          $"objective={objectiveKind} leader={leader.Name} size={partySize} passMs={passClock.ElapsedMilliseconds}");
                 break;
             }
@@ -2239,7 +2239,7 @@ public static partial class AutonomousBotGroupCoordinator
             AutonomousBotGuildSocial.OnGroupFormed(formedMembers, objectiveKind == eAutonomousObjectiveKind.RvR);
             if (pve)
                 AutonomousBotBonds.OnPartyFormed(formedMembers);
-            Log.Info($"AUTONOMOUS_GROUP_FORMED group={session.Id} realm={GlobalConstants.RealmToName(leader.Realm)} " +
+            Log.Info($"AUTONOMOUS_GROUP_FORMED group={session.Id} realm={leader.Realm.ToString()} " +
                      $"size={formedMembers.Length} lockedSize={session.LockedSize} objective={objectiveKind} " +
                      (pve ? $"leaderWaitedSeconds={leaderWaitedMs / 1000} friendPairs={AutonomousBotBonds.FriendPairs(formedMembers)} " : "") +
                      $"members=\"{string.Join(",", formedMembers.Select(member => member.Name))}\" " +
@@ -2468,7 +2468,7 @@ public static partial class AutonomousBotGroupCoordinator
             Log.Warn("AUTONOMOUS_GROUP_LEADER_STAGING_TIMEOUT " + JsonSerializer.Serialize(new
             {
                 group = session.Id, leader = leader.Name, id = leader.DatabaseID,
-                level = leader.Level, className = leader.ClassName, realm = GlobalConstants.RealmToName(leader.Realm),
+                level = leader.Level, className = leader.ClassName, realm = leader.Realm.ToString(),
                 ordinaryWindowSeconds = LeaderStagingTimeoutMilliseconds / 1000,
                 shortenedAfterRepeatedRouteFailure = session.UnreachableRetried.Contains(MemberKey(leader)),
                 region = leader.CurrentRegionID, x = leader.X, y = leader.Y, z = leader.Z,
@@ -2701,7 +2701,7 @@ public static partial class AutonomousBotGroupCoordinator
             // RvR heads out through its director as soon as assembly completes.
             if (session.ObjectiveKind == eAutonomousObjectiveKind.RvR)
                 StartTaskClock(session, members);
-            Log.Info($"AUTONOMOUS_GROUP_ASSEMBLED group={session.Id} realm={GlobalConstants.RealmToName(members[0].Realm)} size={members.Length} " +
+            Log.Info($"AUTONOMOUS_GROUP_ASSEMBLED group={session.Id} realm={members[0].Realm.ToString()} size={members.Length} " +
                      $"members=\"{string.Join(",", members.Select(member => member.Name))}\" " +
                      $"region={members[0].CurrentRegionID} rendezvous={(int)session.Rendezvous.X},{(int)session.Rendezvous.Y},{(int)session.Rendezvous.Z}");
         }
@@ -3691,7 +3691,7 @@ public static partial class AutonomousBotGroupCoordinator
         Log.Warn("AUTONOMOUS_GROUP_NO_SHOW " + JsonSerializer.Serialize(new
         {
             group = session.Id, bot = member.Name, id = member.DatabaseID, level = member.Level,
-            className = member.ClassName, realm = GlobalConstants.RealmToName(member.Realm),
+            className = member.ClassName, realm = member.Realm.ToString(),
             assignedRole = session.PveRoles.TryGetValue(MemberKey(member), out BotPveGroupRole role)
                 ? BotPartyRoles.GroupRoleLabel(role) : string.Empty,
             waitedSeconds = session.Attendance.WaitedMilliseconds(member.DatabaseID, now) / 1000,

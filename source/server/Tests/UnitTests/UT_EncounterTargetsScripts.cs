@@ -141,7 +141,7 @@ namespace DOL.UnitTests
             SubZoneObject sub = obj.SubZoneObject;
             sub.DestinationSubZone.AddObject(sub.Node);
             _zone.OnObjectAddedToZone();
-            sub.OnSubZoneTransition();
+            sub.OnSubZoneRelocation();
         }
 
         private Player Human(int x, int y, int z)

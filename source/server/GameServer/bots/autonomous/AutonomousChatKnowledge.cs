@@ -60,7 +60,7 @@ public static partial class AutonomousChatKnowledge
         if (TryAnswerTimeToCap(query, out answer))
             return true;
         if (AsksAboutRealmRaid(query) &&
-            TryAnswerRealmRaid(GlobalConstants.RealmToName(player.Realm), player.Level, AutonomousRealmRaid.Snapshot(), out answer))
+            TryAnswerRealmRaid(player.Realm.ToString(), player.Level, AutonomousRealmRaid.Snapshot(), out answer))
             return true;
         if (LooksLikeSpellQuestion(query) && TryAnswerSpell(player, query, out answer))
             return true;

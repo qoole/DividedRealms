@@ -125,7 +125,7 @@ namespace DOL.GS
                 int armor = bot.Inventory?.EquippedItems?.Count(item => item != null && item.Object_Type >= (int)eObjectType._FirstArmor &&
                     item.Object_Type <= (int)eObjectType._LastArmor) ?? -1;
                 Log.Info($"AUTONOMOUS_BOT_DEATH bot=\"{bot.Name}\" id={bot.DatabaseID} level={bot.Level} class=\"{bot.ClassName}\" " +
-                         $"realm={GlobalConstants.RealmToName(bot.Realm)} group={(bot.Group?.MemberCount ?? 1)} " +
+                         $"realm={bot.Realm.ToString()} group={(bot.Group?.MemberCount ?? 1)} " +
                          $"killer=\"{killer?.Name}\" killerKind={KillerKind(killer)} killerLevel={living?.Level ?? 0} con={con} " +
                          $"attackers={attackers} armorPieces={armor} maxHealth={bot.MaxHealth} arrivedAtCamp={arrived} " +
                          $"activity=\"{activityBefore}\" before=\"{bot.ActivityBeforeFight}\" " +

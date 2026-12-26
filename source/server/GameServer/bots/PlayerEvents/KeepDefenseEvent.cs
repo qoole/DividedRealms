@@ -132,7 +132,7 @@ namespace DOL.GS
             string outcome = Outcome(Keep.Realm, Attacker, Left, Queued, Alive, now > _deadlineTick);
             if (outcome != null)
             {
-                End(outcome == "lost" ? $"{Keep.Name} fell to {GlobalConstants.RealmToName(Attacker)}"
+                End(outcome == "lost" ? $"{Keep.Name} fell to {Attacker.ToString()}"
                     : now > _deadlineTick ? $"{Keep.Name} held for {LimitMinutes} minutes; the attackers withdraw"
                     : $"{Keep.Name} held: all {ArmySize} attackers fell");
                 return;
@@ -147,7 +147,7 @@ namespace DOL.GS
             for (int i = 0; i < size; i++)
                 Queue(new SpawnOrder(Attacker, PlayerEventArmy.ClassFor(Attacker, _classOffset++), 50, Region, Muster, 0, 350,
                     $"Assault on {Keep.Name}"));
-            PlayerEventArmy.Tell(Audience(), $"{size} {GlobalConstants.RealmToName(Attacker)} attackers march on {Keep.Name} " +
+            PlayerEventArmy.Tell(Audience(), $"{size} {Attacker.ToString()} attackers march on {Keep.Name} " +
                 $"(wave {WavesSent}, {Left} more to come)!");
         }
 
@@ -304,12 +304,12 @@ namespace DOL.GS
         protected override void OnEnded(string reason)
         {
             PlayerEventArmy.Tell(Audience(), $"The attack on {Keep.Name} is over: {reason}. {Killed} attackers fell.");
-            GameWideAnnouncements.Queue(AnnouncementKind.RvrBattleground, $"The {GlobalConstants.RealmToName(Attacker)} attack on {Keep.Name} is over: {reason}.");
+            GameWideAnnouncements.Queue(AnnouncementKind.RvrBattleground, $"The {Attacker.ToString()} attack on {Keep.Name} is over: {reason}.");
         }
 
         public override string Status() =>
-            $"keep=\"{Keep?.Name}\" attacker={GlobalConstants.RealmToName(Attacker)} waves={WavesSent} left={Left} alive={Alive} " +
-            $"queued={Queued} killed={Killed} keepRealm={GlobalConstants.RealmToName(Keep?.Realm ?? eRealm.None)} " +
+            $"keep=\"{Keep?.Name}\" attacker={Attacker.ToString()} waves={WavesSent} left={Left} alive={Alive} " +
+            $"queued={Queued} killed={Killed} keepRealm={(Keep?.Realm ?? eRealm.None).ToString()} " +
             $"door={(Keep == null ? "-" : MainDoor(Keep) is { } d ? $"{d.Name}:{d.HealthPercent}%" : "down")} engines={Engines.Count} crews={string.Join(",", _crews.Select(c => $"{c.Kind}:{c.Leader?.Name ?? "-"}:{(c.Engine?.IsAlive == true ? "up" : "none")}"))}";
     }
 }

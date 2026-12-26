@@ -114,7 +114,7 @@ namespace DOL.GS.Scripts
                 var nf = realm.BorderKeeps.Select(k => $"{k} (New Frontiers)").Where(resolves).ToList();
                 if (old.Count == 0 && nf.Count == 0) continue;
                 if (text.Length > 0) text.Append("\n\n");
-                text.Append(realm.Realm == porterRealm ? "Our border keeps" : $"The border keeps of {GlobalConstants.RealmToName(realm.Realm)}");
+                text.Append(realm.Realm == porterRealm ? "Our border keeps" : $"The border keeps of {realm.Realm.ToString()}");
                 if (old.Count > 0) text.Append($" guard the Old Frontiers at {Links(old)}");
                 if (nf.Count > 0) text.Append(old.Count > 0 ? $", and the New Frontiers at {Links(nf)}" : $" stand in the New Frontiers at {Links(nf)}");
                 text.Append('.');

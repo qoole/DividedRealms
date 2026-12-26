@@ -69,7 +69,7 @@ namespace DOL.GS.Tests
             var slots = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["me"] = speaker.Name, ["class"] = speaker.ClassName.ToLowerInvariant(), ["level"] = speaker.Level.ToString(),
-                ["realm"] = GlobalConstants.RealmToName(speaker.Realm), ["zone"] = zone, ["bubbles"] = "4",
+                ["realm"] = speaker.Realm.ToString(), ["zone"] = zone, ["bubbles"] = "4",
             };
             if (extra != null)
                 foreach (var pair in extra)
@@ -108,7 +108,7 @@ namespace DOL.GS.Tests
 
         private static void Evening(Sim sim, (eRealm Realm, string Code, string[] Classes) realm)
         {
-            sim.Out.AppendLine($"== An evening in {GlobalConstants.RealmToName(realm.Realm)}: /faction and /say, 30 openers");
+            sim.Out.AppendLine($"== An evening in {realm.Realm.ToString()}: /faction and /say, 30 openers");
             AutonomousChatPlaces.Place[] home = AutonomousChatPlaces.All
                 .Where(p => p.Realm == realm.Code && p.Type is "zone" or "town" or "dungeon" && p.Zones.Length > 0).ToArray();
             for (int i = 0; i < 30; i++)
@@ -162,7 +162,7 @@ namespace DOL.GS.Tests
                 var slots = Slots(teller, "Pennine Mountains", item.Slots().ToDictionary(p => p.Key, p => p.Value));
                 if (Pick(sim, "news", teller, slots, out VC.Picked news, topic: item.Topic, needSlots: needSlots))
                 {
-                    sim.Line("faction", $"{teller.Name} ({GlobalConstants.RealmToName(realm)}, {item.Topic})", news.Text);
+                    sim.Line("faction", $"{teller.Name} ({realm.ToString()}, {item.Topic})", news.Text);
                     if (news.Text.Contains("{"))
                         sim.Problems.Add("unfilled slot: " + news.Text);
                     VC.Speaker other = Speaker(sim, realm, classes[1], 30, 5100 + (int)realm, ["outdoors"]);

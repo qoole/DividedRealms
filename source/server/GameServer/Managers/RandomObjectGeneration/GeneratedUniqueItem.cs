@@ -4807,21 +4807,21 @@ namespace DOL.GS
                 case eProperty.Piety:
                 case eProperty.PieCapBonus:
                     {
-                        if (this.Realm == (int)eRealm.Hibernia)
+                        if ((eRealm) this.Realm is eRealm.Hibernia)
                             return false;
                         break;
                     }
                 case eProperty.Empathy:
                 case eProperty.EmpCapBonus:
                     {
-                        if (this.Realm == (int)eRealm.Midgard || this.Realm == (int)eRealm.Albion)
+                        if ((eRealm) this.Realm is eRealm.Midgard || (eRealm) this.Realm is eRealm.Albion)
                             return false;
                         break;
                     }
                 case eProperty.Intelligence:
                 case eProperty.IntCapBonus:
                     {
-                        if (this.Realm == (int)eRealm.Midgard)
+                        if ((eRealm) this.Realm is eRealm.Midgard)
                             return false;
                         break;
                     }

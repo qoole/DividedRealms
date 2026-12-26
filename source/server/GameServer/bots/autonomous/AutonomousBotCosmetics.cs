@@ -324,7 +324,7 @@ public static class AutonomousBotCosmetics
     private static void LogRestyle(GameBot bot, Style style, eInventorySlot slot, string item, string kind, int value, string what, long copper)
     {
         if (!Log.IsInfoEnabled) return;
-        Log.Info($"BOT_COSMETIC bot=\"{bot.Name}\" id={bot.DatabaseID} level={bot.Level} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+        Log.Info($"BOT_COSMETIC bot=\"{bot.Name}\" id={bot.DatabaseID} level={bot.Level} realm={bot.Realm.ToString()} " +
                  $"vanity={style.Vanity} colours={style.Primary}/{style.Secondary} slot={(int)slot} item=\"{item}\" kind={kind} " +
                  $"value={value} bought=\"{what}\" copper={copper} moneyLeft={AutonomousBotEconomy.GetMoney(bot.DatabaseID)}");
     }

@@ -44,7 +44,7 @@ namespace DOL.GS
             if (definition == null || PendingCalls.ContainsKey(realm) || !TaleFirst(definition.Id, realm))
                 return false;
             PendingCalls[realm] = new PendingCall { Id = definition.Id, Name = definition.Name, Forced = forced, Asked = now };
-            Log.Info($"REALM_RAID_TALE_FIRST event={definition.Id} realm={GlobalConstants.RealmToName(realm)} forced={forced}");
+            Log.Info($"REALM_RAID_TALE_FIRST event={definition.Id} realm={realm.ToString()} forced={forced}");
             return true;
         }
 
@@ -87,13 +87,13 @@ namespace DOL.GS
                 {
                     call.TaleStarted = true;
                     call.TaleStartedAt = GameLoop.GameLoopTime;
-                    Log.Info($"REALM_RAID_TALE event={raidId} realm={GlobalConstants.RealmToName(realm)} started=True");
+                    Log.Info($"REALM_RAID_TALE event={raidId} realm={realm.ToString()} started=True");
                 }
                 else
                 {
                     call.TaleStarted = false;
                     if (call.LastWhy != why)
-                        Log.Info($"REALM_RAID_TALE event={raidId} realm={GlobalConstants.RealmToName(realm)} started=False reason=\"{why}\"");
+                        Log.Info($"REALM_RAID_TALE event={raidId} realm={realm.ToString()} started=False reason=\"{why}\"");
                     call.LastWhy = why;
                 }
             }
@@ -131,7 +131,7 @@ namespace DOL.GS
         {
             PendingCalls.Remove(realm);
             bool opened = Start(call.Id, realm, out string reason, call.Forced);
-            string realmName = GlobalConstants.RealmToName(realm);
+            string realmName = realm.ToString();
             Log.Info($"REALM_RAID_CALLED event={call.Id} realm={realmName} forced={call.Forced} after=\"{after}\" opened={opened} reason=\"{reason}\"");
             if (opened && !call.Forced && Raids.TryGetValue(call.Id, out Raid raid))
                 Log.Info($"REALM_RAID_SCHEDULED event={call.Id} realm={realmName} online={OnlineLevelFifty(realm)} required={raid.Required} " +
@@ -145,7 +145,7 @@ namespace DOL.GS
             foreach (var pair in PendingCalls.Where(p => id == null || p.Value.Id == id).ToArray())
             {
                 PendingCalls.Remove(pair.Key);
-                Log.Info($"REALM_RAID_CALL_CANCELLED event={pair.Value.Id} realm={GlobalConstants.RealmToName(pair.Key)} reason=\"{why}\"");
+                Log.Info($"REALM_RAID_CALL_CANCELLED event={pair.Value.Id} realm={pair.Key.ToString()} reason=\"{why}\"");
                 return true;
             }
             return false;

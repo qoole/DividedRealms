@@ -152,7 +152,7 @@ namespace DOL.UnitTests
             var other = Bare<GameNPC>(GameObject.eObjectState.Active);
             var component = new AttackComponent(owner) { AttackState = attacking };
             owner.attackComponent = component;
-            var weapon = new WeaponAction(owner, other, null, null, 1000, 0, 1, 0, null, 0);
+            var weapon = new WeaponAction(owner, other, new WeaponAttackSpeeds(null, null, 1000, 0, 1000), 1, 0, null, 0);
             component.weaponAction = weapon;
             var startTarget = Field(typeof(AttackComponent), "_startAttackTarget");
             startTarget.SetValue(component, other);

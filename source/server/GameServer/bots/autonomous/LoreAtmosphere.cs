@@ -396,7 +396,7 @@ public static class LoreAtmosphere
     /// <summary>A realm killed a boss for the first time ever: the gold line to the whole world with a chat copy naming the realm.</summary>
     public static void FirstKill(eRealm realm, LoreBible.Boss boss)
     {
-        string realmName = GlobalConstants.RealmToName(realm);
+        string realmName = realm.ToString();
         string text = !string.IsNullOrWhiteSpace(boss.RealmFirstKill) ? boss.RealmFirstKill : $"{boss.Name} has fallen.";
         Realm(eRealm.None, text, true, $"{realmName} has slain {boss.Name} for the first time. {text}");
     }

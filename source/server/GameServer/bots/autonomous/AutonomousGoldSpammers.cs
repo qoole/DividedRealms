@@ -200,7 +200,7 @@ public static class AutonomousGoldSpammers
                 if (!wave.Started)
                 {
                     wave.Started = true;
-                    Log.Info($"GOLD_SPAMMER_START realm={GlobalConstants.RealmToName(realm)} name=\"{wave.Name}\" waited_s={(now - wave.DueSince) / 1_000}");
+                    Log.Info($"GOLD_SPAMMER_START realm={realm.ToString()} name=\"{wave.Name}\" waited_s={(now - wave.DueSince) / 1_000}");
                 }
                 wave.AdsLeft--;
                 wave.AdsSaid++;
@@ -234,7 +234,7 @@ public static class AutonomousGoldSpammers
         // Banned: the ads stop and the realm cheers.
         wave.Banned = true;
         wave.NextAt = now + 60_000;
-        Log.Info($"GOLD_SPAMMER_BANNED realm={GlobalConstants.RealmToName(realm)} name=\"{wave.Name}\" ads={wave.AdsSaid}");
+        Log.Info($"GOLD_SPAMMER_BANNED realm={realm.ToString()} name=\"{wave.Name}\" ads={wave.AdsSaid}");
         React(realm, wave.Name, "banned", 1 + Random.Shared.Next(3), 30_000 + Random.Shared.Next(60_000), AutonomousChatExchange.NewId(), 0, "speaker");
     }
 

@@ -70,7 +70,7 @@ public sealed partial class AutonomousWorldBotController
             _frontierPorterWaitSince = 0;
             string force = bot.TempProperties.GetProperty<string>("RvrEventForce") ?? $"rvr-{bot.DatabaseID}";
             bot.TempProperties.RemoveProperty(AutonomousFrontierTransport.RequestKey);
-            Log.Info($"RVR_FRONTIER_WAIT_GIVEUP bot={bot.Name} id={bot.DatabaseID} realm={GlobalConstants.RealmToName(bot.Realm)} " +
+            Log.Info($"RVR_FRONTIER_WAIT_GIVEUP bot={bot.Name} id={bot.DatabaseID} realm={bot.Realm.ToString()} " +
                      $"force={force} from={bot.CurrentRegionID} destination=\"{destination.ZoneName}\" region={destination.RegionId}");
             AutonomousRvrEventLayer.ReleaseForce(force, $"No frontier teleporter to {destination.ZoneName}; choosing other work");
             SetRvrStatus(bot, "Giving up on the frontier teleporter", destination.MonsterName,

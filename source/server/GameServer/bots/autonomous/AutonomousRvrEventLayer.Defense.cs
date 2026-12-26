@@ -103,8 +103,8 @@ namespace DOL.GS
             GameWideAnnouncements.Queue(AnnouncementKind.RvrBattleground,
                 GameWideAnnouncements.BattlegroundSiegeStarted(attacker, keep.Name, battleground, keep.Realm));
             var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-            if (log.IsInfoEnabled) log.Info($"BG_SIEGE_STARTED keep=\"{keep.Name}\" region={keep.Region} attacker={GlobalConstants.RealmToName(attacker)} " +
-                $"holder={(keep.Realm == eRealm.None ? "unclaimed" : GlobalConstants.RealmToName(keep.Realm))}");
+            if (log.IsInfoEnabled) log.Info($"BG_SIEGE_STARTED keep=\"{keep.Name}\" region={keep.Region} attacker={attacker.ToString()} " +
+                $"holder={(keep.Realm == eRealm.None ? "unclaimed" : keep.Realm.ToString())}");
         }
 
         /// <summary>When an enemy realm last damaged this keep (0 if never).</summary>
@@ -203,7 +203,7 @@ namespace DOL.GS
             active.Marching = false;
             active.MusterDeadlineTick = nowTick + PlayerAllyMusterMilliseconds;
             var log = DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer));
-            if (log.IsInfoEnabled) log.Info($"RVR_ALLY_MUSTER target={active.TargetId} realm={GlobalConstants.RealmToName(active.AttackerRealm)} " +
+            if (log.IsInfoEnabled) log.Info($"RVR_ALLY_MUSTER target={active.TargetId} realm={active.AttackerRealm.ToString()} " +
                 $"cap={ResponseCap(false, active.DefenseScale)} needed={AllyWaveSize(ResponseCap(false, active.DefenseScale))} " +
                 $"minutes={PlayerAllyMusterMilliseconds / 60_000}");
         }
@@ -260,7 +260,7 @@ namespace DOL.GS
                         DefenseScale = scale };
                     Events[target.Id] = active;
                     RealmEventRecords.Begin(target.Id, target.Name, target.IsRelicKeep ? "Relic keep" : "Keep",
-                        GlobalConstants.RealmToName(attacker), "Player attack: immediate four-hour defense response");
+                        attacker.ToString(), "Player attack: immediate four-hour defense response");
                     RealmEventRecords.Progress(target.Id, "Battle", "Defenders, friendly helpers and third-realm forces converging", 0, 0);
                 }
                 bool firstAlarm = active.LastPressureTick == 0;
@@ -311,7 +311,7 @@ namespace DOL.GS
                         string rally = RallyLine(active.DefenseScale);
                         string text = firstAlarm
                             ? $"Your attack on {alarm.Keep.Name} has raised the alarm! {rally}"
-                            : $"{GlobalConstants.RealmToName(alarm.Keep.Realm)} answers your growing army at {alarm.Keep.Name}! {rally}";
+                            : $"{alarm.Keep.Realm.ToString()} answers your growing army at {alarm.Keep.Name}! {rally}";
                         DefenseWarnings[pair.Key] = new(alarm.Player, text, now + 15_000, now);
                         // DR-529: the centre line fades after a few seconds; keep one copy in the chat window.
                         alarm.Player.Out.SendMessage(text, eChatType.CT_Important, eChatLoc.CL_SystemWindow);
@@ -419,7 +419,7 @@ namespace DOL.GS
                             {
                                 foreach (long id in force.MemberIds) { previous.Mustered.Remove(id); previous.Travel.Remove(id); }
                                 DOL.Logging.LoggerManager.Create(typeof(AutonomousRvrEventLayer)).Info(
-                                    $"RVR_ALLY_LEFT_SIEGE force={force.GroupId} realm={GlobalConstants.RealmToName(force.Realm)} size={force.MemberCount} " +
+                                    $"RVR_ALLY_LEFT_SIEGE force={force.GroupId} realm={force.Realm.ToString()} size={force.MemberCount} " +
                                     $"from={previous.TargetId} to={active.TargetId} siegeLeft={previous.Attackers.Values.Sum()}");
                             }
                         }
