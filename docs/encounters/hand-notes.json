@@ -1320,7 +1320,7 @@
    }
   },
   "galladoria/beatha": {
-   "notes": "See Xaga. 1.2 wave 2: she circles the room while fought again (AllowFairyFlight) and the raid kills her before Xaga (Beatha first). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a light's count drops once per death and Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) was not taken: it puts the lights' fight-long circling on the patrol state, which stops in combat.",
+   "notes": "See Xaga. 1.2 wave 2: she circles the room while fought again (AllowFairyFlight) and the raid kills her before Xaga (Beatha first). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) is in since (tests only): each Xaga owns her own pair, which she alone calls and takes with her when she dies, Beatha heals her own Xaga at any distance, and both fly a looped route at our lower heights that their brains start again in combat.",
    "verified": true,
    "scriptHashes": {
     "source/server/GameServer/scripts/namedmobs/Galladoria/Xaga.cs": "f90f81de1ecc601123d4c42f610a7d2ca45dda7e6abad867dc4de13142b98566"
@@ -1577,7 +1577,7 @@
    }
   },
   "galladoria/tine": {
-   "notes": "See Xaga. 1.2 wave 2: she circles the room while fought again (AllowFairyFlight) and the raid kills her before Xaga (Beatha first). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a light's count drops once per death and Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) was not taken: it puts the lights' fight-long circling on the patrol state, which stops in combat.",
+   "notes": "See Xaga. 1.2 wave 2: she circles the room while fought again (AllowFairyFlight) and the raid kills her before Xaga (Beatha first). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) is in since (tests only): each Xaga owns her own pair, which she alone calls and takes with her when she dies, Beatha heals her own Xaga at any distance, and both fly a looped route at our lower heights that their brains start again in combat.",
    "verified": true,
    "scriptHashes": {
     "source/server/GameServer/scripts/namedmobs/Galladoria/Xaga.cs": "f90f81de1ecc601123d4c42f610a7d2ca45dda7e6abad867dc4de13142b98566"
@@ -1613,7 +1613,7 @@
    }
   },
   "galladoria/xaga": {
-   "notes": "Xaga spawns Tine and Beatha (two 50,000-health fairies) and calls them in when she is attacked; each calls the others. Beatha's damage heals Xaga twice over again since 1.2 wave 2 (AllowBeathaHealsXaga). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a light's count drops once per death and Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) was not taken: it puts the lights' fight-long circling on the patrol state, which stops in combat.",
+   "notes": "Xaga spawns Tine and Beatha (two 50,000-health fairies) and calls them in when she is attacked; each calls the others. Beatha's damage heals Xaga twice over again since 1.2 wave 2 (AllowBeathaHealsXaga). 1.2 upstream port (tests only): Xaga's, Beatha's and Tine's death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so Xaga's death still removes both lights; no mechanic changed. Upstream's Xaga cleanup (dfad601d2) is in since (tests only): each Xaga owns her own pair, which she alone calls and takes with her when she dies, Beatha heals her own Xaga at any distance, and both fly a looped route at our lower heights that their brains start again in combat.",
    "currentRaidAi": "2026-11-05 (build 8d7baa3): the Hibernian epic raid wiped at Tine.",
    "verified": true,
    "scriptHashes": {

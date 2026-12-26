@@ -3,6 +3,7 @@ using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
 using DOL.GS;
+using DOL.GS.Movement;
 using DOL.GS.PacketHandler;
 
 namespace DOL.GS
@@ -74,9 +75,13 @@ namespace DOL.GS
             // 85% ABS is cap.
             return 0.20;
         }
+        // Her own pair of fairies. Another Xaga has her own two.
+        public Tine Tine { get; private set; }
+        public Beatha Beatha { get; private set; }
+
         public void SpawnTineBeatha()
         {
-            if (Tine.TineCount == 0)
+            if (Tine == null || !Tine.IsAlive)
             {
                 Tine tine = new Tine();
                 tine.X = 27211;
@@ -85,9 +90,11 @@ namespace DOL.GS
                 tine.CurrentRegion = CurrentRegion;
                 tine.Heading = 2157;
                 tine.RespawnInterval = -1;
+                tine.Xaga = this;
+                Tine = tine;
                 tine.AddToWorld();
             }
-            if (Beatha.BeathaCount == 0)
+            if (Beatha == null || !Beatha.IsAlive)
             {
                 Beatha beatha = new Beatha();
                 beatha.X = 27614;
@@ -96,20 +103,17 @@ namespace DOL.GS
                 beatha.CurrentRegion = CurrentRegion;
                 beatha.Heading = 2038;
                 beatha.RespawnInterval = -1;
+                beatha.Xaga = this;
+                Beatha = beatha;
                 beatha.AddToWorld();
             }
         }
-        public static bool spawn_lights = false;
         public override void ProcessDeath(GameObject killer)
         {
-            foreach(GameNPC lights in WorldMgr.GetNPCsFromRegion(CurrentRegionID))
-            {
-                if(lights != null)
-                {
-                    if(lights.IsAlive && (lights.Brain is TineBrain || lights.Brain is BeathaBrain))
-                        lights.Die(lights);
-                }
-            }
+            if (Tine != null && Tine.IsAlive)
+                Tine.Die(Tine);
+            if (Beatha != null && Beatha.IsAlive)
+                Beatha.Die(Beatha);
             base.ProcessDeath(killer);
         }
         public override bool AddToWorld()
@@ -123,16 +127,9 @@ namespace DOL.GS
             SetOwnBrain(sBrain);
             SaveIntoDatabase();
             LoadedFromScript = false;
-            spawn_lights = false;
             bool success = base.AddToWorld();
             if (success)
-            {
-                if (spawn_lights == false)
-                {
-                    SpawnTineBeatha();
-                    spawn_lights = true;
-                }
-            }
+                SpawnTineBeatha();
             return success;
         }
         [ScriptLoadedEvent]
@@ -211,15 +208,12 @@ namespace DOL.AI.Brain
                 Body.Health = Body.MaxHealth;
                 if (!RemoveAdds)
                 {
-                    foreach (GameNPC mob_c in Body.GetNPCsInRadius(4000))
+                    if (Body is Xaga xaga)
                     {
-                        if (mob_c != null)
-                        {
-                            if (mob_c?.Brain is BeathaBrain brain1 && mob_c.IsAlive && brain1.HasAggro)
-                                brain1.ClearAggroList();
-                            if (mob_c?.Brain is TineBrain brain2 && mob_c.IsAlive && brain2.HasAggro)
-                                brain2.ClearAggroList();
-                        }
+                        if (xaga.Beatha?.Brain is BeathaBrain brain1 && xaga.Beatha.IsAlive && brain1.HasAggro)
+                            brain1.ClearAggroList();
+                        if (xaga.Tine?.Brain is TineBrain brain2 && xaga.Tine.IsAlive && brain2.HasAggro)
+                            brain2.ClearAggroList();
                     }
                     RemoveAdds = true;
                 }
@@ -231,18 +225,12 @@ namespace DOL.AI.Brain
         
         public override void OnAttackedByEnemy(AttackData ad)
         {
-            if (Body.IsAlive)
+            if (Body.IsAlive && Body is Xaga xaga)
             {
-                foreach (GameNPC mob_c in Body.GetNPCsInRadius(4000))
-                {
-                    if (mob_c != null)
-                    {
-                        if (mob_c?.Brain is BeathaBrain brain1 && mob_c.IsAlive && !brain1.HasAggro)
-                            AddAggroListTo(brain1);
-                        if (mob_c?.Brain is TineBrain brain2 && mob_c.IsAlive && !brain2.HasAggro)
-                            AddAggroListTo(brain2);
-                    }
-                }
+                if (xaga.Beatha?.Brain is BeathaBrain brain1 && xaga.Beatha.IsAlive && !brain1.HasAggro)
+                    AddAggroListTo(brain1);
+                if (xaga.Tine?.Brain is TineBrain brain2 && xaga.Tine.IsAlive && !brain2.HasAggro)
+                    AddAggroListTo(brain2);
             }
             base.OnAttackedByEnemy(ad);
         }
@@ -255,6 +243,20 @@ namespace DOL.GS
     public class Beatha : GameEpicBoss
     {
         private static new readonly Logging.Logger log = Logging.LoggerManager.Create(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        public const short PATROL_SPEED = 250;
+
+        // Low over the floor, so that melee can reach her.
+        private static readonly (int X, int Y, int Z)[] _patrolPoints =
+        [
+            (27572, 54473, 12991),
+            (27183, 54530, 13017),
+            (27213, 55106, 13052),
+            (27581, 55079, 13041)
+        ];
+
+        // The Xaga she belongs to; null when she was summoned on her own.
+        public Xaga Xaga { get; set; }
 
         public Beatha()
             : base()
@@ -272,17 +274,8 @@ namespace DOL.GS
         // The original is behind EpicEncounterMechanics.AllowBeathaHealsXaga.
         public override void DealDamage(AttackData ad)
         {
-            if (EpicEncounterMechanics.AllowBeathaHealsXaga && ad != null)
-            {
-                foreach (GameNPC npc in GetNPCsInRadius(5000))
-                {
-                    if (npc is Xaga xaga && xaga.IsAlive)
-                    {
-                        xaga.Health += ad.Damage * 2;
-                        break;
-                    }
-                }
-            }
+            if (EpicEncounterMechanics.AllowBeathaHealsXaga && ad != null && Xaga != null && Xaga.IsAlive)
+                Xaga.Health += ad.Damage * 2;
             base.DealDamage(ad);
         }
         public override int MaxHealth
@@ -305,22 +298,13 @@ namespace DOL.GS
             // 85% ABS is cap.
             return 0.20;
         }
-        public static int BeathaCount = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --BeathaCount;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60158330);
             LoadTemplate(npcTemplate);
 
             Flags = eFlags.FLYING;
-            BeathaBrain.path4 = false;
-            BeathaBrain.path1 = false;
-            BeathaBrain.path2 = false;
-            BeathaBrain.path3 = false;
+            CurrentPathPoint = MovementMgr.CreatePath(EPathType.Loop, PATROL_SPEED, _patrolPoints);
 
             AbilityBonus[eProperty.Resist_Body] = 60;
             AbilityBonus[eProperty.Resist_Heat] = -20;//weak to heat
@@ -332,12 +316,10 @@ namespace DOL.GS
             AbilityBonus[eProperty.Resist_Crush] = 40;
             AbilityBonus[eProperty.Resist_Thrust] = 40;
 
-            ++BeathaCount;
             Faction = FactionMgr.GetFactionByID(96);
             BeathaBrain sBrain = new BeathaBrain();
             SetOwnBrain(sBrain);
-            base.AddToWorld();
-            return true;
+            return base.AddToWorld();
         }
     }
 }
@@ -355,25 +337,15 @@ namespace DOL.AI.Brain
         }       
         public override void OnAttackedByEnemy(AttackData ad)
         {
-            if (Body.IsAlive)
+            if (Body.IsAlive && Body is Beatha { Xaga: Xaga xaga })
             {
-                foreach (GameNPC mob_c in Body.GetNPCsInRadius(4000))
-                {
-                    if (mob_c != null)
-                    {
-                        if (mob_c?.Brain is XagaBrain brain1 && mob_c.IsAlive && mob_c.IsAvailableToJoinFight)
-                            AddAggroListTo(brain1);
-                        if (mob_c?.Brain is TineBrain brain2 && mob_c.IsAlive && mob_c.IsAvailableToJoinFight)
-                            AddAggroListTo(brain2);
-                    }
-                }
+                if (xaga.Brain is XagaBrain brain1 && xaga.IsAlive && xaga.IsAvailableToJoinFight)
+                    AddAggroListTo(brain1);
+                if (xaga.Tine?.Brain is TineBrain brain2 && xaga.Tine.IsAlive && xaga.Tine.IsAvailableToJoinFight)
+                    AddAggroListTo(brain2);
             }
             base.OnAttackedByEnemy(ad);
         }
-        public static bool path1 = false;
-        public static bool path2 = false;
-        public static bool path3 = false;
-        public static bool path4 = false;
         public override void Think()
         {
             // Offline DAoC: while fighting, Beatha holds her position low over the floor so
@@ -384,49 +356,9 @@ namespace DOL.AI.Brain
                 if (Body.IsMoving)
                     Body.StopMoving();
             }
-            else if(Body.IsAlive)
-            {
-                Point3D point1 = new Point3D(27572, 54473, 12991);
-                Point3D point2 = new Point3D(27183, 54530, 13017);
-                Point3D point3 = new Point3D(27213, 55106, 13052);
-                Point3D point4 = new Point3D(27581, 55079, 13041);
-                if (!Body.IsWithinRadius(point1, 20) && path1 == false)
-                {
-                    Body.WalkTo(point1, 250);
-                }
-                else
-                {
-                    path1 = true;
-                    path4 = false;
-                    if (!Body.IsWithinRadius(point2, 20) && path1 == true && path2 == false)
-                    {
-                        Body.WalkTo(point2, 250);
-                    }
-                    else
-                    {
-                        path2 = true;
-                        if (!Body.IsWithinRadius(point3, 20) && path1 == true && path2 == true && path3 == false)
-                        {
-                            Body.WalkTo(point3, 250);
-                        }
-                        else
-                        {
-                            path3 = true;
-                            if (!Body.IsWithinRadius(point4, 20) && path1 == true && path2 == true && path3 == true && path4 == false)
-                            {
-                                Body.WalkTo(point4, 250);
-                            }
-                            else
-                            {
-                                path4 = true;
-                                path1 = false;
-                                path2 = false;
-                                path3 = false;
-                            }
-                        }
-                    }
-                }
-            }
+            // Out of a fight the patrolling state flies her round. In a fight nothing else restarts her.
+            else if (Body.IsAlive && HasAggro && !Body.IsMovingOnPath)
+                Body.MoveOnPath(Beatha.PATROL_SPEED);
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))
             {
                 Body.Health = Body.MaxHealth;
@@ -482,6 +414,20 @@ namespace DOL.GS
     {
         private static new readonly Logging.Logger log = Logging.LoggerManager.Create(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
+        public const short PATROL_SPEED = 250;
+
+        // Low over the floor, so that melee can reach her.
+        private static readonly (int X, int Y, int Z)[] _patrolPoints =
+        [
+            (27168, 54598, 13023),
+            (27597, 54579, 13008),
+            (27606, 55086, 13055),
+            (27208, 55133, 13067)
+        ];
+
+        // The Xaga she belongs to; null when she was summoned on her own.
+        public Xaga Xaga { get; set; }
+
         public Tine()
             : base()
         {
@@ -513,12 +459,6 @@ namespace DOL.GS
             // 85% ABS is cap.
             return 0.20;
         }
-        public static int TineCount = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-            --TineCount;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60167084);
@@ -526,10 +466,7 @@ namespace DOL.GS
 
             Faction = FactionMgr.GetFactionByID(96);
             Flags = eFlags.FLYING;
-            TineBrain.path4_2 = false;
-            TineBrain.path1_2 = false;
-            TineBrain.path2_2 = false;
-            TineBrain.path3_2 = false;
+            CurrentPathPoint = MovementMgr.CreatePath(EPathType.Loop, PATROL_SPEED, _patrolPoints);
 
             AbilityBonus[eProperty.Resist_Body] = 60;
             AbilityBonus[eProperty.Resist_Heat] = 99;//resi to heat
@@ -541,11 +478,9 @@ namespace DOL.GS
             AbilityBonus[eProperty.Resist_Crush] = 40;
             AbilityBonus[eProperty.Resist_Thrust] = 40;
 
-            ++TineCount;
             TineBrain sBrain = new TineBrain();
             SetOwnBrain(sBrain);
-            base.AddToWorld();
-            return true;
+            return base.AddToWorld();
         }
     }
 }
@@ -564,25 +499,15 @@ namespace DOL.AI.Brain
 
         public override void OnAttackedByEnemy(AttackData ad)
         {
-            if (Body.IsAlive)
+            if (Body.IsAlive && Body is Tine { Xaga: Xaga xaga })
             {
-                foreach (GameNPC mob_c in Body.GetNPCsInRadius(4000))
-                {
-                    if (mob_c != null)
-                    {
-                        if (mob_c?.Brain is XagaBrain brain1 && mob_c.IsAlive && mob_c.IsAvailableToJoinFight)
-                            AddAggroListTo(brain1);
-                        if (mob_c?.Brain is BeathaBrain brain2 && mob_c.IsAlive && mob_c.IsAvailableToJoinFight)
-                            AddAggroListTo(brain2);
-                    }
-                }
+                if (xaga.Brain is XagaBrain brain1 && xaga.IsAlive && xaga.IsAvailableToJoinFight)
+                    AddAggroListTo(brain1);
+                if (xaga.Beatha?.Brain is BeathaBrain brain2 && xaga.Beatha.IsAlive && xaga.Beatha.IsAvailableToJoinFight)
+                    AddAggroListTo(brain2);
             }
             base.OnAttackedByEnemy(ad);
         }
-        public static bool path1_2 = false;
-        public static bool path2_2 = false;
-        public static bool path3_2 = false;
-        public static bool path4_2 = false;
         public override void Think()
         {
             // Offline DAoC: while fighting, Tine holds her position low over the floor so
@@ -593,49 +518,9 @@ namespace DOL.AI.Brain
                 if (Body.IsMoving)
                     Body.StopMoving();
             }
-            else if (Body.IsAlive)
-            {
-                Point3D point1 = new Point3D(27168, 54598, 13023);
-                Point3D point2 = new Point3D(27597, 54579, 13008);
-                Point3D point3 = new Point3D(27606, 55086, 13055);
-                Point3D point4 = new Point3D(27208, 55133, 13067);
-                if (!Body.IsWithinRadius(point1, 20) && path1_2 == false)
-                {
-                    Body.WalkTo(point1, 250);
-                }
-                else
-                {
-                    path1_2 = true;
-                    path4_2 = false;
-                    if (!Body.IsWithinRadius(point2, 20) && path1_2 == true && path2_2 == false)
-                    {
-                        Body.WalkTo(point2, 250);
-                    }
-                    else
-                    {
-                        path2_2 = true;
-                        if (!Body.IsWithinRadius(point3, 20) && path1_2 == true && path2_2 == true && path3_2 == false)
-                        {
-                            Body.WalkTo(point3, 250);
-                        }
-                        else
-                        {
-                            path3_2 = true;
-                            if (!Body.IsWithinRadius(point4, 20) && path1_2 == true && path2_2 == true && path3_2 == true && path4_2 == false)
-                            {
-                                Body.WalkTo(point4, 250);
-                            }
-                            else
-                            {
-                                path4_2 = true;
-                                path1_2 = false;
-                                path2_2 = false;
-                                path3_2 = false;
-                            }
-                        }
-                    }
-                }
-            }
+            // Out of a fight the patrolling state flies her round. In a fight nothing else restarts her.
+            else if (Body.IsAlive && HasAggro && !Body.IsMovingOnPath)
+                Body.MoveOnPath(Tine.PATROL_SPEED);
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))
             {
                 Body.Health = Body.MaxHealth;
