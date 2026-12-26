@@ -113,7 +113,7 @@ namespace DOL.GS
             }
         }
 
-        public override void ExecuteForEach<T>(List<T> items, int toExclusive, Action<T> action)
+        public override void ExecuteForEach<T>(IReadOnlyList<T> items, int toExclusive, Action<T> action)
         {
             try
             {
@@ -132,36 +132,8 @@ namespace DOL.GS
                     return;
                 }
 
-                _workContext = ExecutionContext.Capture();
                 _workProcessor = WorkProcessorCache<T>.Instance.Set(items, action);
-                _workState.RemainingWork = count;
-                _workState.CompletedWorkerCount = 0;
-                _workException = null;
-
-                // If the count is less than the degree of parallelism, only signal the required number of workers.
-                // The caller thread will also be used, so in this case we need to subtract one from the amount of workers to start.
-                int workersToStart = count < _degreeOfParallelism ? count - 1 : _workerCount;
-                _workCompleted.Reset(workersToStart + 1);
-
-                for (int i = 0; i < workersToStart; i++)
-                    _workReady[i].Set();
-
-                try { ProcessWorkActions(); }
-                catch (Exception exception) { Interlocked.CompareExchange(ref _workException, exception, null); }
-                finally
-                {
-                    Interlocked.Increment(ref _workState.CompletedWorkerCount);
-                    _workCompleted.Signal();
-                }
-
-                // Brief adaptive spinning is built into CountdownEvent. Longer
-                // waits park the caller, leaving CPU capacity for the workers,
-                // network and database instead of burning a core at a barrier.
-                long waitStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                _workCompleted.Wait();
-                GameLoopWorkMetrics.RecordBarrierWait(waitStarted);
-                if (_workException != null)
-                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_workException).Throw();
+                ExecuteForEachInternal(count);
             }
             catch (Exception e)
             {
@@ -177,6 +149,77 @@ namespace DOL.GS
             {
                 (_workProcessor as WorkProcessor<T>)?.Clear();
             }
+        }
+
+        public override void ExecuteForEachSharded<T>(IReadOnlyList<IReadOnlyList<T>> shards, int[] shardStartIndices, int totalCount, Action<T> action)
+        {
+            try
+            {
+                if (totalCount <= 0)
+                    return;
+
+                if (totalCount == 1)
+                {
+                    CheckResetTick();
+
+                    // Empty shards share their start index with the next one, so the last shard starting at 0 holds the item.
+                    int shard = shardStartIndices.Length - 1;
+
+                    while (shard > 0 && shardStartIndices[shard] > 0)
+                        shard--;
+
+                    action(shards[shard][0]);
+                    return;
+                }
+
+                _workProcessor = ShardedWorkProcessorCache<T>.Instance.Set(shards, shardStartIndices, totalCount, action);
+                ExecuteForEachInternal(totalCount);
+            }
+            catch (Exception e)
+            {
+                if (log.IsFatalEnabled)
+                    log.Fatal($"Critical error encountered in \"{nameof(GameLoopThreadPoolMultiThreaded)}\"", e);
+
+                // Same as ExecuteForEach: the game loop owns the shutdown.
+                throw;
+            }
+            finally
+            {
+                (_workProcessor as ShardedWorkProcessor<T>)?.Clear();
+            }
+        }
+
+        private void ExecuteForEachInternal(int count)
+        {
+            _workContext = ExecutionContext.Capture();
+            _workState.RemainingWork = count;
+            _workState.CompletedWorkerCount = 0;
+            _workException = null;
+
+            // If the count is less than the degree of parallelism, only signal the required number of workers.
+            // The caller thread will also be used, so in this case we need to subtract one from the amount of workers to start.
+            int workersToStart = count < _degreeOfParallelism ? count - 1 : _workerCount;
+            _workCompleted.Reset(workersToStart + 1);
+
+            for (int i = 0; i < workersToStart; i++)
+                _workReady[i].Set();
+
+            try { ProcessWorkActions(); }
+            catch (Exception exception) { Interlocked.CompareExchange(ref _workException, exception, null); }
+            finally
+            {
+                Interlocked.Increment(ref _workState.CompletedWorkerCount);
+                _workCompleted.Signal();
+            }
+
+            // Brief adaptive spinning is built into CountdownEvent. Longer
+            // waits park the caller, leaving CPU capacity for the workers,
+            // network and database instead of burning a core at a barrier.
+            long waitStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            _workCompleted.Wait();
+            GameLoopWorkMetrics.RecordBarrierWait(waitStarted);
+            if (_workException != null)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_workException).Throw();
         }
 
         public override void Dispose()
@@ -203,7 +246,7 @@ namespace DOL.GS
 
         protected override void InitWorker(object obj)
         {
-            (int Id, bool Restart) = ((int, bool)) obj;
+            (int Id, _) = ((int, bool)) obj;
             _workers[Id] = Thread.CurrentThread;
             _workerCycle[Id] = GameLoopThreadPoolWatchdog.IDLE_CYCLE;
             base.InitWorker(obj);
@@ -307,19 +350,8 @@ namespace DOL.GS
                 if (start < 0)
                     start = 0;
 
-                for (int i = start; i < end; i++)
-                {
-                    try
-                    {
-                        _workProcessor.Process(i);
-                    }
-                    catch (Exception exception)
-                    {
-                        // Finish the batch barrier, then propagate on its
-                        // owner. Never replay a partially executed action.
-                        Interlocked.CompareExchange(ref _workException, exception, null);
-                    }
-                }
+                // Processors record an item's exception and carry on with the next one.
+                _workProcessor.Process(start, end, ref _workException);
 
                 // start is the number of unclaimed items, not an inclusive
                 // item index. Subtracting one can strand item zero when only
@@ -333,35 +365,124 @@ namespace DOL.GS
             public static readonly WorkProcessor<T> Instance = new();
         }
 
+        private static class ShardedWorkProcessorCache<T>
+        {
+            public static readonly ShardedWorkProcessor<T> Instance = new();
+        }
+
         private sealed class WorkProcessor<T> : WorkProcessor
         {
-            private List<T> _items;
+            private IReadOnlyList<T> _items;
             private Action<T> _action;
 
             public WorkProcessor() { }
 
-            public WorkProcessor<T> Set(List<T> items, Action<T> action)
+            public WorkProcessor<T> Set(IReadOnlyList<T> items, Action<T> action)
             {
                 _items = items;
                 _action = action;
                 return this;
             }
 
-            public override void Process(int index)
+            public override void Process(int start, int end, ref Exception firstException)
             {
-                _action(_items[index]);
+                for (int i = start; i < end; i++)
+                    Invoke(_action, _items[i], ref firstException);
             }
 
             public void Clear()
             {
-                _items = default;
+                _items = null;
+                _action = null;
+            }
+        }
+
+        private sealed class ShardedWorkProcessor<T> : WorkProcessor
+        {
+            private IReadOnlyList<IReadOnlyList<T>> _shards;
+            private int[] _shardStartIndices; 
+            private int _totalCount;
+            private Action<T> _action;
+
+            public ShardedWorkProcessor<T> Set(
+                IReadOnlyList<IReadOnlyList<T>> shards,
+                int[] shardStartIndices,
+                int totalCount,
+                Action<T> action)
+            {
+                _shards = shards;
+                _shardStartIndices = shardStartIndices;
+                _totalCount = totalCount;
+                _action = action;
+                return this;
+            }
+
+            public override void Process(int start, int end, ref Exception firstException)
+            {
+                int currentShardIdx = _shardStartIndices.Length - 1;
+
+                while (currentShardIdx > 0 && start < _shardStartIndices[currentShardIdx])
+                    currentShardIdx--;
+
+                int itemsLeft = end - start;
+                int localIdx = start - _shardStartIndices[currentShardIdx];
+
+                while (itemsLeft > 0)
+                {
+                    int shardValidCount;
+
+                    // Derive the exact number of valid items in this shard using the boundaries.
+                    if (currentShardIdx < _shardStartIndices.Length - 1)
+                        shardValidCount = _shardStartIndices[currentShardIdx + 1] - _shardStartIndices[currentShardIdx];
+                    else
+                        shardValidCount = _totalCount - _shardStartIndices[currentShardIdx];
+
+                    int availableInShard = shardValidCount - localIdx;
+                    int itemsToProcess = Math.Min(itemsLeft, availableInShard);
+
+                    if (itemsToProcess <= 0)
+                    {
+                        currentShardIdx++;
+                        localIdx = 0;
+                        continue;
+                    }
+
+                    IReadOnlyList<T> currentShard = _shards[currentShardIdx];
+
+                    for (int i = 0; i < itemsToProcess; i++)
+                        Invoke(_action, currentShard[localIdx + i], ref firstException);
+
+                    itemsLeft -= itemsToProcess;
+                    currentShardIdx++;
+                    localIdx = 0;
+                }
+            }
+
+            public void Clear()
+            {
+                _shards = null;
+                _shardStartIndices = null;
                 _action = null;
             }
         }
 
         private abstract class WorkProcessor
         {
-            public abstract void Process(int index);
+            public abstract void Process(int start, int end, ref Exception firstException);
+
+            protected static void Invoke<T>(Action<T> action, T item, ref Exception firstException)
+            {
+                try
+                {
+                    action(item);
+                }
+                catch (Exception exception)
+                {
+                    // Finish the batch barrier, then propagate on its
+                    // owner. Never replay a partially executed action.
+                    Interlocked.CompareExchange(ref firstException, exception, null);
+                }
+            }
         }
     }
 }

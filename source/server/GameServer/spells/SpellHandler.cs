@@ -712,6 +712,15 @@ namespace DOL.GS.Spells
 						return false;
 					}
 
+					if (Spell.Range > 0 && !m_caster.IsWithinRadius(Target, Spell.CalculateEffectiveRange(m_caster)))
+					{
+						if (Caster is GamePlayer && !quiet)
+							MessageToCaster("That target is too far away!", eChatType.CT_SpellResisted);
+
+						Caster.Notify(GameLivingEvent.CastFailed, new CastFailedEventArgs(this, CastFailedEventArgs.Reasons.TargetTooFarAway));
+						return false;
+					}
+
 					break;
 				}
 				case eSpellTarget.AREA:
@@ -1751,7 +1760,7 @@ namespace DOL.GS.Spells
 						return list;
 					}
 
-					// Buffs affect every pet around the targetted pet (same owner).
+					// Buffs affect every pet around the targeted pet (same owner).
 					if (pet != null)
 					{
 						foreach (GameNPC npcInRadius in pet.GetNPCsInRadius(modifiedRadius))

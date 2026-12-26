@@ -1011,7 +1011,7 @@ namespace DOL.GS
 			}
 		}
 
-		public virtual double TryEvade(AttackData ad, AttackData lastAD)
+		public virtual double TryEvade(AttackData ad, AttackData lastAD, int attackerCount)
 		{
 			// 1. A: It isn't possible to give a simple answer. The formula includes such elements
 			// as your level, your target's level, your level of evade, your QUI, your DEX, your
@@ -1061,6 +1061,9 @@ namespace DOL.GS
 				// Kelgor's Claw 15% evade.
 				if (lastAD != null && lastAD.Style != null && lastAD.Style.ID == 380)
 					evadeChance += 15 * 0.01;
+
+				// OpenDAoC-Core a36db6f43 divides evade by 1 + (attackerCount - 1) / 3 here. Its author calls the exact
+				// mechanic and values unknown, and it changes class balance, so it is held back until the owner decides.
 
 				// Reduce chance by attacker's defense penetration.
 				evadeChance *= 1 - ad.DefensePenetration;
@@ -1982,9 +1985,9 @@ namespace DOL.GS
 
 			static bool ShouldBeCancelled(AttackData attackData, ECSGameSpellEffect effect)
 			{
-				// Cancel most movement speed buffs if the attack did any damage.
-				// Otherwise, only cancel non-pulsing ones.
-				return attackData.Damage > 0 || !effect.SpellHandler.Spell.IsPulsing;
+				// Cancel movement speed buffs if the attack did any damage or is a taunt spell.
+				// Non-pulsing movement speed buffs are always canceled.
+				return attackData.Damage > 0 || !effect.SpellHandler.Spell.IsPulsing || attackData.SpellHandler?.Spell.SpellType is eSpellType.Taunt;
 			}
 		}
 

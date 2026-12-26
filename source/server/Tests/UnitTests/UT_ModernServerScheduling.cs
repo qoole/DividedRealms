@@ -193,6 +193,53 @@ namespace DOL.GS.Tests
             finally { SynchronizationContext.SetSynchronizationContext(previous); }
         }
 
+        [TestCase(1)]
+        [TestCase(4)]
+        [TestCase(12)]
+        public void ShardedBatchesExecuteEveryItemExactlyOnce(int parallelism)
+        {
+            using var pool = new GameLoopThreadPoolMultiThreaded(parallelism);
+            pool.Init();
+
+            // Empty shards at the start, in the middle and at the end; totals of 1 take the single-item path.
+            foreach (int[] sizes in new[] { new[] { 0, 1, 0 }, new[] { 1, 0 }, new[] { 0, 3, 0, 200, 1, 0 }, new[] { 64, 64 } })
+            {
+                int next = 0;
+                List<IReadOnlyList<int>> shards = new();
+                int[] starts = new int[sizes.Length];
+
+                for (int i = 0; i < sizes.Length; i++)
+                {
+                    starts[i] = next;
+                    shards.Add(Enumerable.Range(next, sizes[i]).ToArray());
+                    next += sizes[i];
+                }
+
+                int[] hits = new int[next];
+                pool.ExecuteForEachSharded(shards, starts, next, item => Interlocked.Increment(ref hits[item]));
+                Assert.That(hits, Is.All.EqualTo(1), string.Join(",", sizes));
+            }
+        }
+
+        [Test]
+        public void ShardedWorkerFaultIsReturnedAfterEveryItemRan()
+        {
+            using var pool = new GameLoopThreadPoolMultiThreaded(4);
+            pool.Init();
+            IReadOnlyList<int>[] shards = { Enumerable.Range(0, 50).ToArray(), Enumerable.Range(50, 50).ToArray() };
+            int ran = 0;
+
+            Assert.Throws<InvalidOperationException>(() => pool.ExecuteForEachSharded(shards, new[] { 0, 50 }, 100, item =>
+            {
+                Interlocked.Increment(ref ran);
+
+                if (item == 60)
+                    throw new InvalidOperationException("fault");
+            }));
+
+            Assert.That(ran, Is.EqualTo(100));
+        }
+
         [Test]
         public void ZeroWorkersIsRejected()
         {

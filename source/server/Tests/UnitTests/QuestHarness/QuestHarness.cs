@@ -315,17 +315,14 @@ namespace DOL.UnitTests.QuestHarness
     public sealed class OnlinePlayers : IDisposable
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-        private static readonly FieldInfo Clients = typeof(ClientService).GetField("_clients", Hidden);
-        private static readonly FieldInfo LastIndex = typeof(ClientService).GetField("_lastValidIndex", Hidden);
+        private static readonly FieldInfo Clients = typeof(ClientService).GetField("_view", Hidden);
         private static readonly FieldInfo State = typeof(GameClient).GetField("<ClientState>k__BackingField", Hidden);
         private readonly object _clients;
-        private readonly object _last;
         private readonly List<(GameClient Client, object State)> _states = new();
 
         private OnlinePlayers(GamePlayer[] players)
         {
             _clients = Clients.GetValue(ClientService.Instance);
-            _last = LastIndex.GetValue(ClientService.Instance);
             var list = new List<GameClient>();
             foreach (GamePlayer player in players)
             {
@@ -333,8 +330,7 @@ namespace DOL.UnitTests.QuestHarness
                 State.SetValue(player.Client, GameClient.eClientState.Playing);
                 list.Add(player.Client);
             }
-            Clients.SetValue(ClientService.Instance, list);
-            LastIndex.SetValue(ClientService.Instance, list.Count - 1);
+            Clients.SetValue(ClientService.Instance, new ServiceObjectView<GameClient>(list, list.Count));
         }
 
         public static OnlinePlayers Only(params GamePlayer[] players) => new(players);
@@ -342,7 +338,6 @@ namespace DOL.UnitTests.QuestHarness
         public void Dispose()
         {
             Clients.SetValue(ClientService.Instance, _clients);
-            LastIndex.SetValue(ClientService.Instance, _last);
             foreach (var (client, state) in _states)
                 State.SetValue(client, state);
         }

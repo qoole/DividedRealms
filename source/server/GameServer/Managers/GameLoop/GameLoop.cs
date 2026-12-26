@@ -20,6 +20,7 @@ namespace DOL.GS
         private static bool _running;
         private static List<TickStep> _tickSequence;
 
+        public static int DegreeOfParallelism { get; } = Environment.ProcessorCount;
         public static double TickDuration { get; private set; }
         public static long GameLoopTime { get; private set; }
         public static string ActiveService { get; set; }
@@ -60,9 +61,14 @@ namespace DOL.GS
             return _tickPacer.Stats.GetAverageTicks();
         }
 
-        public static void ExecuteForEach<T>(List<T> items, int toExclusive, Action<T> action)
+        public static void ExecuteForEach<T>(IReadOnlyList<T> items, int toExclusive, Action<T> action)
         {
             _threadPool.ExecuteForEach(items, toExclusive, action);
+        }
+
+        public static void ExecuteForEachSharded<T>(IReadOnlyList<IReadOnlyList<T>> shards, int[] shardStartIndices, int totalCount, Action<T> action)
+        {
+            _threadPool.ExecuteForEachSharded(shards, shardStartIndices, totalCount, action);
         }
 
         public static T GetObjectForTick<T>() where T : IPooledObject<T>, new()
@@ -77,10 +83,10 @@ namespace DOL.GS
 
         private static void Run()
         {
-            if (Environment.ProcessorCount == 1)
+            if (DegreeOfParallelism == 1)
                 _threadPool = new GameLoopThreadPoolSingleThreaded();
             else
-                _threadPool = new GameLoopThreadPoolMultiThreaded(Environment.ProcessorCount);
+                _threadPool = new GameLoopThreadPoolMultiThreaded(DegreeOfParallelism);
 
             _threadPool.Init(); // Must be done from the game loop thread.
             BuildTickSequence();

@@ -152,7 +152,7 @@ namespace DOL.UnitTests
                 ServiceObjectStore.Remove(actor.effectListComponent);
             }
 
-            ServiceObjectStore.UpdateAndGetAll<ECSGameEffect>(ServiceObjectType.Effect, out _);
+            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
             _actors.Clear();
             _created.Clear();
             _language.Dispose();
@@ -520,14 +520,14 @@ namespace DOL.UnitTests
         private void TickEffectsInStore(GameLiving target = null)
         {
             target ??= _player;
-            List<ECSGameEffect> all = ServiceObjectStore.UpdateAndGetAll<ECSGameEffect>(ServiceObjectType.Effect, out int last);
+            ServiceObjectView<ECSGameEffect> all = ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
             List<ECSGameEffect> mine = new();
 
-            for (int i = 0; i <= last; i++)
+            for (int i = 0; i < all.TotalValidCount; i++)
             {
-                ECSGameEffect effect = all[i];
+                ECSGameEffect effect = all.Items[i];
 
-                if (effect != null && effect.ServiceObjectId.IsSet && effect.Owner == target && effect is not ECSPulseEffect)
+                if (effect != null && effect.ServiceObjectId.IsActive && effect.Owner == target && effect is not ECSPulseEffect)
                     mine.Add(effect);
             }
 
@@ -539,8 +539,8 @@ namespace DOL.UnitTests
 
         private static bool InStore(ECSGameEffect effect)
         {
-            ServiceObjectStore.UpdateAndGetAll<ECSGameEffect>(ServiceObjectType.Effect, out _);
-            return effect.ServiceObjectId.IsSet;
+            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
+            return effect.ServiceObjectId.IsActive;
         }
 
         private bool Listed(ECSGameEffect effect) => _player.effectListComponent.GetEffects().Contains(effect);

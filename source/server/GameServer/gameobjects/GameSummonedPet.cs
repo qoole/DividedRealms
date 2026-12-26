@@ -79,7 +79,7 @@ namespace DOL.GS
 				eCharacterClass.Theurgist or eCharacterClass.Cabalist or eCharacterClass.Spiritmaster or
 				eCharacterClass.Bonedancer or eCharacterClass.Enchanter or eCharacterClass.Druid or
 				eCharacterClass.DeathKnight)
-				ScalSpells();
+				ScaleSpells();
         }
 
         private ICharacterClass GetActualSummonerClass()
@@ -107,7 +107,7 @@ namespace DOL.GS
             return null;
         }
 
-        private void ScalSpells()
+        private void ScaleSpells()
         {
             if (CanCastHarmfulSpells)
             {

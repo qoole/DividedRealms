@@ -58,7 +58,7 @@ namespace DOL.GS
             DOL.AI.ABrain brain = pet.Brain;
             if (Activated.TryGetValue(pet, out var previous) && previous.Matches(brain)) return false;
             if ((!justAdded && !pet.IsAlive) || pet.ObjectState != GameObject.eObjectState.Active ||
-                brain == null || brain.ServiceObjectId.IsPendingRemoval ||
+                brain == null || brain.ServiceObjectId.PeekAction() is ServiceObjectId.PendingAction.Remove ||
                 AutonomousOwner(pet) == null) return false;
             lock (Activated)
             {
