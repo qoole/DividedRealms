@@ -816,6 +816,14 @@ namespace DOL.GS
                 return;
             }
 
+            if (_pathfinder.IsWaitingAtDoor)
+            {
+                // A pet still rejoins an owner who went through, out of combat: players pass doors their pets can't.
+                if (!TryRejoinOwner())
+                    PauseMovement(this, destination);
+                return;
+            }
+
             switch (_pathfinder.PathfindingStatus)
             {
                 case PathfindingStatus.NoPathFound when allowFloorRepair && Owner is GameBot &&
@@ -1158,7 +1166,7 @@ namespace DOL.GS
             // This allows them to keep up if they jump down a ledge or bridge.
             // This can theoretically be exploited by players in combat, but it requires both the pet and the owner to leave combat.
 
-            if (Owner.Brain is not ControlledMobBrain petBrain)
+            if (Owner.Brain is not ControlledMobBrain)
             {
                 bool jumped = JumpToClosestReachableNode(this, destination);
                 RunTelemetry.MobPathFailure(Owner, _pathfinder.PathfindingStatus.ToString(), jumped);
@@ -1180,14 +1188,8 @@ namespace DOL.GS
                     StartAntiExploitImmunity();
 
             }
-            else if (!Owner.InCombat &&
-                !petBrain.Owner.InCombat &&
-                FollowTarget != null &&
-                petBrain.Owner == FollowTarget)
-            {
-                if (TeleportPetToFloorBeneathOwner(this, petBrain))
-                    return;
-            }
+            else if (TryRejoinOwner())
+                return;
 
             TurnTo((int) destination.X, (int) destination.Y);
             UnsetFlag(MovementState.Pathfinding);
@@ -1207,6 +1209,17 @@ namespace DOL.GS
                 component._pathfinder.ForceReplot = true;
                 return true;
             }
+        }
+
+        /// <summary>A pet that follows its owner, both out of combat, is put on the floor beneath them.</summary>
+        private bool TryRejoinOwner()
+        {
+            return Owner.Brain is ControlledMobBrain petBrain &&
+                !Owner.InCombat &&
+                !petBrain.Owner.InCombat &&
+                FollowTarget != null &&
+                petBrain.Owner == FollowTarget &&
+                TeleportPetToFloorBeneathOwner(this, petBrain);
 
             static bool TeleportPetToFloorBeneathOwner(NpcMovementComponent component, ControlledMobBrain petBrain)
             {

@@ -25,6 +25,9 @@ namespace DOL.GS
         public bool ForceReplot { get; set; }
         public PathfindingStatus PathfindingStatus { get; private set; }
 
+        /// <summary>The last step ended at a closed door the owner can't open, with no way around it: stand and wait.</summary>
+        public bool IsWaitingAtDoor { get; private set; }
+
         private PathBuffer _activePath = new();
         private PathBuffer _calculationBuffer = new();
 
@@ -359,6 +362,7 @@ namespace DOL.GS
         public bool TryGetNextNode(Zone zone, Vector3 position, Vector3 target, out Vector3? nextNode,
             bool allowPartialContinuation = true)
         {
+            IsWaitingAtDoor = false;
             bool onLink = HoldForLink(position, target);
 
             // Check if we can reuse our path. We assume that we ourselves never "suddenly" warp to a completely different pos.
@@ -369,11 +373,13 @@ namespace DOL.GS
             }
 
             // Check if any doors on the path have become closed and can't be opened via interaction.
-            // If so, replot with door avoidance filters. A detour that just failed is not searched again until
+            // If so, replot with door avoidance filters. Without a detour, a bot holds where it is; monsters, guards and
+            // pets walk up to the door and wait there. A detour that just failed is not searched again until
             // the target moves or a few seconds pass; the NPC holds as it did after the failure.
             if (!onLink && TryFindClosedUnopenableDoor(_activePath.Doors, out GameDoorBase closedDoor))
             {
                 long now = GameLoop.GameLoopTime;
+                PathfindingStatus statusToDoor = PathfindingStatus;
                 if (ShouldRetryDoorDetour(now, _doorDetourFailedUntil, _doorDetourFailedTarget, target) &&
                     TryApplyAlternativePath(zone, position, target))
                     _doorDetourFailedUntil = 0;
@@ -385,10 +391,26 @@ namespace DOL.GS
                         _doorDetourFailedUntil = now + DoorDetourRetryMilliseconds;
                         ReportDoorHold(closedDoor, position, target, now);
                     }
-                    PathfindingStatus = PathfindingStatus.NoPathFound;
-                    _lastNoPathTick = now;
-                    nextNode = null;
-                    return false;
+
+                    if (Owner is GameBot)
+                    {
+                        PathfindingStatus = PathfindingStatus.NoPathFound;
+                        _lastNoPathTick = now;
+                        nextNode = null;
+                        return false;
+                    }
+
+                    PathfindingStatus = statusToDoor;
+
+                    if (_activePath.Nodes.TryPeek(0, out WrappedPathfindingNode atDoor) &&
+                        IsNear(position, atDoor.Position, NODE_REACHED_DISTANCE) &&
+                        _activePath.Doors.TryGetValue(atDoor, out List<GameDoorBase> doors) &&
+                        doors.Exists(IsClosedToOwner))
+                    {
+                        IsWaitingAtDoor = true;
+                        nextNode = null;
+                        return false;
+                    }
                 }
             }
 
@@ -472,8 +494,7 @@ namespace DOL.GS
             {
                 foreach (GameDoorBase door in doorsAroundNode)
                 {
-                    if (door.State is eDoorState.Closed && !door.CanBeOpenedViaInteraction &&
-                        !(door is GameKeepDoor keepDoor && CanUseFriendlyKeepDoor(Owner, keepDoor)))
+                    if (IsClosedToOwner(door))
                     {
                         closed = door;
                         return true;
@@ -484,6 +505,10 @@ namespace DOL.GS
             closed = null;
             return false;
         }
+
+        private bool IsClosedToOwner(GameDoorBase door) =>
+            door.State is eDoorState.Closed && !door.CanBeOpenedViaInteraction &&
+            !(door is GameKeepDoor keepDoor && CanUseFriendlyKeepDoor(Owner, keepDoor));
 
         /// <summary>A failed door detour is searched again once its wait is over or the target has moved.</summary>
         public static bool ShouldRetryDoorDetour(long now, long failedUntil, Vector3 failedTarget, Vector3 target) =>
@@ -640,7 +665,8 @@ namespace DOL.GS
 
             if (ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE))
             {
-                CalculatePath(_activePath, zone, position, target, DefaultFilters);
+                // The node is one to jump to, so for monsters and pets it must not lie behind a closed door.
+                CalculatePath(_activePath, zone, position, target, Owner is GameBot ? DefaultFilters : BlockingDoorAvoidanceFilters);
                 _lastTarget = target;
                 ForceReplot = false;
             }

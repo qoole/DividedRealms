@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using DOL.AI.Brain;
 using DOL.Database;
 using DOL.GS;
 using DOL.GS.ServerRules;
@@ -23,6 +25,7 @@ namespace DOL.UnitTests
             public override int X { get; set; }
             public override int Y { get; set; }
             public override int Z { get; set; }
+            public override ushort Heading { get; set; }
         }
 
         private sealed class Companion : GameBot
@@ -36,6 +39,7 @@ namespace DOL.UnitTests
         private sealed class Mesh : PathfindingMgrBase
         {
             public int Queries;
+            public bool NoDetour;
             public Func<Zone, Vector3, Vector3, WrappedPathfindingNode[]> Route;
             public override bool IsAvailable => true;
             public override bool HasNavmesh(Zone zone) => true;
@@ -46,6 +50,8 @@ namespace DOL.UnitTests
             {
                 Queries++;
                 nodes[0] = new(from, Walk);
+                if (NoDetour && filters == BlockingDoorAvoidanceFilters)
+                    return new(PathfindingStatus.PartialPathFound, 1);
                 WrappedPathfindingNode[] route = Route?.Invoke(zone, from, to) ?? [new(to, Walk)];
                 route.CopyTo(nodes[1..]);
                 return new(PathfindingStatus.PathFound, route.Length + 1);
@@ -87,6 +93,8 @@ namespace DOL.UnitTests
             T npc = (T) RuntimeHelpers.GetUninitializedObject(typeof(T));
             typeof(GameLiving).GetField("<TempProperties>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance)
                 .SetValue(npc, new PropertyCollection());
+            typeof(GameNPC).GetField("m_brains", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(npc, new ArrayList());
+            typeof(GameNPC).GetField("m_ownBrain", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(npc, new BlankBrain());
             npc.CurrentRegion = region;
             npc.movementComponent = new NpcMovementComponent(npc);
             return npc;
@@ -201,6 +209,79 @@ namespace DOL.UnitTests
             Assert.That(mover.ShouldForceFlyingFlag, Is.True);
             mover.ForceUpdatePosition();
             Assert.That(mover.ShouldForceFlyingFlag, Is.False);
+        }
+
+        private sealed class Door : GameDoorBase
+        {
+            public override eDoorState State { get; set; }
+        }
+
+        private static readonly Vector3 Doorway = new(400, 0, 0), Yard = new(800, 0, 0);
+
+        private Door PutDoorOnPath(Pathfinder path, Zone zone)
+        {
+            _mesh.NoDetour = true;
+            _mesh.Route = (_, _, to) => [new(Doorway, Walk | EDtPolyFlags.BlockingDoor), new(to, Walk)];
+            Assert.That(Next(path, zone, Vector3.Zero, Yard), Is.EqualTo(Doorway));
+            Door door = (Door) RuntimeHelpers.GetUninitializedObject(typeof(Door));
+            door.State = eDoorState.Closed;
+            object buffer = typeof(Pathfinder).GetField("_activePath", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(path);
+            var doors = (Dictionary<WrappedPathfindingNode, List<GameDoorBase>>) buffer.GetType().GetProperty("Doors").GetValue(buffer);
+            Assert.That(doors, Has.Count.EqualTo(1));
+            foreach (List<GameDoorBase> list in doors.Values)
+                list.Add(door);
+            return door;
+        }
+
+        [Test]
+        public void Monster_WalksToAClosedDoor_WaitsAndGoesOnWhenItOpens()
+        {
+            Region region = NewRegion();
+            Zone zone = NewZone(region: region);
+            Pathfinder path = new(Npc<Monster>(region));
+            Door door = PutDoorOnPath(path, zone);
+
+            Assert.That(Next(path, zone, new(200, 0, 0), Yard), Is.EqualTo(Doorway));
+            Assert.That(path.IsWaitingAtDoor, Is.False);
+
+            Assert.That(path.TryGetNextNode(zone, new(390, 0, 0), Yard, out _), Is.False);
+            Assert.That(path.IsWaitingAtDoor, Is.True);
+            Assert.That(path.PathfindingStatus, Is.EqualTo(PathfindingStatus.PathFound), "a closed door is not an unreachable target");
+            Assert.That(path.TryGetNextNode(zone, new(390, 0, 0), Yard, out _), Is.False, "still waiting");
+
+            door.State = eDoorState.Open;
+            Assert.That(Next(path, zone, Doorway, Yard), Is.EqualTo(Yard));
+            Assert.That(path.IsWaitingAtDoor, Is.False);
+        }
+
+        [Test]
+        public void Bot_HoldsAtAClosedDoorAsBefore()
+        {
+            Region region = NewRegion();
+            Zone zone = NewZone(region: region);
+            Pathfinder path = new(Npc<Companion>(region));
+            PutDoorOnPath(path, zone);
+            Assert.That(path.TryGetNextNode(zone, new(200, 0, 0), Yard, out _), Is.False);
+            Assert.That(path.IsWaitingAtDoor, Is.False);
+            Assert.That(path.PathfindingStatus, Is.EqualTo(PathfindingStatus.NoPathFound));
+        }
+
+        [Test]
+        public void MonsterAtAClosedDoor_StandsStillInsteadOfJumping()
+        {
+            Region region = NewRegion();
+            NewZone(region: region);
+            Monster npc = Npc<Monster>(region);
+            var mover = (NpcMovementComponent) npc.movementComponent;
+            var path = (Pathfinder) typeof(NpcMovementComponent).GetField("_pathfinder", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mover);
+            FieldInfo position = typeof(MovementComponent).GetField("_ownerPosition", BindingFlags.NonPublic | BindingFlags.Instance);
+            PutDoorOnPath(path, region.Zones[0]);
+            position.SetValue(mover, new Vector3(390, 0, 0));
+            typeof(NpcMovementComponent).GetMethod("PathToInternal", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(mover, [Yard, (short) 200, true]);
+            Assert.That(position.GetValue(mover), Is.EqualTo(new Vector3(390, 0, 0)));
+            Assert.That(mover.IsMoving, Is.False);
+            Assert.That(path.IsWaitingAtDoor, Is.True);
         }
     }
 }
