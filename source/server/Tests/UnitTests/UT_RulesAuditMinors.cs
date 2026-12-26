@@ -112,6 +112,26 @@ public class UT_RulesAuditMinors
         Assert.That(PlayerDefenseFormula.IgnoresAttackerCountForParry(Bare<GamePlayer>(), Bare<Monster>()), Is.False);
     }
 
+    [TestCase(0, 1.0)]
+    [TestCase(1, 1.0)]
+    [TestCase(2, 0.75)]
+    [TestCase(4, 0.5)]
+    [TestCase(7, 1 / 3.0)]
+    public void SeveralMonstersLowerAPlayersAndABotsEvade(int attackers, double share)
+    {
+        Assert.That(1 / PlayerDefenseFormula.EvadeAttackerDivisor(Bare<Monster>(), Bare<GamePlayer>(), attackers), Is.EqualTo(share).Within(1e-9));
+        Assert.That(1 / PlayerDefenseFormula.EvadeAttackerDivisor(Bare<Monster>(), Bare<GameBot>(), attackers), Is.EqualTo(share).Within(1e-9));
+    }
+
+    [Test]
+    public void SeveralPlayersOrBotsDoNotLowerEvadeNorDoesAMonstersEvadeFall()
+    {
+        Assert.That(PlayerDefenseFormula.EvadeAttackerDivisor(Bare<GamePlayer>(), Bare<GamePlayer>(), 4), Is.EqualTo(1));
+        Assert.That(PlayerDefenseFormula.EvadeAttackerDivisor(Bare<GameBot>(), Bare<GamePlayer>(), 4), Is.EqualTo(1));
+        Assert.That(PlayerDefenseFormula.EvadeAttackerDivisor(Bare<GamePlayer>(), Bare<Monster>(), 4), Is.EqualTo(1));
+        Assert.That(PlayerDefenseFormula.EvadeAttackerDivisor(Bare<Monster>(), Bare<Monster>(), 4), Is.EqualTo(1));
+    }
+
     [Test]
     public void SpellCritsCapAtHalfAgainstPlayersBotsAndNecromancerPets()
     {

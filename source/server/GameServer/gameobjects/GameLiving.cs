@@ -1042,8 +1042,8 @@ namespace DOL.GS
 			{
 				evadeChance *= 0.001;
 
-				// OpenDAoC-Core a36db6f43 divides evade by 1 + (attackerCount - 1) / 3 here. Its author calls the exact
-				// mechanic and values unknown, and it changes class balance, so it is held back until the owner decides.
+				// Each extra monster in melee lowers a player's or bot's evade.
+				evadeChance /= PlayerDefenseFormula.EvadeAttackerDivisor(ad.Attacker, this, attackerCount);
 
 				// Reduce chance by attacker's defense penetration.
 				evadeChance *= 1 - ad.DefensePenetration;

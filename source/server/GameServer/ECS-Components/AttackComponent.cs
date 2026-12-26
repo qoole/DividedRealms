@@ -1620,7 +1620,7 @@ namespace DOL.GS
                  * Multiple attackers do not penalize a target’s chance to parry OR evade so long as the attackers are in the frontal arc for parry and standard evades.
                  * The caveat to this with evade is that dual-wield attackers will halve their chance to be evaded (not the chance for other attackers).*/
 
-                double evadeChance = owner.TryEvade(ad, lastAttackData, attackerCount);
+                double evadeChance = owner.TryEvade(ad, lastAttackData, ThousandStormsECSGameEffect.EffectiveAttackers(owner, ad.Attacker, attackerCount));
                 ad.EvadeChance = evadeChance * 100;
 
                 if (evadeChance > 0)

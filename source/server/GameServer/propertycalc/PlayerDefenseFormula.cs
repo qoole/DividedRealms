@@ -23,6 +23,13 @@ namespace DOL.GS.PropertyCalc
             UsesPlayerDefense(attacker) && UsesPlayerDefense(defender);
 
         /// <summary>
+        /// What a defender's evade is divided by when several enemies attack in melee, front or back (OpenDAoC-Core a36db6f43:
+        /// two attackers leave 75%, four leave half). Like parry, it applies only to players and bots attacked by monsters.
+        /// </summary>
+        public static double EvadeAttackerDivisor(GameObject attacker, GameObject defender, int attackerCount) =>
+            attackerCount > 1 && UsesPlayerDefense(defender) && !UsesPlayerDefense(attacker) ? 1 + (attackerCount - 1) / 3.0 : 1;
+
+        /// <summary>
         /// Largest extra damage of a spell critical hit: 50% against players, bots and Necromancer pets
         /// (1.78: bolts no longer crit for up to 100% on Necromancer pets, DR-195), 100% against monsters.
         /// </summary>
