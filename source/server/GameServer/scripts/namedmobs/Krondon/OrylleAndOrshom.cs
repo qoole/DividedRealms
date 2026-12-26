@@ -95,12 +95,12 @@ namespace DOL.AI.Brain
 			ThinkInterval = 1500;
 			CanBaf = false;
 		}
-		public static bool IsPulled = false;
+		public bool IsPulled = false;
         #region Throw Player
         List<GameLiving> Port_Enemys = new List<GameLiving>();
-		public static bool IsTargetPicked = false;
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public bool IsTargetPicked = false;
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -148,10 +148,11 @@ namespace DOL.AI.Brain
 				Body.Health = Body.MaxHealth;
 				RandomTarget = null;//throw
 				IsTargetPicked = false;//throw
+				IsPulled = false;
 			}
 			if (HasAggro && Body.TargetObject != null)
 			{
-				if (IsTargetPicked == false && OrshomFire.FireCount > 0)
+				if (IsTargetPicked == false && IsFireAlive())
 				{
 					new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(ThrowPlayer), Util.Random(15000, 20000));//timer to port and pick player
 					IsTargetPicked = true;
@@ -173,6 +174,15 @@ namespace DOL.AI.Brain
 				}
 			}
 			base.Think();
+		}
+		private bool IsFireAlive()
+		{
+			foreach (GameNPC npc in Body.GetNPCsInRadius(8000))
+			{
+				if (npc is OrshomFire && npc.IsAlive)
+					return true;
+			}
+			return false;
 		}
 	}
 }
@@ -284,7 +294,6 @@ namespace DOL.AI.Brain
 							if (npc.IsAlive && npc.Brain is OrshomFireBrain)
 							{
 								npc.RemoveFromWorld();
-								OrshomFire.FireCount = 0;
 							}
 						}
 					}
@@ -405,12 +414,6 @@ namespace DOL.GS
 		{
 			get { return 10000; }
 		}
-		public static int FireCount = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--FireCount;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 665;
@@ -422,7 +425,6 @@ namespace DOL.GS
 			Intelligence = 200;
 			Charisma = 200;
 			Empathy = 200;
-			++FireCount;
 
 			MaxSpeedBase = 0;
 			RespawnInterval = -1;
