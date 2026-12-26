@@ -231,6 +231,16 @@ These were found by reading the code or by our own tests, are still on Core's ma
 - Since `c874f75da`, `SpellLineAbstractAbility.SpellLine` sets `Level` on the shared spell line, so two players with
   different levels of the same ability change each other's.
 
+### In the boss scripts
+
+Found by reading the code, present in both versions and left alone for now (Qoole, 2026-12-26). Only the first two were checked line by line:
+
+- `OlcasgeanAndPrimals.cs`: `TakeDamage` copies the killing blow's 0 health to the other body, so `ProcessDeath` skips it (`IsAlive` is false). Killing the second body leaves the main one stuck with no loot and no respawn; killing the main body leaves a dead second one.
+- `Boligar.cs`: `TeleportPlayer` reads `TeleportTarget.IsAlive` before its null check, so a reset within 3 seconds of a teleport removes him from the world.
+- `SyssroTheRuthless.cs`, `KingTuscarAndQueenKula.cs`: the throw lists survive a reset.
+- `ElderCouncilBirghirAndGuthlac.cs`, `IcelordSteinvorAndSkuf .cs`: the bolt and the pillars stop for the rest of the fight if nobody is visible when their timer runs.
+- `Aroon.cs`: the last Scaith's message tests `Aroon_heat` instead of `Aroon_matter`.
+
 ## Sending a fix to OpenDAoC-Core
 
 Never send the merge branch or a branch made from `main`: both carry this repository's whole history. Start from Core:
