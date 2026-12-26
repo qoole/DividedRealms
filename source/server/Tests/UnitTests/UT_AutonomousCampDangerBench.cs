@@ -98,7 +98,7 @@ namespace DOL.UnitTests
         public void OutdoorSpawnWeightIsCapped()
         {
             AutonomousBotDecisionEngine.Camp Camp(int live) => new("c", "Zone", "wolf", eRealm.Albion, 1,
-                ConColor.BLUE, ConColor.BLUE, true, false, false, live, 0, 0);
+                ConColor.Blue, ConColor.Blue, true, false, false, live, 0, 0);
             Assert.That(AutonomousBotDecisionEngine.OutdoorSpawnWeight(Camp(0)), Is.EqualTo(1));
             Assert.That(AutonomousBotDecisionEngine.OutdoorSpawnWeight(Camp(2)), Is.EqualTo(2));
             Assert.That(AutonomousBotDecisionEngine.OutdoorSpawnWeight(Camp(40)), Is.EqualTo(6));

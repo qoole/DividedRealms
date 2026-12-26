@@ -28,7 +28,7 @@ namespace DOL.GS
         public const int WordOfMouthLevelBand = 5;
 
         /// <summary>Only a red or purple blocker is passed on: a yellow or orange one is a fair fight for some bots of the band. Pure.</summary>
-        public static bool PassedOn(ConColor con) => con >= ConColor.RED;
+        public static bool PassedOn(ConColor con) => con >= ConColor.Red;
 
         /// <summary>The shared owner key for a realm's bots of one level band in one region (negative: bot and party keys are positive). Pure.</summary>
         public static long WordOfMouthKey(eRealm realm, int level, ushort region) =>

@@ -32,42 +32,6 @@ namespace DOL.GS
                 _losCheckTarget = null;
         }
 
-        public override void OnAimInterrupt(GameLiving attacker)
-        {
-            // Use the follow target or current target (maybe redundant) instead of the interrupter.
-            // We really don't want guards to move because a pet attacked them in melee.
-            GameObject target = _npcOwner.TargetObject ?? _npcOwner.FollowTarget;
-
-            if (target is not GameLiving livingFollowTarget)
-                return;
-
-            if (!_npcOwner.IsAllowedToFollow(livingFollowTarget))
-            {
-                _npcOwner.StopFollowing();
-                return;
-            }
-
-            SwitchToMeleeAndTick();
-        }
-
-        public override void OnForcedWeaponSwitch()
-        {
-            switch (_npcOwner.ActiveWeaponSlot)
-            {
-                case eActiveWeaponSlot.Standard:
-                case eActiveWeaponSlot.TwoHanded:
-                {
-                    _wasMeleeWeaponSwitchForced = true;
-                    break;
-                }
-                case eActiveWeaponSlot.Distance:
-                {
-                    _wasMeleeWeaponSwitchForced = false;
-                    break;
-                }
-            }
-        }
-
         protected override bool PrepareMeleeAttack()
         {
             // Check spells before attacking to allow spell casting opportunity.
@@ -256,6 +220,49 @@ namespace DOL.GS
             return base.FinalizeRangedAttack();
         }
 
+        public override void OnForcedWeaponSwitch()
+        {
+            switch (_npcOwner.ActiveWeaponSlot)
+            {
+                case eActiveWeaponSlot.Standard:
+                case eActiveWeaponSlot.TwoHanded:
+                {
+                    _wasMeleeWeaponSwitchForced = true;
+                    break;
+                }
+                case eActiveWeaponSlot.Distance:
+                {
+                    _wasMeleeWeaponSwitchForced = false;
+                    break;
+                }
+            }
+        }
+
+        protected override void InterruptAim(GameLiving attacker)
+        {
+            // Lords can only be interrupted by their own target, and in melee range.
+            if (_npcOwner is GuardLord &&
+                _npcOwner.MaxSpeedBase == 0 &&
+                (attacker != _npcOwner.TargetObject || !_npcOwner.IsWithinRadius(attacker, _npcOwner.MeleeAttackRange)))
+            {
+               return;
+            }
+
+            _npcOwner.StopAttack();
+            GameObject target = _npcOwner.TargetObject ?? _npcOwner.FollowTarget;
+
+            if (target is not GameLiving livingFollowTarget)
+                return;
+
+            if (!_npcOwner.IsAllowedToFollow(livingFollowTarget))
+            {
+                _npcOwner.StopFollowing();
+                return;
+            }
+
+            SwitchToMeleeAndTick();
+        }
+
         public override void CleanUp()
         {
             if (_npcOwner.Brain is NecromancerPetBrain necroBrain)
@@ -308,7 +315,7 @@ namespace DOL.GS
 
         /// <summary>A bot that may fight its target only with its distance weapon (an epic rule: Funus, whom a melee swing heals
         /// to full) keeps it.</summary>
-        // CheckInterruptTimer stops the attack (CleanUp forgets _target) before OnAimInterrupt asks this, so the bot's own
+        // CheckInterruptTimer stops the attack (CleanUp forgets _target) before InterruptAim asks this, so the bot's own
         // target counts too. Play test duo14: with only _target asked, every interrupted draw on Funus still went to melee.
         private bool KeepsDistanceWeapon => _npcOwner is GameBot bot && KeepsDistanceWeaponFor(bot, _target, _npcOwner.TargetObject);
 
@@ -320,7 +327,7 @@ namespace DOL.GS
 
         /// <summary>The NPC drops its distance weapon for its melee one (pure): only from the distance weapon, and never when it
         /// may fight its target with the distance weapon only. Play test duo4, 2026-11-07: the scout Funus fought had every
-        /// draw interrupted by his hits, switched to her sword on each interrupt (OnAimInterrupt) and healed him to full 128
+        /// draw interrupted by his hits, switched to her sword on each interrupt (InterruptAim) and healed him to full 128
         /// times in seven minutes; the raid could not take him below 89%.</summary>
         public static bool MaySwitchToMelee(eActiveWeaponSlot slot, bool fightsAtRangeOnly) =>
             slot is eActiveWeaponSlot.Distance && !fightsAtRangeOnly;
@@ -351,10 +358,8 @@ namespace DOL.GS
 
             if (IsArcherGuardOrImmobile)
             {
-                StandardMobBrain brain = _npcOwner.Brain as StandardMobBrain;
-
                 if (_losCheckTarget is GameLiving livingLosCheckTarget)
-                    brain.RemoveFromAggroList(livingLosCheckTarget);
+                    (_npcOwner.Brain as StandardMobBrain)?.RemoveFromAggroList(livingLosCheckTarget);
 
                 // We could not return here. This would force the NPC to draw its bow again.
                 return;

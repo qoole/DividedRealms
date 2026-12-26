@@ -87,7 +87,7 @@ namespace DOL.UnitTests
             for (int size = 2; size <= 8; size++)
             {
                 int[] levels = Enumerable.Range(1, 60).Where(level =>
-                    ConLevels.GetConColor(ConLevels.GetConLevel(average, level)) > ConColor.GREY).ToArray();
+                    CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(average, level)) > ConColor.Grey).ToArray();
                 int penalty = 0;
                 int selected = AutonomousGroupTargetPolicy.SelectAvailableLevel(levels, average, size, penalty);
                 Assert.That(selected, Is.EqualTo(average + AutonomousGroupTargetPolicy.PreferredBonus(size)));

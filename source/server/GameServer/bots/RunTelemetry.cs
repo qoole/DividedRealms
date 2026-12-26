@@ -370,7 +370,7 @@ namespace DOL.GS
                 {
                     bot = bot.Name, botId = bot.DatabaseID, cls = bot.ClassName, level = bot.Level,
                     group = bot.Group?.MemberCount ?? 1, groupDirected, camp = campId, campMonster,
-                    target = target.Name, targetLevel = target.Level, con = ConLevels.GetConColor(bot.GetConLevel(target)).ToString(),
+                    target = target.Name, targetLevel = target.Level, con = CharacterConLevelGrid.GetConColor(bot.GetConLevel(target)).ToString(),
                     distance = bot.GetDistanceTo(target), targetInCombat = target.InCombat,
                     nearbyMonsters = target.GetNPCsInRadius(500).Count(npc => npc != target && npc.IsAlive && IsMonster(npc)),
                     hp = bot.HealthPercent, mana = bot.ManaPercent, region = bot.CurrentRegionID, zone = bot.CurrentZone?.Description
@@ -423,7 +423,7 @@ namespace DOL.GS
                 .Select(pair => new
                 {
                     name = pair.Key.Name, kind = AutonomousDeathDiagnostics.KillerKind(pair.Key), cls = ClassName(pair.Key),
-                    level = pair.Key.Level, con = ConLevels.GetConColor(pair.Key.GetConLevel(mob)).ToString(),
+                    level = pair.Key.Level, con = CharacterConLevelGrid.GetConColor(pair.Key.GetConLevel(mob)).ToString(),
                     dealt = (long)pair.Value.Dealt, taken = (long)pair.Value.Taken,
                     joinedAfterMs = pair.Value.FirstTick - fight.FirstTick, group = pair.Key.Group?.MemberCount ?? 1,
                     hp = pair.Key.HealthPercent, mana = pair.Key.ManaPercent, alive = pair.Key.IsAlive,

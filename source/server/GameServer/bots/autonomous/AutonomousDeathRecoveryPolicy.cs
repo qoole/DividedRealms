@@ -41,12 +41,12 @@ namespace DOL.GS
         public static ConColor EncounterMaximum(ConColor requested, ConColor natural,
             ConColor? selectedFallback, bool dynamicGroup)
         {
-            if (dynamicGroup || !selectedFallback.HasValue || selectedFallback.Value <= ConColor.GREY)
+            if (dynamicGroup || !selectedFallback.HasValue || selectedFallback.Value <= ConColor.Grey)
                 return requested;
-            return (ConColor)System.Math.Clamp((int)selectedFallback.Value, (int)ConColor.GREEN, (int)natural);
+            return (ConColor)System.Math.Clamp((int)selectedFallback.Value, (int)ConColor.Green, (int)natural);
         }
 
         public static bool IsEligible(ConColor target, ConColor maximum) =>
-            target > ConColor.GREY && target <= maximum;
+            target > ConColor.Grey && target <= maximum;
     }
 }

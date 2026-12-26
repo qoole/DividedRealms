@@ -48,24 +48,24 @@ namespace DOL.UnitTests
             Assert.That(AutonomousDarknessFallsNavigation.CanUseOrdinaryCamp(eRealm.Midgard, eRealm.Albion, 40, 30_000, 20_000, solo: true), Is.False);
             Assert.That(AutonomousDarknessFallsNavigation.CanUseOrdinaryCamp(eRealm.Midgard, eRealm.Midgard, 25, 5_000, 5_000, solo: true), Is.True);
             Assert.That(AutonomousDarknessFallsNavigation.CanUseOrdinaryCamp(eRealm.Midgard, eRealm.None, 40, 9_000, 9_000, solo: true), Is.True, "neutral room");
-            Assert.That(AutonomousDarknessFallsPolicy.SoloPvpMaximumCon, Is.EqualTo(ConColor.YELLOW));
+            Assert.That(AutonomousDarknessFallsPolicy.SoloPvpMaximumCon, Is.EqualTo(ConColor.Yellow));
         }
 
         [Test]
         public void TheCampsOwnSpeciesIsCampWorkNotARouteThreat()
         {
-            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.YELLOW, "Decaying Marshman"), Is.True);
-            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.BLUE, "decaying marshman"), Is.True);
-            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.ORANGE, "decaying marshman"), Is.False);
-            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("ra of pine", ConColor.GREEN, "decaying marshman"), Is.False);
-            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("ra of pine", ConColor.GREEN, null), Is.False);
+            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.Yellow, "Decaying Marshman"), Is.True);
+            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.Blue, "decaying marshman"), Is.True);
+            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("decaying marshman", ConColor.Orange, "decaying marshman"), Is.False);
+            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("ra of pine", ConColor.Green, "decaying marshman"), Is.False);
+            Assert.That(AutonomousRouteThreatPolicy.IsCampWork("ra of pine", ConColor.Green, null), Is.False);
         }
 
         [Test]
         public void AtlantisSoloBotsPullABluePairAgain()
         {
             RouteThreatAction Solo(int pack) =>
-                AutonomousRouteThreatPolicy.Decide(ConColor.BLUE, false, pack, false, false, 0, true, denseWorld: true);
+                AutonomousRouteThreatPolicy.Decide(ConColor.Blue, false, pack, false, false, 0, true, denseWorld: true);
             Assert.That(Solo(1), Is.EqualTo(RouteThreatAction.Pull));
             Assert.That(Solo(2), Is.EqualTo(RouteThreatAction.Pull));
             Assert.That(Solo(3), Is.EqualTo(RouteThreatAction.Retarget));

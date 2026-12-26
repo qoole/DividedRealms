@@ -31,10 +31,10 @@ public static class AutonomousPveDangerBypass
     public const float RememberedSpotRadius = 1_650;
 
     public static ConColor Con(int actorLevel, int mobLevel) =>
-        ConLevels.GetConColor(ConLevels.GetConLevel(Math.Clamp(actorLevel, 0, 127), Math.Clamp(mobLevel, 0, 127)));
+        CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(Math.Clamp(actorLevel, 0, 127), Math.Clamp(mobLevel, 0, 127)));
 
     /// <summary>Red or purple to the bot: a fight a levelling solo bot doesn't survive.</summary>
-    public static bool IsFarAbove(int actorLevel, int mobLevel) => Con(actorLevel, mobLevel) >= ConColor.RED;
+    public static bool IsFarAbove(int actorLevel, int mobLevel) => Con(actorLevel, mobLevel) >= ConColor.Red;
 
     /// <summary>700 units plus 55 per level above the bot, at most 1,650 (stefanrows' AvoidanceRadius).</summary>
     public static float AvoidanceRadius(int actorLevel, int mobLevel) =>

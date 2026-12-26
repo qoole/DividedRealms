@@ -3280,7 +3280,7 @@ namespace DOL.GS
             // rescued it fifteen minutes later. Targets are sorted by con, so a grey
             // pick means nothing better is near: plan a camp for the new level.
             if (target != null && bot.Group == null && !_camp.IsDungeon && !IsQuestCamp(_camp) &&
-                ConLevels.GetConColor(bot.GetConLevel(target)) == ConColor.GREY)
+                CharacterConLevelGrid.GetConColor(bot.GetConLevel(target)) == ConColor.Grey)
             {
                 if (BotDiagnostics.Enabled) Log.Info($"AUTONOMOUS_CAMP_OUTLEVELED bot={bot.Name} id={bot.DatabaseID} level={bot.Level} " +
                          $"class=\"{bot.ClassName}\" camp=\"{_camp.Id}\" target=\"{target.Name}\" targetLevel={target.Level}");
@@ -3312,7 +3312,7 @@ namespace DOL.GS
                     return true;
                 }
                 bot.TargetObject = target;
-                _lastEngagedCon = ConLevels.GetConColor(bot.GetConLevel(target));
+                _lastEngagedCon = CharacterConLevelGrid.GetConColor(bot.GetConLevel(target));
                 AutonomousBotGroupCoordinator.MarkCombatObserved(bot.Group);
                 brain.AddToAggroList(target, Math.Max(25, target.EffectiveLevel * 10));
                 brain.CommitDungeonPull(target);
@@ -3712,7 +3712,7 @@ namespace DOL.GS
                 // a party pulls the monster standing apart first, then the highest level (AutonomousGroupPullOrder)
                 .OrderForPull(_groupDirective?.IsDynamic == true)
                 .ThenBy(npc => adds == null ? 0 : adds[npc])
-                .ThenBy(npc => bot.GetDistanceTo(npc) + Math.Abs((int)ConLevels.GetConColor(bot.GetConLevel(npc))) * 220)
+                .ThenBy(npc => bot.GetDistanceTo(npc) + Math.Abs((int)CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc))) * 220)
                 .FirstOrDefault(ProveCandidate);
             }
             IEnumerable<GameNPC> FindCandidatesWithin(ushort radius) => bot.GetNPCsInRadius(radius)
@@ -3911,8 +3911,8 @@ namespace DOL.GS
             // allowed to step down through green. Grey creatures are rejected
             // when candidates are built and can never become a recovery goal.
             ConColor minimumTargetCon = _deathDifficultySteps > 0 || (_groupDirective?.WipePenalty ?? 0) > 0
-                ? ConColor.GREEN
-                : groupSize >= 2 ? ConColor.YELLOW : ConColor.GREEN;
+                ? ConColor.Green
+                : groupSize >= 2 ? ConColor.Yellow : ConColor.Green;
             // A battleground has no zone connections; plan from the home region (the bot leaves by the exit)
             // and add the battleground of the bot's bracket when the whole party fits it (level only).
             HashSet<ushort> reachableRegions = ReachableRegions(bot.Realm,
@@ -4029,8 +4029,8 @@ namespace DOL.GS
                         if (sharedGroup)
                             return level >= planningLevel + groupBand.Low &&
                                 level <= planningLevel + groupBand.High &&
-                                ConLevels.GetConColor(ConLevels.GetConLevel(highestMemberLevel, level)) > ConColor.GREY;
-                        ConColor con = ConLevels.GetConColor(ConLevels.GetConLevel(bot.EffectiveLevel, level));
+                                CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(highestMemberLevel, level)) > ConColor.Grey;
+                        ConColor con = CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(bot.EffectiveLevel, level));
                         // Retain every naturally valid non-grey option in the
                         // catalog. The requested death ceiling is applied below,
                         // allowing a safe fallback when that ceiling has no
@@ -4043,7 +4043,7 @@ namespace DOL.GS
                             stretchedCamps.Add(cell.Id);
                             highestCon = con;
                         }
-                        return con >= ConColor.GREEN && con <= highestCon &&
+                        return con >= ConColor.Green && con <= highestCon &&
                             AutonomousSoloCampFloor.Allows(bot.Level, level);
                     }
 
@@ -4054,8 +4054,8 @@ namespace DOL.GS
                 {
                     if (bot.Level < AutonomousDarknessFallsPolicy.SoloMinimumLevel)
                         continue;
-                    validLevels = validLevels.Where(level => ConLevels.GetConColor(
-                        ConLevels.GetConLevel(bot.EffectiveLevel, level)) <= (soloDarknessFallsHunt
+                    validLevels = validLevels.Where(level => CharacterConLevelGrid.GetConColor(
+                        CharacterConLevelGrid.GetConLevel(bot.EffectiveLevel, level)) <= (soloDarknessFallsHunt
                             ? AutonomousDarknessFallsPolicy.SoloPvpMaximumCon : AutonomousDarknessFallsPolicy.SoloMaximumCon)).ToArray();
                     if (validLevels.Length == 0)
                         continue;
@@ -4084,7 +4084,7 @@ namespace DOL.GS
                 }
 
                 ConColor[] cons = validLevels
-                    .Select(level => ConLevels.GetConColor(ConLevels.GetConLevel(bot.EffectiveLevel, level)))
+                    .Select(level => CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(bot.EffectiveLevel, level)))
                     .OrderBy(con => con)
                     .ToArray();
                 // owner 2026-11-08: not a camp among aggressive monsters far above it for this bot's level (Cothrom Gorge
@@ -4980,7 +4980,7 @@ namespace DOL.GS
             int deathCount = Math.Max(0, bot.PersistentRecord?.DeathCount ?? 0);
             int groupSize = Math.Max(1, (int)(bot.Group?.MemberCount ?? 1));
             ConColor naturalMaximum = NaturalMaximumTargetCon(groupSize);
-            int maximumSafetySteps = (int)naturalMaximum - (int)ConColor.GREEN;
+            int maximumSafetySteps = (int)naturalMaximum - (int)ConColor.Green;
 
             if (_observedDeathCount < 0)
             {
@@ -5045,7 +5045,7 @@ namespace DOL.GS
             // crowd widening never sends it back to the con it died to (null: no pull since the last death)
             _lastDeathCon = _lastEngagedCon;
             _lastDeathConTick = nowTick;
-            ConColor saferCon = (ConColor)Math.Max((int)ConColor.GREEN, (int)failedCon - 1);
+            ConColor saferCon = (ConColor)Math.Max((int)ConColor.Green, (int)failedCon - 1);
             int requiredSteps = (int)naturalMaximum - (int)saferCon;
             _deathDifficultySteps = Math.Clamp(
                 Math.Max(_deathDifficultySteps + deathCount - _observedDeathCount, requiredSteps),
@@ -5096,15 +5096,15 @@ namespace DOL.GS
 
         private static ConColor NaturalMaximumTargetCon(int groupSize) => groupSize switch
         {
-            >= 6 => ConColor.PURPLE,
-            >= 4 => ConColor.RED,
-            >= 2 => ConColor.ORANGE,
-            _ => ConColor.YELLOW,
+            >= 6 => ConColor.Purple,
+            >= 4 => ConColor.Red,
+            >= 2 => ConColor.Orange,
+            _ => ConColor.Yellow,
         };
 
         private ConColor MaximumTargetCon(int groupSize) =>
             (ConColor)Math.Max(
-                (int)ConColor.GREEN,
+                (int)ConColor.Green,
                 (int)NaturalMaximumTargetCon(groupSize) - Math.Max(_deathDifficultySteps, _groupDirective?.WipePenalty ?? 0));
 
         private bool HandleStableTravel(GameBot bot)

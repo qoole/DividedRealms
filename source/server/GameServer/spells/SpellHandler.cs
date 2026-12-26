@@ -69,7 +69,7 @@ namespace DOL.GS.Spells
 
 		public GameLiving Target { get; set; }
 		public eCastState CastState { get; private set; }
-		public bool HasLos { get; set; } // Modified by CastingComponent during LoS checks.
+		public bool HasLos { private get; set; } = true; // Modified by CastingComponent during LoS checks.
 		protected double DistanceFallOff { get; private set; }
 
 		/// <summary>
@@ -160,8 +160,6 @@ namespace DOL.GS.Spells
 		/// AttackData result for this spell, if any
 		/// </summary>
 		protected AttackData m_lastAttackData = null;
-
-		private long _lastDuringCastLosCheckTime;
 
 		/// <summary>
 		/// Can this SpellHandler Coexist with other Overwritable Spell Effect
@@ -379,7 +377,44 @@ namespace DOL.GS.Spells
 			}
 		}
 
-		public virtual bool CasterIsAttacked(GameLiving attacker)
+		private bool _halfwayCastChecked;
+
+		private bool HasPassedHalfCastTime => _castStartTick + _calculatedCastTime * 0.5 <= GameLoop.GameLoopTime;
+
+		public bool PerformOnAttackedInterruptCheck(GameLiving attacker)
+		{
+			if (CastState is not eCastState.Focusing)
+			{
+				if (!Properties.HARD_INTERRUPT_ON_ATTACKED)
+					return false;
+
+				if (!IsInCastingPhase || HasPassedHalfCastTime)
+					return false;
+			}
+
+			return TryInterruptCaster(attacker);
+		}
+
+		private bool PerformDuringCastInterruptCheck(GameLiving attacker)
+		{
+			// If we reach the half cast time while an interrupt timer is running, initiate a self interrupt.
+
+			if (Properties.HARD_INTERRUPT_ON_ATTACKED)
+				return false;
+
+			if (_halfwayCastChecked || !HasPassedHalfCastTime)
+				return false;
+
+			_halfwayCastChecked = true;
+
+			if (!Caster.IsInterrupted || !TryInterruptCaster(attacker))
+				return false;
+
+			Caster.StartInterruptTimer(Caster.SpellSelfInterruptDuration, AttackData.eAttackType.Spell, Caster);
+			return true;
+		}
+
+		protected virtual bool TryInterruptCaster(GameLiving attacker)
 		{
 			if (Spell.Uninterruptible || ModernWarlock.IsUninterruptible(Caster, Spell) || UninterruptibleAuraSpellHandler.Protects(Caster))
 				return false;
@@ -393,16 +428,11 @@ namespace DOL.GS.Spells
 					return false;
 			}
 
-			if (Caster.effectListComponent.ContainsEffectForEffectType(eEffect.MasteryOfConcentration)
-				|| Caster.effectListComponent.ContainsEffectForEffectType(eEffect.FacilitatePainworking)
-				|| IsQuickCasting)
-				return false;
-
-			if (CastState is not eCastState.Focusing)
+			if (Caster.effectListComponent.ContainsEffectForEffectType(eEffect.MasteryOfConcentration) ||
+				Caster.effectListComponent.ContainsEffectForEffectType(eEffect.FacilitatePainworking) ||
+				IsQuickCasting)
 			{
-				// Only interrupt if we're under 50% of the way through the cast.
-				if (!IsInCastingPhase || GameLoop.GameLoopTime >= _castStartTick + _calculatedCastTime * 0.5)
-					return false;
+				return false;
 			}
 
 			if (Caster is GameSummonedPet petCaster && petCaster.Owner is GamePlayer casterOwner)
@@ -522,18 +552,15 @@ namespace DOL.GS.Spells
 				}
 			}
 
-			// Initial LoS state.
 			if (playerCaster != null)
 			{
-				// This may be wrong. This is the LoS state at the time the player used the spell, not necessarily for the target the spell is being cast on, assuming it can change.
-				// It should be fine since it's updated at the same time as `TargetObject`, and the spell handler doesn't receive a target explicitly. But it needs more testing.
+				// This is the LoS state at the time the spell was started by CastingComponent, not necessarily for the target the spell is being cast on (see above).
+				// TargetInView is only updated when the player clicks on a skill, selects a target, moves around, or every two seconds when standing still.
+				// Long story short, this isn't very reliable, and there is no simple solution (can't snapshot TargetObject and TarvetInView on skill use for queued spells).
 				HasLos = Caster.TargetInView;
 			}
 			else if (Caster is GameNPC npcOwner)
 			{
-				// NPCs initial LoS checks are handled by the casting component before ticking the spell handler.
-				HasLos = true;
-
 				// Instrument songs are legal while moving. A bot is an NPC-backed
 				// player actor, so do not apply the generic NPC cast-stop rule to a
 				// song that the player casting path also permits while in motion.
@@ -780,7 +807,6 @@ namespace DOL.GS.Spells
 						if (!quiet)
 							MessageToCaster("You can't see your target from here!", eChatType.CT_SpellResisted);
 
-						Caster.Notify(GameLivingEvent.CastFailed, new CastFailedEventArgs(this, CastFailedEventArgs.Reasons.TargetNotInView));
 						return false;
 					}
 
@@ -817,7 +843,6 @@ namespace DOL.GS.Spells
 								if (!quiet)
 									MessageToCaster("Your target is not visible!", eChatType.CT_SpellResisted);
 
-								Caster.Notify(GameLivingEvent.CastFailed, new CastFailedEventArgs(this, CastFailedEventArgs.Reasons.TargetNotInView));
 								return false;
 							}
 
@@ -1126,10 +1151,8 @@ namespace DOL.GS.Spells
 
 		public virtual bool CheckDuringCast(GameLiving target, bool quiet)
 		{
-			if (m_interrupted)
+			if (PerformDuringCastInterruptCheck(Caster.LastInterrupter))
 				return false;
-
-			bool checkLos = false;
 
 			if (Caster is GameNPC npcOwner)
 			{
@@ -1143,19 +1166,6 @@ namespace DOL.GS.Spells
 
 				if (npcOwner != Target)
 					npcOwner.TurnTo(Target);
-
-				// Bots follow the player's rules.
-				checkLos = npcOwner is GameBot ? Properties.CHECK_LOS_DURING_PLAYER_CAST : Properties.CHECK_LOS_DURING_NPC_CAST;
-			}
-			else if (Caster is GamePlayer)
-				checkLos = Properties.CHECK_LOS_DURING_PLAYER_CAST;
-
-			if (checkLos && GameLoop.GameLoopTime > _lastDuringCastLosCheckTime + Properties.CHECK_LOS_DURING_CAST_MINIMUM_INTERVAL)
-			{
-				_lastDuringCastLosCheckTime = GameLoop.GameLoopTime;
-
-				if (!m_caster.castingComponent.StartDuringCastLosCheck(target))
-					HasLos = true;
 			}
 
 			return true;
@@ -2398,13 +2408,19 @@ namespace DOL.GS.Spells
 		/// </summary>
 		protected virtual int CalculateEffectDuration(GameLiving target)
 		{
+			// http://support.darkageofcamelot.com/kb/article.php?id=423
+			// Patch Notes: Version 1.52
+			// The duration is 100% at the middle of the area, and it tails off to 50%
+			// duration at the edges. This does NOT change the way area effect spells
+			// work against monsters, only realm enemies (i.e. enemy players and enemy realm guards).
+
 			if (Spell.Duration == 0)
 				return 0;
 
 			double effectiveness = CasterEffectiveness;
 
 			// Duration is reduced for AoE spells based on the distance from the center, but only in RvR combat and if the spell doesn't have a damage component.
-			if (DistanceFallOff > 0 && Spell.Damage == 0 && (target is GamePlayer || (target is GameNPC npcTarget && npcTarget.Brain is IControlledBrain)))
+			if (DistanceFallOff > 0 && Spell.Damage == 0 && target is GamePlayer or GameKeepGuard)
 				effectiveness *= 1 - DistanceFallOff / 2;
 
 			double duration = Spell.Duration * (1.0 + m_caster.GetModified(eProperty.SpellDuration) * 0.01);

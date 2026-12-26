@@ -188,7 +188,7 @@ public static class AutonomousPlayerPilot
 
     public static bool IsEligibleExperienceTarget(ConColor con, int targetLevel, int averageGroupLevel, int groupSize)
     {
-        if (con <= ConColor.GREY)
+        if (con <= ConColor.Grey)
             return false;
 
         int advantage = groupSize switch
@@ -429,7 +429,7 @@ public static class AutonomousPlayerPilot
             if (!IsValidTarget(state, npc))
                 continue;
 
-            ConColor con = ConLevels.GetConColor(player.GetConLevel(npc));
+            ConColor con = CharacterConLevelGrid.GetConColor(player.GetConLevel(npc));
             if (con > MaximumTargetCon(state, groupSize) ||
                 !IsEligibleExperienceTarget(con, npc.EffectiveLevel, averageLevel, groupSize))
                 continue;
@@ -456,7 +456,7 @@ public static class AutonomousPlayerPilot
             return false;
 
         int groupSize = Math.Max(1, (int)(player.Group?.MemberCount ?? 1));
-        if (ConLevels.GetConColor(player.GetConLevel(target)) > MaximumTargetCon(state, groupSize))
+        if (CharacterConLevelGrid.GetConColor(player.GetConLevel(target)) > MaximumTargetCon(state, groupSize))
             return false;
 
         if (target is GameNPC npc && (npc.Flags & (GameNPC.eFlags.PEACE | GameNPC.eFlags.CANTTARGET)) != 0)
@@ -553,12 +553,12 @@ public static class AutonomousPlayerPilot
     {
         ConColor naturalLimit = groupSize switch
         {
-            >= 6 => ConColor.PURPLE,
-            >= 4 => ConColor.RED,
-            >= 2 => ConColor.ORANGE,
-            _ => ConColor.YELLOW,
+            >= 6 => ConColor.Purple,
+            >= 4 => ConColor.Red,
+            >= 2 => ConColor.Orange,
+            _ => ConColor.Yellow,
         };
-        return (ConColor)Math.Max((int)ConColor.GREEN, (int)naturalLimit - state.DeathSafetySteps);
+        return (ConColor)Math.Max((int)ConColor.Green, (int)naturalLimit - state.DeathSafetySteps);
     }
 
     private static void HandleDeath(PilotState state)

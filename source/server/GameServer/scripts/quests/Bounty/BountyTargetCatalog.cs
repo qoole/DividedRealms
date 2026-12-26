@@ -126,10 +126,10 @@ namespace DOL.GS
                 pool = exact.Where(target => target.SpawnCount >= 2).ToArray();
             if (pool.Length == 0)
                 pool = candidates.Where(target => target.SpawnCount >= 2 &&
-                    ConLevels.GetConLevel(level, target.Level) == (int)ConColor.YELLOW).ToArray();
+                    CharacterConLevelGrid.GetConLevel(level, target.Level) == (int)ConColor.Yellow).ToArray();
             if (pool.Length == 0)
                 pool = candidates.Where(target =>
-                    ConLevels.GetConLevel(level, target.Level) == (int)ConColor.YELLOW).ToArray();
+                    CharacterConLevelGrid.GetConLevel(level, target.Level) == (int)ConColor.Yellow).ToArray();
 
             return PreferLiveCamps(realm, candidates, pool);
         }

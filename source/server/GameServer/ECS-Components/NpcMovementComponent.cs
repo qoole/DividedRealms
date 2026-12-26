@@ -33,7 +33,6 @@ namespace DOL.GS
         private Vector3 _positionForClient;
         private bool _needsBroadcastUpdate = true;
         private short _currentMovementDesiredSpeed;
-        private int? _groundTravelArrivalMilliseconds;
         private PathVisualization _pathVisualization;
         private long _lastPositionUpdateTick = -1;
         private long _nextAutonomousClientCorrectionTick;
@@ -188,6 +187,7 @@ namespace DOL.GS
         public double HorizontalVelocityForClient { get; private set; }
         public bool HasActiveResetHeadingTimer => _resetHeadingTimer?.IsAlive == true;
         public bool IsPathVisualizationActive => _pathVisualization != null;
+        public bool ShouldForceFlyingFlag => IsPathVisualizationActive;
         public ref Vector3 DestinationForClient => ref _destinationForClient;
         public ref Vector3 PositionForClient => ref _positionForClientTick == GameLoop.GameLoopTime ? ref _positionForClient : ref _ownerPosition;
 
@@ -655,7 +655,6 @@ namespace DOL.GS
         private void UpdateVelocity(float distanceToTarget)
         {
             MovementStartTick = GameLoop.GameLoopTime;
-            _groundTravelArrivalMilliseconds = null;
 
             if (!IsMoving || distanceToTarget <= 0)
             {
@@ -667,24 +666,29 @@ namespace DOL.GS
             if (!IsDestinationValid)
             {
                 double heading = Owner.Heading * Point2D.HEADING_TO_RADIAN;
-                _velocity = new((float) -Math.Sin(heading), (float) Math.Cos(heading), 0.0f);
+                _velocity = new((float) -Math.Sin(heading), (float) Math.Cos(heading), 0f);
             }
             else
             {
                 Vector3 direction = _destination - _ownerPosition;
-                if (AutonomousGroundTravelMotion.Applies(Owner, FixedSpeed, FollowTarget) &&
+                // Ground movement keeps its X/Y speed on slopes, like a player's. Without this, NPCs move considerably slower
+                // than players on hilly terrain. Ladders and flyers keep their speed along the line they move on.
+                bool climbs = Math.Abs(direction.Z) > 2 * direction.AsVector2().Length();
+
+                if ((AutonomousGroundTravelMotion.Applies(Owner, FixedSpeed, FollowTarget) ||
+                        !climbs && (Owner.Flags & GameNPC.eFlags.FLYING) == 0) &&
                     AutonomousGroundTravelMotion.TryCalculate(direction, CurrentSpeed, out var travel))
                 {
                     _velocity = travel.Velocity;
                     HorizontalVelocityForClient = travel.HorizontalSpeed;
-                    _groundTravelArrivalMilliseconds = travel.ArrivalMilliseconds;
                     return;
                 }
+
                 float scale = CurrentSpeed / distanceToTarget;
                 _velocity = direction * scale;
             }
 
-            HorizontalVelocityForClient =  new Vector2(_velocity.X, _velocity.Y).Length();
+            HorizontalVelocityForClient = _velocity.AsVector2().Length();
             return;
         }
 
@@ -733,9 +737,11 @@ namespace DOL.GS
                 UpdateMovement(destination, distanceToTarget, speed);
 
             SetFlag(MovementState.WalkTo);
-            // Without this, a slope-corrected bot reaches the next node early
+            // Without this, a slope-corrected NPC reaches the next node early
             // then visibly waits for the old, longer 3D arrival timer.
-            _walkingToEstimatedArrivalTime = GameLoop.GameLoopTime + (_groundTravelArrivalMilliseconds ?? ticksToArrive);
+            float speedAlongPath = _velocity.Length();
+            _walkingToEstimatedArrivalTime = GameLoop.GameLoopTime +
+                (speedAlongPath > 0 ? (long) Math.Ceiling(distanceToTarget * 1000 / speedAlongPath) : ticksToArrive);
         }
 
         private void PathToInternal(Vector3 destination, short speed, bool allowFloorRepair = true)
@@ -1135,6 +1141,9 @@ namespace DOL.GS
         {
             // Non-pet NPCs are teleported to the closest reachable node from a reverse-path.
             // The teleport can cover a large distance in some cases, for example when both the NPC and the player are on a mesh island.
+
+            // NPCs attempting to return to their spawn point are simply teleported there.
+
             // NPCs that are in combat and can't be teleported receive a damage immunity ability and start regenerating HP.
             // This helps against exploits and misplaced NPCs.
 
@@ -1150,9 +1159,19 @@ namespace DOL.GS
                 if (jumped)
                     return;
 
-                // Bots follow the player rules: no immunity or free healing for one that can't reach its target.
-                if (Owner is not GameBot && (Owner.InCombat || Owner.Brain is StandardMobBrain { HasAggro: true }))
-                    StartAntiExploitImmunity();
+                // Bots follow the player rules: no teleport home, immunity or free healing for one that can't reach its target.
+                if (Owner is not GameBot)
+                {
+                    if (Owner.Brain.FSM?.GetCurrentState()?.StateType is eFSMStateType.RETURN_TO_SPAWN)
+                    {
+                        Owner.MoveInRegion(Owner.CurrentRegionID, Owner.SpawnPoint.X, Owner.SpawnPoint.Y, Owner.SpawnPoint.Z, Owner.SpawnHeading, true);
+                        Owner.Brain.FSM?.SetCurrentState(eFSMStateType.WAKING_UP);
+                        return;
+                    }
+
+                    if (Owner.InCombat || Owner.Brain is StandardMobBrain { HasAggro: true })
+                        StartAntiExploitImmunity();
+                }
             }
             else if (!Owner.InCombat &&
                 !petBrain.Owner.InCombat &&
@@ -1341,6 +1360,7 @@ namespace DOL.GS
             // Use slightly modified object position and target position to smooth movement out client-side.
             // The real target position makes NPCs stop before it. The real object position makes NPCs teleport a bit ahead when initiating movement.
             // The reasons why it happens and the expected values by the client are unknown.
+
             _positionForClientTick = GameLoop.GameLoopTime;
 
             if (!IsDestinationValid)

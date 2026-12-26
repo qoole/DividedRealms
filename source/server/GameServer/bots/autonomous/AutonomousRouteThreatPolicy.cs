@@ -77,7 +77,7 @@ namespace DOL.GS
         /// parties. <paramref name="hardestLevelsAbove"/> is the highest of the pack, not the one on the route. Pure.
         /// </summary>
         public static bool IsStrongPartyPurple(ConColor con, bool strongParty, int packSize, int hardestLevelsAbove, bool provenDeadly) =>
-            strongParty && !provenDeadly && con == ConColor.PURPLE && packSize <= StrongPartyPurplePack &&
+            strongParty && !provenDeadly && con == ConColor.Purple && packSize <= StrongPartyPurplePack &&
             hardestLevelsAbove < StrongPartyPurpleLevelsAbove;
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace DOL.GS
         /// </summary>
         public static bool ShouldBreakOff(int members, int alive, bool hadHealer, bool healerAlive, int strongestFoeHealthPercent, ConColor hardestFoe) =>
             members >= BreakOffMinimumParty && strongestFoeHealthPercent >= BreakOffFoeHealthPercent && alive > 0 &&
-            ((members - alive) * 2 >= members + 1 || hadHealer && !healerAlive && hardestFoe >= ConColor.ORANGE);
+            ((members - alive) * 2 >= members + 1 || hadHealer && !healerAlive && hardestFoe >= ConColor.Orange);
         public const long ForcedRetargetCooldownMilliseconds = 60_000;
 
         /// <summary>
@@ -106,7 +106,7 @@ namespace DOL.GS
         /// </summary>
         /// <summary>A blocker of the camp's own species at yellow or lower is the camp's work, not a route threat.</summary>
         public static bool IsCampWork(string blockerName, ConColor con, string campMonster) =>
-            !string.IsNullOrEmpty(campMonster) && con <= ConColor.YELLOW &&
+            !string.IsNullOrEmpty(campMonster) && con <= ConColor.Yellow &&
             string.Equals(blockerName, campMonster, StringComparison.OrdinalIgnoreCase);
 
         public static RouteThreatAction Decide(ConColor con, bool grouped, int packSize, bool bossLike,
@@ -117,50 +117,50 @@ namespace DOL.GS
             // A grey monster is no threat (and in DAoC rarely aggroes); lower cons are fought in
             // bigger packs. Run 7 (2026-10-06): 14% of give-ups were greys 6+ levels below the
             // bot and many more were green or blue packs of three to five.
-            if (con <= ConColor.GREY && !bossLike)
+            if (con <= ConColor.Grey && !bossLike)
                 return RouteThreatAction.Ignore;
             bool canDetour = detourAvailable && detoursSoFar < MaxDetoursPerThreat;
             if (!grouped && !bossLike)
             {
-                ConColor felt = cautious && con == ConColor.YELLOW ? ConColor.ORANGE : con;
+                ConColor felt = cautious && con == ConColor.Yellow ? ConColor.Orange : con;
                 // Atlantis: solo blue packs killed more often than single oranges (14% against 12%).
                 // Playtest 2026-11-07: with 1, three blue statuettes ended 48% of Atlantis trips; 2 again, now that
                 // Atlantis camps reach 500 like the rest of the world.
-                int easySolo = felt <= ConColor.GREEN ? 3 : felt <= ConColor.BLUE ? 2 : 0;
-                int fightableSolo = felt <= ConColor.GREEN ? 5 : felt <= ConColor.BLUE ? denseWorld ? 2 : 3 : felt <= ConColor.ORANGE ? 1 : 0;
+                int easySolo = felt <= ConColor.Green ? 3 : felt <= ConColor.Blue ? 2 : 0;
+                int fightableSolo = felt <= ConColor.Green ? 5 : felt <= ConColor.Blue ? denseWorld ? 2 : 3 : felt <= ConColor.Orange ? 1 : 0;
                 if (packSize <= easySolo)
                     return RouteThreatAction.Pull;
                 if (canDetour)
                     return RouteThreatAction.Detour;
                 // A yellow pair with no way around too: on 2026-10-31 solo give-ups took 37% of bot time for no kills, and 337 of
                 // the 1,223 were yellow packs, while a single yellow killed only 7%. The mob lessons turn back a pair that kills.
-                if (felt == ConColor.YELLOW && packSize <= 2)
+                if (felt == ConColor.Yellow && packSize <= 2)
                     return RouteThreatAction.Pull;
-                if (felt == ConColor.ORANGE && highLevelSolo && packSize <= 1)
+                if (felt == ConColor.Orange && highLevelSolo && packSize <= 1)
                     return RouteThreatAction.Pull;
-                if (felt == ConColor.ORANGE && mayRetarget)
+                if (felt == ConColor.Orange && mayRetarget)
                     return RouteThreatAction.Retarget;
                 if (packSize <= fightableSolo)
                     return RouteThreatAction.Pull;
-                return mayRetarget || felt >= ConColor.RED && mayAbandonHopeless
+                return mayRetarget || felt >= ConColor.Red && mayAbandonHopeless
                     ? RouteThreatAction.Retarget : RouteThreatAction.Ignore;
             }
-            int easyPack = grouped ? con <= ConColor.BLUE ? 5 : 3
-                : con <= ConColor.GREEN ? 3 : con <= ConColor.BLUE ? 2 : 1;
-            int manageablePack = grouped ? con <= ConColor.BLUE ? 6 : 4
-                : con <= ConColor.GREEN ? 5 : con <= ConColor.BLUE ? 3 : 2;
+            int easyPack = grouped ? con <= ConColor.Blue ? 5 : 3
+                : con <= ConColor.Green ? 3 : con <= ConColor.Blue ? 2 : 1;
+            int manageablePack = grouped ? con <= ConColor.Blue ? 6 : 4
+                : con <= ConColor.Green ? 5 : con <= ConColor.Blue ? 3 : 2;
             bool easy = !bossLike && (grouped
-                ? con <= ConColor.ORANGE && packSize <= easyPack || strongParty && con == ConColor.RED && packSize <= StrongPartyEasyRedPack ||
+                ? con <= ConColor.Orange && packSize <= easyPack || strongParty && con == ConColor.Red && packSize <= StrongPartyEasyRedPack ||
                   IsStrongPartyPurple(con, strongParty, packSize, Math.Max(levelsAboveReference, hardestLevelsAbove), provenDeadly)
-                : con <= ConColor.YELLOW && packSize <= easyPack);
+                : con <= ConColor.Yellow && packSize <= easyPack);
             if (easy)
                 return RouteThreatAction.Pull;
             if (canDetour)
                 return RouteThreatAction.Detour;
             int levelsAllowed = strongParty ? StrongPartyMaximumLevelsAbove : GroupMaximumLevelsAbove;
             bool manageable = !bossLike && (grouped
-                ? con <= ConColor.RED && packSize <= manageablePack && levelsAboveReference < levelsAllowed
-                : con <= ConColor.ORANGE && packSize <= manageablePack);
+                ? con <= ConColor.Red && packSize <= manageablePack && levelsAboveReference < levelsAllowed
+                : con <= ConColor.Orange && packSize <= manageablePack);
             if (manageable)
                 return RouteThreatAction.Pull;
             return mayRetarget || !grouped && bossLike && mayAbandonHopeless ||
@@ -170,7 +170,7 @@ namespace DOL.GS
 
         /// <summary>A monster a party must not walk into: a boss, a purple one, or one far above the party's average.</summary>
         public static bool IsHopeless(ConColor con, bool bossLike, int levelsAboveReference) =>
-            bossLike || con >= ConColor.PURPLE || levelsAboveReference >= GroupMaximumLevelsAbove;
+            bossLike || con >= ConColor.Purple || levelsAboveReference >= GroupMaximumLevelsAbove;
 
         /// <summary>
         /// A monster already fighting someone else still counts as a route threat when it cons orange or harder: it turns on
@@ -178,7 +178,7 @@ namespace DOL.GS
         /// overnight run 878 of 1,515 bots under level 10 killed by a purple before reaching camp died to a monster of the
         /// same name that had killed another bot within three minutes and 1,500 units. Pure.
         /// </summary>
-        public static bool WatchesBusyMonster(ConColor seen) => seen >= ConColor.ORANGE;
+        public static bool WatchesBusyMonster(ConColor seen) => seen >= ConColor.Orange;
 
         /// <summary>
         /// A busy monster is never pulled (that joins someone else's fight against a hard monster): go around it, else give up

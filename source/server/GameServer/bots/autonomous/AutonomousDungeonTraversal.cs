@@ -277,7 +277,7 @@ namespace DOL.GS
             bot.StopMoving();
 
             int size = Math.Max(1, _groupDirective?.BotMemberCount ?? 1);
-            ConColor con = ConLevels.GetConColor(bot.GetConLevel(blocker));
+            ConColor con = CharacterConLevelGrid.GetConColor(bot.GetConLevel(blocker));
             // Nobody of its party is in this region (a raid member left behind in another dungeon, PC 2026-11-09): no puller
             // comes, so it does not wait for one, goes around the monster when the mesh has a way, and otherwise clears it.
             bool separated = SeparatedFromParty(bot);

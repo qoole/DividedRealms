@@ -143,13 +143,13 @@ public static class AutonomousBotDecisionEngine
                 camp.Realm == state.Realm &&
                 camp.Reachable &&
                 camp.LiveMobCount > 0 &&
-                camp.LowestCon > ConColor.GREY &&
+                camp.LowestCon > ConColor.Grey &&
                 (camp.AverageMobLevel <= 0 || camp.AverageMobLevel <= state.Level + MaximumLevelAdvantage(state.GroupSize)))
             .ToList();
 
         IEnumerable<Camp> pve = legal;
         if (safer)
-            pve = pve.Where(camp => camp.TypicalCon == ConColor.GREEN);
+            pve = pve.Where(camp => camp.TypicalCon == ConColor.Green);
 
         Camp selected = SelectBalancedPveCamp(pve, state.GroupSize, state.Level, random);
         if (selected == null)
@@ -228,9 +228,9 @@ public static class AutonomousBotDecisionEngine
     public static int RoleConWeightPercent(bool damageCaster, bool melee, ConColor typicalCon)
     {
         if (damageCaster)
-            return typicalCon switch { ConColor.GREEN => 70, ConColor.BLUE => 120, ConColor.YELLOW => 150, _ => 100 };
+            return typicalCon switch { ConColor.Green => 70, ConColor.Blue => 120, ConColor.Yellow => 150, _ => 100 };
         if (melee)
-            return typicalCon switch { ConColor.GREEN => 130, ConColor.YELLOW => 60, _ => 100 };
+            return typicalCon switch { ConColor.Green => 130, ConColor.Yellow => 60, _ => 100 };
         return 100;
     }
 
@@ -346,7 +346,7 @@ public static class AutonomousBotDecisionEngine
     {
         Camp[] safe = camps?
             .Where(camp => camp != null && camp.Reachable && camp.LiveMobCount > 0 &&
-                           camp.LowestCon > ConColor.GREY)
+                           camp.LowestCon > ConColor.Grey)
             .ToArray() ?? Array.Empty<Camp>();
         if (safe.Length == 0)
             return null;

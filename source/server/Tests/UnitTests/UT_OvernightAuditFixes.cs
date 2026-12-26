@@ -124,16 +124,16 @@ public sealed class UT_OvernightAuditFixes
     public void SoloDarknessFallsNeedsLevelTwentyAndBlueOrEasier()
     {
         Assert.That(AutonomousDarknessFallsPolicy.SoloMinimumLevel, Is.EqualTo(20));
-        Assert.That(ConColor.BLUE <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.True);
-        Assert.That(ConColor.GREEN <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.True);
-        Assert.That(ConColor.YELLOW <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.False);
+        Assert.That(ConColor.Blue <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.True);
+        Assert.That(ConColor.Green <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.True);
+        Assert.That(ConColor.Yellow <= AutonomousDarknessFallsPolicy.SoloMaximumCon, Is.False);
     }
 
     [Test]
     public void LevelZeroCreaturesAreBlueToALevelOneBot()
     {
-        Assert.That(ConLevels.GetConColor(ConLevels.GetConLevel(1, 0)), Is.EqualTo(ConColor.BLUE));
-        Assert.That(ConLevels.GetConColor(ConLevels.GetConLevel(1, 0)) >= ConColor.GREEN, Is.True,
+        Assert.That(CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(1, 0)), Is.EqualTo(ConColor.Blue));
+        Assert.That(CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(1, 0)) >= ConColor.Green, Is.True,
             "starter camps pass the planner's green-or-better XP filter");
     }
 

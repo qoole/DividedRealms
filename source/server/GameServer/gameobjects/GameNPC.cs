@@ -3136,16 +3136,6 @@ namespace DOL.GS
 			base.StartInterruptTimer(duration, attackType, attacker);
 		}
 
-		protected override bool CheckRangedAttackInterrupt(GameLiving attacker, AttackData.eAttackType attackType)
-		{
-			bool interrupted = base.CheckRangedAttackInterrupt(attacker, attackType);
-
-			if (interrupted)
-				attackComponent.attackAction.OnAimInterrupt(attacker);
-
-			return interrupted;
-		}
-
 		/// <summary>
 		/// The time to wait before each mob respawn
 		/// </summary>
@@ -3289,22 +3279,6 @@ namespace DOL.GS
 			// True rumours (bot_living_rumours): a rare named monster that just came back may be talked about.
 			AutonomousRumours.OnRespawned(this);
 			return 0;
-		}
-
-		/// <summary>
-		/// The chance for a critical hit
-		/// </summary>
-		public int AttackCriticalChance(DbInventoryItem weapon)
-		{
-			if (m_activeWeaponSlot == eActiveWeaponSlot.Distance)
-			{
-				if (rangeAttackComponent.RangedAttackType == eRangedAttackType.Critical)
-					return 0; // no crit damage for crit shots
-				else
-					return GetModified(eProperty.CriticalArcheryHitChance);
-			}
-
-			return GetModified(eProperty.CriticalMeleeHitChance);
 		}
 
 		public override void OnAttackedByEnemy(AttackData ad)

@@ -34,7 +34,7 @@ namespace DOL.UnitTests
         public void RecentLethalTargetIsSkippedWhenAnotherValidTargetExists()
         {
             var failed = new AutonomousBotDecisionEngine.Camp("failed", "Vale", "river sprite", eRealm.Albion,
-                1, ConColor.GREEN, ConColor.GREEN, true, false, false, 1, 0, 0);
+                1, ConColor.Green, ConColor.Green, true, false, false, 1, 0, 0);
             var fresh = failed with { Id = "fresh", MonsterName = "young boar" };
             var blocked = new Dictionary<string, long> { ["river sprite"] = 100_000 };
 
@@ -65,36 +65,36 @@ namespace DOL.UnitTests
         public void YellowFallbackCanActuallyBePulledAfterGreenWasUnavailable()
         {
             var maximum = AutonomousDeathRecoveryPolicy.EncounterMaximum(
-                ConColor.GREEN, ConColor.YELLOW, ConColor.YELLOW, false);
-            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.YELLOW, maximum), Is.True);
-            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.ORANGE, maximum), Is.False);
-            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.GREY, maximum), Is.False);
+                ConColor.Green, ConColor.Yellow, ConColor.Yellow, false);
+            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.Yellow, maximum), Is.True);
+            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.Orange, maximum), Is.False);
+            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.Grey, maximum), Is.False);
         }
 
         [Test]
         public void ANewOrdinaryCampRetainsItsLowerCeiling()
         {
-            var maximum = AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.GREEN, ConColor.YELLOW, null, false);
-            Assert.That(maximum, Is.EqualTo(ConColor.GREEN));
-            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.YELLOW, maximum), Is.False);
+            var maximum = AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.Green, ConColor.Yellow, null, false);
+            Assert.That(maximum, Is.EqualTo(ConColor.Green));
+            Assert.That(AutonomousDeathRecoveryPolicy.IsEligible(ConColor.Yellow, maximum), Is.False);
         }
 
         [Test]
         public void BlueFallbackDoesNotPermitYellowAndDoesNotChangeDynamicGroupPolicy()
         {
-            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.GREEN, ConColor.YELLOW,
-                ConColor.BLUE, false), Is.EqualTo(ConColor.BLUE));
-            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.ORANGE, ConColor.PURPLE,
-                ConColor.YELLOW, true), Is.EqualTo(ConColor.ORANGE));
+            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.Green, ConColor.Yellow,
+                ConColor.Blue, false), Is.EqualTo(ConColor.Blue));
+            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.Orange, ConColor.Purple,
+                ConColor.Yellow, true), Is.EqualTo(ConColor.Orange));
         }
 
         [Test]
         public void FallbackCannotExceedNaturalCeilingOrChooseGrey()
         {
-            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.GREEN, ConColor.YELLOW,
-                ConColor.PURPLE, false), Is.EqualTo(ConColor.YELLOW));
-            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.GREEN, ConColor.YELLOW,
-                ConColor.GREY, false), Is.EqualTo(ConColor.GREEN));
+            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.Green, ConColor.Yellow,
+                ConColor.Purple, false), Is.EqualTo(ConColor.Yellow));
+            Assert.That(AutonomousDeathRecoveryPolicy.EncounterMaximum(ConColor.Green, ConColor.Yellow,
+                ConColor.Grey, false), Is.EqualTo(ConColor.Green));
         }
     }
 }

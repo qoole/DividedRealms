@@ -14,10 +14,10 @@ public class UT_AutonomousBotDecisionEngine
         var state = State();
         var camps = new[]
         {
-            Camp("grey", eRealm.Albion, ConColor.GREY, true),
-            Camp("enemy", eRealm.Midgard, ConColor.YELLOW, true),
-            Camp("blocked", eRealm.Albion, ConColor.YELLOW, false),
-            Camp("valid", eRealm.Albion, ConColor.BLUE, true),
+            Camp("grey", eRealm.Albion, ConColor.Grey, true),
+            Camp("enemy", eRealm.Midgard, ConColor.Yellow, true),
+            Camp("blocked", eRealm.Albion, ConColor.Yellow, false),
+            Camp("valid", eRealm.Albion, ConColor.Blue, true),
         };
 
         var decision = AutonomousBotDecisionEngine.Choose(state, camps, Array.Empty<AutonomousBotDecisionEngine.Service>(), new Random(7));
@@ -30,9 +30,9 @@ public class UT_AutonomousBotDecisionEngine
         var state = State() with { DeathsAtCurrentCamp = 3, CurrentCampId = "hard" };
         var camps = new[]
         {
-            Camp("grey", eRealm.Albion, ConColor.GREY, true),
-            Camp("hard", eRealm.Albion, ConColor.ORANGE, true),
-            Camp("safe", eRealm.Albion, ConColor.GREEN, true),
+            Camp("grey", eRealm.Albion, ConColor.Grey, true),
+            Camp("hard", eRealm.Albion, ConColor.Orange, true),
+            Camp("safe", eRealm.Albion, ConColor.Green, true),
         };
 
         var decision = AutonomousBotDecisionEngine.Choose(state, camps, Array.Empty<AutonomousBotDecisionEngine.Service>(), new Random(11));
@@ -44,10 +44,10 @@ public class UT_AutonomousBotDecisionEngine
     {
         var camps = new[]
         {
-            Camp("grey", eRealm.Albion, ConColor.GREY, true),
-            Camp("failed", eRealm.Albion, ConColor.YELLOW, true) with { MonsterName = "bull frog" },
-            Camp("other-yellow", eRealm.Albion, ConColor.YELLOW, true) with { MonsterName = "wolf pup" },
-            Camp("orange", eRealm.Albion, ConColor.ORANGE, true) with { MonsterName = "bandit" },
+            Camp("grey", eRealm.Albion, ConColor.Grey, true),
+            Camp("failed", eRealm.Albion, ConColor.Yellow, true) with { MonsterName = "bull frog" },
+            Camp("other-yellow", eRealm.Albion, ConColor.Yellow, true) with { MonsterName = "wolf pup" },
+            Camp("orange", eRealm.Albion, ConColor.Orange, true) with { MonsterName = "bandit" },
         };
 
         AutonomousBotDecisionEngine.Camp selected = AutonomousBotDecisionEngine.SelectSafestAvailableAfterDeath(
@@ -56,7 +56,7 @@ public class UT_AutonomousBotDecisionEngine
         Assert.Multiple(() =>
         {
             Assert.That(selected.Id, Is.EqualTo("other-yellow"));
-            Assert.That(selected.TypicalCon, Is.EqualTo(ConColor.YELLOW));
+            Assert.That(selected.TypicalCon, Is.EqualTo(ConColor.Yellow));
         });
     }
 
@@ -64,7 +64,7 @@ public class UT_AutonomousBotDecisionEngine
     public void DeathFallbackReturnsNullInsteadOfEverChoosingGrey()
     {
         AutonomousBotDecisionEngine.Camp selected = AutonomousBotDecisionEngine.SelectSafestAvailableAfterDeath(
-            new[] { Camp("grey", eRealm.Albion, ConColor.GREY, true) }, string.Empty, string.Empty, new Random(1));
+            new[] { Camp("grey", eRealm.Albion, ConColor.Grey, true) }, string.Empty, string.Empty, new Random(1));
         Assert.That(selected, Is.Null);
     }
 
@@ -75,13 +75,13 @@ public class UT_AutonomousBotDecisionEngine
         var camps = new[]
         {
             new AutonomousBotDecisionEngine.Camp("near-crowded", "Near", "large frog", eRealm.Albion, 1,
-                ConColor.BLUE, ConColor.BLUE, true, false, false, 99, 0, 0.01, 20),
+                ConColor.Blue, ConColor.Blue, true, false, false, 99, 0, 0.01, 20),
             new AutonomousBotDecisionEngine.Camp("far-same-frog", "Far", "large frog", eRealm.Albion, 1,
-                ConColor.BLUE, ConColor.BLUE, true, false, false, 1, 0, 999, 20),
+                ConColor.Blue, ConColor.Blue, true, false, false, 1, 0, 999, 20),
             new AutonomousBotDecisionEngine.Camp("dungeon", "Dungeon", "cave rat", eRealm.Albion, 1,
-                ConColor.BLUE, ConColor.BLUE, true, true, false, 3, 0, 500, 20),
+                ConColor.Blue, ConColor.Blue, true, true, false, 3, 0, 500, 20),
             new AutonomousBotDecisionEngine.Camp("frontier-pve", "Frontier", "wolf", eRealm.Albion, 163,
-                ConColor.BLUE, ConColor.BLUE, true, false, true, 2, 0, 750, 20),
+                ConColor.Blue, ConColor.Blue, true, false, true, 2, 0, 750, 20),
         };
 
         AutonomousBotDecisionEngine.Camp near = AutonomousBotDecisionEngine.SelectWithinEnvironment(
@@ -475,7 +475,7 @@ public class UT_AutonomousBotDecisionEngine
     public void Choose_OrdinarySafeTownDecisionRemainsBiasedTowardGrinding()
     {
         var state = State() with { InSafeTown = true };
-        var camps = new[] { Camp("valid", eRealm.Albion, ConColor.BLUE, true) };
+        var camps = new[] { Camp("valid", eRealm.Albion, ConColor.Blue, true) };
 
         var grind = AutonomousBotDecisionEngine.Choose(state, camps, Array.Empty<AutonomousBotDecisionEngine.Service>(), new FixedRandom(0.50));
         var breakTime = AutonomousBotDecisionEngine.Choose(state, camps, Array.Empty<AutonomousBotDecisionEngine.Service>(), new FixedRandom(0.01));
@@ -489,7 +489,7 @@ public class UT_AutonomousBotDecisionEngine
     [Test]
     public void BalancedPveSelectionUsesGameWideSoloAndGroupDungeonPreferences()
     {
-        var outdoor = Camp("outdoor", eRealm.Hibernia, ConColor.BLUE, true);
+        var outdoor = Camp("outdoor", eRealm.Hibernia, ConColor.Blue, true);
         var muire = outdoor with { Id = "muire", RegionId = 221, IsDungeon = true };
 
         Assert.Multiple(() =>
@@ -513,7 +513,7 @@ public class UT_AutonomousBotDecisionEngine
     [Test]
     public void DungeonPopulationSoftlyReducesPreferenceWithoutHardExclusion()
     {
-        var outdoor = Camp("outdoor", eRealm.Hibernia, ConColor.BLUE, true);
+        var outdoor = Camp("outdoor", eRealm.Hibernia, ConColor.Blue, true);
         var crowded = outdoor with
         {
             Id = "crowded", RegionId = 221, IsDungeon = true,

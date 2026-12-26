@@ -19,11 +19,11 @@ namespace DOL.UnitTests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.ORANGE), Is.True);
-                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.RED), Is.True);
-                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.PURPLE), Is.True);
-                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.YELLOW), Is.False);
-                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.GREEN), Is.False);
+                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.Orange), Is.True);
+                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.Red), Is.True);
+                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.Purple), Is.True);
+                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.Yellow), Is.False);
+                Assert.That(AutonomousRouteThreatPolicy.WatchesBusyMonster(ConColor.Green), Is.False);
             });
         }
 

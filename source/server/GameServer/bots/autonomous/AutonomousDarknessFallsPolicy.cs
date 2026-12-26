@@ -23,7 +23,7 @@ public static class AutonomousDarknessFallsPolicy
     // Solo bots grind Darkness Falls from level 20 (owner 2026-11-01), only against
     // targets that con blue or easier. Groups keep their own rules.
     public const int SoloMinimumLevel = 20;
-    public const ConColor SoloMaximumCon = ConColor.BLUE;
+    public const ConColor SoloMaximumCon = ConColor.Blue;
 
     // Each new camp pick from level 20 can become a Darkness Falls goal, solo or
     // grouped, while the dungeon has room. The usual dungeon draw stays as well.
@@ -42,7 +42,7 @@ public static class AutonomousDarknessFallsPolicy
     // Nearly every meeting room holds level 48+ monsters, above a solo bot's blue limit.
     // First private copy run, 2026-11-01: no solo bot took a PvP goal.
     // Playtest 2026-11-07: 98 deaths on solo "Hunt enemies" goals with orange allowed; yellow until the DF route scan is in.
-    public const ConColor SoloPvpMaximumCon = ConColor.YELLOW;
+    public const ConColor SoloPvpMaximumCon = ConColor.Yellow;
 
     // Night playtest 2026-11-04: a level 17-23 party was wiped in DF at a level 33 demoniac familiar camp. A party's camp
     // band is measured from its average (up to 10 above it) and only checked against the highest member, so a room could be

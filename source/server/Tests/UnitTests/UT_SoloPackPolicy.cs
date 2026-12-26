@@ -78,29 +78,29 @@ public sealed class UT_SoloPackPolicy
     public void TheApproachPullsRestsOrGivesTheCampUp()
     {
         // Level 21 on a familiar camp: a blue alone is pulled, after a rest if hurt.
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.BLUE, ConColor.BLUE, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.BLUE, ConColor.BLUE, 0, 0, false), Is.EqualTo(SoloApproachAction.Rest));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Blue, ConColor.Blue, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Blue, ConColor.Blue, 0, 0, false), Is.EqualTo(SoloApproachAction.Rest));
         // A yellow in the way is still pulled (as the corridor scan does).
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.YELLOW, ConColor.BLUE, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Yellow, ConColor.Blue, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
         // The botai deaths: orange-purple familiars, and packs of five to eight.
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.ORANGE, ConColor.BLUE, 0, 0, true), Is.EqualTo(SoloApproachAction.SkipCamp));
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.PURPLE, ConColor.BLUE, 0, 1, true), Is.EqualTo(SoloApproachAction.SkipCamp));
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.BLUE, ConColor.BLUE, 4, 1, true), Is.EqualTo(SoloApproachAction.SkipCamp));
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.BLUE, ConColor.BLUE, 1, 1, true), Is.EqualTo(SoloApproachAction.Pull));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Orange, ConColor.Blue, 0, 0, true), Is.EqualTo(SoloApproachAction.SkipCamp));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Purple, ConColor.Blue, 0, 1, true), Is.EqualTo(SoloApproachAction.SkipCamp));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Blue, ConColor.Blue, 4, 1, true), Is.EqualTo(SoloApproachAction.SkipCamp));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Blue, ConColor.Blue, 1, 1, true), Is.EqualTo(SoloApproachAction.Pull));
         // A bot whose con lessons allow orange (level 45+ solo) may pull a lone orange.
-        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.ORANGE, ConColor.ORANGE, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
+        Assert.That(AutonomousSoloPackPolicy.DecideApproach(ConColor.Orange, ConColor.Orange, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
     }
 
     [Test]
     public void OnTheWayOutABotPullsWhatItCanTakeRestedAndWalksPastTheRest()
     {
         // Sandbox dfsolo run 1: level 47-50 bots died to cambions (orange) walking out hurt.
-        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.ORANGE, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
-        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.ORANGE, 1, 0, false), Is.EqualTo(SoloApproachAction.Rest));
-        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.RED, 0, 0, true), Is.EqualTo(SoloApproachAction.WalkOn));
-        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.YELLOW, 3, 1, true), Is.EqualTo(SoloApproachAction.WalkOn));
+        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.Orange, 0, 0, true), Is.EqualTo(SoloApproachAction.Pull));
+        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.Orange, 1, 0, false), Is.EqualTo(SoloApproachAction.Rest));
+        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.Red, 0, 0, true), Is.EqualTo(SoloApproachAction.WalkOn));
+        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.Yellow, 3, 1, true), Is.EqualTo(SoloApproachAction.WalkOn));
         // Never a camp to give up on the way out.
-        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.PURPLE, 9, 0, true), Is.Not.EqualTo(SoloApproachAction.SkipCamp));
+        Assert.That(AutonomousSoloPackPolicy.DecideExit(ConColor.Purple, 9, 0, true), Is.Not.EqualTo(SoloApproachAction.SkipCamp));
     }
 
     [Test]

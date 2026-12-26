@@ -1,6 +1,4 @@
-﻿using System;
-using DOL.AI;
-using DOL.AI.Brain;
+﻿using DOL.AI.Brain;
 using DOL.GS;
 
 namespace DOL.GS
@@ -15,46 +13,24 @@ namespace DOL.GS
         protected override eFlags FlagsToSave => base.Flags;
         public override ushort Model => TimeDependentBrain == null || TimeDependentBrain.IsVisible ? base.Model : (ushort) 1;
 
-        public override bool AddToWorld()
-        {
-            // The spawn's own brain replaces the one LoadFromDatabase made, which carried the aggression of the
-            // Mob row or its NPC template. Without the hand-over every night and day spawn came up with aggro 0
-            // and stood passive whatever its row said. While hidden the spawn has the PEACE flag.
-            ABrain fresh = CreateBrain();
-            CarryAggro(base.Brain as IOldAggressiveBrain, fresh as IOldAggressiveBrain);
-            SetOwnBrain(fresh);
-            return base.AddToWorld();
-        }
+        public TimeDependentSpawnNpc(TimeDependentSpawnBrain brain) : base(brain) { }
 
-        /// <summary>The new brain takes over the old brain's aggro level and range (nothing when either is missing).</summary>
-        public static void CarryAggro(IOldAggressiveBrain from, IOldAggressiveBrain to)
+        protected override int RespawnTimerCallback(ECSGameTimer respawnTimer)
         {
-            if (from == null || to == null || ReferenceEquals(from, to))
-                return;
-            to.AggroLevel = from.AggroLevel;
-            to.AggroRange = from.AggroRange;
-        }
-
-        protected virtual ABrain CreateBrain()
-        {
-            throw new NotImplementedException();
+            // Ideally this should be done in AddToWorld, but WorldMgr isn't initialized when NPCs are created during server start up.
+            TimeDependentBrain?.CheckVisibility();
+            return base.RespawnTimerCallback(respawnTimer);
         }
     }
 
     public class DaySpawn : TimeDependentSpawnNpc
     {
-        protected override ABrain CreateBrain()
-        {
-            return new DaySpawnBrain();
-        }
+        public DaySpawn() : base(new DaySpawnBrain()) { }
     }
 
     public class NightSpawn : TimeDependentSpawnNpc
     {
-        protected override ABrain CreateBrain()
-        {
-            return new NightSpawnBrain();
-        }
+        public NightSpawn() : base(new NightSpawnBrain()) { }
     }
 }
 
@@ -67,15 +43,18 @@ namespace DOL.AI.Brain
         public override void Think()
         {
             if (!Body.InCombat)
-            {
-                bool previousVisibility = IsVisible;
-                IsVisible = ShouldBeVisible();
-
-                if (previousVisibility != IsVisible)
-                    ClientService.CreateObjectForPlayers(Body);
-            }
+                CheckVisibility();
 
             base.Think();
+        }
+
+        public void CheckVisibility()
+        {
+            bool previousVisibility = IsVisible;
+            IsVisible = ShouldBeVisible();
+
+            if (previousVisibility != IsVisible)
+                ClientService.CreateObjectForPlayers(Body);
         }
 
         protected abstract bool ShouldBeVisible();

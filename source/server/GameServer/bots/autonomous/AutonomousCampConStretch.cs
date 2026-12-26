@@ -26,9 +26,9 @@ public static class AutonomousCampConStretch
     /// <summary>The percent of camp picks that may include a monster felt at this con.</summary>
     public static int SoloChancePercent(ConColor felt) => felt switch
     {
-        <= ConColor.YELLOW => 100,
-        ConColor.ORANGE => SoloOrangePercent,
-        ConColor.RED => SoloRedPercent,
+        <= ConColor.Yellow => 100,
+        ConColor.Orange => SoloOrangePercent,
+        ConColor.Red => SoloRedPercent,
         _ => SoloPurplePercent,
     };
 

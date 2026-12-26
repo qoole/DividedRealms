@@ -81,8 +81,8 @@ public sealed class UT_BotTripFixesOct28
             eAutonomousObjectiveKind.SoloPve, false, grouped: true, hasCamp: true, campIsDungeon: false), Is.False);
     }
 
-    [TestCase(ConColor.PURPLE)]
-    [TestCase(ConColor.RED)]
+    [TestCase(ConColor.Purple)]
+    [TestCase(ConColor.Red)]
     public void ASoloBotGivesUpTheCampRatherThanWalkIntoAHopelessMonster(ConColor con)
     {
         // Inside the retarget cooldown it used to walk on ("Ignore").
@@ -101,13 +101,13 @@ public sealed class UT_BotTripFixesOct28
     public void OrangesGroupsAndBossesKeepTheirOldRules()
     {
         // A single orange is still fought inside the cooldown.
-        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.ORANGE, false, 1, false, false, 0, false,
+        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.Orange, false, 1, false, false, 0, false,
             mayAbandonHopeless: true), Is.EqualTo(RouteThreatAction.Pull));
         // Groups are unchanged.
-        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.PURPLE, true, 8, false, false, 0, false,
+        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.Purple, true, 8, false, false, 0, false,
             mayAbandonHopeless: true), Is.EqualTo(RouteThreatAction.Ignore));
         // A solo bot also leaves a boss it cannot pass.
-        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.YELLOW, false, 1, true, false, 0, false,
+        Assert.That(AutonomousRouteThreatPolicy.Decide(ConColor.Yellow, false, 1, true, false, 0, false,
             mayAbandonHopeless: true), Is.EqualTo(RouteThreatAction.Retarget));
     }
 

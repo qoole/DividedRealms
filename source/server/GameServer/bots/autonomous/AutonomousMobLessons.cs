@@ -65,10 +65,10 @@ public static class AutonomousMobLessons
         if (fights < MinimumFights)
             return con;
         if (IsDeadly(wins, deaths))
-            return con >= ConColor.PURPLE ? con : con + 1;
-        if (deaths / (double)fights > EasyDeathShare || con <= ConColor.YELLOW)
+            return con >= ConColor.Purple ? con : con + 1;
+        if (deaths / (double)fights > EasyDeathShare || con <= ConColor.Yellow)
             return con;
-        return !grouped && con == ConColor.PURPLE ? ConColor.RED : con - 1;
+        return !grouped && con == ConColor.Purple ? ConColor.Red : con - 1;
     }
 
     public static ConColor Felt(ConColor con, string monster, bool grouped) =>
@@ -100,7 +100,7 @@ public static class AutonomousMobLessons
         _ => null,
     };
 
-    private static bool Teaches(GameBot bot, GameNPC monster) => ConLevels.GetConColor(bot.GetConLevel(monster)) >= ConColor.BLUE;
+    private static bool Teaches(GameBot bot, GameNPC monster) => CharacterConLevelGrid.GetConColor(bot.GetConLevel(monster)) >= ConColor.Blue;
 
     private static void Count(string monster, bool grouped, bool win)
     {

@@ -107,7 +107,7 @@ namespace DOL.GS
         public static SoloApproachAction DecideApproach(ConColor threatCon, ConColor maximumCon, int adds, int allowedAdds,
             bool readyToFight)
         {
-            if (threatCon > maximumCon && threatCon >= ConColor.ORANGE || adds > allowedAdds)
+            if (threatCon > maximumCon && threatCon >= ConColor.Orange || adds > allowedAdds)
                 return SoloApproachAction.SkipCamp;
             return readyToFight ? SoloApproachAction.Pull : SoloApproachAction.Rest;
         }
@@ -120,7 +120,7 @@ namespace DOL.GS
         /// </summary>
         public static SoloApproachAction DecideExit(ConColor threatCon, int adds, int allowedAdds, bool readyToFight)
         {
-            if (threatCon > ConColor.ORANGE || adds > allowedAdds + 1)
+            if (threatCon > ConColor.Orange || adds > allowedAdds + 1)
                 return SoloApproachAction.WalkOn;
             return readyToFight ? SoloApproachAction.Pull : SoloApproachAction.Rest;
         }

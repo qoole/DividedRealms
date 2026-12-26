@@ -104,7 +104,7 @@ namespace DOL.GS
             int adds = AutonomousSoloPackPolicy.AddsOnApproach(here,
                 AutonomousSoloPackPolicy.EngagePoint(here, at, pullDistance), PackView(aggressors, threat));
             int allowed = SoloAllowedAdds(bot);
-            ConColor con = ConLevels.GetConColor(bot.GetConLevel(threat));
+            ConColor con = CharacterConLevelGrid.GetConColor(bot.GetConLevel(threat));
             bool ready = AutonomousSoloFightReadiness.ReadyForRoutePull(bot.HealthPercent, bot.ManaPercent,
                 bot.EndurancePercent, bot.MaxMana > 0);
             SoloApproachAction action = leaving

@@ -119,7 +119,7 @@ namespace DOL.GS
             {
                 GameLiving living = killer as GameLiving;
                 int attackers = Attackers(bot);
-                string con = living != null ? ConLevels.GetConColor(bot.GetConLevel(living)).ToString() : "-";
+                string con = living != null ? CharacterConLevelGrid.GetConColor(bot.GetConLevel(living)).ToString() : "-";
                 string goal = AutonomousObjectiveAssignments.GoalFor(AutonomousObjectiveAssignments.KindFor(bot), bot.PersistentRecord?.CurrentGoal);
                 bool arrived = bot.GoalDiagnosticAttempt?.ArrivedUtc != null;
                 int armor = bot.Inventory?.EquippedItems?.Count(item => item != null && item.Object_Type >= (int)eObjectType._FirstArmor &&

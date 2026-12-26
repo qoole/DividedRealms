@@ -29,7 +29,7 @@ namespace DOL.GS
                                            BotPartyRoles.IsHealingClass((eCharacterClass)member.CharacterClass.ID);
             if (!AutonomousRouteThreatPolicy.ShouldBreakOff(party.Length, party.Count(member => member.IsAlive),
                     party.Any(Healer), party.Any(member => member.IsAlive && Healer(member)), foes.Max(npc => npc.HealthPercent),
-                    foes.Max(npc => ConLevels.GetConColor(bot.GetConLevel(npc)))))
+                    foes.Max(npc => CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc)))))
                 return false;
 
             IPathfindingMgr nav = PathfindingProvider.Instance;

@@ -89,7 +89,7 @@ namespace DOL.GS
             bool canSelfHeal = bot.CharacterClass != null && BotPartyRoles.IsHealingClass((eCharacterClass)bot.CharacterClass.ID) &&
                                bot.ManaPercent >= 25;
             int strongest = foes.Max(npc => npc.HealthPercent);
-            ConColor hardest = foes.Max(npc => ConLevels.GetConColor(bot.GetConLevel(npc)));
+            ConColor hardest = foes.Max(npc => CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc)));
             if (!AutonomousSoloFightReadiness.ShouldDisengage(bot.HealthPercent, strongest, foes.Length, hardest, canSelfHeal))
                 return false;
 

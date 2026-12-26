@@ -122,8 +122,8 @@ public sealed partial class AutonomousWorldBotController
                 GameServer.ServerRules.IsAllowedToAttack(bot, npc, true))
             .Where(npc =>
             {
-                ConColor con = ConLevels.GetConColor(bot.GetConLevel(npc));
-                return con >= ConColor.GREEN && con <= maximumCon;
+                ConColor con = CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc));
+                return con >= ConColor.Green && con <= maximumCon;
             }).ToArray();
         if (live.Length == 0) return false;
 

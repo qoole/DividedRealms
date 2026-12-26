@@ -314,10 +314,10 @@ namespace DOL.GS.Tests
             var boss = new System.Numerics.Vector3(36470, 15549, 16050);
             Assert.Multiple(() =>
             {
-                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, true, ConColor.PURPLE), Is.True);
-                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, false, ConColor.PURPLE), Is.False, "the fight is over");
-                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, true, ConColor.ORANGE), Is.False, "an orange is a fair fight to come back to");
-                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss + new System.Numerics.Vector3(900, 0, 0), true, ConColor.RED), Is.False, "far enough away");
+                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, true, ConColor.Purple), Is.True);
+                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, false, ConColor.Purple), Is.False, "the fight is over");
+                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss, true, ConColor.Orange), Is.False, "an orange is a fair fight to come back to");
+                Assert.That(BotGroupSupport.CorpseUnderHardFoe(corpse, boss + new System.Numerics.Vector3(900, 0, 0), true, ConColor.Red), Is.False, "far enough away");
             });
         }
 

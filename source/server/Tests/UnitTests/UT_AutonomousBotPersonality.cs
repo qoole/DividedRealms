@@ -98,18 +98,18 @@ namespace DOL.GS.Tests
             var daredevil = new BotPersonality(BotPersonalityType.Daredevil, new BotPersonalityTraits(5, 8, 5, 3, 5));
             var crafter = new BotPersonality(BotPersonalityType.Crafter, new BotPersonalityTraits(3, 1, 5, 7, 5));
             var explorer = new BotPersonality(BotPersonalityType.Explorer, new BotPersonalityTraits(9, 5, 4, 5, 5));
-            Assert.That(P.CampWeightPercent(daredevil, ConColor.ORANGE, false, 3), Is.GreaterThan(P.CampWeightPercent(daredevil, ConColor.BLUE, false, 3) * 2));
-            Assert.That(P.CampWeightPercent(crafter, ConColor.ORANGE, false, 3), Is.LessThan(P.CampWeightPercent(crafter, ConColor.BLUE, false, 3)));
-            Assert.That(P.CampWeightPercent(explorer, ConColor.BLUE, true, 3), Is.GreaterThan(P.CampWeightPercent(explorer, ConColor.BLUE, false, 3) * 4));
+            Assert.That(P.CampWeightPercent(daredevil, ConColor.Orange, false, 3), Is.GreaterThan(P.CampWeightPercent(daredevil, ConColor.Blue, false, 3) * 2));
+            Assert.That(P.CampWeightPercent(crafter, ConColor.Orange, false, 3), Is.LessThan(P.CampWeightPercent(crafter, ConColor.Blue, false, 3)));
+            Assert.That(P.CampWeightPercent(explorer, ConColor.Blue, true, 3), Is.GreaterThan(P.CampWeightPercent(explorer, ConColor.Blue, false, 3) * 4));
             foreach (BotPersonality personality in Enumerable.Range(1, 2_000).Select(id => P.For(id)))
-            foreach (ConColor con in new[] { ConColor.GREEN, ConColor.BLUE, ConColor.YELLOW, ConColor.ORANGE })
+            foreach (ConColor con in new[] { ConColor.Green, ConColor.Blue, ConColor.Yellow, ConColor.Orange })
                 Assert.That(P.CampWeightPercent(personality, con, false, 1), Is.GreaterThanOrEqualTo(10), "Every legal camp stays possible.");
         }
 
         [Test]
         public void OutdoorDrawWeight_WithoutTaste_IsTodaysSpawnWeight()
         {
-            var camp = new AutonomousBotDecisionEngine.Camp("c", "Zone", "monster", eRealm.Albion, 1, ConColor.BLUE, ConColor.BLUE,
+            var camp = new AutonomousBotDecisionEngine.Camp("c", "Zone", "monster", eRealm.Albion, 1, ConColor.Blue, ConColor.Blue,
                 true, false, false, 4, 10, 5.0);
             Assert.That(AutonomousBotDecisionEngine.OutdoorDrawWeight(camp, null), Is.EqualTo(AutonomousBotDecisionEngine.OutdoorSpawnWeight(camp)));
             Assert.That(AutonomousBotDecisionEngine.OutdoorDrawWeight(camp, _ => 250), Is.EqualTo(AutonomousBotDecisionEngine.OutdoorSpawnWeight(camp) * 250));

@@ -52,7 +52,7 @@ namespace DOL.GS
         /// </summary>
         public static bool ShouldDisengage(int health, int strongestFoeHealth, int attackers, ConColor hardest, bool canSelfHeal)
         {
-            if (attackers <= 0 || hardest <= ConColor.GREY || health <= 0)
+            if (attackers <= 0 || hardest <= ConColor.Grey || health <= 0)
                 return false;
             bool losingOneOnOne = !canSelfHeal && health < DisengageHealthPercent &&
                                   strongestFoeHealth >= DisengageFoeMinimumHealthPercent &&

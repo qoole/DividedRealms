@@ -50,9 +50,9 @@ public static class AutonomousDungeonBossGoals
         if (!quest && !hasOwnDrops) return false;
         if (quest && partyLevel < questMinLevel - QuestLevelTolerance) return false;
         if (partySize < 3) return false;
-        ConColor con = ConLevels.GetConColor(ConLevels.GetConLevel(Math.Clamp(partyLevel, 0, 127), Math.Clamp(bossLevel, 0, 127)));
-        ConColor most = partySize >= 6 ? ConColor.RED : ConColor.ORANGE;
-        return con > ConColor.GREY && con <= most;
+        ConColor con = CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(Math.Clamp(partyLevel, 0, 127), Math.Clamp(bossLevel, 0, 127)));
+        ConColor most = partySize >= 6 ? ConColor.Red : ConColor.Orange;
+        return con > ConColor.Grey && con <= most;
     }
 
     /// <summary>Pure parser: the "Name;region|Name;region" kill targets of one DataQuest row.</summary>

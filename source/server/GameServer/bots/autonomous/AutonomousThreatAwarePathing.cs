@@ -85,8 +85,8 @@ public static class AutonomousThreatAwarePathing
             !GameServer.ServerRules.IsAllowedToAttack(actor, npc, true))
             return false;
 
-        ConColor con = ConLevels.GetConColor(actor.GetConLevel(npc));
-        return con >= ConColor.RED;
+        ConColor con = CharacterConLevelGrid.GetConColor(actor.GetConLevel(npc));
+        return con >= ConColor.Red;
     }
 
     public static float AvoidanceRadius(GameLiving actor, GameNPC threat)

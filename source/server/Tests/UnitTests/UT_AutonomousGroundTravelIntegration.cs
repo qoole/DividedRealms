@@ -39,7 +39,6 @@ namespace DOL.UnitTests
         }
         private static void Recalculate(NpcMovementComponent m,Vector3 delta) =>
             typeof(NpcMovementComponent).GetMethod("UpdateVelocity",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(m,new object[]{delta.Length()});
-        private static object Arrival(NpcMovementComponent m) => typeof(NpcMovementComponent).GetField("_groundTravelArrivalMilliseconds",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(m);
 
         [Test]
         public void ReplanKeepsTheQueuedEscapeBeforeTheFirstMovementTick()
@@ -99,15 +98,13 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void ActualMoverUsesGroundSpeedAndMatchingArrivalThenClearsItForCombat()
+        public void ActualMoverUsesGroundSpeedInAndOutOfCombat()
         {
             var b=Actor();Vector3 d=new(100,0,200);var m=Movement(b,d);
             Recalculate(m,d);
             Assert.That(m.HorizontalVelocityForClient,Is.EqualTo(191));
-            Assert.That(Arrival(m),Is.EqualTo(524));
             b.Attacking=true;Recalculate(m,d);
-            Assert.That(m.HorizontalVelocityForClient,Is.EqualTo(191/Math.Sqrt(5)).Within(0.001));
-            Assert.That(Arrival(m),Is.Null);
+            Assert.That(m.HorizontalVelocityForClient,Is.EqualTo(191));
         }
 
         [TestCase("companion")]
@@ -118,7 +115,7 @@ namespace DOL.UnitTests
         [TestCase("flying")]
         [TestCase("swimming")]
         [TestCase("follow")]
-        public void UnrelatedMovementRetainsOriginalKinematics(string kind)
+        public void EveryMoverButAFlyerKeepsItsGroundSpeedOnASlope(string kind)
         {
             var b=Actor(kind!="companion");Vector3 d=new(100,0,200);var m=Movement(b,d);
             if(kind=="temporary")typeof(GameBot).GetProperty(nameof(GameBot.IsTemporaryGroupHelper)).SetValue(b,true);
@@ -129,8 +126,15 @@ namespace DOL.UnitTests
             if(kind=="swimming")b.Flags=GameNPC.eFlags.SWIMMING;
             if(kind=="follow")typeof(NpcMovementComponent).GetProperty(nameof(NpcMovementComponent.FollowTarget)).SetValue(m,Actor());
             Recalculate(m,d);
-            Assert.That(m.HorizontalVelocityForClient,Is.EqualTo(191/Math.Sqrt(5)).Within(0.001));
-            Assert.That(Arrival(m),Is.Null);
+            Assert.That(m.HorizontalVelocityForClient,Is.EqualTo(kind=="flying"?191/Math.Sqrt(5):191).Within(0.001));
+        }
+
+        [Test]
+        public void ALadderIsClimbedAtTheNormalSpeedAlongTheLadder()
+        {
+            var b=Actor(false);Vector3 d=new(10,0,200);var m=Movement(b,d);
+            Recalculate(m,d);
+            Assert.That(m.Velocity.Length(),Is.EqualTo(191).Within(0.01));
         }
     }
 }

@@ -49,27 +49,27 @@ namespace DOL.UnitTests
         public void ANewBotTakesOnlyAHomeShoreCampInTheShroudedIsles(ushort region, int level, bool shore, bool allowed) =>
             Assert.That(AutonomousOrdinaryPveRealmPolicy.CanAssignCamp(eRealm.Midgard, region, 0, level, shore), Is.EqualTo(allowed));
 
-        [TestCase(ConColor.ORANGE, 19, true)]
-        [TestCase(ConColor.ORANGE, 20, false)]
-        [TestCase(ConColor.RED, 5, true)]
-        [TestCase(ConColor.RED, 6, false)]
-        [TestCase(ConColor.PURPLE, 1, true)]
-        [TestCase(ConColor.PURPLE, 2, false)]
+        [TestCase(ConColor.Orange, 19, true)]
+        [TestCase(ConColor.Orange, 20, false)]
+        [TestCase(ConColor.Red, 5, true)]
+        [TestCase(ConColor.Red, 6, false)]
+        [TestCase(ConColor.Purple, 1, true)]
+        [TestCase(ConColor.Purple, 2, false)]
         public void HarderConsAreRarer(ConColor felt, int roll, bool allowed) =>
             Assert.That(AutonomousCampConStretch.SoloMayTry(felt, false, 20, roll), Is.EqualTo(allowed));
 
         [Test]
         public void AnOrangeBotsKeepBeatingFeelsYellowAndIsAlwaysFair() =>
             Assert.That(AutonomousCampConStretch.SoloMayTry(
-                AutonomousMobLessons.Felt(ConColor.ORANGE, 20, 0, false), false, 20, 99), Is.True);
+                AutonomousMobLessons.Felt(ConColor.Orange, 20, 0, false), false, 20, 99), Is.True);
 
         [Test]
         public void AMonsterThatKeepsKillingBotsIsNeverTried() =>
-            Assert.That(AutonomousCampConStretch.SoloMayTry(ConColor.ORANGE, true, 20, 0), Is.False);
+            Assert.That(AutonomousCampConStretch.SoloMayTry(ConColor.Orange, true, 20, 0), Is.False);
 
         [Test]
         public void AVeryNewBotStaysAtYellowOrEasier() =>
-            Assert.That(AutonomousCampConStretch.SoloMayTry(ConColor.ORANGE, false, 4, 0), Is.False);
+            Assert.That(AutonomousCampConStretch.SoloMayTry(ConColor.Orange, false, 4, 0), Is.False);
 
         [Test]
         public void MostPartyPicksKeepThePlusThreeBand() =>

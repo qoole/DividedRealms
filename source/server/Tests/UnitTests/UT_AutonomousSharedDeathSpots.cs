@@ -51,12 +51,12 @@ namespace DOL.GS.Tests
             Assert.That(AutonomousSharedDeathSpots.Spots(deaths, 1, 8, Now), Is.Empty);
         }
 
-        [TestCase(true, false, ConColor.GREEN, 70)]
-        [TestCase(true, false, ConColor.YELLOW, 150)]
-        [TestCase(false, true, ConColor.GREEN, 130)]
-        [TestCase(false, true, ConColor.YELLOW, 60)]
-        [TestCase(false, true, ConColor.BLUE, 100)]
-        [TestCase(false, false, ConColor.YELLOW, 100)]
+        [TestCase(true, false, ConColor.Green, 70)]
+        [TestCase(true, false, ConColor.Yellow, 150)]
+        [TestCase(false, true, ConColor.Green, 130)]
+        [TestCase(false, true, ConColor.Yellow, 60)]
+        [TestCase(false, true, ConColor.Blue, 100)]
+        [TestCase(false, false, ConColor.Yellow, 100)]
         public void CampConTasteByRole(bool caster, bool melee, ConColor con, int expected)
         {
             Assert.That(AutonomousBotDecisionEngine.RoleConWeightPercent(caster, melee, con), Is.EqualTo(expected));

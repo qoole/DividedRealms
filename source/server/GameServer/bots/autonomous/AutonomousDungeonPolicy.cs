@@ -90,7 +90,7 @@ namespace DOL.GS
 
         public static bool SoloTurnsBackFrom(bool grouped, bool hasCamp, bool rejoiningLeader, bool ownTarget, ConColor con, int nearbyAdds) =>
             !grouped && hasCamp && !rejoiningLeader && !ownTarget &&
-            (con >= ConColor.RED || con == ConColor.ORANGE && nearbyAdds >= 2);
+            (con >= ConColor.Red || con == ConColor.Orange && nearbyAdds >= 2);
 
         public static bool IsReliableAutonomousGoal(ushort region, string name) =>
             (region != AutonomousDarknessFallsPolicy.RegionId || AutonomousDarknessFallsNavigation.IsReady) &&

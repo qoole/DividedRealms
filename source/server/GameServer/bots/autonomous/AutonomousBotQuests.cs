@@ -329,7 +329,7 @@ public static class AutonomousBotQuests
 
     /// <summary>Can a lone bot of this level take on this monster: a quest asks more than a grind, so up to orange.</summary>
     public static bool CanFight(int level, int monsterLevel) =>
-        monsterLevel <= 0 || ConLevels.GetConColor(ConLevels.GetConLevel(Math.Clamp(level, 0, 127), Math.Clamp(monsterLevel, 0, 127))) <= ConColor.ORANGE;
+        monsterLevel <= 0 || CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(Math.Clamp(level, 0, 127), Math.Clamp(monsterLevel, 0, 127))) <= ConColor.Orange;
 
     /// <summary>The rules of offering a quest to a bot, without the world. Pure.</summary>
     public static bool Offers(Entry entry, eRealm realm, int level, int classId, int raceId, ICollection<int> finished,

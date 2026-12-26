@@ -178,7 +178,7 @@ namespace DOL.GS
 
             GameNPC[] threats = bot.GetNPCsInRadius((ushort)AutonomousRouteThreatPolicy.ScanRadius)
                 .Where(npc => IsExperienceMonster(npc) && npc.IsAlive &&
-                              (!npc.InCombat || AutonomousRouteThreatPolicy.WatchesBusyMonster(ConLevels.GetConColor(bot.GetConLevel(npc)))) &&
+                              (!npc.InCombat || AutonomousRouteThreatPolicy.WatchesBusyMonster(CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc)))) &&
                               npc.Brain is StandardMobBrain mob && mob.AggroRange > 0 && mob.CanAggroTarget(bot))
                 .OrderBy(npc => bot.GetDistanceTo(npc)).Take(24).ToArray();
             GameNPC blocker = null;
@@ -195,7 +195,7 @@ namespace DOL.GS
                 // (playtest 2026-11-07: 578 give-ups were to the bot's own target).
                 if (_camp != null && _camp.RegionId == bot.CurrentRegionID &&
                     (Vector2.Distance(new(position.X, position.Y), new(_camp.X, _camp.Y)) <= AutonomousRouteThreatPolicy.CampSkipRadius ||
-                     AutonomousRouteThreatPolicy.IsCampWork(npc.Name, ConLevels.GetConColor(bot.GetConLevel(npc)), _camp.MonsterName)))
+                     AutonomousRouteThreatPolicy.IsCampWork(npc.Name, CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc)), _camp.MonsterName)))
                     continue;
                 // The monster this detour is already going around.
                 if (detouring && _routeThreatDetours.ContainsKey(npc))
@@ -221,7 +221,7 @@ namespace DOL.GS
                 other == blocker || Math.Abs(other.Z - blocker.Z) <= 160 && other.Brain is StandardMobBrain otherBrain &&
                 other.GetDistanceTo(blocker) < Math.Max(320, blockerBrain.AggroRange + otherBrain.AggroRange + 80)).ToArray();
             int pack = packMembers.Length;
-            ConColor seen = ConLevels.GetConColor(bot.GetConLevel(blocker));
+            ConColor seen = CharacterConLevelGrid.GetConColor(bot.GetConLevel(blocker));
             ConColor con = AutonomousMobLessons.Felt(seen, blocker.Name, grouped);
             bool bossLike = blocker is IGameEpicNpc ||
                             AutonomousPveTargetPolicy.IsUnreachableFlyer(blocker.Flags, blocker.Z, bot.Z) && !ranged;
@@ -240,7 +240,7 @@ namespace DOL.GS
                 bot.Group?.GetMembersInTheGroup().OfType<GameBot>().Any(member => member.CharacterClass != null &&
                     BotPartyRoles.IsHealingClass((eCharacterClass)member.CharacterClass.ID)) == true, _groupDirective.AverageLevel);
             int hardestAbove = levelsAbove;
-            if (strongParty && con == ConColor.PURPLE)
+            if (strongParty && con == ConColor.Purple)
             {
                 (int campSize, int campTopLevel) = PurpleCampAround(bot, blocker);
                 pack = Math.Max(pack, campSize);
@@ -283,7 +283,7 @@ namespace DOL.GS
                         blocker.Name, _camp?.ZoneName ?? string.Empty);
                     return false;
 
-                case RouteThreatAction.Retarget when alone && rvrTravel && (int)con <= (int)ConColor.ORANGE && !bossLike &&
+                case RouteThreatAction.Retarget when alone && rvrTravel && (int)con <= (int)ConColor.Orange && !bossLike &&
                         RvrTravelTurnBacks(blocker, now) > RvrTravelTurnBacksBeforeWalkingOn:
                     // A keep march has no other road. Overnight run 2026-11-08: level 50s stood in the fellwood camp on the
                     // Pennine road (rvr-keep-56) and by the isalf forayers in Odin's Gate (rvr-keep-79), turning back from a
@@ -482,7 +482,7 @@ namespace DOL.GS
             foreach (GameNPC npc in blocker.GetNPCsInRadius((ushort)AutonomousRouteThreatPolicy.CampCountRadius))
             {
                 if (npc == blocker || !npc.IsAlive || !IsExperienceMonster(npc) || Math.Abs(npc.Z - blocker.Z) > 160 ||
-                    ConLevels.GetConColor(bot.GetConLevel(npc)) < ConColor.YELLOW)
+                    CharacterConLevelGrid.GetConColor(bot.GetConLevel(npc)) < ConColor.Yellow)
                     continue;
                 size++;
                 top = Math.Max(top, npc.EffectiveLevel);

@@ -37,46 +37,46 @@ public sealed class UT_SoloFightReadiness
     [Test]
     public void ASoloBotLosingBadlyBreaksOff()
     {
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 1, ConColor.YELLOW, canSelfHeal: false), Is.True);
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(25, 95, 1, ConColor.GREEN, canSelfHeal: false), Is.True);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 1, ConColor.Yellow, canSelfHeal: false), Is.True);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(25, 95, 1, ConColor.Green, canSelfHeal: false), Is.True);
     }
 
     [Test]
     public void ANearlyDeadMonsterIsFinishedNotRunFrom()
     {
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 30, 1, ConColor.ORANGE, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 30, 1, ConColor.Orange, false), Is.False);
         // An even trade is not losing badly.
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(25, 45, 1, ConColor.YELLOW, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(25, 45, 1, ConColor.Yellow, false), Is.False);
     }
 
     [Test]
     public void AHealthyBotAndAGreyMonsterNeverBreakOff()
     {
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(60, 100, 1, ConColor.RED, false), Is.False);
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(10, 100, 1, ConColor.GREY, false), Is.False);
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(10, 100, 0, ConColor.RED, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(60, 100, 1, ConColor.Red, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(10, 100, 1, ConColor.Grey, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(10, 100, 0, ConColor.Red, false), Is.False);
     }
 
     [Test]
     public void AddsMakeABotBreakOffSooner()
     {
         // Seroenwen, Theurgist 25: two druids on her.
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(40, 90, 2, ConColor.YELLOW, false), Is.True);
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(40, 90, 1, ConColor.YELLOW, false), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(40, 90, 2, ConColor.Yellow, false), Is.True);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(40, 90, 1, ConColor.Yellow, false), Is.False);
     }
 
     [Test]
     public void ABotThatCanHealItselfOnlyRunsFromAdds()
     {
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 1, ConColor.YELLOW, canSelfHeal: true), Is.False);
-        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 2, ConColor.YELLOW, canSelfHeal: true), Is.True);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 1, ConColor.Yellow, canSelfHeal: true), Is.False);
+        Assert.That(AutonomousSoloFightReadiness.ShouldDisengage(20, 80, 2, ConColor.Yellow, canSelfHeal: true), Is.True);
     }
 
     [Test]
     public void PartiesStillOnlyBreakOffAgainstOrangeWhenTheHealerIsLost()
     {
         // The prior lesson is untouched: a lost healer is no reason for a party to run from an easy monster.
-        Assert.That(AutonomousRouteThreatPolicy.ShouldBreakOff(5, 4, true, false, 90, ConColor.BLUE), Is.False);
-        Assert.That(AutonomousRouteThreatPolicy.ShouldBreakOff(5, 4, true, false, 90, ConColor.ORANGE), Is.True);
+        Assert.That(AutonomousRouteThreatPolicy.ShouldBreakOff(5, 4, true, false, 90, ConColor.Blue), Is.False);
+        Assert.That(AutonomousRouteThreatPolicy.ShouldBreakOff(5, 4, true, false, 90, ConColor.Orange), Is.True);
     }
 }

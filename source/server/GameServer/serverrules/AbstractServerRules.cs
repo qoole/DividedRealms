@@ -1520,9 +1520,9 @@ namespace DOL.GS.ServerRules
                 * challenge code may not kick in. It could also kick in if the monster is low yellow to the high level player, depending on the group strength of the pair.
                 */
 
-                ConColor conColorForHighestLevelPlayerInGroup = ConLevels.GetConColor(highestLevelPlayer.GetConLevel(killedNpc));
+                ConColor conColorForHighestLevelPlayerInGroup = CharacterConLevelGrid.GetConColor(highestLevelPlayer.GetConLevel(killedNpc));
 
-                if (conColorForHighestLevelPlayerInGroup is ConColor.GREY)
+                if (conColorForHighestLevelPlayerInGroup is ConColor.Grey)
                     return 0;
 
                 if (playerToAward.XPLogState is eXPLogState.Verbose && memberCount > 1)
@@ -1532,11 +1532,11 @@ namespace DOL.GS.ServerRules
 
                 // Thresholds according to the comment above. We use the same one for battlegroups.
                 if (memberCount >= 8)
-                    conColorThreshold = ConColor.RED;
+                    conColorThreshold = ConColor.Red;
                 else if (memberCount >= 4)
-                    conColorThreshold = ConColor.ORANGE;
+                    conColorThreshold = ConColor.Orange;
                 else
-                    conColorThreshold = ConColor.YELLOW;
+                    conColorThreshold = ConColor.Yellow;
 
                 // If the con color for the highest level player in the group is above the threshold for "challenge code" to be activated.
                 if (conColorForHighestLevelPlayerInGroup >= conColorThreshold)
@@ -1544,7 +1544,7 @@ namespace DOL.GS.ServerRules
 
                 // If we're checking the highest level player, or if the npc is of the same or higher con level for us.
                 // We shouldn't try to treat the NPC as if it was of a different con color if it's already of that color to us (this could raise or lower the experience).
-                if (highestLevelPlayer == playerToAward || ConLevels.GetConColor(playerToAward.GetConLevel(killedNpc)) <= conColorForHighestLevelPlayerInGroup)
+                if (highestLevelPlayer == playerToAward || CharacterConLevelGrid.GetConColor(playerToAward.GetConLevel(killedNpc)) <= conColorForHighestLevelPlayerInGroup)
                     return (long) Math.Ceiling((double) killedNpc.ExperienceValue / memberCount);
 
                 // Find an adequate NPC level so that its con color for the player being handled matches the con color of the highest level player in the group.
@@ -1552,26 +1552,26 @@ namespace DOL.GS.ServerRules
                 // We have to check every level starting from the player's. This isn't very efficient but there shouldn't be too many iterations.
                 int level = 0;
 
-                if (conColorForHighestLevelPlayerInGroup < ConColor.YELLOW)
+                if (conColorForHighestLevelPlayerInGroup < ConColor.Yellow)
                 {
                     // Downwards loop. Return the first level found.
                     for (int i = playerToAward.Level - 1; i > 1; i--)
                     {
-                        if (ConLevels.GetConColor(ConLevels.GetConLevel(playerToAward.Level, i)) == conColorForHighestLevelPlayerInGroup)
+                        if (CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(playerToAward.Level, i)) == conColorForHighestLevelPlayerInGroup)
                         {
                             level = i;
                             break;
                         }
                     }
                 }
-                else if (conColorForHighestLevelPlayerInGroup > ConColor.YELLOW)
+                else if (conColorForHighestLevelPlayerInGroup > ConColor.Yellow)
                 {
                     level = playerToAward.Level + 1;
 
                     for (int i = level; i < 51; i++)
                     {
                         // Upwards loop. Continue until we find the highest level matching this color.
-                        ConColor color = ConLevels.GetConColor(ConLevels.GetConLevel(playerToAward.Level, i));
+                        ConColor color = CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(playerToAward.Level, i));
 
                         if (color == conColorForHighestLevelPlayerInGroup)
                             level = i;
@@ -1579,7 +1579,7 @@ namespace DOL.GS.ServerRules
                             break;
                     }
                 }
-                else if (conColorForHighestLevelPlayerInGroup is ConColor.YELLOW)
+                else if (conColorForHighestLevelPlayerInGroup is ConColor.Yellow)
                     level = playerToAward.Level;
 
                 if (playerToAward.XPLogState is eXPLogState.Verbose)
@@ -2012,41 +2012,41 @@ namespace DOL.GS.ServerRules
                     return killedNpc.ExperienceValue;
 
                 GameLiving highestLevelMember = groupContribution.HighestLevelPlayer;
-                ConColor highestCon = ConLevels.GetConColor(highestLevelMember.GetConLevel(killedNpc));
-                if (highestCon is ConColor.GREY)
+                ConColor highestCon = CharacterConLevelGrid.GetConColor(highestLevelMember.GetConLevel(killedNpc));
+                if (highestCon is ConColor.Grey)
                     return 0;
 
                 ConColor challengeThreshold = memberCount switch
                 {
-                    >= 8 => ConColor.RED,
-                    >= 4 => ConColor.ORANGE,
-                    _ => ConColor.YELLOW,
+                    >= 8 => ConColor.Red,
+                    >= 4 => ConColor.Orange,
+                    _ => ConColor.Yellow,
                 };
 
                 if (highestCon >= challengeThreshold || highestLevelMember == botToAward ||
-                    ConLevels.GetConColor(botToAward.GetConLevel(killedNpc)) <= highestCon)
+                    CharacterConLevelGrid.GetConColor(botToAward.GetConLevel(killedNpc)) <= highestCon)
                 {
                     return (long)Math.Ceiling((double)killedNpc.ExperienceValue / memberCount);
                 }
 
                 int equivalentLevel = 0;
-                if (highestCon < ConColor.YELLOW)
+                if (highestCon < ConColor.Yellow)
                 {
                     for (int level = botToAward.Level - 1; level > 1; level--)
                     {
-                        if (ConLevels.GetConColor(ConLevels.GetConLevel(botToAward.Level, level)) == highestCon)
+                        if (CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(botToAward.Level, level)) == highestCon)
                         {
                             equivalentLevel = level;
                             break;
                         }
                     }
                 }
-                else if (highestCon > ConColor.YELLOW)
+                else if (highestCon > ConColor.Yellow)
                 {
                     equivalentLevel = botToAward.Level + 1;
                     for (int level = equivalentLevel; level < 51; level++)
                     {
-                        ConColor color = ConLevels.GetConColor(ConLevels.GetConLevel(botToAward.Level, level));
+                        ConColor color = CharacterConLevelGrid.GetConColor(CharacterConLevelGrid.GetConLevel(botToAward.Level, level));
                         if (color == highestCon)
                             equivalentLevel = level;
                         else if (color > highestCon)

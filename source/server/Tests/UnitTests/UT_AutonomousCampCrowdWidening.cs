@@ -17,15 +17,15 @@ namespace DOL.UnitTests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.GREEN, ConColor.YELLOW, null), Is.EqualTo(ConColor.BLUE));
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.BLUE, ConColor.YELLOW, null), Is.EqualTo(ConColor.YELLOW));
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.YELLOW, ConColor.YELLOW, null), Is.Null, "at the natural ceiling");
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.GREEN, ConColor.YELLOW, ConColor.BLUE), Is.Null, "died to blue");
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.GREEN, ConColor.YELLOW, ConColor.GREEN), Is.Null, "died to green");
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.GREEN, ConColor.YELLOW, ConColor.YELLOW), Is.EqualTo(ConColor.BLUE));
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.BLUE, ConColor.YELLOW, ConColor.YELLOW), Is.Null);
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.GREEN, ConColor.BLUE, null), Is.EqualTo(ConColor.BLUE), "Forester");
-                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.BLUE, ConColor.BLUE, null), Is.Null, "Forester at its ceiling");
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Green, ConColor.Yellow, null), Is.EqualTo(ConColor.Blue));
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Blue, ConColor.Yellow, null), Is.EqualTo(ConColor.Yellow));
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Yellow, ConColor.Yellow, null), Is.Null, "at the natural ceiling");
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Green, ConColor.Yellow, ConColor.Blue), Is.Null, "died to blue");
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Green, ConColor.Yellow, ConColor.Green), Is.Null, "died to green");
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Green, ConColor.Yellow, ConColor.Yellow), Is.EqualTo(ConColor.Blue));
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Blue, ConColor.Yellow, ConColor.Yellow), Is.Null);
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Green, ConColor.Blue, null), Is.EqualTo(ConColor.Blue), "Forester");
+                Assert.That(AutonomousCampCrowdWidening.WidenedCeiling(ConColor.Blue, ConColor.Blue, null), Is.Null, "Forester at its ceiling");
             });
         }
 
@@ -34,13 +34,13 @@ namespace DOL.UnitTests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 0, ConColor.GREEN, ConColor.YELLOW), Is.True);
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 7, 5, 0, ConColor.GREEN, ConColor.YELLOW), Is.False, "level 7");
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(false, true, 10, 5, 0, ConColor.GREEN, ConColor.YELLOW), Is.False, "grouped");
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, false, 10, 5, 0, ConColor.GREEN, ConColor.YELLOW), Is.False, "dungeon");
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 1, ConColor.GREEN, ConColor.YELLOW), Is.False, "a quiet camp");
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 0, ConColor.YELLOW, ConColor.YELLOW), Is.False, "no death limit");
-                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 0, 0, ConColor.GREEN, ConColor.YELLOW), Is.False,
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 0, ConColor.Green, ConColor.Yellow), Is.True);
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 7, 5, 0, ConColor.Green, ConColor.Yellow), Is.False, "level 7");
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(false, true, 10, 5, 0, ConColor.Green, ConColor.Yellow), Is.False, "grouped");
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, false, 10, 5, 0, ConColor.Green, ConColor.Yellow), Is.False, "dungeon");
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 1, ConColor.Green, ConColor.Yellow), Is.False, "a quiet camp");
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 5, 0, ConColor.Yellow, ConColor.Yellow), Is.False, "no death limit");
+                Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, 0, 0, ConColor.Green, ConColor.Yellow), Is.False,
                     "no allowed camp at all: the death fallback handles it");
                 Assert.That(AutonomousCampCrowdWidening.MinimumLevel, Is.EqualTo(8));
             });
@@ -115,11 +115,11 @@ namespace DOL.UnitTests
                 {
                     Assert.That(quiet(strict), Is.Empty, "both green camps crowded");
                     Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, strict.Length, quiet(strict).Length,
-                        ConColor.GREEN, ConColor.YELLOW), Is.True);
+                        ConColor.Green, ConColor.Yellow), Is.True);
                     Assert.That(AutonomousCampCrowdWidening.PickWidened(strict, wider, quiet)?.Select(c => c.Id),
                         Is.EqualTo(new[] { blue }));
                     Assert.That(AutonomousCampCrowdWidening.ShouldWiden(true, true, 10, strict.Length, quiet(strict).Length,
-                        ConColor.YELLOW, ConColor.YELLOW), Is.False, "no death steps: no widening");
+                        ConColor.Yellow, ConColor.Yellow), Is.False, "no death steps: no widening");
                 });
             }
             finally

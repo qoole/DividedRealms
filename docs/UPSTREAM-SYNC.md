@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `d17195fd7` | 2026-07-20 |
+| Last merged | `c0476c41b` | 2026-07-29 |
 
 ## Setup, once per clone
 
@@ -52,7 +52,7 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`, `f01e9fc33` shows them flying on ladders), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 
@@ -90,6 +90,15 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `c2c8dd498` | After a melee swing a player cannot cast until the swing interval has passed, was a fixed 3 seconds |
 | `e9cfdbf01` | An immobile archer can be interrupted by anyone, not just by its target in melee range. Keep lords keep the old rule |
 | `02d1bf44e` | A mob returns to its exact spawn point and heading, was within 25 units |
+| `21eda0f90` | A spell caster that is interrupted keeps casting until halfway. If the interrupt still runs then, the cast fails and 2.2 seconds of lockout start. `hard_interrupt_on_attacked` brings the old rule back. Damage on players and bots still only pushes their cast back (`SpellCastPushback`), so this mostly changes monsters and pets |
+| `79bba259b`, `da099207f` | Bows follow the same idea: anyone can always draw, the shot fails if an interrupt runs at half the draw time, and a held shot (fully drawn) is interrupted at once. Before, a hit stopped the draw at any time |
+| `2ffc5c0ff` | Each level of difference changes the chance to interrupt by 5%, was 3% |
+| `bab3c45ed` | Every NPC keeps its speed over the ground on slopes, as our travelling bots already did, so mobs and pets are faster on hills. Merged onto our own calculation, because Core's can overflow the vertical speed in the packet on steep ground |
+| `f10712cf2` | A mob that finds no way back to its spawn point is teleported there. Never a bot |
+| `d774cacf9` | The Necromancer servant's instant spells need line of sight |
+| `72bf0389b` | A queued spell of an NPC is checked for line of sight again. Runs through the same code as the Necromancer servant |
+| `f815b1253` | Area effects lose duration toward the edge only on players and guards, not on pets or mobs |
+| `0837f95e1`, `7eadab9a2` | Parthanan farms rewritten, and day and night spawns get their brain when they are created |
 | `22c7e9de8` | Spell descriptions show how often and how long an effect works |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the

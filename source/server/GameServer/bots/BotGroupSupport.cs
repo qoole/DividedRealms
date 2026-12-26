@@ -198,7 +198,7 @@ namespace DOL.GS
         /// releases it after its corpse wait, and it rejoins from its bind point). Pure.
         /// </summary>
         public static bool CorpseUnderHardFoe(Vector3 corpse, Vector3 foe, bool foeFighting, ConColor conToCorpse) =>
-            foeFighting && conToCorpse >= ConColor.RED &&
+            foeFighting && conToCorpse >= ConColor.Red &&
             Vector2.Distance(new(corpse.X, corpse.Y), new(foe.X, foe.Y)) <= HardFoeCorpseRadius;
 
         /// <summary>
@@ -281,7 +281,7 @@ namespace DOL.GS
             {
                 if (npc == null || npc is GameBot || !npc.IsAlive || npc.Realm != eRealm.None)
                     continue;
-                if (CorpseUnderHardFoe(body, new(npc.X, npc.Y, npc.Z), npc.InCombat, ConLevels.GetConColor(corpse.GetConLevel(npc))))
+                if (CorpseUnderHardFoe(body, new(npc.X, npc.Y, npc.Z), npc.InCombat, CharacterConLevelGrid.GetConColor(corpse.GetConLevel(npc))))
                     return npc;
             }
             return null;
