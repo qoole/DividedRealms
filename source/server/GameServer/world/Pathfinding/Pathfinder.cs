@@ -28,6 +28,9 @@ namespace DOL.GS
         /// <summary>The last step ended at a closed door the owner can't open, with no way around it: stand and wait.</summary>
         public bool IsWaitingAtDoor { get; private set; }
 
+        /// <summary>The last step ended because of a closed door, whether the owner stands at it or not.</summary>
+        public bool IsBlockedByDoor { get; private set; }
+
         private PathBuffer _activePath = new();
         private PathBuffer _calculationBuffer = new();
 
@@ -46,6 +49,8 @@ namespace DOL.GS
         // The far end of the ladder or jump the owner is on. Off the mesh there, a new plan can find no path and leave it
         // hanging, so orders wait until it lands. Autonomous gamebots keep their own climb and fall rules instead.
         private Vector3? _linkEnd;
+        private Vector3 _linkStart;
+        private const int LinkLeftDistance = 128;
         private bool _replotAfterLink;
 
         // A path search covers one zone. For a target in another one, the owner first walks to a point on this side of the
@@ -110,6 +115,8 @@ namespace DOL.GS
             {
                 if (_activePath.Nodes.Count == 0 || IsNear(position, _linkEnd.Value, NODE_REACHED_DISTANCE))
                     _linkEnd = null;
+                else if (!IsNear(position, ClosestOnLine(position, _linkStart, _linkEnd.Value), LinkLeftDistance))
+                    LeaveLink(); // Stopped on the way and walked off by an order that did not use a path.
             }
             else
                 StartLinkIfReached(position);
@@ -131,7 +138,10 @@ namespace DOL.GS
             if (!_linkEnd.HasValue && Owner is not GameBot { IsAutonomousWorldBot: true } &&
                 _activePath.Nodes.TryPeek(0, out WrappedPathfindingNode next) && IsJumpNode(next) &&
                 IsNear(position, next.Position, NODE_REACHED_DISTANCE))
+            {
+                _linkStart = next.Position;
                 _linkEnd = FindLinkEnd();
+            }
         }
 
         // The first node after the run of jump nodes, or the last node when the path ends on the link.
@@ -141,6 +151,13 @@ namespace DOL.GS
             while (i < _activePath.Nodes.Count - 1 && IsJumpNode(_activePath.Nodes.Peek(i)))
                 i++;
             return _activePath.Nodes.Peek(i).Position;
+        }
+
+        private static Vector3 ClosestOnLine(Vector3 point, Vector3 start, Vector3 end)
+        {
+            Vector3 line = end - start;
+            float length = line.LengthSquared();
+            return length <= 0 ? start : start + line * Math.Clamp(Vector3.Dot(point - start, line) / length, 0, 1);
         }
 
         private static bool IsJumpNode(WrappedPathfindingNode node) => (node.Flags & EDtPolyFlags.Jump) != 0;
@@ -234,7 +251,8 @@ namespace DOL.GS
                 return true;
 
             // Knocked or carried away from the border it was about to step over.
-            if (_entryPoint.HasValue && _activePath.Nodes.Count == 0 && !IsNear(position, _localTarget, BorderStepDistance))
+            if (_entryPoint.HasValue && PathfindingStatus is PathfindingStatus.PathFound && _activePath.Nodes.Count == 0 &&
+                !IsNear(position, _localTarget, BorderStepDistance))
                 return true;
 
             if (_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE))
@@ -466,6 +484,7 @@ namespace DOL.GS
             bool allowPartialContinuation = true)
         {
             IsWaitingAtDoor = false;
+            IsBlockedByDoor = false;
             bool onLink = HoldForLink(zone, position, target);
 
             // Check if we can reuse our path. We assume that we ourselves never "suddenly" warp to a completely different pos.
@@ -494,6 +513,7 @@ namespace DOL.GS
 
                     if (Owner is GameBot)
                     {
+                        IsBlockedByDoor = true;
                         PathfindingStatus = PathfindingStatus.NoPathFound;
                         _lastNoPathTick = now;
                         nextNode = null;
@@ -508,6 +528,7 @@ namespace DOL.GS
                         doors.Exists(IsClosedToOwner))
                     {
                         IsWaitingAtDoor = true;
+                        IsBlockedByDoor = true;
                         nextNode = null;
                         return false;
                     }
@@ -535,7 +556,7 @@ namespace DOL.GS
                 // Extend it here, before the mover emits a stop. Do not wake the
                 // entire brain (pet buffs, training, camp/group planning, etc.).
                 // A stalled/disconnected endpoint gets no recursive retry.
-                if (allowPartialContinuation && Owner is GameBot { IsAutonomousWorldBot: true } &&
+                if (allowPartialContinuation && Owner is GameBot bot && (bot.IsAutonomousWorldBot || _entryPoint.HasValue) &&
                     BotTravelHandoff.CanContinuePartial(PathfindingStatus, _activePath.Origin, position, _localTarget))
                 {
                     ForceReplot = true;

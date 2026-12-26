@@ -40,6 +40,7 @@ namespace DOL.UnitTests
         {
             public int Queries;
             public bool NoDetour;
+            public bool Fails;
             public Func<Zone, Vector3, Vector3?> Closest = (_, position) => position;
 
             public override Vector3? GetClosestPoint(Zone zone, Vector3 position, float xRange, float yRange, float zRange, EDtPolyFlags[] filters) =>
@@ -53,6 +54,8 @@ namespace DOL.UnitTests
                 Span<WrappedPathfindingNode> nodes)
             {
                 Queries++;
+                if (Fails)
+                    return new(PathfindingStatus.NoPathFound, 0);
                 nodes[0] = new(from, Walk);
                 if (NoDetour && filters == BlockingDoorAvoidanceFilters)
                     return new(PathfindingStatus.PartialPathFound, 1);
@@ -222,11 +225,11 @@ namespace DOL.UnitTests
 
         private static readonly Vector3 Doorway = new(400, 0, 0), Yard = new(800, 0, 0);
 
-        private Door PutDoorOnPath(Pathfinder path, Zone zone)
+        private Door PutDoorOnPath(Pathfinder path, Zone zone, Vector3? target = null)
         {
             _mesh.NoDetour = true;
             _mesh.Route = (_, _, to) => [new(Doorway, Walk | EDtPolyFlags.BlockingDoor), new(to, Walk)];
-            Assert.That(Next(path, zone, Vector3.Zero, Yard), Is.EqualTo(Doorway));
+            Assert.That(Next(path, zone, Vector3.Zero, target ?? Yard), Is.EqualTo(Doorway));
             Door door = (Door) RuntimeHelpers.GetUninitializedObject(typeof(Door));
             door.State = eDoorState.Closed;
             object buffer = typeof(Pathfinder).GetField("_activePath", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(path);
@@ -354,6 +357,63 @@ namespace DOL.UnitTests
             Vector3 exit = Next(path, west, new(Border - 1000, 1000, 0), target);
             Assert.That(Next(path, west, exit, target).X, Is.GreaterThan(Border));
             Assert.That(Next(path, west, new(Border - 5000, 1000, 0), target).X, Is.LessThan(Border));
+        }
+
+        [Test]
+        public void MonsterAtADoor_GoesOnByItselfAfterASingleOrder()
+        {
+            Region region = NewRegion();
+            NewZone(region: region);
+            Monster npc = Npc<Monster>(region);
+            var mover = (NpcMovementComponent) npc.movementComponent;
+            var path = (Pathfinder) typeof(NpcMovementComponent).GetField("_pathfinder", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mover);
+            PutDoorOnPath(path, region.Zones[0]);
+            typeof(MovementComponent).GetField("_ownerPosition", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(mover, new Vector3(390, 0, 0));
+            typeof(NpcMovementComponent).GetMethod("PathToInternal", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(mover, [Yard, (short) 200, true]);
+            string State() => typeof(NpcMovementComponent).GetField("_movementState", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mover).ToString();
+            Assert.That(State(), Is.EqualTo("AtDoor"), "the mover looks at the door again");
+            mover.StopMoving();
+            Assert.That(State(), Is.EqualTo("None"));
+        }
+
+        [Test]
+        public void CompanionBoundForTheNextZone_DoesNotWalkThroughAClosedDoor()
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region);
+            NewZone(3, region, Border);
+            Companion npc = Npc<Companion>(region);
+            var mover = (NpcMovementComponent) npc.movementComponent;
+            var path = (Pathfinder) typeof(NpcMovementComponent).GetField("_pathfinder", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mover);
+            Vector3 target = new(Border + 1000, 0, 0), position = new(200, 0, 0);
+            PutDoorOnPath(path, west, target);
+            typeof(MovementComponent).GetField("_ownerPosition", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(mover, position);
+            Assert.That(path.TryGetNextNode(west, position, target, out _), Is.False);
+            Assert.That(path.IsCrossingZones, Is.True);
+            Assert.That(path.IsBlockedByDoor, Is.True);
+        }
+
+        [Test]
+        public void UnreachableExit_IsNotPlannedAgainOnEveryStep()
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region);
+            NewZone(3, region, Border);
+            _mesh.Fails = true;
+            Pathfinder path = new(Npc<Monster>(region));
+            for (int i = 0; i < 5; i++)
+                Assert.That(path.TryGetNextNode(west, new(1000, 1000, 0), new(Border + 1000, 1000, 0), out _), Is.False);
+            Assert.That(_mesh.Queries, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void NpcWalkedOffALadder_IsNoLongerClimbing()
+        {
+            Zone zone = NewZone();
+            Vector3 goal = new(900, 0, 200);
+            Pathfinder path = ClimbHalfWay(Npc<Monster>(), zone, goal);
+            Assert.That(Next(path, zone, new(600, 0, 100), goal), Is.EqualTo(goal));
+            Assert.That(path.IsJumping, Is.False);
         }
     }
 }

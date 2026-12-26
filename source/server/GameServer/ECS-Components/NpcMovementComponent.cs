@@ -18,6 +18,8 @@ namespace DOL.GS
 
 
         private MovementState _movementState;
+        private const int DoorCheckInterval = 1_000;
+        private long _nextDoorCheckTick;
         private Vector3 _velocity;
         private Vector3 _destination;
         private long _nextFollowTick;
@@ -226,7 +228,12 @@ namespace DOL.GS
 
             if (IsFlagSet(MovementState.Request))
             {
-                UnsetFlag(MovementState.Request);
+                UnsetFlag(MovementState.Request | MovementState.AtDoor);
+                ProcessMovementRequest();
+            }
+            else if (IsFlagSet(MovementState.AtDoor) && GameServiceUtils.ShouldTick(_nextDoorCheckTick))
+            {
+                UnsetFlag(MovementState.AtDoor);
                 ProcessMovementRequest();
             }
 
@@ -820,13 +827,24 @@ namespace DOL.GS
             if (_pathfinder.IsWaitingAtDoor)
             {
                 // A pet still rejoins an owner who went through, out of combat: players pass doors their pets can't.
-                if (!TryRejoinOwner())
-                    PauseMovement(this, destination);
+                if (TryRejoinOwner())
+                    return;
+
+                PauseMovement(this, destination);
+
+                // A follower asks again by itself. Any other order is given once, so look at the door again for it.
+                if (!IsFlagSet(MovementState.Follow))
+                {
+                    _movementRequest.Set(MovementRequestType.Path, destination, speed);
+                    _nextDoorCheckTick = GameLoop.GameLoopTime + DoorCheckInterval;
+                    SetFlag(MovementState.AtDoor);
+                }
+
                 return;
             }
 
             // No path to the border. A companion walks on as it did before it could cross on the mesh, or it is left behind.
-            if (_pathfinder.IsCrossingZones && Owner is GameBot { IsAutonomousWorldBot: false })
+            if (_pathfinder.IsCrossingZones && !_pathfinder.IsBlockedByDoor && Owner is GameBot { IsAutonomousWorldBot: false })
             {
                 FallbackToWalk(this, destination, speed);
                 return;
@@ -1278,7 +1296,7 @@ namespace DOL.GS
             {
                 ProcessMovementRequest();
 
-                if (IsFlagSet(MovementState.WalkTo))
+                if (IsFlagSet(MovementState.WalkTo) || IsFlagSet(MovementState.AtDoor))
                     return;
             }
 
@@ -1611,7 +1629,8 @@ namespace DOL.GS
             OnPath = 1 << 4,      // Is following a path / is patrolling.
             AtPathPoint = 1 << 5, // Is waiting at a path point.
             Pathfinding = 1 << 6, // Is moving using Pathfinder.
-            TurnTo = 1 << 7       // Is facing a direction for a certain duration.
+            TurnTo = 1 << 7,      // Is facing a direction for a certain duration.
+            AtDoor = 1 << 8       // Is waiting for a closed door on its path to open.
         }
     }
 }
