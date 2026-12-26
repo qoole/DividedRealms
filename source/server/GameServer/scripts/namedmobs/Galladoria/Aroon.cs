@@ -17,17 +17,17 @@ namespace DOL.GS
         {
         }
 
-        public static bool Aroon_slash = false;
-        public static bool Aroon_crush = false;
-        public static bool Aroon_thrust = false;
-        public static bool Aroon_body = false;
-        public static bool Aroon_cold = false;
-        public static bool Aroon_energy = false;
-        public static bool Aroon_heat = false;
-        public static bool Aroon_matter = false;
-        public static bool Aroon_spirit = false;
+        public bool Aroon_slash = false;
+        public bool Aroon_crush = false;
+        public bool Aroon_thrust = false;
+        public bool Aroon_body = false;
+        public bool Aroon_cold = false;
+        public bool Aroon_energy = false;
+        public bool Aroon_heat = false;
+        public bool Aroon_matter = false;
+        public bool Aroon_spirit = false;
         /// <summary>Which Scaiths are dead, in the order they must die (EpicEncounterRestores.AroonOrder).</summary>
-        public static bool[] DeadInOrder =>
+        public bool[] DeadInOrder =>
             [Aroon_slash, Aroon_thrust, Aroon_crush, Aroon_body, Aroon_cold, Aroon_energy, Aroon_heat, Aroon_matter, Aroon_spirit];
 
         #region Aroon resist damage checks
@@ -102,19 +102,8 @@ namespace DOL.GS
             Aroon_matter = false;
             Aroon_spirit = false;
 
-            CorpScaithBrain.switch_target = false;
-            SpioradScaithBrain.switch_target = false;
-            RopadhScaithBrain.switch_target = false;
-            DamhnaScaithBrain.switch_target = false;
-            FuinneamgScaithBrain.switch_target = false;
-            BruScaithBrain.switch_target = false;
-            FuarScaithBrain.switch_target = false;
-            TaesScaithBrain.switch_target = false;
-            ScorScaithBrain.switch_target = false;
-
             AroonBrain sBrain = new AroonBrain();
             SetOwnBrain(sBrain);
-            AroonBrain.spawn_guardians = false;
             return base.AddToWorld();
         }
 
@@ -197,25 +186,18 @@ namespace DOL.AI.Brain
                 //set state to RETURN TO SPAWN
                 FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);
                 Body.Health = Body.MaxHealth;
-                Aroon.Aroon_slash = false;
-                Aroon.Aroon_thrust = false;
-                Aroon.Aroon_crush = false;
-                Aroon.Aroon_body = false;
-                Aroon.Aroon_cold = false;
-                Aroon.Aroon_energy = false;
-                Aroon.Aroon_heat = false;
-                Aroon.Aroon_matter = false;
-                Aroon.Aroon_spirit = false;
-
-                CorpScaithBrain.switch_target = false;
-                SpioradScaithBrain.switch_target = false;
-                RopadhScaithBrain.switch_target = false;
-                DamhnaScaithBrain.switch_target = false;
-                FuinneamgScaithBrain.switch_target = false;
-                BruScaithBrain.switch_target = false;
-                FuarScaithBrain.switch_target = false;
-                TaesScaithBrain.switch_target = false;
-                ScorScaithBrain.switch_target = false;
+                if (Body is Aroon aroon)
+                {
+                    aroon.Aroon_slash = false;
+                    aroon.Aroon_thrust = false;
+                    aroon.Aroon_crush = false;
+                    aroon.Aroon_body = false;
+                    aroon.Aroon_cold = false;
+                    aroon.Aroon_energy = false;
+                    aroon.Aroon_heat = false;
+                    aroon.Aroon_matter = false;
+                    aroon.Aroon_spirit = false;
+                }
 
                 spawn_guardians = false;
                 if (!RemoveAdds)
@@ -251,7 +233,7 @@ namespace DOL.AI.Brain
             base.Think();
         }
 
-        public static bool spawn_guardians = false;
+        public bool spawn_guardians = false;
         public void SpawnGuardians()
         {
             CorpScaith Add = new CorpScaith();
@@ -260,6 +242,7 @@ namespace DOL.AI.Brain
             Add.Z = Body.Z;
             Add.CurrentRegion = Body.CurrentRegion;
             Add.Heading = Body.Heading;
+            Add.Owner = Body as Aroon;
             Add.AddToWorld();
 
             SpioradScaith Add2 = new SpioradScaith();
@@ -268,6 +251,7 @@ namespace DOL.AI.Brain
             Add2.Z = Body.Z;
             Add2.CurrentRegion = Body.CurrentRegion;
             Add2.Heading = Body.Heading;
+            Add2.Owner = Body as Aroon;
             Add2.AddToWorld();
 
             RopadhScaith Add3 = new RopadhScaith();
@@ -276,6 +260,7 @@ namespace DOL.AI.Brain
             Add3.Z = Body.Z;
             Add3.CurrentRegion = Body.CurrentRegion;
             Add3.Heading = Body.Heading;
+            Add3.Owner = Body as Aroon;
             Add3.AddToWorld();
 
             DamhnaScaith Add4 = new DamhnaScaith();
@@ -284,6 +269,7 @@ namespace DOL.AI.Brain
             Add4.Z = Body.Z;
             Add4.CurrentRegion = Body.CurrentRegion;
             Add4.Heading = Body.Heading;
+            Add4.Owner = Body as Aroon;
             Add4.AddToWorld();
 
             FuinneamgScaith Add5 = new FuinneamgScaith();
@@ -292,6 +278,7 @@ namespace DOL.AI.Brain
             Add5.Z = Body.Z;
             Add5.CurrentRegion = Body.CurrentRegion;
             Add5.Heading = Body.Heading;
+            Add5.Owner = Body as Aroon;
             Add5.AddToWorld();
 
             BruScaith Add6 = new BruScaith();
@@ -300,6 +287,7 @@ namespace DOL.AI.Brain
             Add6.Z = Body.Z;
             Add6.CurrentRegion = Body.CurrentRegion;
             Add6.Heading = Body.Heading;
+            Add6.Owner = Body as Aroon;
             Add6.AddToWorld();
 
             FuarScaith Add7 = new FuarScaith();
@@ -308,6 +296,7 @@ namespace DOL.AI.Brain
             Add7.Z = Body.Z;
             Add7.CurrentRegion = Body.CurrentRegion;
             Add7.Heading = Body.Heading;
+            Add7.Owner = Body as Aroon;
             Add7.AddToWorld();
 
             TaesScaith Add8 = new TaesScaith();
@@ -316,6 +305,7 @@ namespace DOL.AI.Brain
             Add8.Z = Body.Z;
             Add8.CurrentRegion = Body.CurrentRegion;
             Add8.Heading = Body.Heading;
+            Add8.Owner = Body as Aroon;
             Add8.AddToWorld();
 
             ScorScaith Add9 = new ScorScaith();
@@ -324,6 +314,7 @@ namespace DOL.AI.Brain
             Add9.Z = Body.Z;
             Add9.CurrentRegion = Body.CurrentRegion;
             Add9.Heading = Body.Heading;
+            Add9.Owner = Body as Aroon;
             Add9.AddToWorld();
         }
 
@@ -371,6 +362,9 @@ namespace DOL.GS
 {
     public class CorpScaith : GameNPC
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public CorpScaith() : base()
         {
         }
@@ -414,13 +408,13 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_slash = true;
+            if (Owner != null)
+                Owner.Aroon_slash = true;
             base.ProcessDeath(killer);
         }
 
         public override bool AddToWorld()
         {
-            CorpScaithBrain.Message1 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Corp Scaith";
             RespawnInterval = -1;
@@ -462,7 +456,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -486,7 +480,7 @@ namespace DOL.AI.Brain
 
             return 0;
         }
-        public static bool Message1 = false;
+        public bool Message1 = false;
         public override void Think()
         {
             if(Message1==false)
@@ -536,6 +530,9 @@ namespace DOL.GS
 {
     public class SpioradScaith : GameNPC //thrust resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public SpioradScaith() : base()
         {
         }
@@ -580,7 +577,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_thrust = true;
+            if (Owner != null)
+                Owner.Aroon_thrust = true;
             base.ProcessDeath(killer);
         }
 
@@ -590,7 +588,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(1, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(1, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -601,7 +599,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            SpioradScaithBrain.Message2 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Spiorad Scaith";
             RespawnInterval = -1;
@@ -643,7 +640,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
         private GameLiving RandomTarget
         {
@@ -664,10 +661,10 @@ namespace DOL.AI.Brain
 
             return 0;
         }
-        public static bool Message2 = false;
+        public bool Message2 = false;
         public override void Think()
         {
-            if(Aroon.Aroon_slash && Message2==false)
+            if (Body is SpioradScaith { Owner.Aroon_slash: true } && Message2 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message2 = true;
@@ -712,6 +709,9 @@ namespace DOL.GS
 {
     public class RopadhScaith : GameNPC //crush resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public RopadhScaith() : base()
         {
         }
@@ -755,7 +755,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_crush = true;
+            if (Owner != null)
+                Owner.Aroon_crush = true;
             base.ProcessDeath(killer);
         }
 
@@ -765,7 +766,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(2, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(2, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -776,7 +777,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            RopadhScaithBrain.Message3 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Ropadh Scaith";
             RespawnInterval = -1;
@@ -818,7 +818,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -842,10 +842,10 @@ namespace DOL.AI.Brain
 
             return 0;
         }
-        public static bool Message3 = false;
+        public bool Message3 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_thrust && Message3 == false)
+            if (Body is RopadhScaith { Owner.Aroon_thrust: true } && Message3 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message3 = true;
@@ -892,6 +892,9 @@ namespace DOL.GS
 {
     public class DamhnaScaith : GameNPC //Body resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public DamhnaScaith() : base()
         {
         }
@@ -935,7 +938,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_body = true;
+            if (Owner != null)
+                Owner.Aroon_body = true;
             base.ProcessDeath(killer);
         }
 
@@ -945,7 +949,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(3, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(3, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -956,7 +960,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            DamhnaScaithBrain.Message4 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Damhna Scaith";
             RespawnInterval = -1;
@@ -998,7 +1001,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1022,10 +1025,10 @@ namespace DOL.AI.Brain
 
             return 0;
         }
-        public static bool Message4 = false;
+        public bool Message4 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_crush && Message4 == false)
+            if (Body is DamhnaScaith { Owner.Aroon_crush: true } && Message4 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message4 = true;
@@ -1072,6 +1075,9 @@ namespace DOL.GS
 {
     public class FuinneamgScaith : GameNPC //Cold resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public FuinneamgScaith() : base()
         {
         }
@@ -1115,7 +1121,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_cold = true;
+            if (Owner != null)
+                Owner.Aroon_cold = true;
             base.ProcessDeath(killer);
         }
 
@@ -1125,7 +1132,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(4, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(4, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -1136,7 +1143,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            FuinneamgScaithBrain.Message5 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Fuinneamg Scaith";
             Strength = 350;
@@ -1178,7 +1184,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1203,10 +1209,10 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool Message5 = false;
+        public bool Message5 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_body && Message5 == false)
+            if (Body is FuinneamgScaith { Owner.Aroon_body: true } && Message5 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message5 = true;
@@ -1253,6 +1259,9 @@ namespace DOL.GS
 {
     public class BruScaith : GameNPC //Energy resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public BruScaith() : base()
         {
         }
@@ -1296,7 +1305,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_energy = true;
+            if (Owner != null)
+                Owner.Aroon_energy = true;
             base.ProcessDeath(killer);
         }
 
@@ -1306,7 +1316,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(5, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(5, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -1317,7 +1327,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            BruScaithBrain.Message6 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Bru Scaith";
             RespawnInterval = -1;
@@ -1359,7 +1368,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1384,10 +1393,10 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool Message6 = false;
+        public bool Message6 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_cold && Message6 == false)
+            if (Body is BruScaith { Owner.Aroon_cold: true } && Message6 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message6 = true;
@@ -1434,6 +1443,9 @@ namespace DOL.GS
 {
     public class FuarScaith : GameNPC //Heat resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public FuarScaith() : base()
         {
         }
@@ -1477,7 +1489,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_heat = true;
+            if (Owner != null)
+                Owner.Aroon_heat = true;
             base.ProcessDeath(killer);
         }
 
@@ -1487,7 +1500,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(6, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(6, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -1498,7 +1511,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            FuarScaithBrain.Message7 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Fuar Scaith";
             RespawnInterval = -1;
@@ -1540,7 +1552,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1565,10 +1577,10 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool Message7 = false;
+        public bool Message7 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_energy && Message7 == false)
+            if (Body is FuarScaith { Owner.Aroon_energy: true } && Message7 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message7 = true;
@@ -1615,6 +1627,9 @@ namespace DOL.GS
 {
     public class TaesScaith : GameNPC //Matter resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public TaesScaith() : base()
         {
         }
@@ -1658,7 +1673,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_matter = true;
+            if (Owner != null)
+                Owner.Aroon_matter = true;
             base.ProcessDeath(killer);
         }
 
@@ -1668,7 +1684,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(7, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(7, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -1679,7 +1695,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            TaesScaithBrain.Message8 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Taes Scaith";
             RespawnInterval = -1;
@@ -1721,7 +1736,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1746,10 +1761,10 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool Message8 = false;
+        public bool Message8 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_heat && Message8 == false)
+            if (Body is TaesScaith { Owner.Aroon_heat: true } && Message8 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message8 = true;
@@ -1796,6 +1811,9 @@ namespace DOL.GS
 {
     public class ScorScaith : GameNPC //Spirit resist
     {
+        /// <summary>The Aroon who summoned it: its death opens a damage type on him. Null when it was summoned on its own.</summary>
+        public Aroon Owner;
+
         public ScorScaith() : base()
         {
         }
@@ -1839,7 +1857,8 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            Aroon.Aroon_spirit = true;
+            if (Owner != null)
+                Owner.Aroon_spirit = true;
             base.ProcessDeath(killer);
         }
 
@@ -1849,7 +1868,7 @@ namespace DOL.GS
             // has died, and the Scaiths die in order) is behind EpicEncounterMechanics.AllowAroonDamageOrder.
             // Keep real damage, armor/resists, health, death phases, and the encounter tether.
             if (!EpicEncounterActors.IsCombatant(source)) return;
-            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && !EpicEncounterRestores.ScaithAccepts(8, Aroon.DeadInOrder))
+            if (IsOutOfTetherRange || EpicEncounterMechanics.AllowAroonDamageOrder && Owner != null && !EpicEncounterRestores.ScaithAccepts(8, Owner.DeadInOrder))
             {
                 if (!IsOutOfTetherRange) EpicEncounterRestores.TellImmune(source, Name + " is immune to this damage!");
                 base.TakeDamage(source, damageType, 0, 0);
@@ -1860,7 +1879,6 @@ namespace DOL.GS
 
         public override bool AddToWorld()
         {
-            ScorScaithBrain.Message9 = false;
             Model = (ushort) Util.Random(889, 890);
             Name = "Scor Scaith";
             RespawnInterval = -1;
@@ -1902,7 +1920,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool switch_target = false;
+        public bool switch_target = false;
         private GameLiving randomtarget = null;
 
         private GameLiving RandomTarget
@@ -1927,10 +1945,10 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool Message9 = false;
+        public bool Message9 = false;
         public override void Think()
         {
-            if (Aroon.Aroon_heat && Message9 == false)
+            if (Body is ScorScaith { Owner.Aroon_heat: true } && Message9 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message9 = true;
