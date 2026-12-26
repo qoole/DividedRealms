@@ -106,9 +106,9 @@ namespace DOL.AI.Brain
 			ThinkInterval = 1500;
 		}
         #region bolt random enemy
-        public static bool CanCast = false;
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+        public bool CanCast = false;
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -130,7 +130,7 @@ namespace DOL.AI.Brain
 			if (CanCast == false && Enemys_To_DD.Count > 0)
 			{
 				GameLiving Target = Enemys_To_DD[Util.Random(0, Enemys_To_DD.Count - 1)];//pick random target from list
-				RandomTarget = Target;//set random target to static RandomTarget
+				RandomTarget = Target;//set random target to RandomTarget
 				new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastBolt), 1000);
 				CanCast = true;
 			}
@@ -156,9 +156,9 @@ namespace DOL.AI.Brain
 		}
 		#endregion
 		#region Teleport random enemy
-		public static bool CanPort = false;
-		public static GameLiving teleporttarget = null;
-		public static GameLiving TeleportTarget
+		public bool CanPort = false;
+		public GameLiving teleporttarget = null;
+		public GameLiving TeleportTarget
 		{
 			get { return teleporttarget; }
 			set { teleporttarget = value; }
@@ -185,7 +185,7 @@ namespace DOL.AI.Brain
 			if (CanPort == false && Enemys_To_Port.Count > 0)
 			{
 				GameLiving Target = Enemys_To_Port[Util.Random(0, Enemys_To_Port.Count - 1)];//pick random target from list
-				TeleportTarget = Target;//set random target to static RandomTarget
+				TeleportTarget = Target;//set random target to TeleportTarget
 				switch(Util.Random(1,4))
                 {
 					case 1: EncounterDisplacement.Move(TeleportTarget, 180, 32956, 37669, 16465, 1028, DisplacementKind.Throw, Body); break;

@@ -16,8 +16,6 @@ namespace DOL.GS
         public override bool IsVisibleToPlayers => true;//this make dragon think all the time, no matter if player is around or not
         public override bool AddToWorld()
         {
-            EyesWatchingYouInitBrain.RandomTarget = null;
-            EyesWatchingYouInitBrain.Pick_randomly_Target = false;
             EyesWatchingYouInitBrain sbrain = new EyesWatchingYouInitBrain();
             SetOwnBrain(sbrain);
             base.AddToWorld();
@@ -71,8 +69,7 @@ namespace DOL.AI.Brain
         {
             ThinkInterval = 1000;
         }
-        public static List<GameLiving> PlayersInGalla = new List<GameLiving>();
-        public static bool Pick_randomly_Target = false;
+        public List<GameLiving> PlayersInGalla = new List<GameLiving>();
         private bool allowTimer = false;
         private int TimerDoStuff(ECSGameTimer timer)
         {
@@ -96,8 +93,8 @@ namespace DOL.AI.Brain
                 }
             }
         }
-        public static GameLiving randomtarget = null;
-        public static GameLiving RandomTarget
+        public GameLiving randomtarget = null;
+        public GameLiving RandomTarget
         {
             get { return randomtarget; }
             set { randomtarget = value; }
@@ -122,7 +119,6 @@ namespace DOL.AI.Brain
                         mob.AddToWorld();
                     }
                     RandomTarget = null;
-                    Pick_randomly_Target = false;
                     if (PlayersInGalla.Count > 0)
                         PlayersInGalla.Clear();
                 }

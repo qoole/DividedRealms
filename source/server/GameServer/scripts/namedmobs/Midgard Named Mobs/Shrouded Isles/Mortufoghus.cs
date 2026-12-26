@@ -140,9 +140,9 @@ namespace DOL.AI.Brain
 		}
 		#region Throw Player
 		List<GameLiving> Port_Enemys = new List<GameLiving>();
-		public static bool IsTargetPicked = false;
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public bool IsTargetPicked = false;
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }

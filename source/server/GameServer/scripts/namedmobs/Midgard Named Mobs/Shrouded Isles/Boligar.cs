@@ -102,10 +102,10 @@ namespace DOL.AI.Brain
 			}
 			base.Think();
 		}
-		public static bool IsTargetTeleported = false;
+		public bool IsTargetTeleported = false;
 		#region Pick player to port
-		public static GameLiving teleporttarget = null;
-		public static GameLiving TeleportTarget
+		public GameLiving teleporttarget = null;
+		public GameLiving TeleportTarget
 		{
 			get { return teleporttarget; }
 			set { teleporttarget = value; }
@@ -149,7 +149,7 @@ namespace DOL.AI.Brain
 		}
 		public int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (TeleportTarget.IsAlive && TeleportTarget != null && HasAggro)
+			if (TeleportTarget != null && TeleportTarget.IsAlive && HasAggro)
 			{
 				switch (Util.Random(1, 4))
 				{

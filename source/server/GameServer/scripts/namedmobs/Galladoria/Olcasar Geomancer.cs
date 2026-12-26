@@ -194,7 +194,7 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool spawnadds = false;
+        public bool spawnadds = false;
         private bool RemoveAdds = false;
         public override void Think()
         {
@@ -253,10 +253,10 @@ namespace DOL.AI.Brain
             base.Think();
         }
         #region Cast root on random target
-        public static bool CanCast2 = false;
-        public static bool StartCastRoot = false;
-        public static GameLiving randomtarget2 = null;
-        public static GameLiving RandomTarget2
+        public bool CanCast2 = false;
+        public bool StartCastRoot = false;
+        public GameLiving randomtarget2 = null;
+        public GameLiving RandomTarget2
         {
             get { return randomtarget2; }
             set { randomtarget2 = value; }
@@ -284,7 +284,7 @@ namespace DOL.AI.Brain
                     if (CanCast2 == false)
                     {
                         GameLiving Target = Enemys_To_Root[Util.Random(0, Enemys_To_Root.Count - 1)];//pick random target from list
-                        RandomTarget2 = Target;//set random target to static RandomTarget
+                        RandomTarget2 = Target;//set random target to RandomTarget2
                         new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastRoot), 2000);
                         CanCast2 = true;
                     }
@@ -344,7 +344,7 @@ namespace DOL.AI.Brain
             return 0;
         }
 
-        public static bool CanCastAoeSnare = false;
+        public bool CanCastAoeSnare = false;
         public int CastAoeSnare(ECSGameTimer timer)
         {
             if (Body.IsAlive && HasAggro)
