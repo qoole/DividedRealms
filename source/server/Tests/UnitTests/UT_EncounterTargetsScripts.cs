@@ -98,8 +98,6 @@ namespace DOL.UnitTests
             EncounterDisplacementRecovery.ForgetAll();
             MidGjalpinulvaBrain.IsRestless = false;
             MidGjalpinulvaBrain.RandomTarget = null;
-            XanxicarBrain.RandomTarget = null;
-            XanxicarBrain.RandomTarget2 = null;
         }
 
         [TearDown]
@@ -110,8 +108,6 @@ namespace DOL.UnitTests
             EncounterFloodGuard.Reset();
             EncounterDisplacementRecovery.ForgetAll();
             MidGjalpinulvaBrain.RandomTarget = null;
-            XanxicarBrain.RandomTarget = null;
-            XanxicarBrain.RandomTarget2 = null;
             _server.Dispose();
         }
 
@@ -225,7 +221,7 @@ namespace DOL.UnitTests
             xanx.TargetObject = tank;
 
             Call(brain, "GlarePlayer", new object[] { null });
-            Assert.That(XanxicarBrain.RandomTarget2, Is.Not.Null.And.InstanceOf<GameBot>(), "the glare picks a bot");
+            Assert.That(brain.RandomTarget2, Is.Not.Null.And.InstanceOf<GameBot>(), "the glare picks a bot");
 
             EpicEncounterMechanics.SetFor("AllowBotDisplacement", "Xanx", false);
             Call(brain, "ThrowPlayer", new object[] { null });
