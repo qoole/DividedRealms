@@ -761,7 +761,8 @@ namespace DOL.GS
             if (HoldForCertifiedFall(destination, speed))
                 return;
 
-            Zone zone = Owner.CurrentZone;
+            // Not Owner.CurrentZone: that goes by whole-number X and Y, which can lie across the border from the real position.
+            Zone zone = Owner.CurrentRegion?.GetZone((int) _ownerPosition.X, (int) _ownerPosition.Y);
 
             // DR-423: the Atlantis sea is meshed as a flat sheet on the surface, so a bot there swims straight to and
             // from anything under it; from land it first walks to the water above the place. Pets too (DR-624).
@@ -781,7 +782,7 @@ namespace DOL.GS
                 }
             }
 
-            if (!_pathfinder.ShouldPath(zone, destination))
+            if (!_pathfinder.ShouldPath(zone))
             {
                 if (IsPersistentAutonomous(this))
                     PauseMovement(this, destination);
@@ -821,6 +822,13 @@ namespace DOL.GS
                 // A pet still rejoins an owner who went through, out of combat: players pass doors their pets can't.
                 if (!TryRejoinOwner())
                     PauseMovement(this, destination);
+                return;
+            }
+
+            // No path to the border. A companion walks on as it did before it could cross on the mesh, or it is left behind.
+            if (_pathfinder.IsCrossingZones && Owner is GameBot { IsAutonomousWorldBot: false })
+            {
+                FallbackToWalk(this, destination, speed);
                 return;
             }
 

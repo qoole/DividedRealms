@@ -48,6 +48,18 @@ namespace DOL.GS
         private Vector3? _linkEnd;
         private bool _replotAfterLink;
 
+        // A path search covers one zone. For a target in another one, the owner first walks to a point on this side of the
+        // border (_localTarget), then straight to the matching point on the far side (_entryPoint), and plans again there.
+        private const int ExitKeptWhileTargetWithin = 1_000;
+        private const int BorderStepDistance = 512;
+        private Zone _plannedZone;
+        private Vector3 _localTarget;
+        private Vector3 _exitPlannedFor;
+        private Vector3? _entryPoint;
+
+        /// <summary>The current path leads to a zone border, not to the target itself.</summary>
+        public bool IsCrossingZones => _entryPoint.HasValue;
+
         /// <summary>On a ladder or in a jump: the client must draw it flying, or it falls to the ground on screen.</summary>
         public bool IsJumping => _linkEnd.HasValue;
 
@@ -68,6 +80,9 @@ namespace DOL.GS
             PathfindingStatus = PathfindingStatus.NotSet;
             _linkEnd = null;
             _replotAfterLink = false;
+            _plannedZone = null;
+            _localTarget = Vector3.Zero;
+            _entryPoint = null;
             ForceReplot = true;
         }
 
@@ -86,7 +101,7 @@ namespace DOL.GS
         /// Notes when the owner starts and leaves a ladder or jump. True while it is on one: a new order is then kept for
         /// after the landing.
         /// </summary>
-        private bool HoldForLink(Vector3 position, Vector3 target)
+        private bool HoldForLink(Zone zone, Vector3 position, Vector3 target)
         {
             if (Owner is GameBot { IsAutonomousWorldBot: true })
                 return false;
@@ -101,7 +116,7 @@ namespace DOL.GS
 
             if (_linkEnd.HasValue)
             {
-                _replotAfterLink |= ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE);
+                _replotAfterLink |= ForceReplot || zone != _plannedZone || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE);
                 ForceReplot = false;
                 return true;
             }
@@ -205,18 +220,106 @@ namespace DOL.GS
                 Owner is not GameBot && IsWaterSpawn(zone, (int) Owner.SpawnPoint.X, (int) Owner.SpawnPoint.Y, (int) Owner.SpawnPoint.Z));
         }
 
-        public bool ShouldPath(Zone zone, Vector3 target)
+        public bool ShouldPath(Zone zone)
         {
             if (zone == null || !zone.IsPathfindingEnabled)
                 return false;
 
-            if (MovesOffMesh(zone))
+            return !MovesOffMesh(zone);
+        }
+
+        private bool NeedsReplot(Zone zone, Vector3 position, Vector3 target)
+        {
+            if (ForceReplot || zone != _plannedZone)
+                return true;
+
+            // Knocked or carried away from the border it was about to step over.
+            if (_entryPoint.HasValue && _activePath.Nodes.Count == 0 && !IsNear(position, _localTarget, BorderStepDistance))
+                return true;
+
+            if (_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE))
                 return false;
 
-            // Target is in a different zone (TODO: implement this maybe? not sure if really required).
-            if (Owner.CurrentRegion.GetZone((int) target.X, (int) target.Y) != zone)
+            // The exit point shifts with every step of a target beyond the border, and an NPC that follows it spins.
+            // Keep the exit until the target is somewhere else altogether.
+            if (_entryPoint.HasValue && !zone.IsPointInZone(target) && _exitPlannedFor.IsInRange(target, ExitKeptWhileTargetWithin))
+            {
+                _lastTarget = target;
+                return false;
+            }
+
+            return true;
+        }
+
+        private void Replot(Zone zone, Vector3 position, Vector3 target)
+        {
+            _plannedZone = zone;
+            _localTarget = target;
+            _entryPoint = null;
+
+            if (!zone.IsPointInZone(target))
+            {
+                if (!TryFindBorderCrossing(zone, position, target, out Vector3 exit, out Vector3 entry))
+                {
+                    // No mesh to cross on. The mover then does what it does in a zone without one.
+                    _activePath.Clear();
+                    UpdatePathState(PathfindingStatus.NavmeshUnavailable, target);
+                    return;
+                }
+
+                _localTarget = exit;
+                _entryPoint = entry;
+                _exitPlannedFor = target;
+            }
+
+            UpdatePathState(CalculatePath(_activePath, zone, position, _localTarget, DefaultFilters, true), target);
+        }
+
+        /// <summary>
+        /// Where the straight line to a target in another zone leaves this one: a point on the mesh on each side of the border.
+        /// </summary>
+        private bool TryFindBorderCrossing(Zone zone, Vector3 position, Vector3 target, out Vector3 exit, out Vector3 entry)
+        {
+            const float Precision = 0.5f;
+            const float BorderMargin = 8f;
+            const float SnapDistance = 128f;
+            const float SnapHeight = 4000f; // The line's height says little about the ground's.
+
+            exit = entry = default;
+            Vector3 inside = position, outside = target;
+
+            for (int i = 0; i < 32 && Vector3.DistanceSquared(inside, outside) > Precision * Precision; i++)
+            {
+                Vector3 middle = (inside + outside) * 0.5f;
+
+                if (zone.IsPointInZone(middle))
+                    inside = middle;
+                else
+                    outside = middle;
+            }
+
+            Vector2 line = Vector2.Normalize(new(target.X - position.X, target.Y - position.Y));
+            Vector3 direction = new(line, 0);
+            inside -= direction * BorderMargin;
+            outside += direction * BorderMargin;
+
+            Zone neighbor = Owner.CurrentRegion?.GetZone((int) outside.X, (int) outside.Y);
+
+            if (neighbor == null || neighbor == zone || !neighbor.IsPathfindingEnabled || !AutonomousRealmBoundary.Allows(Owner, outside))
                 return false;
 
+            IPathfindingMgr nav = PathfindingProvider.Instance;
+
+            if (nav.GetClosestPoint(zone, inside, SnapDistance, SnapDistance, SnapHeight, DefaultFilters) is not { } onThisSide ||
+                nav.GetClosestPoint(neighbor, outside, SnapDistance, SnapDistance, SnapHeight, DefaultFilters) is not { } onFarSide)
+                return false;
+
+            // A far point still in this zone would leave the owner standing at the border.
+            if (zone.IsPointInZone(onFarSide))
+                return false;
+
+            exit = onThisSide;
+            entry = onFarSide;
             return true;
         }
 
@@ -363,14 +466,11 @@ namespace DOL.GS
             bool allowPartialContinuation = true)
         {
             IsWaitingAtDoor = false;
-            bool onLink = HoldForLink(position, target);
+            bool onLink = HoldForLink(zone, position, target);
 
             // Check if we can reuse our path. We assume that we ourselves never "suddenly" warp to a completely different pos.
-            if (!onLink && (ForceReplot || !_lastTarget.IsInRange(target, MIN_TARGET_DIFF_REPLOT_DISTANCE)))
-            {
-                PathfindingStatus status = CalculatePath(_activePath, zone, position, target, DefaultFilters, true);
-                UpdatePathState(status, target);
-            }
+            if (!onLink && NeedsReplot(zone, position, target))
+                Replot(zone, position, target);
 
             // Check if any doors on the path have become closed and can't be opened via interaction.
             // If so, replot with door avoidance filters. Without a detour, a bot holds where it is; monsters, guards and
@@ -420,7 +520,7 @@ namespace DOL.GS
             if (!onLink && TryUsePathDoor())
             {
                 position = new(Owner.X, Owner.Y, Owner.Z);
-                UpdatePathState(CalculatePath(_activePath, zone, position, target, DefaultFilters, true), target);
+                Replot(zone, position, target);
             }
 
             // Dequeue the next node if we're close to it, and any subsequent node that might be close.
@@ -436,11 +536,19 @@ namespace DOL.GS
                 // entire brain (pet buffs, training, camp/group planning, etc.).
                 // A stalled/disconnected endpoint gets no recursive retry.
                 if (allowPartialContinuation && Owner is GameBot { IsAutonomousWorldBot: true } &&
-                    BotTravelHandoff.CanContinuePartial(PathfindingStatus, _activePath.Origin, position, target))
+                    BotTravelHandoff.CanContinuePartial(PathfindingStatus, _activePath.Origin, position, _localTarget))
                 {
                     ForceReplot = true;
                     return TryGetNextNode(zone, position, target, out nextNode, false);
                 }
+
+                // At the border: step over it. The next order plans in the zone on the far side.
+                if (_entryPoint.HasValue && PathfindingStatus is PathfindingStatus.PathFound)
+                {
+                    nextNode = _entryPoint;
+                    return true;
+                }
+
                 nextNode = null;
                 return false;
             }
@@ -534,7 +642,7 @@ namespace DOL.GS
 
         private bool TryApplyAlternativePath(Zone zone, Vector3 position, Vector3 target)
         {
-            PathfindingStatus altStatus = CalculatePath(_calculationBuffer, zone, position, target, BlockingDoorAvoidanceFilters);
+            PathfindingStatus altStatus = CalculatePath(_calculationBuffer, zone, position, _localTarget, BlockingDoorAvoidanceFilters);
 
             // Stop here if the alternative path isn't complete.
             // This prevents NPCs from trying to get closer to their target by walking to the other side of a keep.
@@ -668,6 +776,8 @@ namespace DOL.GS
                 // The node is one to jump to, so for monsters and pets it must not lie behind a closed door.
                 CalculatePath(_activePath, zone, position, target, Owner is GameBot ? DefaultFilters : BlockingDoorAvoidanceFilters);
                 _lastTarget = target;
+                _plannedZone = null; // A path from the target, no use for walking to it.
+                _entryPoint = null;
                 ForceReplot = false;
             }
 

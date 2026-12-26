@@ -40,6 +40,10 @@ namespace DOL.UnitTests
         {
             public int Queries;
             public bool NoDetour;
+            public Func<Zone, Vector3, Vector3?> Closest = (_, position) => position;
+
+            public override Vector3? GetClosestPoint(Zone zone, Vector3 position, float xRange, float yRange, float zRange, EDtPolyFlags[] filters) =>
+                Closest(zone, position);
             public Func<Zone, Vector3, Vector3, WrappedPathfindingNode[]> Route;
             public override bool IsAvailable => true;
             public override bool HasNavmesh(Zone zone) => true;
@@ -100,7 +104,7 @@ namespace DOL.UnitTests
             return npc;
         }
 
-        private static Region NewRegion() => new(new RegionData { Id = 1, Name = "test", Description = "test", Mobs = [] });
+        private static Region NewRegion() => new(new RegionData { Id = 999, Name = "test", Description = "test", Mobs = [] });
 
         private static Zone NewZone(ushort id = 2, Region region = null, int x = 0)
         {
@@ -282,6 +286,74 @@ namespace DOL.UnitTests
             Assert.That(position.GetValue(mover), Is.EqualTo(new Vector3(390, 0, 0)));
             Assert.That(mover.IsMoving, Is.False);
             Assert.That(path.IsWaitingAtDoor, Is.True);
+        }
+
+        private const int Border = 65536;
+
+        [TestCase("monster")] [TestCase("companion")] [TestCase("autonomous")]
+        public void TargetInTheNextZone_IsReachedOverTheBorder(string kind)
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region), east = NewZone(3, region, Border);
+            GameNPC npc = kind == "monster" ? Npc<Monster>(region) : Npc<Companion>(region);
+            if (kind == "autonomous")
+                typeof(GameBot).GetProperty(nameof(GameBot.IsAutonomousWorldBot)).SetValue(npc, true);
+            Vector3 aroundTheWall = new(Border - 500, 900, 0), target = new(Border + 1000, 1000, 0);
+            _mesh.Route = (zone, _, to) => zone == west ? [new(aroundTheWall, Walk), new(to, Walk)] : [new(to, Walk)];
+            Pathfinder path = new(npc);
+
+            Assert.That(Next(path, west, new(Border - 1000, 1000, 0), target), Is.EqualTo(aroundTheWall));
+            Vector3 exit = Next(path, west, aroundTheWall, target);
+            Assert.That(exit.X, Is.EqualTo(Border - 8).Within(1));
+            Assert.That(exit.Y, Is.EqualTo(1000).Within(1));
+
+            Vector3 entry = Next(path, west, exit, target);
+            Assert.That(entry.X, Is.EqualTo(Border + 8).Within(1));
+            Assert.That(Next(path, east, entry, target), Is.EqualTo(target));
+            Assert.That(path.IsCrossingZones, Is.False);
+        }
+
+        [Test]
+        public void MovingTargetBeyondTheBorder_KeepsTheExitUntilItIsFarAway()
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region);
+            NewZone(3, region, Border);
+            Pathfinder path = new(Npc<Monster>(region));
+            Vector3 position = new(Border - 1000, 5000, 0), target = new(Border + 1000, 5000, 0);
+            Vector3 exit = Next(path, west, position, target);
+            Assert.That(Next(path, west, position, target + new Vector3(0, 500, 0)), Is.EqualTo(exit));
+            Assert.That(_mesh.Queries, Is.EqualTo(1));
+            Assert.That(Next(path, west, position, target + new Vector3(0, 4000, 0)), Is.Not.EqualTo(exit));
+            Assert.That(Next(path, west, position, new(1000, 5000, 0)), Is.EqualTo(new Vector3(1000, 5000, 0)), "the target came back");
+        }
+
+        [TestCase("no mesh")] [TestCase("far point on this side")] [TestCase("zone off")] [TestCase("no zone")]
+        public void NoWayOverTheBorder_IsReportedAsNoMesh(string reason)
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region), east = reason == "no zone" ? null : NewZone(3, region, Border);
+            if (reason == "zone off")
+                east.IsPathfindingEnabled = false;
+            if (reason != "zone off")
+                _mesh.Closest = (zone, point) => zone == west ? point : reason == "no mesh" ? null : new Vector3(Border - 20, point.Y, 0);
+            Pathfinder path = new(Npc<Monster>(region));
+            Assert.That(path.TryGetNextNode(west, new(Border - 1000, 1000, 0), new(Border + 1000, 1000, 0), out _), Is.False);
+            Assert.That(path.PathfindingStatus, Is.EqualTo(PathfindingStatus.NavmeshUnavailable));
+            Assert.That(path.IsCrossingZones, Is.False);
+        }
+
+        [Test]
+        public void NpcCarriedAwayFromTheBorder_PlansAgain()
+        {
+            Region region = NewRegion();
+            Zone west = NewZone(2, region);
+            NewZone(3, region, Border);
+            Pathfinder path = new(Npc<Monster>(region));
+            Vector3 target = new(Border + 1000, 1000, 0);
+            Vector3 exit = Next(path, west, new(Border - 1000, 1000, 0), target);
+            Assert.That(Next(path, west, exit, target).X, Is.GreaterThan(Border));
+            Assert.That(Next(path, west, new(Border - 5000, 1000, 0), target).X, Is.LessThan(Border));
         }
     }
 }
