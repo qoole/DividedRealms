@@ -28,7 +28,7 @@ namespace DOL.UnitTests
         private ushort _nextId = 3000;
         private EpicTestServerScope _server;
         private Func<GameNPC, bool> _waterEscaping, _shield;
-        private Func<GameLiving> _eyeVictim;
+        private Func<GameNPC, GameLiving> _eyeVictim;
 
         // Test doubles carry the boss's own class name: the catalog's rows go by it.
         public sealed class Hakr : DOL.GS.Hakr { public bool Fighting; public override bool IsAlive => true; public override bool InCombat => Fighting; }
@@ -381,9 +381,9 @@ namespace DOL.UnitTests
             Assert.That(T.BalorEyeAdvice(new(34000, 31128, 15984), e, balor, false)?.Action, Is.EqualTo(T.BotAction.StandOff), "out: wait");
             Assert.That(T.BalorEyeAdvice(At(victim), e, balor, true), Is.Null, "his tank holds him");
             var live = new List<GameNPC> { balor, eye, victim };
-            T.BalorEyeVictim = () => victim;
+            T.BalorEyeVictim = _ => victim;
             Assert.That(T.DungeonAdvice(new(victim, balor, live, 0, false, 1_000, Warrior))?.Action, Is.EqualTo(T.BotAction.Reposition));
-            T.BalorEyeVictim = () => null;
+            T.BalorEyeVictim = _ => null;
             Assert.That(T.DungeonAdvice(new(victim, balor, live, 0, false, 1_000, Warrior)), Is.Null);
         }
 

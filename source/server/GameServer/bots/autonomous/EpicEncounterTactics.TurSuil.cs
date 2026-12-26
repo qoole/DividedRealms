@@ -19,8 +19,8 @@ namespace DOL.GS
         /// <summary>Balor's Eye Light's range (BalorEyeBrain.EyeDD) and how far from the eye its raider runs.</summary>
         public const int BalorEyeRange = 1_800, BalorEyeOutrun = 1_950;
 
-        /// <summary>The raider the eye picked (BalorEyeBrain.RandomTarget). Settable for tests.</summary>
-        public static Func<GameLiving> BalorEyeVictim = () => DOL.AI.Brain.BalorEyeBrain.RandomTarget;
+        /// <summary>The raider this eye picked (BalorEyeBrain.RandomTarget). Settable for tests.</summary>
+        public static Func<GameNPC, GameLiving> BalorEyeVictim = eye => (eye.Brain as DOL.AI.Brain.BalorEyeBrain)?.RandomTarget;
 
         [DungeonRules]
         private static IEnumerable<DungeonRule> TurSuilRules() =>
@@ -34,8 +34,8 @@ namespace DOL.GS
 
         private static Advice? BalorEyeRule(RuleContext c)
         {
-            if (BalorEyeVictim() is not GameLiving victim || victim != c.Raider) return null;
-            GameNPC eye = (c.Live ?? []).FirstOrDefault(n => Present(n) && n is BalorEye && n.CurrentRegionID == c.Target.CurrentRegionID);
+            GameNPC eye = (c.Live ?? []).FirstOrDefault(n => Present(n) && n is BalorEye && n.CurrentRegionID == c.Target.CurrentRegionID &&
+                                                             BalorEyeVictim(n) is GameLiving victim && victim == c.Raider);
             return eye == null ? null : BalorEyeAdvice(c.At, PosOf(eye), c.Target, c.Target.TargetObject == c.Raider);
         }
 

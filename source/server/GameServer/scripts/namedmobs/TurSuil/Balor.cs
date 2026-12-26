@@ -75,7 +75,6 @@ namespace DOL.GS
 			LoadTemplate(npcTemplate);
 			RespawnInterval = ServerProperties.Properties.SET_EPIC_GAME_ENCOUNTER_RESPAWNINTERVAL * 60000;//1min is 60000 miliseconds
 
-			BalorBrain.spawn_eye = false;
 			Faction = FactionMgr.GetFactionByID(93);
 			IsCloakHoodUp = true;
 
@@ -105,10 +104,11 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool spawn_eye = false;
+		// The eye over his head, while there is one.
+		public BalorEye Eye { get; private set; }
 		public void SpawnEyeOfBalor()
 		{
-			if (BalorEye.EyeCount == 0)
+			if (Eye == null || !Eye.IsAlive)
 			{
 				BalorEye Add1 = new BalorEye();
 				Add1.X = Body.X;
@@ -117,6 +117,7 @@ namespace DOL.AI.Brain
 				Add1.CurrentRegion = Body.CurrentRegion;
 				Add1.Heading = Body.Heading;
 				Add1.RespawnInterval = -1;
+				Eye = Add1;
 				Add1.AddToWorld();
 			}
 		}
@@ -187,8 +188,8 @@ namespace DOL.AI.Brain
 			AggroRange = 1500;
 			ThinkInterval = 500;
 		}
-		public static bool PickTarget = false;
-		public static bool Cancast = false;
+		public bool PickTarget = false;
+		public bool Cancast = false;
 		public void BroadcastMessage(String message)
 		{
 			foreach (GamePlayer player in Body.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
@@ -214,8 +215,8 @@ namespace DOL.AI.Brain
 			}
 			base.Think();
 		}
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -240,7 +241,7 @@ namespace DOL.AI.Brain
 			if (Enemys_To_DD.Count > 0)
 			{
 				GameLiving Target = Enemys_To_DD[Util.Random(0, Enemys_To_DD.Count - 1)];//pick random target from list
-				RandomTarget = Target;//set random target to static RandomTarget
+				RandomTarget = Target;//set random target to RandomTarget
 				// Living Server 1.2: the raid hears the pick (EncounterSignals, radius 0: only the healers react, it first).
 				EncounterSignals.Raise(Body, EncounterSignals.Glare, Target, 0, true, 3000, 15_200);
 				new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(StartCast), 3000);
@@ -292,12 +293,6 @@ namespace DOL.GS
         public override void StartAttack(GameObject target)
         {
         }
-		public static int EyeCount = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--EyeCount;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 665;
@@ -313,10 +308,6 @@ namespace DOL.GS
 			Flags ^= eFlags.DONTSHOWNAME;
 			//Flags ^= eFlags.STATUE;
 
-			BalorEyeBrain.PickTarget = false;
-			BalorEyeBrain.RandomTarget = null;
-			BalorEyeBrain.Cancast = false;
-			++EyeCount;
 			Size = 20;
 			Level = (byte)Util.Random(65, 70);
 			Faction = FactionMgr.GetFactionByID(93);
