@@ -41,6 +41,8 @@ enough, the buffer ends its largest optional concentration buff on a bot
 
 ## Not covered
 
+- A single-target buff lands on its target alone, also when cast on yourself.
+  One with a radius lands on every friend in the radius.
 - Group-target buffs (one cast for the whole group) reach every member;
   the class filter applies to single-target buffs only.
 - Real-client verification is pending (docs/TASKS.md 78).

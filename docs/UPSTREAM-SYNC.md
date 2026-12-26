@@ -51,8 +51,6 @@ change inside the merge and list it below. Git will not offer it again.
 
 | Core commit | What it does | Why not |
 |---|---|---|
-| `4d486cd32` | Realm buffs no longer reach the caster's whole group and pets | Group buffs and the bots depend on it |
-| `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
 | `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
 | `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Core's callers would fail on a world that lacks a line, and we have not checked that ours has them all. Realm abilities also set the level on the line they get, which would then be shared by every player |
@@ -63,16 +61,15 @@ change inside the merge and list it below. Git will not offer it again.
 | `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half. Core's tests for this were changed to match |
 | `31f930e88` | Keeps the part of a path that fits when the buffer is too small | Part of the pathfinding files. It can't happen in ours: a path has at most 256 points and the buffer holds 512 |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
-| part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules |
+| part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules, with Core's evade formula: see [Balance rules](#balance-rules) |
 
 Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
 | `world/Pathfinding/Pathfinder.cs` | Rewrote how paths are searched | Our door, raid and Darkness Falls handling for bots is written against the old code. Core's fixes were ported onto ours one by one: see [Pathfinding](#pathfinding) |
-| Defensive spell targets in `ControlledMobBrain.cs`, `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours also heals and buffs gamebots, their pets and the Bonedancer's whole tree. Core's new check of a queued spell is in, and Stormforged pets answer it by their own rules |
+| Defensive spell targets in `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours covers the companions' group and the Bonedancer's whole pet tree, and Stormforged pets have their own rules. Other pets use Core's list: see [Balance rules](#balance-rules) |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
-| `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 | Boss scripts, 44 files (list below) | Cleaned up and shortened, counters moved from static fields to the boss itself, shared encounter code and patrol paths (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`, `fca5900d7`, `66dbe4220`) | Ours are changed for bot raids; each needs reading side by side |
 
 Boss scripts on our version: `AidonTheArchwizard.cs`, `ApocalypseAnd4Horsemans .cs`, `Aroon.cs`, `Balor.cs`, `Boligar.cs`, `Easmarach.cs`, `ElderCouncilBirghirAndGuthlac.cs`, `ElderIcelordHjalmarAndSuttung.cs`, `EyesWatchingYou.cs`, `GlacierGiant.cs`, `GrandSummonerGovannon.cs`, `Host.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `Issorden.cs`, `JailerVifil.cs`, `KingTuscarAndQueenKula.cs`, `Krackenschtein.cs`, `Legion.cs`, `LordSanguis.cs`, `MinstressofRunes.cs`, `MorganaBechardSilcharde.cs`, `MorgusUrgalorg .cs`, `Mortufoghus.cs`, `Myrddraxis.cs`, `Nosdoden.cs`, `OFGreenKnight.cs`, `Olcasar Geomancer.cs`, `OlcasgeanAndPrimals.cs`, `Organic-EnergyMechanism.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `Silencer.cs`, `SkeletalSacristan.cs`, `SoulReckoner.cs`, `SpindlerBroodmother.cs`, `SpiritmasterAros.cs`, `SummonerCunovinda.cs`, `SummonerLossren.cs`, `SummonerRoesia.cs`, `SyssroTheRuthless.cs`, `TorstAndHurika.cs`, `Xaga.cs`, `Xanxicar.cs`.
@@ -194,6 +191,17 @@ instead of 4,096 and exports `MoveAlongSurfaceGrounded`.
 
 An install needs `Detour.Managed.dll` beside `GameServer.dll`. The release script copies it; check that the server starts
 the first time, because this has not been tried on an install.
+
+## Balance rules
+
+Decided on 2026-12-26. Tests only: none of it has been seen in the game.
+
+| Rule | Core commit | What ours does |
+|---|---|---|
+| Realm buff cast on yourself | `4d486cd32` | As Core: a single-target buff lands on its target alone, and one with a radius on every friend in the radius |
+| Evade against several attackers | `a36db6f43` | Core's formula, only when monsters or pets attack a player or bot. Call of a Thousand Storms takes its extra attackers off the count |
+| Rewards for a monster | `ff0b76e76`, `6ac049c6e` | Core's `NpcKillRewardProcessor`, with our mithril, lord points and outpost bonus. Bots are still paid in `AbstractServerRules`, but share the group rule |
+| Whom a pet buffs, cures and heals | `cc0595ec6` | Core's order, plus bots in the group. Heals go to the lowest health |
 
 ## World data to change with the merge
 
