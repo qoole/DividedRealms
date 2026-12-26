@@ -174,7 +174,7 @@ namespace DOL.AI.Brain
             AggroLevel = 100;
             AggroRange = 600;
         }
-        public static bool Spawn_Splinders = false;
+        public bool Spawn_Splinders = false;
         private bool RemoveAdds = false;
         public override void Think()
         {
@@ -257,10 +257,10 @@ namespace DOL.AI.Brain
             return 0;
         }
         #region broodmother mezz
-        public static bool CanCast = false;
-        public static bool StartCastMezz = false;
-        public static GameLiving randomtarget = null;
-        public static GameLiving RandomTarget
+        public bool CanCast = false;
+        public bool StartCastMezz = false;
+        public GameLiving randomtarget = null;
+        public GameLiving RandomTarget
         {
             get { return randomtarget; }
             set { randomtarget = value; }
@@ -277,7 +277,7 @@ namespace DOL.AI.Brain
                     if (CanCast == false)
                     {
                         GameLiving Target = Enemys_To_Mezz[Util.Random(0, Enemys_To_Mezz.Count - 1)];//pick random target from list
-                        RandomTarget = Target;//set random target to static RandomTarget
+                        RandomTarget = Target;//set random target to RandomTarget
                         new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastMezz), 3000);
                         CanCast = true;
                     }
@@ -312,9 +312,9 @@ namespace DOL.AI.Brain
         }
         #endregion
         #region Pick player to port
-        public static bool IsTargetTeleported = false;
-        public static GameLiving teleporttarget = null;
-        public static GameLiving TeleportTarget
+        public bool IsTargetTeleported = false;
+        public GameLiving teleporttarget = null;
+        public GameLiving TeleportTarget
         {
             get { return teleporttarget; }
             set { teleporttarget = value; }
