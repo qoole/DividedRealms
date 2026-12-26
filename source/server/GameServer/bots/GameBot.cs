@@ -2443,21 +2443,7 @@ namespace DOL.GS
 
         #region IGamePlayer — TargetInView
 
-        protected bool m_targetInView = true;
-
-        public override bool TargetInView
-        {
-            get
-            {
-                if (TargetObject != null && GetDistanceTo(TargetObject) <= TargetInViewAlwaysTrueMinRange)
-                    return true;
-                return m_targetInView;
-            }
-            set => m_targetInView = value;
-        }
-
-        public override int TargetInViewAlwaysTrueMinRange =>
-            (TargetObject is GamePlayer targetPlayer && targetPlayer.IsMoving) ? 100 : 64;
+        public override bool TargetInView { get; set; } = true;
 
         protected bool _groundTargetInView = true;
 

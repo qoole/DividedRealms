@@ -80,7 +80,7 @@ public class UT_ArrowMissChance
         Fighter archer = Fighter.At(50), mob = Fighter.At((byte)(50 + levelsAbove));
         DbInventoryItem bow = GameInventoryItem.Create(new DbItemTemplate { Object_Type = (int)eObjectType.RecurvedBow });
         DbInventoryItem arrow = GameInventoryItem.Create(new DbItemTemplate { Object_Type = (int)eObjectType.Arrow, SPD_ABS = 0x15 });
-        var action = new WeaponAction(archer, mob, bow, 1, 4000, eRangedAttackType.Normal, arrow);
+        var action = new WeaponAction(archer, mob, bow, 4000, 1, 0, eRangedAttackType.Normal, arrow);
         var ad = new AttackData { Attacker = archer, Target = mob };
         Assert.That(mob.attackComponent.GetMissChance(action, ad, null, bow), Is.EqualTo(expectedMissPercent).Within(0.01));
     }

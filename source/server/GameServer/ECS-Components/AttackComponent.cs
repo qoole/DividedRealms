@@ -158,12 +158,6 @@ namespace DOL.GS
         }
 
         /// <summary>
-        /// Gets which weapon was used for the last dual wield attack
-        /// 0: right (or non dual wield user), 1: left, 2: both
-        /// </summary>
-        public int UsedHandOnLastDualWieldAttack { get; set; }
-
-        /// <summary>
         /// Returns this attack's range
         /// </summary>
         public int AttackRange
@@ -253,53 +247,30 @@ namespace DOL.GS
             }
         }
 
-        /// <summary>
-        /// Gets the current attackspeed of this living in milliseconds
-        /// </summary>
-        /// <returns>effective speed of the attack. average if more than one weapon.</returns>
+        public static int AttackSpeed(int mainHandAttackSpeed, int leftHandAttackSpeed)
+        {
+            return (mainHandAttackSpeed + leftHandAttackSpeed) / 2;
+        }
+
         public int AttackSpeed(DbInventoryItem mainWeapon, DbInventoryItem leftWeapon = null)
         {
-            int minimum;
+            GetWeaponAttackSpeeds(mainWeapon, leftWeapon, out int mainHandAttackSpeed, out int leftHandAttackSpeed);
+            return leftHandAttackSpeed == 0 || leftWeapon == null || (eObjectType) leftWeapon.Object_Type is eObjectType.Shield ?
+                mainHandAttackSpeed :
+                AttackSpeed(mainHandAttackSpeed, leftHandAttackSpeed);
+        }
+
+        public void GetWeaponAttackSpeeds(DbInventoryItem mainWeapon, DbInventoryItem leftWeapon, out int mainHandAttackSpeed, out int leftHandAttackSpeed)
+        {
+            mainHandAttackSpeed = 0;
+            leftHandAttackSpeed = 0;
 
             if (owner is GamePlayer or IGamePlayer)
             {
                 if (mainWeapon == null)
-                    return 0;
+                    return;
 
-                minimum = 1500;
-                double speed = 0;
-
-                // If leftWeapon is null even on a dual wield attack, use the mainWeapon instead.
-                switch (UsedHandOnLastDualWieldAttack)
-                {
-                    case 2:
-                    {
-                        speed = mainWeapon.SPD_ABS;
-
-                        if (leftWeapon != null)
-                        {
-                            speed += leftWeapon.SPD_ABS;
-                            speed /= 2;
-                        }
-
-                        break;
-                    }
-                    case 1:
-                    {
-                        speed = leftWeapon != null ? leftWeapon.SPD_ABS : mainWeapon.SPD_ABS;
-                        break;
-                    }
-                    case 0:
-                    {
-                        speed = mainWeapon.SPD_ABS;
-                        break;
-                    }
-                }
-
-                if (speed == 0)
-                    return 0;
-
-                bool bowWeapon = (eObjectType) mainWeapon.Object_Type is
+                bool rangedWeapon = (eObjectType) mainWeapon.Object_Type is
                     eObjectType.Fired or
                     eObjectType.Longbow or
                     eObjectType.Crossbow or
@@ -312,89 +283,87 @@ namespace DOL.GS
                     _ => owner.GetModified(eProperty.Quickness),
                 };
                 int quickness = Math.Min(250, ownerQuickness); // 250 soft cap on quickness.
-                double quicknessMultiplier = GetQuicknessMultiplier(quickness);
+                double quicknessModifier = GetQuicknessModifier(quickness);
+                double weaponModifier = CalculateWeaponSpeedModifier(rangedWeapon);
 
-                if (bowWeapon)
-                {
-                    if (Properties.ALLOW_OLD_ARCHERY)
-                    {
-                        speed *= quicknessMultiplier * owner.GetModified(eProperty.ArcherySpeed) * 0.001;
+                double modifier = quicknessModifier * weaponModifier;
 
-                        if (owner.rangeAttackComponent.RangedAttackType is eRangedAttackType.Critical)
-                            speed = speed * 2 - (owner.GetAbilityLevel(Abilities.Critical_Shot) - 1) * speed / 10;
-                        else if (owner.rangeAttackComponent.RangedAttackType is eRangedAttackType.RapidFire)
-                        {
-                            speed *= RangeAttackComponent.RAPID_FIRE_ATTACK_SPEED_MODIFIER;
-                            minimum = 900;
-                        }
-                    }
-                    else
-                        speed *= quicknessMultiplier;
-                }
-                else
-                    speed *= quicknessMultiplier * owner.GetModified(eProperty.MeleeSpeed) * 0.001;
+                mainHandAttackSpeed = CalculatePlayerWeaponAttackSpeed(mainWeapon, rangedWeapon, modifier);
 
-                return (int) Math.Max(minimum, speed * 100);
+                if (!rangedWeapon && leftWeapon != null)
+                    leftHandAttackSpeed = CalculatePlayerWeaponAttackSpeed(leftWeapon, false, modifier);
             }
             else
             {
-                minimum = 500;
-                double speed = NpcWeaponSpeed(mainWeapon) * 100 * GetQuicknessMultiplier(owner.GetModified(eProperty.Quickness));
+                bool rangedWeapon = owner.ActiveWeaponSlot is eActiveWeaponSlot.Distance;
 
-                if (owner is GameSummonedPet pet)
-                {
-                    if (pet != null)
-                    {
-                        double modifier;
+                int quickness = owner.GetModified(eProperty.Quickness);
+                double quicknessModifier = GetQuicknessModifier(quickness);
+                double weaponModifier = CalculateWeaponSpeedModifier(rangedWeapon);
+                double petModifier = GetSummonedPetSpeedModifier();
 
-                        // This is pretty terrible.
-                        switch (pet.Name)
-                        {
-                            case "amber simulacrum":
-                            case "emerald simulacrum":
-                            {
-                                modifier = 1.45;
-                                break;
-                            }
-                            case "ruby simulacrum":
-                            case "sapphire simulacrum":
-                            case "jade simulacrum":
-                            {
-                                modifier = 0.95;
-                                break;
-                            }
-                            default:
-                            {
-                                modifier = 1.0;
-                                break;
-                            }
-                        }
+                double modifier = quicknessModifier * weaponModifier * petModifier;
 
-                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.001 * modifier;
-                    }
-                }
-                else
-                {
-                    if (owner.ActiveWeaponSlot is eActiveWeaponSlot.Distance)
-                    {
-                        // Old archery uses archery speed, but new archery uses casting speed.
-                        if (Properties.ALLOW_OLD_ARCHERY)
-                            speed *= owner.GetModified(eProperty.ArcherySpeed) * 0.001;
-                        else
-                            // Modern rules add item archery speed.
-                            speed *= owner.GetModified(eProperty.CastingSpeed) * 0.001 - ModernItemBonusRules.BowSpeedAlias(owner) * 0.01;
-                    }
-                    else
-                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.001;
-                }
+                mainHandAttackSpeed = CalculateNpcWeaponAttackSpeed(mainWeapon, modifier);
 
-                return (int) Math.Max(minimum, speed);
+                if (!rangedWeapon && leftWeapon != null)
+                    leftHandAttackSpeed = CalculateNpcWeaponAttackSpeed(leftWeapon, modifier);
             }
 
-            static double GetQuicknessMultiplier(int quickness)
+            static double GetQuicknessModifier(int quickness)
             {
                 return 1.0 - (quickness - 50) * 0.002;
             }
+        }
+
+        private double CalculateWeaponSpeedModifier(bool rangedWeapon)
+        {
+            int property;
+
+            if (rangedWeapon)
+            {
+                if (Properties.ALLOW_OLD_ARCHERY)
+                    property = owner.GetModified(eProperty.ArcherySpeed);
+                else
+                    property = owner.GetModified(eProperty.CastingSpeed) - ModernItemBonusRules.BowSpeedAlias(owner) * 10; // Modern rules add item archery speed.
+            }
+            else
+                property = owner.GetModified(eProperty.MeleeSpeed);
+
+            return property * 0.001;
+        }
+
+        private static int CalculatePlayerWeaponAttackSpeed(DbInventoryItem weapon, bool rangedWeapon, double modifier)
+        {
+            int minimum = 1500;
+            double speed = weapon.SPD_ABS;
+
+            if (speed == 0)
+                return 0;
+
+            speed *= modifier;
+            return (int) Math.Max(minimum, speed * 100);
+        }
+
+        private static int CalculateNpcWeaponAttackSpeed(DbInventoryItem weapon, double modifier)
+        {
+            int minimum = 500;
+            double speed = NpcWeaponSpeed(weapon) * 100;
+            speed *= modifier;
+            return (int) Math.Max(minimum, speed);
+        }
+
+        private double GetSummonedPetSpeedModifier()
+        {
+            if (owner is not GameSummonedPet)
+                return 1.0;
+
+            return owner.Name switch
+            {
+                "amber simulacrum" or "emerald simulacrum" => 1.45,
+                "ruby simulacrum" or "sapphire simulacrum" or "jade simulacrum" => 0.95,
+                _ => 1.0
+            };
         }
 
         /// <summary>
@@ -727,25 +696,6 @@ namespace DOL.GS
                         if (oldAttackState != AttackState)
                             player.Out.SendAttackMode(AttackState);
                     }
-                    else
-                    {
-                        string typeMsg = (eObjectType) attackWeapon.Object_Type is eObjectType.Thrown ? "throw" : "shot";
-                        string targetMsg;
-
-                        if (_startAttackTarget != null)
-                        {
-                            targetMsg = player.IsWithinRadius(_startAttackTarget, AttackRange)
-                                ? LanguageMgr.GetTranslation(player.Client.Account.Language, "GamePlayer.StartAttack.TargetInRange")
-                                : LanguageMgr.GetTranslation(player.Client.Account.Language, "GamePlayer.StartAttack.TargetOutOfRange");
-                        }
-                        else
-                            targetMsg = string.Empty;
-
-                        int speed = AttackSpeed(attackWeapon) / 100;
-
-                        if (!player.effectListComponent.ContainsEffectForEffectType(eEffect.Volley))
-                            player.Out.SendMessage(LanguageMgr.GetTranslation(player.Client.Account.Language, "GamePlayer.StartAttack.YouPrepare", typeMsg, speed / 10, speed % 10, targetMsg), eChatType.CT_YouHit, eChatLoc.CL_SystemWindow);
-                    }
                 }
             }
             else if (owner is GameNPC)
@@ -1009,11 +959,11 @@ namespace DOL.GS
 
                             DbInventoryItem attackWeapon = owner.ActiveWeapon;
                             DbInventoryItem leftWeapon = owner.ActiveLeftWeapon;
-                            int attackSpeed = AttackSpeed(attackWeapon);
+                            GetWeaponAttackSpeeds(attackWeapon, leftWeapon, out int mainHandAttackSpeed, out int leftHandAttackSpeed);
 
                             foreach (GameLiving extraTarget in extraTargets)
                             {
-                                weaponAction = new(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, attackSpeed, null, 0);
+                                weaponAction = new(playerOwner, extraTarget, attackWeapon, leftWeapon, mainHandAttackSpeed, leftHandAttackSpeed, effectiveness, 0, null, 0);
                                 weaponAction.Execute();
                             }
                         }

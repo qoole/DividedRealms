@@ -199,7 +199,7 @@ public class UT_NecromancerPlayerSpellDispatch
         var brain = new RecordingServantBrain(owner) { Body = pet };
         typeof(GameNPC).GetField("m_ownBrain", Hidden).SetValue(owner, new BotBrain { Body = owner });
         pet.attackComponent = new AttackComponent(pet);
-        pet.attackComponent.weaponAction = new WeaponAction(pet, null, null, null, 1, 1000, null, 0);
+        pet.attackComponent.weaponAction = new WeaponAction(pet, null, null, null, 1000, 0, 1, 0, null, 0);
         typeof(WeaponAction).GetProperty(nameof(WeaponAction.AttackRoundEndTime)).SetValue(pet.attackComponent.weaponAction, long.MaxValue);
         var payload = new Spell(new DbSpell { SpellID = 6021, Name = "Servant of Death", Type = "DexterityBuff", Target = "Self", CastTime = 3, Duration = 1200 }, 1);
         pet.TargetObject = pet;
@@ -230,7 +230,7 @@ public class UT_NecromancerPlayerSpellDispatch
         owner.ControlledBrain = servantBrain;
         typeof(GameNPC).GetField("m_ownBrain", Hidden).SetValue(owner, ownerBrain);
         pet.attackComponent = new AttackComponent(pet);
-        pet.attackComponent.weaponAction = new WeaponAction(pet, null, null, null, 1, 1000, null, 0);
+        pet.attackComponent.weaponAction = new WeaponAction(pet, null, null, null, 1000, 0, 1, 0, null, 0);
         typeof(WeaponAction).GetProperty(nameof(WeaponAction.AttackRoundEndTime)).SetValue(pet.attackComponent.weaponAction, long.MaxValue);
 
         var payload = new Spell(new DbSpell

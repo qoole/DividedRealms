@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `b64b19fcc` | 2026-10-31 |
+| Last merged | `b80cd6635` | 2026-11-03 |
 
 ## Setup, once per clone
 
@@ -49,6 +49,9 @@ change inside the merge and list it below. Git will not offer it again.
 | `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
 | `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
+| `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Core's callers would fail on a world that lacks a line, and we have not checked that ours has them all. Realm abilities also set the level on the line they get, which would then be shared by every player |
+| `9a8ea3f82` | Items with a reuse timer are no longer saved every time | The remaining time would not be written, so a logout would restore more of the timer than was left |
+| `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
 | part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules |
@@ -113,6 +116,11 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `27bc0293f`, `6258566a3`, `a7468c046` | Attack speed is worked out once per hand, and a bow draw keeps the speed it started with. Bows use casting speed under the new archery rules, plus our item archery speed |
+| `2e607ddeb` | Weapon and armor procs were rewritten. The old code only let players' weapons proc, so gamebots' and monsters' weapons can now proc too |
+| `b80cd6635` | Core's own support for encrypted 1.130 clients, off by default (`client_enable_1130_crypto`). Our launcher's client does not encrypt |
+| `e4b9e02b1` | `/rent` and `/bountyrent` were rewritten |
+| `2fecd64f0` | Border keep doors no longer open and close at once |
 | `dda75528c`, `3fa9934e4`, `5200f9e00`, `99e18b6b2` | Melee, archery and casting speed use one calculator. Buffs, realm abilities and item bonuses multiply instead of adding up, and item bonuses now count for archery |
 | `8274b06c1` | Melee, ranged and style damage bonuses raise the damage cap too |
 | `1713a0e8f`, `2fe6ae6ad` | Savage self buffs are separate effects instead of one shared kind. The fixed +15% evade of Kelgor's Claw and +25% parry of Tribal Wrath are gone, because Core gives them through the style's own effect. Whether our world's styles 380 and 381 have that effect is not checked |
@@ -166,6 +174,8 @@ These were found by reading the code or by our own tests, are still on Core's ma
   caps. Both describe the defender, so the caps also apply against monsters. Here both sides must be players or gamebots.
 - `AttackSpeedPercentCalculator` reads a Necromancer servant's speed debuffs from its owner, so slowing the servant does
   nothing. Here they are read from the servant.
+- Since `c874f75da`, `SpellLineAbstractAbility.SpellLine` sets `Level` on the shared spell line, so two players with
+  different levels of the same ability change each other's.
 
 ## Sending a fix to OpenDAoC-Core
 

@@ -150,15 +150,6 @@ namespace DOL.GS
                 GameServer.Database.SaveObject(_dbWorldObject);
         }
 
-        public override void Delete()
-        {
-            Notify(GameObjectEvent.Delete, this);
-            RemoveFromWorld();
-            ObjectState = eObjectState.Deleted;
-            // As GameObject.Delete does: without these a deleted item kept its handlers (OpenDAoC e04fb3af8).
-            GameEventMgr.RemoveAllHandlersForObject(this);
-        }
-
         public override void DeleteFromDatabase()
         {
             if (InternalID != null)
