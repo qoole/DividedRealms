@@ -16,11 +16,11 @@ public class UT_SeptemberFourteenWorkerRecovery
         var previous = SynchronizationContext.Current;
         try
         {
-            using var pool = new GameLoopThreadPoolMultiThreaded(2);
-            pool.Init();
-            var workers = (Thread[])typeof(GameLoopThreadPoolMultiThreaded)
+            using var pool = new ParallelTickExecutor(2, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+            pool.Start();
+            var workers = (Thread[])typeof(ParallelTickExecutor)
                 .GetField("_workers", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(pool);
-            var signals = (ManualResetEventSlim[])typeof(GameLoopThreadPoolMultiThreaded)
+            var signals = (ManualResetEventSlim[])typeof(ParallelTickExecutor)
                 .GetField("_workReady", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(pool);
             int recoveries = 0;
             for (int round = 0; round < 30; round++)

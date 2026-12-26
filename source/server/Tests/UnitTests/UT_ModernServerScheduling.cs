@@ -123,8 +123,8 @@ namespace DOL.GS.Tests
             SynchronizationContext previous = SynchronizationContext.Current;
             try
             {
-                using var pool = new GameLoopThreadPoolMultiThreaded(parallelism);
-                pool.Init();
+                using var pool = new ParallelTickExecutor(parallelism, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+                pool.Start();
                 var work = Enumerable.Range(0, 6000).ToList();
                 foreach (int count in new[] { 0, 1, 2, 11, 12, 13, 4500, 6000, 1, 17 })
                 {
@@ -143,8 +143,8 @@ namespace DOL.GS.Tests
             SynchronizationContext previous = SynchronizationContext.Current;
             try
             {
-                using var pool = new GameLoopThreadPoolMultiThreaded(12);
-                pool.Init();
+                using var pool = new ParallelTickExecutor(12, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+                pool.Start();
                 var expected = new SynchronizationContext();
                 SynchronizationContext.SetSynchronizationContext(expected);
                 var work = Enumerable.Range(0, 4500).ToList();
@@ -176,8 +176,8 @@ namespace DOL.GS.Tests
             SynchronizationContext previous = SynchronizationContext.Current;
             try
             {
-                using var pool = new GameLoopThreadPoolMultiThreaded(4);
-                pool.Init();
+                using var pool = new ParallelTickExecutor(4, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+                pool.Start();
                 var work = Enumerable.Range(0, 100).ToList();
                 var seen = new int[100];
                 Assert.Throws<InvalidOperationException>(() => pool.ExecuteForEach(work, 100, i =>
@@ -197,8 +197,8 @@ namespace DOL.GS.Tests
         [TestCase(12)]
         public void ShardedBatchesExecuteEveryItemExactlyOnce(int parallelism)
         {
-            using var pool = new GameLoopThreadPoolMultiThreaded(parallelism);
-            pool.Init();
+            using var pool = new ParallelTickExecutor(parallelism, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+            pool.Start();
 
             // Empty shards at the start, in the middle and at the end; totals of 1 take the single-item path.
             foreach (int[] sizes in new[] { new[] { 0, 1, 0 }, new[] { 1, 0 }, new[] { 0, 3, 0, 200, 1, 0 }, new[] { 64, 64 } })
@@ -223,8 +223,8 @@ namespace DOL.GS.Tests
         [Test]
         public void ShardedWorkerFaultIsReturnedAfterEveryItemRan()
         {
-            using var pool = new GameLoopThreadPoolMultiThreaded(4);
-            pool.Init();
+            using var pool = new ParallelTickExecutor(4, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime));
+            pool.Start();
             List<int>[] shards = { Enumerable.Range(0, 50).ToList(), Enumerable.Range(50, 50).ToList() };
             int ran = 0;
 
@@ -242,7 +242,7 @@ namespace DOL.GS.Tests
         [Test]
         public void ZeroWorkersIsRejected()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GameLoopThreadPoolMultiThreaded(0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new ParallelTickExecutor(0, "Test", new(static _ => { }, static () => GameLoop.GameLoopTime)));
         }
 
         [Test]

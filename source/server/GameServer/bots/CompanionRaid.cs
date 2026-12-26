@@ -137,7 +137,7 @@ namespace DOL.GS
         {
             // Fixed 128-byte body. Native parser validates size, marker, version,
             // index, health/power bounds and the final name terminator before use.
-            using var packet = PooledObjectFactory.GetForTick<GSTCPPacketOut>().Init((byte)eServerPackets.DebugMode);
+            using var packet = GameLoop.GetObjectForTick<GSTCPPacketOut>().Init((byte)eServerPackets.DebugMode);
             packet.WriteByte(0);
             packet.WriteByte(0x52);
             packet.WriteByte(1);

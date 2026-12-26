@@ -189,7 +189,7 @@ public static class BotFriends
 
     private static void SendEntered(GamePlayer player, string name, string[] online)
     {
-        using (var pak = PooledObjectFactory.GetForTick<GSTCPPacketOut>().Init(AbstractPacketLib.GetPacketCode(eServerPackets.RemoveFriend)))
+        using (var pak = GameLoop.GetObjectForTick<GSTCPPacketOut>().Init(AbstractPacketLib.GetPacketCode(eServerPackets.RemoveFriend)))
         {
             WriteFriendNotice(pak, true, name);
             player.Out.SendTCP(pak);

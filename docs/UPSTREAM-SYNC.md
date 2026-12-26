@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `f0aaa1ea2` | 2026-09-25 |
+| Last merged | `b64b19fcc` | 2026-10-31 |
 
 ## Setup, once per clone
 
@@ -47,7 +47,7 @@ change inside the merge and list it below. Git will not offer it again.
 |---|---|---|
 | `4d486cd32` | Realm buffs no longer reach the caster's whole group and pets | Group buffs and the bots depend on it |
 | `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
-| `276df9bf0` | One semaphore wakes the game loop's worker threads instead of one event each | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
+| `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |

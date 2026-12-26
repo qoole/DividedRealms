@@ -261,7 +261,7 @@ namespace DOL.GS
                     return;
                 int band = ad.Attacker.Level / 10 * 10;
                 string weapon = ad.Weapon == null ? "none" : ((eObjectType)ad.Weapon.Object_Type).ToString();
-                SwingTally tally = Swings.GetOrAdd((side, who ?? "?", band, weapon, ad.IsOffHand, ad.Style != null, ad.AttackResult.ToString()),
+                SwingTally tally = Swings.GetOrAdd((side, who ?? "?", band, weapon, ad.Weapon?.SlotPosition is Slot.LEFTHAND, ad.Style != null, ad.AttackResult.ToString()),
                     _ => new SwingTally());
                 lock (tally)
                 {
