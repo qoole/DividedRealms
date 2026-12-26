@@ -139,7 +139,7 @@ namespace DOL.AI.Brain
 				if (!Body.Spells.Contains(Aros_Debuff))
 					Body.Spells.Add(Aros_Debuff);
 			}
-			if (!CheckProximityAggro())
+			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
 			{
 				//set state to RETURN TO SPAWN
 				FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);

@@ -79,7 +79,7 @@ namespace DOL.AI.Brain
 		}
 		public override void Think()
 		{
-			if(!CheckProximityAggro())
+			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
             {
 				FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);
 				Body.Health = Body.MaxHealth;

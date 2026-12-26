@@ -206,7 +206,7 @@ namespace DOL.AI.Brain
 		#endregion
 		public override void Think()
 		{
-			if (!CheckProximityAggro())
+			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
 			{
 				//set state to RETURN TO SPAWN
 				FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);

@@ -8,7 +8,7 @@
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/Fester.cs": "43e981bf07934f0a8231a81c88448434770946d54cbb70518693ed7e1b10bab3",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/KingOfTheBarfogHills.cs": "95023c311861809f6b79ee8d3f992619fb3d40ad1eb2bc753c8ef16cf78a3027",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/LegendaryAfanc.cs": "8f56a63195e722f20516b142d706ed0850afcb8b257abffdbf257204b91daed2",
-  "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/MorganaBechardSilcharde.cs": "04ab35b46538ce36670b6e175110a5eede34960d91e0475fc36a45059b4666c5",
+  "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/MorganaBechardSilcharde.cs": "d728499322309a648181ec3f2c24f4c441c76227be8816094edda3c5424c72bf",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/Mouth.cs": "437e2ec2bb07fcc1d9bba0eede709c626a36c88127d06d92a011fa6a847b0a7e",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/SisterBlythe.cs": "9d44850159b90b11138d1b9cd1386cec65020a9538a671aceeb0b16c02c69ef9",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/Teazanodwc.cs": "4c96002d9c95f525e1a1bbde2f5cf46cc986f96d06d722ce6c783d9f74ade610",
@@ -23,10 +23,10 @@
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Shrouded Isles/ValnirMordeth.cs": "a886d0249ef4e08b9ecb580425375ad05ae37d8aaaf17c7119e47c7d0025e0db",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Shrouded Isles/Vortanos.cs": "24c30cfbc7c36d71b042598299462b20b33333068ac2e351e39c09ced5a4f783",
   "source/server/GameServer/scripts/namedmobs/Archilus.cs": "df768beab66b4bb6a0ea5f0dd4fbb79638463c576ec5741e96634a1e2010ac60",
-  "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs": "16664a7bc8cafd4c391d29184978018fb8d1608a98548cca404d0c1622060b24",
+  "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs": "0f6918caccae0e5324ffe2e1a4d7c63c52c7e37ecb4bc10a6aa89084bf7c6fbe",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/DraargusMighty.cs": "6ee44a3c1bc809c59f0d2ef1addba58335eb983ebc84bfb5f9b985cbefcd380f",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/DuraekEmpowered.cs": "d5b4768d7c0f7e8429458047c02dc3d1543dd62d82a9bea2590e70c818e33272",
-  "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs": "15bb0976b202fff2f83e0a14a8cd2994ed70e6bbca031ecc4a27d28e833687df",
+  "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs": "f8f5edee8361e1ccaff261d4f290d13a22d6b25665d77e524d098ebc2969742f",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/VeraeriusBrave.cs": "53ef43660ed6b136e79b51e66c9d2df63fd41aeab7a84f3d1ca458c1fb9bf6ec",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/WenoiakEnlightened.cs": "e2b07ad102d0f84800f45cde5f76d9c25c9ec975dbffd6b24f1ff28ee1cfa59d",
   "source/server/GameServer/scripts/namedmobs/BrotherDon.cs": "8964e56930f3d641f924427da766faabeca87ea5d3fcb1cfb62d604e69bb18c7",
@@ -59,9 +59,9 @@
   "source/server/GameServer/scripts/namedmobs/Dodens/Gudlaugr.cs": "61474ba1d20988cd36d1723585598e4f71fb126ce990790ad47dfb9167ac8c0f",
   "source/server/GameServer/scripts/namedmobs/Dodens/Hamar.cs": "2e0312f65ea4644ca22f4b28e313f7230a6dcf818127c179efcc55c34bf80f4a",
   "source/server/GameServer/scripts/namedmobs/Dodens/JarlOrmarr.cs": "3154579200a56107ad471af8eaddc5fb4bfe8d7c8e42e44dde9f9fc19656bbc0",
-  "source/server/GameServer/scripts/namedmobs/Dodens/MinstressofRunes.cs": "9e804680de657d7ee80bb749d15b61885210132b58e793635702132debaf858f",
+  "source/server/GameServer/scripts/namedmobs/Dodens/MinstressofRunes.cs": "b4e652325e1658e156e02b768caff18dde10c47096fd4ac357ff82e1e6bb8d7e",
   "source/server/GameServer/scripts/namedmobs/Dodens/MistressOfRunes.cs": "75143bca6d81b02032cf420a2f32ca4cbbca2d61c30436c579a07967c2dda87d",
-  "source/server/GameServer/scripts/namedmobs/Dodens/SpiritmasterAros.cs": "7b5ba981cd8e53b7200de82429e397f05178dde0c8dea2bb672b2ff5243a294a",
+  "source/server/GameServer/scripts/namedmobs/Dodens/SpiritmasterAros.cs": "c137ee5eaa145f1d40de080b5f8a248caf951d8baff17e03734eac935e009559",
   "source/server/GameServer/scripts/namedmobs/Dodens/ThaneDyggve.cs": "517f5c24ba6f17771c2a4b88fc4901ad0ebf1c39d4f8ec23d65e1d4e8560d4d7",
   "source/server/GameServer/scripts/namedmobs/Dragons/AlbGolestandt.cs": "c8f9008bd1667fe3c0b4d5ed8b59a06a3c7346e88831df394432488eeab5536e",
   "source/server/GameServer/scripts/namedmobs/Dragons/DragonCombatGeometry.cs": "3908bdb98f00d2bf319c7e650eac46fed1472b7533a3ab977f31c527f7a59271",
@@ -85,8 +85,8 @@
   "source/server/GameServer/scripts/namedmobs/EpicSpawnPlacement.cs": "0689986b9d49012042c3ef444cd43b88485992a4b4116b80ef1d5fd875baf1cb",
   "source/server/GameServer/scripts/namedmobs/Evern.cs": "9fe3d9aeeb3e7054ef76ede103f218b84952aaa4e6bcb5758682851d6190c774",
   "source/server/GameServer/scripts/namedmobs/Fomor/Anurigunda.cs": "1c5e602f857d2f65066f9b0de0fd0c6f3274422478efcfd243cfa7af9f3ae06e",
-  "source/server/GameServer/scripts/namedmobs/Fomor/Krackenschtein.cs": "c36ec2d7dabc7757e0d45a64b6b1a93d62150e290e131c6d87339f8722dd4403",
-  "source/server/GameServer/scripts/namedmobs/Fomor/Myrddraxis.cs": "8bea60e8080d61f97845eccfd15eabf34a8279d8069d833da719751b6c40cf74",
+  "source/server/GameServer/scripts/namedmobs/Fomor/Krackenschtein.cs": "dde57d7924ee4bd671f33492e07db6bc3621a641ff917b21d157c223d4faaec6",
+  "source/server/GameServer/scripts/namedmobs/Fomor/Myrddraxis.cs": "9fb168740c0b037f41f310d9e6bd2903584182608b09ecd658151d8ab514ddc7",
   "source/server/GameServer/scripts/namedmobs/Fomor/Nogoribando.cs": "597776894fc5a996015c46bf9db6e85e8f9465b8ae5057f0ef85e17ea825ea72",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Aroon.cs": "98349a8ad15dd5cbca871fe1438fad1ba08741e7da948f7cb207a70952d86e3f",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Conservator.cs": "56073283937a6ce9d6f727a398ab152cc1d4f9c34c6aee10c156a34e11d64bce",
@@ -100,9 +100,9 @@
   "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs": "e32372721a4db6058cc84d4332495ff401cba98ebccb81be529dfdb4c3f6cea2",
   "source/server/GameServer/scripts/namedmobs/Galladoria/UaimhLairmaster.cs": "7debbcedf9f65c5915232de1894a0775d44ad42292e98977224c42bf114fe8c7",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Xaga.cs": "f90f81de1ecc601123d4c42f610a7d2ca45dda7e6abad867dc4de13142b98566",
-  "source/server/GameServer/scripts/namedmobs/GlacierGiant.cs": "75dc4aa55d4b068e72224b6f7c75f6a316a04cf43c32e11038594c2dd12a6d3a",
+  "source/server/GameServer/scripts/namedmobs/GlacierGiant.cs": "b4e0ca29e6f163af45adbde81c9695213915f6a4528dea9bda6be3efdb0a6af3",
   "source/server/GameServer/scripts/namedmobs/Gnat.cs": "a20dbb9458a583fbabc70077b6d84e4766d420e9eccff26fa74c4e21dd7d735c",
-  "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/AidonTheArchwizard.cs": "3eee5a36a26ec129b014ab22dbe4912ff8856fbf063db35c7fd253e283cdc5bf",
+  "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/AidonTheArchwizard.cs": "050495a3aeb503cec94f8efed4b28dbe428f8e36a2b56c442e08cc428aca8b9f",
   "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/CaptainAtwell.cs": "c94e48865f20643eb277b281958f126edd55349c42b9fe015269cf28b8ed04ab",
   "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/CaptainBardalph.cs": "c1653f89ac908d89021d544f85581c6fa76c2f630dc924b32fdcef984b36c950",
   "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/CaptainHeathyr.cs": "2b52cb1d75488c7e72ffe4286b336a66b01ab80c4e280ae4a02b5298e5cb6b0b",
@@ -143,7 +143,7 @@
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Dyranapur.cs": "837ab302498a5962c70d4e7b726164e8df8d0e763f09bcb8ca57cba5021f4088",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Hati.cs": "f32eafb485c7417ee6a170d8ffd4dbf2fbe244d157266dab478e516d50282466",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Hurjavelen.cs": "59f4cae840fece76dc7c44b60ff80ea35d652ef14ac1fe2dfb418d7b4c47d998",
-  "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs": "73a68670092f046769d39e6384a9faabe60ce51b1d7599314646e5d182cb64b4",
+  "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs": "3dd028a1fc6a4adba969d2cb019e1dcbbe127f94d90f3d959aaad6c04a7461f5",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Lydsyg.cs": "442d5472f631bb5d3fb0e959412db361a0c500f7d1f1abc0b6afed5148ea7fbe",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Mahattava.cs": "b48c8b71c1064e821ac0eba0e8d17a94c58f05bf0b191c3e680242e9f3b05a27",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Skoll.cs": "f620ee59c02f136f8f3ad465a8a025ed65bc040150c3b828579214627cf169a1",
@@ -155,9 +155,9 @@
   "source/server/GameServer/scripts/namedmobs/Krondon/Fulafeallan.cs": "13818d0d462e0ad99a4c9130f97bfb1df03bb1c9b460b8f8341707db08d76a21",
   "source/server/GameServer/scripts/namedmobs/Krondon/KrevoRicik .cs": "1bcc1066d4edf417baba449607563a289d9265a4e4598707d35b5479ec49414d",
   "source/server/GameServer/scripts/namedmobs/Krondon/LurfosHerald.cs": "e3b08e237ccfdd0ac119ca8b97e92adcd210a648a5b74f81d831c24d1e442c0b",
-  "source/server/GameServer/scripts/namedmobs/Krondon/MorgusUrgalorg .cs": "d8ec7f910be988b9193b1af519cc62b014f574658855e111380509cb76107865",
-  "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs": "c9352b6b931ea97d56ccdad5d41fcf0a46dccec5a93f56f28d555135ba4352ae",
-  "source/server/GameServer/scripts/namedmobs/Krondon/ScurceolHyrde.cs": "4476d361b8ff3ef17162599c979b3e1eb58ae7f5f30bafea2c76e6a50882c08a",
+  "source/server/GameServer/scripts/namedmobs/Krondon/MorgusUrgalorg .cs": "b00676dd4248479cfc8565348192613d477f5e3c736076acd9e7b55918ddcc72",
+  "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs": "cd2c2530be8851824743e3422cf376d5f472ca2838830460f12081956c8ae288",
+  "source/server/GameServer/scripts/namedmobs/Krondon/ScurceolHyrde.cs": "a65d23f3f579eaee653f3f3c98b10b6bb5cc1b92656a22023ba6f4aacfe26fcf",
   "source/server/GameServer/scripts/namedmobs/Krondon/UlorAndJehrogSeBysen.cs": "0ac5434189658322d288521185e65e00b48cf3e067506695b1981fca31adf1fc",
   "source/server/GameServer/scripts/namedmobs/MaldaharTheGlimmerPrince.cs": "cb79af21ccefe4c643d37e945ae01ff30ad5e5f3c999dfa682a6d05413028996",
   "source/server/GameServer/scripts/namedmobs/MarfachCaverns/AncientBlackOak.cs": "0104dcbd11414772013216ba760120da590b718b70fedbc0c053ef17040c6454",
@@ -177,12 +177,12 @@
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Classic Zones/WretchOfWinter.cs": "60347e5ad9cbbca4a9a3a1c7fc829dd9403429235a7eb568c9544cd35e2dcceb",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Classic Zones/Ydenia.cs": "e1cc02fe91c69e0f2548c6cb84c9bce6321af5ffbd592666189e34f05774f5e7",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Basilius.cs": "60f53f2bfd8b4c682a98b1b186b39bfe874fc4cebf2c468580206effc7085c0c",
-  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs": "3e81d99dc4a6fe06a5c9e7e86b4714427ff2633e3d7825183846681c7f345ad1",
+  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs": "3c76b6deb61703119608384d496903bfaa26b53334b84483cb6af1e9181b4781",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/ChiefTarek.cs": "7a2ef957bd71f47f33ae86012cad6f6bbe38a8f88f2580d4cc23b5a044ff80f8",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Cronk.cs": "1546cb7c0c138c6b9f884a8540576ece1a0026e4086b03ab961998ba036cd313",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Dalgo.cs": "f72b57c8bdaf0ef19f51543340ca4393117194a9c85b7bcb97c6df9794491774",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Goretooth.cs": "6c422b2360d12e69397c564bbf46b5fd30a84a1fae839ab02e74f0b6c4a68055",
-  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs": "910bcad151c667e0c1a72a408660e2de5dca862ef8018bdf5f8b3d83d6217a7d",
+  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs": "5dfc46ca5c3a8275ff392a524a65977a3ac797a58e316f1f0c8d31d883016cd9",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Shredclaw.cs": "b4a0cce03ac3565174173d7c34bd51e761aac14b911ddf941a9fff671339d447",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Valmak.cs": "459dd23c05add851e92b2f6fd78efd957c3af1a068a3377807552a6d9ab9a725",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Vasrem.cs": "5a6d0d84e1cea4cb4ccaf5c14e582941a6780b5083e5ba5ca17294d5f7430556",
@@ -194,11 +194,11 @@
   "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerRoesia.cs": "a11dc500e720562928b31c3f1079bbac635db52cb9899978742fff9105c99d58",
   "source/server/GameServer/scripts/namedmobs/Trollheim/Dagar.cs": "3775058c74007cf96baf45dc60837299bfbdc94ea270d1e7aa012bc757e84f36",
   "source/server/GameServer/scripts/namedmobs/Trollheim/FostraOrm.cs": "cb7e0a66cc479ba78f436d6db514b7f4d15f48dc6cb16b7244728e76b9ce134f",
-  "source/server/GameServer/scripts/namedmobs/Trollheim/Nosdoden.cs": "ecaecd91766b310b279d576f35cbf868ffeec6879f5605decf0c57f3af1290e8",
+  "source/server/GameServer/scripts/namedmobs/Trollheim/Nosdoden.cs": "434240dda3587c8394da0358a085fbbce1835af055c2d5572824eb238909a0c4",
   "source/server/GameServer/scripts/namedmobs/Trollheim/Rift.cs": "ef0c4314707fae31db6d6fed21f2267a227e2d3c2bf8f5a032ce7ace58c1d27d",
   "source/server/GameServer/scripts/namedmobs/Trollheim/Rotoddjur.cs": "10ecd5b3c04449ba27e85f7169a7c9d8e76da8403c5fa04ccbbe27387abaeae2",
   "source/server/GameServer/scripts/namedmobs/TurSuil/AbomosSoultrapper.cs": "ef474344a24adcc0784f91f619a465bdd1df2fa0c6cfadc1607d88f5a67f78ca",
-  "source/server/GameServer/scripts/namedmobs/TurSuil/Balor.cs": "737ee809bcfa589b61043a2184e0d99c7eff5bcacbcd79e9f6ecd385176cc211",
+  "source/server/GameServer/scripts/namedmobs/TurSuil/Balor.cs": "0cb8068ac6cd5002f546f6554faf54cb12f0def98319a720d865d8f3e9dd9725",
   "source/server/GameServer/scripts/namedmobs/TurSuil/KieracDestroyerAndMasterOfPain.cs": "88e531205e0e0a961b8acd6d41135e75c1f080a3e872b4fe9979063c6a3cc9c6",
   "source/server/GameServer/scripts/namedmobs/TurSuil/NorsobAndSargan.cs": "5766d2efe3a988e2f903d78369ea74c84b6c3d49353be25bd65d808e5fb328ac",
   "source/server/GameServer/scripts/namedmobs/TurSuil/QueenQunilaria.cs": "8b9b19d10795795583d69fff9692d127e11ef3b4fa0a10eea68164fba4d8c607",
@@ -1311,7 +1311,7 @@
    "teleport": 32,
    "tether": 56
   },
-  "rulesVerified": 461,
+  "rulesVerified": 403,
   "rulesRead": 503,
   "rulesInferred": 373,
   "handEntries": 2
@@ -1831,7 +1831,7 @@
      "alsoIn": [
       "Silcharde"
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Fight inside the tether: stop hitting it once it is drawn out and lead it home (AutonomousTetherReset already does this).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -1852,7 +1852,7 @@
      "addBrain": "BechardBrain",
      "trigger": "from SpawnBechard",
      "addIsEpic": true,
-     "verified": true,
+     "verified": false,
      "tactic": "Its adds are epic NPCs: the route treats them as separate encounters, not adds. Assign parties to them as they spawn.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -1873,7 +1873,7 @@
      "addBrain": "SilchardeBrain",
      "trigger": "from SpawnSilcharde",
      "addIsEpic": true,
-     "verified": true,
+     "verified": false,
      "tactic": "Its adds are epic NPCs: the route treats them as separate encounters, not adds. Assign parties to them as they spawn.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -1899,7 +1899,7 @@
      "alsoIn": [
       "Silcharde"
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -1907,19 +1907,20 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Classic Zones/MorganaBechardSilcharde.cs",
      "line": 374,
      "lineEnd": 379,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "BechardBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "from": "add",
      "alsoIn": [
       "SilchardeBrain"
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -1936,7 +1937,7 @@
      "sourceClass": "BechardBrain",
      "method": "Think",
      "from": "add",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -1953,7 +1954,7 @@
      "sourceClass": "SilchardeBrain",
      "method": "Think",
      "from": "add",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -1966,8 +1967,9 @@
    "templateTetherRange": 2000,
    "raids": [],
    "raidAi": "no raid",
+   "verificationStale": true,
    "notes": "A data/script fact (1.2 wave 3 audit, not changed): Morgana is the event's host, not a fight: out of her demons' phase she hides (model 1, CANTTARGET, no name), and the Albion lore audit found she can't be attacked. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed. Bechard's and Silcharde's demonic minions spawn on a random navmesh point within 150 of the old spot when the zone has a navmesh. 1.2 upstream port (tests only): its encounter state is per boss and per brain instead of static (OpenDAoC-Core fca5900d7, 403d084dc, 66dbe4220, \"shared variable safety\"), so a reset, a respawn or a second attempt starts clean; no mechanic changed. The demonic-minion kill counts and the Bechard/Silcharde killed flags belong to Morgana's brain; Bechard, Silcharde and their minions find their Morgana (OwnerBrain, else the nearest within 5,000; the minions search the region).",
-   "verified": true
+   "verified": false
   },
   {
    "id": "albion-named-mobs-classic-zones/mouth",
@@ -3945,14 +3947,15 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
      "line": 272,
      "lineEnd": 280,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "SyssroRuthlessBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
@@ -7200,7 +7203,7 @@
      "addIsEpic": true,
      "tactic": "One party holds and kills each Champion away from the main tank. The route treats an epic NPC as its own encounter, not his add.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "adds@386"
     },
     {
@@ -7218,7 +7221,7 @@
      "addBrain": "XanxicarianChampionBrain",
      "trigger": "on a timer (Util.Random(15000, 25000) ms)",
      "addIsEpic": true,
-     "verified": true,
+     "verified": false,
      "tactic": "Its adds are epic NPCs: the route treats them as separate encounters, not adds. Assign parties to them as they spawn.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -7243,7 +7246,7 @@
      ],
      "tactic": "On the announcement casters, healers and archers step out of the stomp radius; melee eat it with full health. Healers top up before each threshold.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "phase@341"
     },
     {
@@ -7257,7 +7260,7 @@
      "sourceClass": "XanxicarBrain",
      "method": "Think",
      "threshold": 50,
-     "verified": true,
+     "verified": false,
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -7265,15 +7268,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared",
+     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
      "line": 299,
      "lineEnd": 327,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "XanxicarBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -7293,7 +7297,7 @@
      "displacement": "Throw",
      "tactic": "A thrown bot lands with the player's fall damage and walks back to its party, or recalls after 5 s with no way back (EncounterDisplacementRecovery); healers heal it first and its party calls it in /group.",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "teleport@224"
     }
    ],
@@ -7345,6 +7349,7 @@
     }
    ],
    "raidAi": "generic dungeon route + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "notes": "Level 80 (npc template 102), 100,000 health. Announced Xanxicar's Stomp (PBAoE) at 80, 60, 40 and 20%. At 50% a Xanxicarian Champion (level 65, GameEpicNPC), then another 15-25 s after each champion dies. Throws a random raider within 2,500 every 20-40 s: real players, and bots since 1.2 (his AllowBotDisplacement is on; the pick asks the same switch as the move) and glares at another raider, bots included since 1.2 (never a necromancer). 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "currentRaidAi": "2026-11-05: lost with support 199 (required 150, Special Forces joined), one named kill.",
    "aiTactics": {
@@ -7358,7 +7363,7 @@
     "summary": "Blasts: within 3% above 80/60/40/20% and for 9 s after crossing one, everyone except the party he is fighting withdraws 2,700 from him; that party pushes him over and takes the 2,500-radius stomp (it is meant to kill whoever is in it), the rest of the raid survives it and comes back. 1.2 wave 2: when he bellows, that party's healers top it up first; when he prepares his glare (450 around a raider, 5 s), everyone near that raider steps away and healers heal him (EncounterSignals).",
     "since": "1.2"
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "cuuldurach-s-lair-sheeroe-hills/hibcuuldurach",
@@ -9510,15 +9515,16 @@
    "rules": [
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Dodens/MinstressofRunes.cs",
      "line": 82,
      "lineEnd": 89,
-     "anchor": "if(!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "MistressRunesBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -9572,7 +9578,8 @@
     }
    ],
    "raidAi": "generic dungeon route",
-   "verified": true
+   "verificationStale": true,
+   "verified": false
   },
   {
    "id": "dodens-gruva/mistressofrunes",
@@ -9690,7 +9697,7 @@
      "addBrain": "SpiritmasterArosPetBrain",
      "trigger": "from SummonPet",
      "addIsEpic": false,
-     "verified": true,
+     "verified": false,
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -9698,15 +9705,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Dodens/SpiritmasterAros.cs",
      "line": 142,
      "lineEnd": 151,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "SpiritmasterArosBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -9722,7 +9730,7 @@
      "confidence": "inferred",
      "sourceClass": "SpiritmasterArosBrain",
      "method": "Think",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -9739,7 +9747,7 @@
      "sourceClass": "SpiritmasterArosPetBrain",
      "method": "Think",
      "from": "add",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -9821,8 +9829,9 @@
     }
    ],
    "raidAi": "generic dungeon route",
+   "verificationStale": true,
    "notes": "1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
-   "verified": true
+   "verified": false
   },
   {
    "id": "dodens-gruva/thanedyggve",
@@ -10143,14 +10152,15 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Fomor/Krackenschtein.cs",
      "line": 209,
      "lineEnd": 220,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "KrackenschteinBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
@@ -10339,7 +10349,7 @@
      "addIsEpic": false,
      "tactic": "The four heads are fought first, in the period's order (2, 4, 3, 5) (catalog: required adds in order).",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "adds@189"
     },
     {
@@ -10362,7 +10372,7 @@
      "addBrain": null,
      "trigger": "while fighting (each brain turn the condition holds)",
      "addIsEpic": false,
-     "verified": true,
+     "verified": false,
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -10385,7 +10395,7 @@
       40,
       20
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -10407,7 +10417,7 @@
       50,
       25
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -10415,21 +10425,22 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Fomor/Myrddraxis.cs",
      "line": 469,
      "lineEnd": 546,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "MyrddraxisBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "alsoIn": [
       "MyrddraxisFifthHeadBrain",
       "MyrddraxisFourthHeadBrain",
       "MyrddraxisSecondHeadBrain",
       "MyrddraxisThirdHeadBrain"
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -10450,7 +10461,7 @@
       "MyrddraxisFourthHeadBrain",
       "MyrddraxisThirdHeadBrain"
      ],
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -10467,7 +10478,7 @@
      "sourceClass": "MyrddraxisSecondHeadBrain",
      "method": "Think",
      "from": "add",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -10491,7 +10502,7 @@
      ],
      "tactic": "In the raid AI since 1.2 (catalog: the heads as required adds, in order): the heads die first, head 2 first, so nothing heals the body when the raid turns on it.",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "heal@1482"
     },
     {
@@ -10512,7 +10523,7 @@
      ],
      "tactic": "In the raid AI since 1.2: the raid takes one head at a time in the period's order (2, 4, 3, 5); the others' tenth is healed back while it fights one, as in the period (\"the head being fought kept healing itself\", Allakhazam 2003).",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "heal@1492"
     }
    ],
@@ -10685,6 +10696,7 @@
    "templateTetherRange": 4500,
    "raids": [],
    "raidAi": "no raid",
+   "verificationStale": true,
    "notes": "1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "aiTactics": {
     "blastThresholds": [
@@ -10707,7 +10719,7 @@
     ],
     "addsInOrder": true
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "fomor-city/nogoribando",
@@ -15510,7 +15522,7 @@
      "method": "TakeDamage",
      "subtype": "out_of_tether",
      "condition": "if (this.IsOutOfTetherRange)",
-     "verified": true,
+     "verified": false,
      "tactic": "Fight inside the tether: stop hitting it once it is drawn out and lead it home (AutonomousTetherReset already does this).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15526,7 +15538,7 @@
      "confidence": "read",
      "sourceClass": "AidonTheArchwizardBrain",
      "method": "FireDS",
-     "verified": true,
+     "verified": false,
      "tactic": "Check who it punishes; switch damage type or attacker if it reflects.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
@@ -15552,7 +15564,7 @@
      "addBrain": null,
      "trigger": "on a timer (Util.Random(30000, 45000) ms)",
      "addIsEpic": false,
-     "verified": true,
+     "verified": false,
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15578,7 +15590,7 @@
      "addBrain": null,
      "trigger": "from SpawnCopies",
      "addIsEpic": false,
-     "verified": true,
+     "verified": false,
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15586,15 +15598,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared",
+     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/HallOfTheCorrupt/AidonTheArchwizard.cs",
      "line": 217,
      "lineEnd": 246,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "AidonTheArchwizardBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15611,7 +15624,7 @@
      "sourceClass": "AidonTheArchwizardBrain",
      "method": "Think",
      "subtype": "out_of_tether",
-     "verified": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15628,7 +15641,7 @@
      "sourceClass": "AidonTheArchwizardBrain",
      "method": "Think",
      "subtype": "out_of_combat",
-     "verified": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15644,7 +15657,7 @@
      "confidence": "inferred",
      "sourceClass": "AidonTheArchwizardBrain",
      "method": "OnAttackedByEnemy",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -15761,6 +15774,7 @@
     }
    ],
    "raidAi": "generic dungeon route + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "notes": "Level 75, 40,000 health, 30/40% resists, tether 1,500 (immune past it). What stops damage: only the tether; his permanent Damage Shield (Heat, 100 per hit back on melee attackers, recast whenever it is not on him) does not reduce damage taken, so he is killable by design; no damage type bypasses anything and no dispel is needed (he recasts it at once). What kills raids: his four illusions (5,000 health each, spawned at fixed spots the first time he is attacked) each cast a 300 area hit in 350 around their target every brain turn, and he casts Aidon's Fire (500 Heat, radius 350) every 10-15 s. A new set of illusions comes 30-45 s after all four are dead, never while one lives. No player-only mechanic is needed to beat him, so no switch has to flip. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "currentRaidAi": "2026-11-05 (build 168f55d): at 22:21 about 40 raiders fell in ten seconds to the illusions' stacked area hits while clearing trash near him; at 22:38 the raid switched to him (\"it is fighting the raid\") without a muster; 31 raiders fought him, all fell, he never went below 99%, and that counted as the raid's first wipe with 56 living. The next muster was placed on the ramp his chase had reached (30927,35039,15365, 2,600 from his home) and gathered 0-2 of 75 in six minutes while the fallen walked back from Camelot Hills. 2026-11-15 (owner's PC, build 1dc66b6): Albion's automatic Hall of the Corrupt raid beat him (00:44); the same night the sweep's Albion Summoner's Hall raid lost at him (two wipes). The sweep's lead-home fix (EpicEncounterTactics.ThinkLeadHome, #229: a raider he chases out of his home walks him back) came after that build: tests only.",
    "aiTactics": {
@@ -15774,7 +15788,7 @@
     "fightAtHomeRadius": 1100,
     "summary": "Required adds, keep one: once the fight is on the raid kills three of his four illusions (each party takes one) and leaves the last alive, because he summons a new set only when all four are dead; then everyone fights him. Fight at home: past 1,100 from his spawn (tether 1,500) the raid stops hitting him and leads him back."
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "hall-of-the-corrupt/captainatwell",
@@ -21143,14 +21157,15 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
      "line": 232,
      "lineEnd": 239,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "IarnvidiurBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
@@ -22649,7 +22664,7 @@
      "sourceClass": "MorgusUrgalorg",
      "method": "AddToWorld",
      "range": 3800,
-     "verified": true,
+     "verified": false,
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22657,15 +22672,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/MorgusUrgalorg .cs",
      "line": 139,
      "lineEnd": 149,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "MorgusUrgalorgBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22682,7 +22698,7 @@
      "sourceClass": "MorgusUrgalorgBrain",
      "method": "Think",
      "packSize": 14,
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22750,7 +22766,8 @@
     }
    ],
    "raidAi": "generic dungeon route",
-   "verified": true
+   "verificationStale": true,
+   "verified": false
   },
   {
    "id": "krondon/orylle",
@@ -22788,7 +22805,7 @@
      "sourceClass": "Orylle",
      "method": "AddToWorld",
      "range": 3800,
-     "verified": true,
+     "verified": false,
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22796,15 +22813,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
      "line": 144,
      "lineEnd": 151,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OrylleBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22822,7 +22840,7 @@
      "method": "ThrowPlayer",
      "subtype": "air_toss",
      "displacement": "Throw",
-     "verified": true,
+     "verified": false,
      "tactic": "Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22838,7 +22856,7 @@
      "confidence": "inferred",
      "sourceClass": "OrylleBrain",
      "method": "Think",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22862,6 +22880,7 @@
     }
    ],
    "raidAi": "generic dungeon route + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "notes": "Krondon's final: level 83, 40,000 health, 30/40% resists, tether 3,800; joins Orshom Brong's fight (see him). 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "aiTactics": {
     "after": "Orshom",
@@ -22873,7 +22892,7 @@
     "summary": "After Orshom Brong: while Orshom lives the party Orylle fights holds her and everyone else kills Orshom (30,000 health, lower resists) first; the route goes for Orshom before her. Hazard: stay out of Orshom's Fire, as for him. Cold casters (1.2): raiders with a cold damage spell put the fire out from outside its radius (it takes only cold, 10,000 health), casting only their cold spells at it; with the fire out Orylle has nothing to throw raiders into (EpicEncounterTactics.Krondon).",
     "hazardDamageType": "Cold"
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "krondon/orshom",
@@ -22929,7 +22948,7 @@
      "from": "add",
      "tactic": "In the raid AI (EpicEncounterTactics): a hazard: nobody attacks it, and raiders keep out of its 300 radius.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "immune_while@365"
     },
     {
@@ -22949,7 +22968,7 @@
      "addIsEpic": true,
      "tactic": "In the raid AI (EpicEncounterTactics): the fire is a hazard, not an add: never a route target, never 'fighting the raid'.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "adds@328"
     },
     {
@@ -22965,7 +22984,7 @@
      "threshold": 50,
      "tactic": "In the raid AI (EpicEncounterTactics): Orylle's tactic: the party she fights holds her, everyone else finishes Orshom.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "phase@302"
     },
     {
@@ -22979,7 +22998,7 @@
      "sourceClass": "Orshom",
      "method": "AddToWorld",
      "range": 3800,
-     "verified": true,
+     "verified": false,
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -22987,15 +23006,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared",
+     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
      "line": 272,
      "lineEnd": 293,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OrshomBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -23011,7 +23031,7 @@
      "confidence": "inferred",
      "sourceClass": "OrshomBrain",
      "method": "Think",
-     "verified": true,
+     "verified": false,
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -23050,6 +23070,7 @@
     }
    ],
    "raidAi": "generic dungeon route + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "notes": "Level 80, 30,000 health, 20% melee and 30% magic resists, tether 3,800. When his fight starts he lights Orshom's Fire (OrshomFire) at 31406,69599,15605, about 900 from his spawn: a GameEpicNPC that never moves or melees (MaxSpeedBase 0, empty StartAttack), takes damage only of type Cold, has 10,000 health and RespawnInterval -1, aggro range 2,500, and casts Fire Burn on its own spot every 3 s (500 Heat, radius 300). His reset removes it. Orylle throws a random raider within 2,500 into it every 15-20 s while it burns: real players, and bots since 1.2 (AllowBotDisplacement ships on for Orylle; the pick asks the same switch as the move). At 50% Orshom pulls Orylle (level 83, 40,000 health) into the fight; Orylle pulls him too when she is attacked. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "currentRaidAi": "2026-11-05/06 overnight (owner's notes): the Albion Krondon raid lost at Orshom twice, lowest 59% then 28%, Special Forces joined. PC test 2026-11-09 (build b72716e, forced Krondon): the fire is an IGameEpicNpc in combat with raiders, so the route turned on it (REALM_EXPEDITION_EARLY_PULL target=\"Orshom's Fire\" decision=Commit at 04:12:33) and the raid's melee walked into its 300: AUTONOMOUS_BOT_DEATH killer=\"Orshom's Fire\" 100 times between 04:12 and 04:18, 97 of them with activity \"Fighting Orshom's Fire\"; it was skipped for no damage for five minutes. Now the route never takes it as a target or encounter, and raiders follow the hazard tactic. That PC raid ran a 1.1.3 build without 1.2's hazard and cold-caster rules; the 1.2 line has both lines' rules (merged 2026-11-10), not yet seen in a PC log.",
    "aiTactics": {
@@ -23061,7 +23082,7 @@
     "summary": "Hazard: Orshom's Fire is never a target (the route skips it and never switches to it; a raider aiming at it fights Orshom or Orylle instead), and a raider within 450 of it steps out to 600 before fighting on. Cold casters (1.2): raiders with a cold damage spell put the fire out from outside its radius (it takes only cold, 10,000 health), casting only their cold spells at it; with the fire out Orylle has nothing to throw raiders into (EpicEncounterTactics.Krondon). From 1.1.3 (after the owner's PC raid of 2026-11-09 burned in it): a raider standing in the fire steps out of it first whatever it is fighting, raid posts are never placed inside it, and the route never turns on it as 'fighting the raid'.",
     "hazardDamageType": "Cold"
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "krondon/scurceolhyrde",
@@ -23154,7 +23175,7 @@
      "tactic": "In the raid AI (EpicEncounterTactics, required adds): while an orb lives the raid's target is an orb, since 1.2 the whole raid takes the same orb, in the catalog's order (one orb a party before), casters and archers shoot it from the floor, melee stands off under it, and nobody hits him. Then the whole raid turns on him.",
      "difficulty": "needs new raid AI",
      "note": "Tactic built in step 2. Seen in the 2026-11-06 run: it fired, but the ground-route gate set every orb aside; step 3 fights them from a ranged floor stand. Seen on the owner's PC (build e90bf21, 2026-11-11): 2-10 raiders at four stands, one orb a party, and the orbs took no damage in 75 minutes. Since 1.2 one orb at a time (tests only; not yet seen in a run).",
-     "verified": true,
+     "verified": false,
      "key": "immune_while@33"
     },
     {
@@ -23179,7 +23200,7 @@
      "addIsEpic": true,
      "tactic": "Count orb kills as permanent progress: a wipe or reset on Scurceol does not undo them.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "adds@132"
     },
     {
@@ -23193,7 +23214,7 @@
      "sourceClass": "ScurceolHyrde",
      "method": "AddToWorld",
      "range": 3800,
-     "verified": true,
+     "verified": false,
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -23201,15 +23222,16 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/ScurceolHyrde.cs",
      "line": 171,
      "lineEnd": 176,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "ScurceolHyrdeBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -23235,7 +23257,7 @@
      ],
      "tactic": "Throw: on since 1.2 for bots too (AllowBotDisplacement for LyftMihtOne-Four). A thrown bot walks back to its orb stand (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "teleport@684"
     },
     {
@@ -23251,7 +23273,7 @@
      "condition": "if (HasAggro && Body.TargetObject != null) && if ((LyftMihtOne.Orb1Count > 0 || LyftMihtTwo.Orb2Count > 0 || LyftMihtThree.Orb3Count > 0 || LyftMihtFour.Orb4Count > 0))",
      "tactic": "Another reason to kill the orbs first; the tank party needs extra healing until then.",
      "difficulty": "needs new raid AI",
-     "verified": true,
+     "verified": false,
      "key": "empowered@180"
     }
    ],
@@ -23272,6 +23294,7 @@
     }
    ],
    "raidAi": "generic dungeon route + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "notes": "Immune while any of his four Lyft Miht orbs lives. The orbs (level 90, 15,000 health, 40% melee and 50% magic resists, AF 250) float 450-790 above the room floor at its four corners (51236,20849 / 51316,19228 / 52702,19214 / 52713,20841; floor about 16964), never attack (StartAttack is empty), have a 250 aggro range and RespawnInterval -1. Once dead they stay dead: his reset does not bring them back, only his own respawn (SpawnOrbs runs in AddToWorld). He gains 60 Strength while any orb lives. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed.",
    "currentRaidAi": "The orbs are IGameEpicNpc, so the route treats them as named encounters, not as his adds (IsEncounterAdd excludes epic NPCs). They never fight, so HostileEncounter never turns to them, while Scurceol attacks the raid and pins it. Melee bots can't reach them (more than 400 up: AutonomousPveTargetPolicy.IsUnreachableFlyer); ranged can (under RangedFlyerReach 1,200). 2026-11-05: he was fought 3,219 units from his spawn, so the raid stood far from the orbs. 2026-11-06 (build 168f55d, night run): the tactic fired twice (REALM_EXPEDITION_TACTIC 01:49:29 and 02:16:58, fights=\"Lyft Miht\" alive=4), but the route then probed each orb through the ground-route gate (an approach within 256 of the target's height), which no orb passes; every orb was set aside a minute at a time and the raid went to Fuladl. No orb was attacked and he was never fought. Now a required add is never walked to: the route fights it from a floor spot the raid can reach within 1,400 of it with sight to the floor under it (RealmRaidDungeonRoute.TryRangedStand: under the orb, by Scurceol, or between), and sets the tactic aside only when no orb has one (REALM_EXPEDITION_TACTIC_ASIDE, with the reason per orb).",
    "aiTactics": {
@@ -23285,7 +23308,7 @@
     "summary": "Required adds: the four Lyft Miht orbs are the raid's targets while any lives (one at a time since 1.2, below; fought from a floor spot within 1,400 that the raid can reach and that sees the orb; melee that can't reach a flying orb waits at that spot); nobody hits him until the last orb is dead. Fight at home: past 1,500 from his spawn the raid stops hitting him and the raider he chases leads him back. One orb at a time (1.2 big-boss plans, owner 2026-11-14; tests only): the whole raid's casters and archers take the same orb, in the catalog's order, instead of one orb a party: on the owner's PC (build e90bf21, 2026-11-11, 17:45-19:05) 2-10 raiders stood by the orbs, split over four stands, the orbs took no damage in 75 minutes and the route skipped them every 5 minutes for 'no damage', moving the stand each time. Period (Salaris' Guide to Albion Epic Encounters, VN Boards, Wayback capture 2003-04-07): about fifty players, the four nodes must die before he can be hurt. Era note: in 2003 the nodes respawned and a raid had to burn him before they did (FreddysHouse 2003-02-24/25); the script's orbs never respawn (RespawnInterval -1), so no burn timer is played.",
     "addsInOrder": true
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "krondon/ulorbysen",
@@ -26344,15 +26367,16 @@
    "rules": [
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs",
      "line": 82,
      "lineEnd": 91,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "BoligarBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -26372,7 +26396,7 @@
      "displacement": "Teleport",
      "tactic": "Port: on since 1.2 for bots too (AllowBotDisplacement for Boligar). A moved bot lands at one of four spots about 1,000 from him and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "teleport@156"
     }
    ],
@@ -26405,7 +26429,8 @@
    "templateTetherRange": 4500,
    "raids": [],
    "raidAi": "no raid",
-   "verified": true
+   "verificationStale": true,
+   "verified": false
   },
   {
    "id": "midgard-named-mobs-shrouded-isles/chieftarek",
@@ -26825,15 +26850,16 @@
    "rules": [
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs",
      "line": 119,
      "lineEnd": 128,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "MortufoghusBrain",
      "method": "Think",
-     "verified": true,
+     "fightIsOverGate": true,
+     "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
@@ -26853,7 +26879,7 @@
      "displacement": "Teleport",
      "tactic": "Throw: on since 1.2 for bots too (AllowBotDisplacement for Mortufoghus). A moved bot lands up to 1,500 from him on the floor nearest the spot (a fifth of its health as fall damage, as for players) and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group. Its realm raid since 1.2 (openworld-midgard-mortufoghus).",
      "difficulty": "easy for the current raid AI",
-     "verified": true,
+     "verified": false,
      "key": "teleport@171"
     }
    ],
@@ -26905,12 +26931,13 @@
     }
    ],
    "raidAi": "open-world raid (dragon-fight engine) + tactics (EpicEncounterTactics)",
+   "verificationStale": true,
    "aiTactics": {
     "spreadRadius": 1000,
     "summary": "Its realm raid since 1.2: openworld-midgard-mortufoghus (RealmRaidOpenWorld, the dragon-fight engine at its spawn; period size 40: three groups couldn't get it under 50% (Allakhazam, Oct 2003); 1.5-3 groups (JeuxOnline, Apr 2003)). Dark Packt (250 cold, 1,000 around his target, every 15-25 s): casters, archers and healers outside his target's party stand clear of 1,000 around it. Every 25-35 s he throws a raider who is not his target up to 1,500 away with a fifth of its health as fall damage (period: \"Throws people far, stuns whoever has aggro\", Allakhazam 2003): it walks back and the healers heal it first.",
     "since": "1.2"
    },
-   "verified": true
+   "verified": false
   },
   {
    "id": "midgard-named-mobs-shrouded-isles/shredclaw",
@@ -27542,14 +27569,15 @@
    "rules": [
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/GlacierGiant.cs",
      "line": 124,
      "lineEnd": 135,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "GlacierGiantBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
@@ -29669,14 +29697,15 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared",
+     "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Trollheim/Nosdoden.cs",
      "line": 543,
      "lineEnd": 583,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "NosdodenBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
@@ -30705,14 +30734,15 @@
     },
     {
      "kind": "reset",
-     "summary": "Resets when its aggro list is empty: walks home at full health",
+     "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/TurSuil/Balor.cs",
      "line": 137,
      "lineEnd": 142,
-     "anchor": "if (!CheckProximityAggro())",
+     "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "BalorBrain",
      "method": "Think",
+     "fightIsOverGate": true,
      "verified": false,
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
