@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `3423d9dc2` | 2026-08-12 |
+| Last merged | `ff5449555` | 2026-09-01 |
 
 ## Setup, once per clone
 
@@ -47,12 +47,15 @@ change inside the merge and list it below. Git will not offer it again.
 |---|---|---|
 | `4d486cd32` | Realm buffs no longer reach the caster's whole group and pets | Group buffs and the bots depend on it |
 | `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
+| `276df9bf0` | One semaphore wakes the game loop's worker threads instead of one event each | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
+| `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
 
 Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`, `f01e9fc33` shows them flying on ladders), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`, `f01e9fc33` shows them flying on ladders), and fixed monsters stuck on ladders or committing to them too early (`b693fee89`, `c2ab4a2e6`), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| Defensive spell targets in `ControlledMobBrain.cs`, `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours also heals and buffs gamebots, their pets and the Bonedancer's whole tree. Core's new check of a queued spell is in, and Stormforged pets answer it by their own rules |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 | Boss scripts, 44 files (list below) | Cleaned up and shortened, counters moved from static fields to the boss itself, shared encounter code and patrol paths (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`, `fca5900d7`, `66dbe4220`) | Ours are changed for bot raids; each needs reading side by side |
@@ -107,6 +110,12 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `324780db2` | Speed of Sound sets the speed itself and ignores every other speed change, instead of switching them off and on. No speed gain while stealthed |
+| `ff5449555` | Only one movement speed buff at a time. A weaker speed song no longer waits in reserve: it returns with its next pulse |
+| `6e709adae`, `a89bfef81`, `27ec0ed7a` | Animist turrets that fire on their own pick a random target and prefer very close ones. Enemy players and gamebots always count as close |
+| `cc0595ec6`, `771b54919` | A pet's queued spell is dropped when its target no longer needs it or is out of range. Necromancer servants are left out |
+| `20bb3fee0` | `MoveInRegion` no longer refuses to move an NPC in combat, so a bot's pet is also moved while fighting |
+| `7a8ae3661` | Distraction lasts longer and ignores pets and NPCs that are fighting |
 | `ecaf945d0`, `dee9ee086` | How well an attacker gets past block, parry and evade depends more on class: light tanks and casters less, heavy tanks more. Monsters below level 10 hit softer (level 1 about 20%), above level 20 almost the same. Needs two settings changed in existing worlds, see below. Bots follow the player rule |
 | `87be7afe1` | The cache of objects near an object is gone (memory leak). Core measured the loss at 3 to 4%; not measured with hundreds of gamebots |
 | `99c97fbd9` | Guards ignore stealthed and mounted players when looking for a target |

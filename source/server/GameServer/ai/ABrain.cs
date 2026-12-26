@@ -76,7 +76,7 @@ namespace DOL.AI
             // transfer creates a nested MoveTo and must not happen.
             if (ShouldReturnToSpawnOnStop(Body is GameBot, (Body as GameBot)?.IsIntentionalWorldMove == true,
                     Body.IsAlive, Body.IsAtSpawn, IsActive))
-                Body.MoveInRegion(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading, true);
+                Body.MoveInRegion(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading);
 
             FSM?.SetCurrentState(eFSMStateType.WAKING_UP);
             return true;

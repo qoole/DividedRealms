@@ -234,7 +234,7 @@ public sealed partial class AutonomousWorldBotController
             Vector3.DistanceSquared(here, front) <= 300 * 300)
             return;
         _strandedExpeditionFailures = 0;
-        if (!bot.MoveInRegion(region, (int)front.X, (int)front.Y, (int)front.Z, bot.Heading, true))
+        if (!bot.MoveInRegion(region, (int)front.X, (int)front.Y, (int)front.Z, bot.Heading))
             return;
         _expeditionRouteRetry = 0;
         AutonomousStuckWatchdog.MarkProgress(bot, eAutonomousProgressKind.Recovery);

@@ -3221,7 +3221,7 @@ namespace DOL.AI.Brain
             eSpellType.AllMagicResistBuff or eSpellType.AllMagicResistsBuff or eSpellType.EnduranceRegenBuff or eSpellType.PowerRegenBuff or
             eSpellType.AblativeArmor or eSpellType.AcuityBuff or eSpellType.AFHitsBuff or
             eSpellType.ArmorAbsorptionBuff or eSpellType.BaseArmorFactorBuff or eSpellType.SpecArmorFactorBuff or
-            eSpellType.PaladinArmorFactorBuff or eSpellType.Buff or eSpellType.CelerityBuff or
+            eSpellType.PaladinArmorFactorBuff or eSpellType.CelerityBuff or
             eSpellType.ConstitutionBuff or eSpellType.CourageBuff or eSpellType.CrushSlashTrustBuff or
             eSpellType.DexterityBuff or eSpellType.DexterityQuicknessBuff or eSpellType.EffectivenessBuff or
             eSpellType.FatigueConsumptionBuff or eSpellType.FlexibleSkillBuff or eSpellType.HasteBuff or
@@ -5547,7 +5547,6 @@ namespace DOL.AI.Brain
                 case eSpellType.BaseArmorFactorBuff:
                 case eSpellType.SpecArmorFactorBuff:
                 case eSpellType.PaladinArmorFactorBuff:
-                case eSpellType.Buff:
                 case eSpellType.CelerityBuff:
                 case eSpellType.ConstitutionBuff:
                 case eSpellType.CourageBuff:
@@ -5835,7 +5834,6 @@ namespace DOL.AI.Brain
                 case eSpellType.BaseArmorFactorBuff:
                 case eSpellType.SpecArmorFactorBuff:
                 case eSpellType.PaladinArmorFactorBuff:
-                case eSpellType.Buff:
                 case eSpellType.ConstitutionBuff:
                 case eSpellType.CourageBuff:
                 case eSpellType.CrushSlashTrustBuff:

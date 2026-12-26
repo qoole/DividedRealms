@@ -842,7 +842,7 @@ namespace DOL.GS
                     !IsWithinRadius(pet, 400))
                 {
                     Point2D beside = GetPointFromHeading(Heading, 64);
-                    pet.MoveInRegion(CurrentRegionID, beside.X, beside.Y, Z + 10, (ushort)((Heading + 2048) % 4096), false);
+                    pet.MoveInRegion(CurrentRegionID, beside.X, beside.Y, Z + 10, (ushort)((Heading + 2048) % 4096));
                 }
             }
         }
@@ -875,7 +875,7 @@ namespace DOL.GS
                          CurrentZone, CurrentRegionID, arrival, out Vector3 floor) ||
                      IsAlive && AutonomousStableRoutePlanner.TryGroundLanding(PathfindingProvider.Instance, CurrentZone, arrival, out floor)) &&
                     MoveInRegion(CurrentRegionID, (int)Math.Round(floor.X), (int)Math.Round(floor.Y),
-                        (int)Math.Round(floor.Z), Heading, true))
+                        (int)Math.Round(floor.Z), Heading))
                     log.Info($"AUTONOMOUS_STABLE_LANDING_CORRECTION bot=\"{Name}\" id={DatabaseID} " +
                              $"region={CurrentRegionID} from={arrival} to={floor}");
                 AutonomousStuckWatchdog.MarkProgress(this, eAutonomousProgressKind.StableTravel);
@@ -3609,11 +3609,11 @@ namespace DOL.GS
             return true;
         }
 
-        public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading, bool forceMove)
+        public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading)
         {
             if (RefuseCorpseMove("MoveInRegion", regionID, x, y, z))
                 return false;
-            return base.MoveInRegion(regionID, x, y, z, heading, forceMove);
+            return base.MoveInRegion(regionID, x, y, z, heading);
         }
 
         public override bool MoveTo(ushort regionID, int x, int y, int z, ushort heading)
@@ -3637,7 +3637,7 @@ namespace DOL.GS
                 carriedPet.MaxSpeedBase > 0)
             {
                 Point2D behind = GetPointFromHeading(Heading, 64);
-                carriedPet.MoveInRegion(CurrentRegionID, behind.X, behind.Y, Z + 10, (ushort)((Heading + 2048) % 4096), false);
+                carriedPet.MoveInRegion(CurrentRegionID, behind.X, behind.Y, Z + 10, (ushort)((Heading + 2048) % 4096));
             }
             return result;
         }

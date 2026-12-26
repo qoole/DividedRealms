@@ -479,7 +479,7 @@ namespace DOL.UnitTests
             public override int X => Px;
             public override int Y => Py;
             public override int Z => Pz;
-            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading, bool forceMove)
+            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading)
             {
                 InRegionMoves++;
                 Last = new Point3D(x, y, z);

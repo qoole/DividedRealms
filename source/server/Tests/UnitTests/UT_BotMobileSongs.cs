@@ -241,7 +241,7 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void SpeedSongFallbackReenablesThenExpiresWithoutStackingOrLeavingSpeedBehind()
+        public void OnlyOneSpeedSongIsHeldAndTheWeakerOneReturnsWithItsNextPulse()
         {
             var singer = NewBot(typeof(ClassMinstrel));
             var strongerSinger = NewBot(typeof(ClassMinstrel));
@@ -252,7 +252,7 @@ namespace DOL.UnitTests
                     Value = value, Pulse = 1, Duration = 6 }, 1);
                 return new(new(target, 6000, 1, new SpeedEnhancementSpellHandler(value == 204 ? strongerSinger : singer, song, Line)));
             }
-            var weak = Make(1101, 144); var strong = Make(1105, 204); var refreshedWeak = Make(1101, 144);
+            var weak = Make(1101, 144); var strong = Make(1105, 204); var refreshedWeak = Make(1101, 144); var nextWeak = Make(1101, 144);
             try
             {
                 weak.Start(); target.effectListComponent.BeginTick();
@@ -261,12 +261,14 @@ namespace DOL.UnitTests
                 refreshedWeak.Start(); target.effectListComponent.BeginTick();
                 weak.End(); target.effectListComponent.BeginTick();
                 strong.End(); target.effectListComponent.BeginTick();
-                Assert.That(refreshedWeak.IsActive, Is.True);
+                Assert.That(refreshedWeak.IsActive, Is.False, "a second speed buff is not kept in reserve");
+                Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(1));
+                nextWeak.Start(); target.effectListComponent.BeginTick();
                 Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(1.44));
-                refreshedWeak.End(); target.effectListComponent.BeginTick();
+                nextWeak.End(); target.effectListComponent.BeginTick();
                 Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(1));
             }
-            finally { foreach (ECSGameEffect effect in new[] { weak, strong, refreshedWeak }) ServiceObjectStore.Remove(effect); }
+            finally { foreach (ECSGameEffect effect in new[] { weak, strong, refreshedWeak, nextWeak }) ServiceObjectStore.Remove(effect); }
         }
         [TestCase(false)]
         [TestCase(true)]

@@ -1075,7 +1075,7 @@ namespace DOL.GS.Spells
                     if (StormforgedTravel.TryResolvePoint(t, away, 800, out Point3D landing))
                     {
                         if (t is GameNPC npc)
-                            npc.MoveInRegion(npc.CurrentRegionID, landing.X, landing.Y, landing.Z, npc.Heading, true);
+                            npc.MoveInRegion(npc.CurrentRegionID, landing.X, landing.Y, landing.Z, npc.Heading);
                         else
                             t.MoveTo(t.CurrentRegionID, landing.X, landing.Y, landing.Z, t.Heading);
                     }
@@ -1437,7 +1437,7 @@ namespace DOL.GS
                 return 0;
             }
             if (Options.FollowOwner)
-                MoveInRegion(CurrentRegionID, StormOwner.X, StormOwner.Y, StormOwner.Z, StormOwner.Heading, true);
+                MoveInRegion(CurrentRegionID, StormOwner.X, StormOwner.Y, StormOwner.Z, StormOwner.Heading);
             var inside = MasterLevelAbilityHandler.Around(this, FieldRadius).Where(Affects).OrderBy(l => GetDistanceTo(l)).ToList();
             if (Options.Trap)
             {

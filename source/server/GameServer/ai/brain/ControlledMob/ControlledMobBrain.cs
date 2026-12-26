@@ -5,12 +5,11 @@ using System.Numerics;
 using System.Reflection;
 using System.Threading;
 using DOL.GS;
-using DOL.GS.Effects;
 using DOL.GS.PacketHandler;
 using DOL.GS.RealmAbilities;
+using DOL.GS.Spells;
 using DOL.GS.ServerProperties;
 using DOL.GS.SkillHandler;
-using DOL.GS.Spells;
 
 namespace DOL.AI.Brain
 {
@@ -484,6 +483,10 @@ namespace DOL.AI.Brain
 			}
 		}
 
+		protected virtual bool CanCastDefensiveSpellsOnGroupMembers => true;
+		protected override int HealThreshold => Properties.PET_HEAL_THRESHOLD;
+		protected override bool UseEmergencyHeal => true;
+
 		/// <summary>
 		/// Spirit pets intercept for their immediate player-like master. A temporary
 		/// companion bot has a real-player creator above it, but that creator is not
@@ -513,7 +516,6 @@ namespace DOL.AI.Brain
                 case eSpellType.PaladinArmorFactorBuff:
                 case eSpellType.BodyResistBuff:
                 case eSpellType.BodySpiritEnergyBuff:
-                case eSpellType.Buff:
                 case eSpellType.CelerityBuff:
                 case eSpellType.ColdResistBuff:
                 case eSpellType.CombatSpeedBuff:
@@ -694,7 +696,6 @@ namespace DOL.AI.Brain
                      
                     break;
                 }
-                case eSpellType.Summon:
                 {
                     target = Body;
                     break;
@@ -745,6 +746,19 @@ namespace DOL.AI.Brain
 
             return target;
         }
+
+		public override bool CanSpellStillBeCastOnTarget(Spell spell, GameLiving target)
+		{
+			if (target == null)
+				return false;
+
+			// Special case for underhill ally. It cannot heal itself.
+			// This should be moved to an underhill ally specific brain.
+			if (spell.ID == 60015 && target == Body)
+				return false;
+
+			return base.CanSpellStillBeCastOnTarget(spell, target);
+		}
 
         /// <summary>
         /// Living allies this pet may heal with the spell, each once: the owner
@@ -884,39 +898,9 @@ namespace DOL.AI.Brain
 			}
 
 			GameLiving target = CalculateNextAttackTarget();
+			Body.TargetObject = target;
 
-			if (target == null)
-				return;
-
-			if (!Body.IsAttacking || target != Body.TargetObject)
-			{
-				Body.TargetObject = target;
-
-				List<GameSpellEffect> effects = new List<GameSpellEffect>();
-
-				lock (Body.EffectList.Lock)
-				{
-					foreach (IGameEffect effect in Body.EffectList)
-					{
-						if (effect is GameSpellEffect gameSpellEffect && gameSpellEffect.SpellHandler is SpeedEnhancementSpellHandler)
-							effects.Add(gameSpellEffect);
-					}
-				}
-
-				lock (Owner.EffectList.Lock)
-				{
-					foreach (IGameEffect effect in Owner.EffectList)
-					{
-						if (effect is GameSpellEffect gameSpellEffect && gameSpellEffect.SpellHandler is SpeedEnhancementSpellHandler)
-							effects.Add(gameSpellEffect);
-					}
-				}
-
-				foreach (GameSpellEffect effect in effects)
-					effect.Cancel(false);
-			}
-
-			if (CheckSpells(eCheckSpellType.Offensive))
+			if (target == null || CheckSpells(eCheckSpellType.Offensive))
 				Body.StopAttack();
 			else
 				Body.StartAttack(target);
@@ -931,11 +915,21 @@ namespace DOL.AI.Brain
 		public void ResumeWalkState()
 		{
 			if (WalkState is eWalkState.Follow)
-				FollowOwner();
-			else if (_tempPosition.HasValue)
 			{
-				Body.StopMoving();
-				Body.PathTo(_tempPosition.Value, Body.MaxSpeed);
+				FollowOwner();
+				return;
+			}
+
+			if (_tempPosition.HasValue)
+			{
+				if (Body.IsWithinRadius(_tempPosition.Value, 0))
+				{
+					_tempPosition = null;
+					return;
+				}
+
+				if (!Body.IsCasting && Body.rangeAttackComponent.RangedAttackState is eRangedAttackState.None)
+					Body.PathTo(_tempPosition.Value, Body.MaxSpeed);
 			}
 		}
 

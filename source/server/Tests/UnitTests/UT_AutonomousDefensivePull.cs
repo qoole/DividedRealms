@@ -184,7 +184,7 @@ namespace DOL.UnitTests
         [TestCase("DirectDamage", 0, 500, 50, false)]
         [TestCase("DirectDamage", 0, 1500, 51, false)]
         [TestCase("PetSpell", 0, 1500, 50, false)]
-        [TestCase("Summon", 0, 1500, 50, false)]
+        [TestCase("SummonMinion", 0, 1500, 50, false)]
         public void PullUsesALearnedLongRangeSingleTargetDamageAbility(string type, int radius, int range, int level, bool expected)
         {
             var spell = new Spell(new DbSpell { Type = type, Target = "Enemy", Damage = 100, Radius = radius, Range = range }, level);

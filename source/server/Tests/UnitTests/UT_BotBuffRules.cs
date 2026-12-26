@@ -123,7 +123,7 @@ public class UT_BotBuffRules
         Assert.That(BotBuffRules.LeavesNoEffect(false, true, 0), Is.False, "pulse");
         Assert.That(BotBuffRules.LeavesNoEffect(false, false, 1), Is.False, "a timed buff");
         Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.StrengthBuff, true, false, 0), Is.True, "concentration");
-        Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.Buff, false, true, 6_000), Is.True, "songs and chants");
+        Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.DamageAdd, false, true, 6_000), Is.True, "songs and chants");
         Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.CelerityBuff, false, false, 60_000), Is.False);
         Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.DamageAdd, false, false, 299_999), Is.False);
         Assert.That(BotBuffRules.IsMaintainedOutOfCombat(eSpellType.SpeedEnhancement, false, false, 60_000), Is.True,

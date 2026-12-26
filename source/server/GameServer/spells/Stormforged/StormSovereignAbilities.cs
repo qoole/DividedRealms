@@ -216,7 +216,7 @@ namespace DOL.GS.Spells
             if(!owner.MoveTo(owner.CurrentRegionID,safe.X,safe.Y,safe.Z,owner.GetHeading(target))) return;
             if(owner.ControlledBrain is DOL.AI.Brain.StormWolfBrain wolf && wolf.WalkState==DOL.AI.Brain.eWalkState.Follow)
             {
-                wolf.Body.MoveInRegion(owner.CurrentRegionID,safe.X+30,safe.Y,safe.Z,owner.Heading,true);
+                wolf.Body.MoveInRegion(owner.CurrentRegionID,safe.X+30,safe.Y,safe.Z,owner.Heading);
                 wolf.Body.Stealth(false);
                 if(wolf.AggressionState!=DOL.AI.Brain.eAggressionState.Passive) wolf.Attack(target);
             }

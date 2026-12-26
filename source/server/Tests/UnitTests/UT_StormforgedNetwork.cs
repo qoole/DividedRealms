@@ -49,7 +49,7 @@ namespace DOL.UnitTests
             {
                 Moves++; X = x; Y = y; Z = z; return true;
             }
-            public override bool MoveInRegion(ushort region, int x, int y, int z, ushort heading, bool forceMove) => MoveTo(region, x, y, z, heading);
+            public override bool MoveInRegion(ushort region, int x, int y, int z, ushort heading) => MoveTo(region, x, y, z, heading);
             public override bool CastSpell(Spell spell, SpellLine line, ISpellCastingAbilityHandler ability = null, bool checkLos = true)
             {
                 Casts++; LastSpell = spell; return true;
@@ -63,7 +63,7 @@ namespace DOL.UnitTests
             public override int MaxHealth => 100;
             public override int GetModified(eProperty property) => 100;
             public override bool IsAlive => true;
-            public override bool MoveInRegion(ushort region, int x, int y, int z, ushort heading, bool forceMove)
+            public override bool MoveInRegion(ushort region, int x, int y, int z, ushort heading)
             {
                 Moves++; X = x; Y = y; Z = z; return true;
             }

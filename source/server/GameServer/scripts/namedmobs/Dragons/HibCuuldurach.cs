@@ -536,7 +536,7 @@ namespace DOL.AI.Brain
 				{
 					log.Warn($"DRAGON_LANDING_FORCED name=\"{Body.Name}\" position={Body.X},{Body.Y},{Body.Z} home={Body.SpawnPoint.X},{Body.SpawnPoint.Y},{Body.SpawnPoint.Z}");
 					Body.StopMoving();
-					Body.MoveInRegion(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading, true);
+					Body.MoveInRegion(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading);
 				}
 				
 				if (_lastRoamIndex < _roamingPathPoints.Count && Body.IsWithinRadius(_roamingPathPoints[_lastRoamIndex], 100))

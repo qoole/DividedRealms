@@ -1711,7 +1711,7 @@ public static partial class AutonomousBotGroupCoordinator
                 if (bot.CurrentZone is Zone pocketZone && AutonomousZonePockets.Contains(pocketZone.ID, bot.X, bot.Y, bot.Z) &&
                     AutonomousNavigationSurface.TryNearestWalkableFloor(PathfindingProvider.Instance, pocketZone,
                         new System.Numerics.Vector3(bot.X, bot.Y, bot.Z), 1_500, out System.Numerics.Vector3 ground, leavePocket: true) &&
-                    bot.MoveInRegion(bot.CurrentRegionID, (int)ground.X, (int)ground.Y, (int)ground.Z, bot.Heading, true))
+                    bot.MoveInRegion(bot.CurrentRegionID, (int)ground.X, (int)ground.Y, (int)ground.Z, bot.Heading))
                 {
                     session.ExpeditionRouteRetry.Remove(memberKey);
                     Log.Warn($"REALM_RAID_HUB_POCKET_ESCAPE event={session.RaidMusterEvent} group={session.Id} bot={bot.Name} " +

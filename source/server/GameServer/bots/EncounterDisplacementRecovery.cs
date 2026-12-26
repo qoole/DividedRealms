@@ -620,7 +620,7 @@ namespace DOL.GS
         {
             if (r.Event.FallHeight > EncounterDisplacement.FallThreshold)
                 bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(order.Point.X), (int)Math.Round(order.Point.Y),
-                    (int)Math.Round(order.Point.Z), bot.Heading, true);
+                    (int)Math.Round(order.Point.Z), bot.Heading);
             if (order.FallPercent > 0 && bot.IsAlive)
             {
                 // The player's rule (GamePlayer.CalcFallDamage): endurance and a share of health.
@@ -647,7 +647,7 @@ namespace DOL.GS
                 if (nav.TrySnapToMesh(zone, ref snapped, 300)) to = snapped;
             }
             bot.StopMoving();
-            bool moved = bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(to.X), (int)Math.Round(to.Y), (int)Math.Round(to.Z), bot.Heading, true);
+            bool moved = bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(to.X), (int)Math.Round(to.Y), (int)Math.Round(to.Z), bot.Heading);
             if (Log.IsInfoEnabled)
                 Log.Info($"EPIC_DISPLACEMENT_PORTAL bot=\"{bot.Name}\" encounter={r.Event.Encounter} to={(int)to.X},{(int)to.Y},{(int)to.Z} " +
                          $"after={GameLoop.GameLoopTime - r.Event.At}ms moved={(moved ? "yes" : "no")}");
@@ -677,7 +677,7 @@ namespace DOL.GS
                 if (nav.TrySnapToMesh(zone, ref snapped, 300)) to = snapped;
             }
             bot.StopMoving();
-            bool moved = bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(to.X), (int)Math.Round(to.Y), (int)Math.Round(to.Z), bot.Heading, true);
+            bool moved = bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(to.X), (int)Math.Round(to.Y), (int)Math.Round(to.Z), bot.Heading);
             if (Log.IsInfoEnabled)
                 Log.Info($"EPIC_DISPLACEMENT_RECALLED bot=\"{bot.Name}\" encounter={r.Event.Encounter} reason=\"{r.Plan.Reason}\" " +
                          $"to={(int)to.X},{(int)to.Y},{(int)to.Z} moved={(moved ? "yes" : "no")}");

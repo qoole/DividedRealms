@@ -105,6 +105,16 @@ namespace DOL.AI.Brain
             }
             return base.FindTargetForDefensiveSpell(spell);
         }
+        // These pets heal from 90% and replace weaker buffs, so a queued spell is checked by the same rules.
+        public override bool CanSpellStillBeCastOnTarget(Spell spell, GameLiving target)
+        {
+            if (spell.SpellType != eSpellType.Heal && spell.ID is not (>= 62220 and <= 62239))
+                return base.CanSpellStillBeCastOnTarget(spell, target);
+
+            return target != null && target.IsAlive && SupportTargets(spell).Contains(target) &&
+                (spell.SpellType is not (eSpellType.Heal or eSpellType.HealthRegenBuff) || target.HealthPercent < 90) &&
+                (spell.SpellType == eSpellType.Heal || !HasEquivalentBuff(target, spell));
+        }
         private static bool HasEquivalentBuff(GameLiving target, Spell spell)
         {
             eEffect type = EffectHelper.GetEffectFromSpell(spell);

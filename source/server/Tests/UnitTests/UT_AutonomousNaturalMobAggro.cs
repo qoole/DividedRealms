@@ -18,7 +18,7 @@ public sealed class UT_AutonomousNaturalMobAggro
         });
     }
 
-    [TestCase(100, Faction.Standing.Aggresive)]
+    [TestCase(100, Faction.Standing.Aggressive)]
     [TestCase(75, Faction.Standing.Hostile)]
     [TestCase(50, Faction.Standing.Neutral)]
     [TestCase(25, Faction.Standing.Friendly)]

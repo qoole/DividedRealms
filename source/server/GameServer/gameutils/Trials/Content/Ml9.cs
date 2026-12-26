@@ -845,7 +845,7 @@ namespace DOL.GS.Trials
                     run.Tell("The Coward bolts for a nearby house, springing an energy trap behind him!");
                     break;
                 case "fleeing" when coward.GetDistanceTo(new Point3D(CowardHouse.X, CowardHouse.Y, CowardHouse.Z)) < 200 || since >= 8:
-                    coward.MoveInRegion(coward.CurrentRegionID, CowardHouse.X, CowardHouse.Y, CowardHouse.Z, coward.Heading, false);
+                    coward.MoveInRegion(coward.CurrentRegionID, CowardHouse.X, CowardHouse.Y, CowardHouse.Z, coward.Heading);
                     Root(coward);
                     run.Set("cowardStage", "hiding");
                     run.Set("cowardSince", 0);

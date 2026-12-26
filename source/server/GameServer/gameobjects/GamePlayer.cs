@@ -8112,7 +8112,7 @@ namespace DOL.GS
             if (pet.MaxSpeedBase <= 0)
                 return true;
 
-            pet.MoveInRegion(CurrentRegionID, point.X, point.Y, Z + 10, (ushort) ((Heading + 2048) % 4096), false);
+            pet.MoveInRegion(CurrentRegionID, point.X, point.Y, Z + 10, (ushort) ((Heading + 2048) % 4096));
             return true;
         }
 
@@ -11323,7 +11323,7 @@ namespace DOL.GS
                 {
                     GamePlayer enemyPlayer = enemy as GamePlayer;
 
-                    // Own group is always visible.
+                    // Own group is always visible (1.93; Core leaves this out for its earlier era).
                     if (enemyPlayer.Group != null && Group != null && enemyPlayer.Group == Group)
                         return true;
 

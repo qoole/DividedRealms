@@ -482,7 +482,7 @@ namespace DOL.GS
             {
                 _activePath.Doors.Remove(_activePath.Nodes.Dequeue(), out _);
                 _activePath.Doors.Remove(_activePath.Nodes.Dequeue(), out _);
-                Owner.MoveInRegion(Owner.CurrentRegionID, (int)far.Position.X, (int)far.Position.Y, (int)far.Position.Z, Owner.Heading, true);
+                Owner.MoveInRegion(Owner.CurrentRegionID, (int)far.Position.X, (int)far.Position.Y, (int)far.Position.Z, Owner.Heading);
                 return;
             }
 

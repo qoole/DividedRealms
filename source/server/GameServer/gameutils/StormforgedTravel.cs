@@ -54,7 +54,7 @@ namespace DOL.GS
             var summonEffects = storm.effectListComponent.GetSpellEffects(eEffect.Pet)
                 .Where(effect => effect.IsActive && !effect.IsEnding && effect.SpellHandler.Caster == owner).ToArray();
             if (summonEffects.Length == 0 || !storm.MoveInRegion(owner.CurrentRegionID,
-                    destination.X, destination.Y, destination.Z, storm.Heading, true))
+                    destination.X, destination.Y, destination.Z, storm.Heading))
                 return false;
             foreach (var effect in summonEffects)
             {
@@ -97,7 +97,7 @@ namespace DOL.GS
                 return false;
             var nearOwner = new Point3D(owner.X + (int)(dx * 90 / distance), owner.Y + (int)(dy * 90 / distance), owner.Z);
             if (!TryResolvePoint(target, nearOwner, 700, out Point3D landing) ||
-                !target.MoveInRegion(owner.CurrentRegionID, landing.X, landing.Y, landing.Z, target.Heading, true))
+                !target.MoveInRegion(owner.CurrentRegionID, landing.X, landing.Y, landing.Z, target.Heading))
                 return false;
             if (target.Brain is StandardMobBrain brain)
                 brain.AddToAggroList(owner, 1);

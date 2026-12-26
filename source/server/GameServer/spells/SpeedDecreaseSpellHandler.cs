@@ -28,7 +28,6 @@ namespace DOL.GS.Spells
             if (target.HasAbility(Abilities.CCImmunity) ||
                 RespectsSnareImmunity && target.HasAbility(Abilities.RootImmunity) || // Also affects snares?
                 RespectsSnareImmunity && target.effectListComponent.ContainsEffectForEffectType(eEffect.SnareImmunity) ||
-                target.effectListComponent.ContainsEffectForEffectType(eEffect.SpeedOfSound) ||
                 target.effectListComponent.ContainsEffectForEffectType(eEffect.Vanish) ||
                 RealmAbilities.ModernRr5.IsControlImmune(target))
             {

@@ -46,7 +46,7 @@ namespace DOL.UnitTests
                 Moves++;
                 return true;
             }
-            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading, bool forceMove)
+            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading)
             {
                 Moves++;
                 X = x; Y = y; Z = z;

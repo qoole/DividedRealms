@@ -339,7 +339,7 @@ public static class TemporaryGroupStableTravel
         {
             Point2D behind = bot.GetPointFromHeading(bot.Heading, 64);
             if (pet.CurrentRegionID == bot.CurrentRegionID)
-                pet.MoveInRegion(bot.CurrentRegionID, behind.X, behind.Y, bot.Z + 10, bot.Heading, true);
+                pet.MoveInRegion(bot.CurrentRegionID, behind.X, behind.Y, bot.Z + 10, bot.Heading);
             else
                 pet.MoveTo(bot.CurrentRegionID, behind.X, behind.Y, bot.Z + 10, bot.Heading);
         }

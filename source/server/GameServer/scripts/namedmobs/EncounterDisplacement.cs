@@ -232,7 +232,7 @@ namespace DOL.GS
             {
                 // In the region: no world removal (the bot keeps its group, aggro and pet); the clients see it at the spot.
                 Vector3 first = fall > FallThreshold ? to : landing;
-                moved = bot.MoveInRegion(region, (int)Math.Round(first.X), (int)Math.Round(first.Y), (int)Math.Round(first.Z), heading, true);
+                moved = bot.MoveInRegion(region, (int)Math.Round(first.X), (int)Math.Round(first.Y), (int)Math.Round(first.Z), heading);
             }
             finally { bot.TempProperties.RemoveProperty(ActiveKey); }
             if (!moved) return false;

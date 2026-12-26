@@ -117,7 +117,7 @@ namespace DOL.GS
         {
             string standing = Faction.StandingForAggro(aggro) switch
             {
-                Faction.Standing.Aggresive => "Aggressive",
+                Faction.Standing.Aggressive => "Aggressive",
                 Faction.Standing.Hostile => "Hostile",
                 Faction.Standing.Neutral => "Neutral",
                 _ => "Friendly"

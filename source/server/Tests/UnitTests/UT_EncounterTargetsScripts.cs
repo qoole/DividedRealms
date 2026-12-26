@@ -43,7 +43,7 @@ namespace DOL.UnitTests
                 return true;
             }
             // EncounterDisplacement moves a bot in its region (MoveInRegion), with no world removal.
-            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading, bool forceMove)
+            public override bool MoveInRegion(ushort regionID, int x, int y, int z, ushort heading)
             {
                 Moves++;
                 return true;

@@ -317,7 +317,7 @@ namespace DOL.GS
             eSpellType.SummonTheurgistPet, eSpellType.SummonAnimistPet, eSpellType.SummonAnimistFnF, eSpellType.SummonAnimistFnFCustom,
             eSpellType.SummonAnimistAmbusher, eSpellType.SummonSpiritFighter, eSpellType.SummonHunterPet, eSpellType.SummonUnderhill,
             eSpellType.SummonDruidPet, eSpellType.SummonSimulacrum, eSpellType.SummonNecroPet, eSpellType.SummonCommander,
-            eSpellType.SummonMinion, eSpellType.Summon, eSpellType.SummonElemental, eSpellType.Charm,
+            eSpellType.SummonMinion, eSpellType.SummonElemental, eSpellType.Charm,
         ];
 
         /// <summary>The spell gives its caster a pet or a turret (what the princes eat).</summary>

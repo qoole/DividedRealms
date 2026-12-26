@@ -303,7 +303,7 @@ namespace DOL.GS
         {
             if (ObjectState != eObjectState.Active || CurrentRegionID != StormOwner.CurrentRegionID)
                 return false;
-            return MoveInRegion(CurrentRegionID, at.X, at.Y, at.Z, Heading, true);
+            return MoveInRegion(CurrentRegionID, at.X, at.Y, at.Z, Heading);
         }
 
         public static IEnumerable<GameLiving> Nearby(GameObject center, ushort radius) =>

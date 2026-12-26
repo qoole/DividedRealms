@@ -339,7 +339,7 @@ namespace DOL.GS
             inPocket = true;
             if (!AutonomousNavigationSurface.TryNearestWalkableFloor(PathfindingProvider.Instance, zone,
                     new Vector3(bot.X, bot.Y, bot.Z), 600, out Vector3 floor, leavePocket: true) ||
-                !bot.MoveInRegion(bot.CurrentRegionID, (int)floor.X, (int)floor.Y, (int)floor.Z, bot.Heading, true))
+                !bot.MoveInRegion(bot.CurrentRegionID, (int)floor.X, (int)floor.Y, (int)floor.Z, bot.Heading))
                 return false;
             bot.StopMovingOnPath();
             if (GameLoop.GameLoopTime >= _nextPocketNudgeLog)
@@ -6254,7 +6254,7 @@ namespace DOL.GS
             }
             bool moved = escapeRegion == bot.CurrentRegionID
                 ? bot.MoveInRegion(escapeRegion, (int)Math.Round(escape.X), (int)Math.Round(escape.Y),
-                    (int)Math.Round(escape.Z), bot.Heading, true)
+                    (int)Math.Round(escape.Z), bot.Heading)
                 : bot.MoveTo(escapeRegion, (int)Math.Round(escape.X), (int)Math.Round(escape.Y),
                     (int)Math.Round(escape.Z), bot.Heading);
             if (!moved)
@@ -6432,7 +6432,7 @@ namespace DOL.GS
                 AutonomousRouteGoalFixMetrics.FloorStepGated();
                 found = false;
             }
-            if (!found || !bot.MoveInRegion(bot.CurrentRegionID, (int)floor.X, (int)floor.Y, (int)floor.Z, bot.Heading, true))
+            if (!found || !bot.MoveInRegion(bot.CurrentRegionID, (int)floor.X, (int)floor.Y, (int)floor.Z, bot.Heading))
             {
                 _floorStepMissActive = true;
                 _floorStepMiss = current;
@@ -7046,7 +7046,7 @@ namespace DOL.GS
             bot.StopMovingOnPath();
             bot.StopMoving();
             if (!bot.MoveInRegion(bot.CurrentRegionID, (int)Math.Round(floor.X), (int)Math.Round(floor.Y),
-                    (int)Math.Round(floor.Z), bot.Heading, true)) return false;
+                    (int)Math.Round(floor.Z), bot.Heading)) return false;
             bot.TryConsumeAutonomousPathFailure(out _, out _);
             bot.ForcePathReplot();
             ResetRouteOrderState();
