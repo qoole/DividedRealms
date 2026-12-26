@@ -239,7 +239,7 @@
     "switch": "AllowTuscarTwinHeal"
    }
   ],
-  "scurceolOrbs": "Upstream's Lyft Miht orbs are the same: level 90, 15,000 health, 40/50% resists, AF 250, flying at the same four corners. Upstream only replaced the static orb counters with a per-boss list (a bug fix: our static counters are shared by every Scurceol and can drift).",
+  "scurceolOrbs": "Upstream's Lyft Miht orbs are the same: level 90, 15,000 health, 40/50% resists, AF 250, flying at the same four corners. Both keep a per-boss list of the orbs and look at the ones that really live.",
   "helperPacks": "OpenDAoC-Database mob.sql compared with the 0.37b release world: of the 47 packages empty in our world, 42 are empty upstream too (the script looks for helpers that never existed: DebenBaf, FamesBaf, MorbusBaf, HatiBaf, SkollBaf, ApocBaf ...). Five have upstream spawns our world lacks: AncientOakBaf (14 \"Ancient Oak\" in Black Lady's room, none in ours), CaimheulBaf (6 reanimated guardians; 1 in ours, under PackageID offline-classic-frontier-dungeon-restored), CailleachUragaigBaf (3 cailleach guards), RevenantBaf (11 wraiths and wights by the Raumarik Revenant), RunilBaf (4 clan deserters). Not changed here: adding world spawns is a world update for the owner to decide."
  },
  "openQuestions": [
@@ -2333,13 +2333,13 @@
    "currentRaidAi": "The orbs are IGameEpicNpc, so the route treats them as named encounters, not as his adds (IsEncounterAdd excludes epic NPCs). They never fight, so HostileEncounter never turns to them, while Scurceol attacks the raid and pins it. Melee bots can't reach them (more than 400 up: AutonomousPveTargetPolicy.IsUnreachableFlyer); ranged can (under RangedFlyerReach 1,200). 2026-11-05: he was fought 3,219 units from his spawn, so the raid stood far from the orbs. 2026-11-06 (build 168f55d, night run): the tactic fired twice (REALM_EXPEDITION_TACTIC 01:49:29 and 02:16:58, fights=\"Lyft Miht\" alive=4), but the route then probed each orb through the ground-route gate (an approach within 256 of the target's height), which no orb passes; every orb was set aside a minute at a time and the raid went to Fuladl. No orb was attacked and he was never fought. Now a required add is never walked to: the route fights it from a floor spot the raid can reach within 1,400 of it with sight to the floor under it (RealmRaidDungeonRoute.TryRangedStand: under the orb, by Scurceol, or between), and sets the tactic aside only when no orb has one (REALM_EXPEDITION_TACTIC_ASIDE, with the reason per orb).",
    "rules": {
     "immune_while@33": {
-     "summary": "Takes no damage of any type while any of the four Lyft Miht orbs (LyftMihtOne-Four, static counters Orb1Count-Orb4Count) is alive.",
+     "summary": "Takes no damage of any type while any of the four Lyft Miht orbs (LyftMihtOne-Four) he called himself is alive in the world.",
      "tactic": "In the raid AI (EpicEncounterTactics, required adds): while an orb lives the raid's target is an orb, since 1.2 the whole raid takes the same orb, in the catalog's order (one orb a party before), casters and archers shoot it from the floor, melee stands off under it, and nobody hits him. Then the whole raid turns on him.",
      "difficulty": "needs new raid AI",
      "note": "Tactic built in step 2. Seen in the 2026-11-06 run: it fired, but the ground-route gate set every orb aside; step 3 fights them from a ranged floor stand. Seen on the owner's PC (build e90bf21, 2026-11-11): 2-10 raiders at four stands, one orb a party, and the orbs took no damage in 75 minutes. Since 1.2 one orb at a time (tests only; not yet seen in a run)."
     },
     "adds@132": {
-     "summary": "Spawns his four Lyft Miht orbs when he spawns, one per room corner, only if that orb's counter is 0; they never respawn by themselves.",
+     "summary": "Spawns his four Lyft Miht orbs when he spawns, one per room corner, each only if none of his own of that kind still lives; they never respawn by themselves.",
      "tactic": "Count orb kills as permanent progress: a wipe or reset on Scurceol does not undo them.",
      "difficulty": "needs new raid AI"
     },

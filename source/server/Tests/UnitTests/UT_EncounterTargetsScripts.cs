@@ -23,7 +23,6 @@ namespace DOL.UnitTests
     public sealed class UT_EncounterTargetsScripts
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-        private const BindingFlags HiddenStatic = BindingFlags.Static | BindingFlags.NonPublic;
         private Region _region;
         private Zone _zone;
         private ushort _nextId = 700;
@@ -242,29 +241,21 @@ namespace DOL.UnitTests
             var orb = Npc<Orb>(51_900, 20_000, 17_000);
             var brain = Brain<LyftMihtBrain1>(orb);
             var bot = Npc<Bot>(51_950, 20_000, 16_964);
-            var picked = typeof(LyftMihtBrain1).GetProperty("RandomTarget", HiddenStatic | BindingFlags.FlattenHierarchy);
-            var flag = typeof(LyftMihtBrain1).GetField("IsTargetPicked", HiddenStatic | BindingFlags.FlattenHierarchy);
-            try
+            var picked = typeof(LyftMihtBrain1).GetProperty("RandomTarget", Hidden);
+            var flag = typeof(LyftMihtBrain1).GetField("IsTargetPicked", Hidden);
+            for (int i = 0; i < 200; i++)
             {
-                for (int i = 0; i < 200; i++)
-                {
-                    flag.SetValue(null, false);
-                    brain.OnAttackedByEnemy(new AttackData { Attacker = bot, Target = orb, Damage = 100 });
-                }
-                Assert.That(picked.GetValue(null), Is.Null, "today: a bot's hit never marks it for the throw");
-                EncounterTargets.BotsCanBeDisplaced = true;
-                for (int i = 0; i < 200 && picked.GetValue(null) == null; i++)
-                {
-                    flag.SetValue(null, false);
-                    brain.OnAttackedByEnemy(new AttackData { Attacker = bot, Target = orb, Damage = 100 });
-                }
-                Assert.That(picked.GetValue(null), Is.SameAs(bot), "with bot recovery on: the bot that hit the orb is marked (25% a hit)");
+                flag.SetValue(brain, false);
+                brain.OnAttackedByEnemy(new AttackData { Attacker = bot, Target = orb, Damage = 100 });
             }
-            finally
+            Assert.That(picked.GetValue(brain), Is.Null, "today: a bot's hit never marks it for the throw");
+            EncounterTargets.BotsCanBeDisplaced = true;
+            for (int i = 0; i < 200 && picked.GetValue(brain) == null; i++)
             {
-                picked.SetValue(null, null);
-                flag.SetValue(null, false);
+                flag.SetValue(brain, false);
+                brain.OnAttackedByEnemy(new AttackData { Attacker = bot, Target = orb, Damage = 100 });
             }
+            Assert.That(picked.GetValue(brain), Is.SameAs(bot), "with bot recovery on: the bot that hit the orb is marked (25% a hit)");
         }
 
         [Test]

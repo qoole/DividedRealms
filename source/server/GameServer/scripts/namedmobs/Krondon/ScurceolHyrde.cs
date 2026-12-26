@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
@@ -10,6 +11,11 @@ namespace DOL.GS
 	public class ScurceolHyrde : GameEpicBoss
 	{
 		public ScurceolHyrde() : base() { }
+
+		private List<GameNPC> _orbs = [];
+		/// <summary>One of his own orbs is alive in the world. An orb that left without dying does not count.</summary>
+		public bool OrbsAlive => _orbs.Exists(IsLivingOrb);
+		private static bool IsLivingOrb(GameNPC orb) => orb.IsAlive && orb.ObjectState == eObjectState.Active;
 
 		[ScriptLoadedEvent]
 		public static void ScriptLoaded(DOLEvent e, object sender, EventArgs args)
@@ -31,7 +37,7 @@ namespace DOL.GS
 		{
 			if (NamedMobDamage.CountsAsAttacker(source))
 			{
-				if (LyftMihtOne.Orb1Count > 0 || LyftMihtTwo.Orb2Count > 0 || LyftMihtThree.Orb3Count > 0 || LyftMihtFour.Orb4Count > 0)
+				if (OrbsAlive)
 				{
 					if (damageType == eDamageType.Body || damageType == eDamageType.Cold || damageType == eDamageType.Energy || damageType == eDamageType.Heat
 						|| damageType == eDamageType.Matter || damageType == eDamageType.Spirit || damageType == eDamageType.Crush || damageType == eDamageType.Thrust
@@ -116,10 +122,6 @@ namespace DOL.GS
 					if (npc.IsAlive && (npc.Brain is LyftMihtBrain1 || npc.Brain is LyftMihtBrain2 || npc.Brain is LyftMihtBrain3 || npc.Brain is LyftMihtBrain4))
 					{
 						npc.RemoveFromWorld();
-						LyftMihtOne.Orb1Count = 0;
-						LyftMihtTwo.Orb2Count = 0;
-						LyftMihtThree.Orb3Count = 0;
-						LyftMihtFour.Orb4Count = 0;
 					}
 				}
 			}
@@ -127,30 +129,36 @@ namespace DOL.GS
         }
         public void SpawnOrbs()
 		{
-			if (LyftMihtOne.Orb1Count == 0)
+			List<GameNPC> orbs = _orbs.FindAll(IsLivingOrb);
+			if (!orbs.Exists(orb => orb is LyftMihtOne))
 			{
 				LyftMihtOne Add = new LyftMihtOne();
 				Add.CurrentRegion = CurrentRegion;
 				Add.AddToWorld();
+				orbs.Add(Add);
 			}
-			if (LyftMihtTwo.Orb2Count == 0)
+			if (!orbs.Exists(orb => orb is LyftMihtTwo))
 			{
 				LyftMihtTwo Add = new LyftMihtTwo();
 				Add.CurrentRegion = CurrentRegion;
 				Add.AddToWorld();
+				orbs.Add(Add);
 			}
-			if (LyftMihtThree.Orb3Count == 0)
+			if (!orbs.Exists(orb => orb is LyftMihtThree))
 			{
 				LyftMihtThree Add = new LyftMihtThree();
 				Add.CurrentRegion = CurrentRegion;
 				Add.AddToWorld();
+				orbs.Add(Add);
 			}
-			if (LyftMihtFour.Orb4Count == 0)
+			if (!orbs.Exists(orb => orb is LyftMihtFour))
 			{
 				LyftMihtFour Add = new LyftMihtFour();
 				Add.CurrentRegion = CurrentRegion;
 				Add.AddToWorld();
+				orbs.Add(Add);
 			}
+			_orbs = orbs;
 		}
 	}
 }
@@ -176,7 +184,7 @@ namespace DOL.AI.Brain
 			}
 			if (HasAggro && Body.TargetObject != null)
 			{
-				if ((LyftMihtOne.Orb1Count > 0 || LyftMihtTwo.Orb2Count > 0 || LyftMihtThree.Orb3Count > 0 || LyftMihtFour.Orb4Count > 0))
+				if (Body is ScurceolHyrde { OrbsAlive: true })
 					Body.Strength = 320;
 				else
 					Body.Strength = 260;
@@ -226,12 +234,6 @@ namespace DOL.GS
         public override void StartAttack(GameObject target)
         {
         }
-		public static int Orb1Count = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--Orb1Count;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 2049;
@@ -245,7 +247,6 @@ namespace DOL.GS
 			MaxSpeedBase = 0;
 			RespawnInterval = -1;//Util.Random(180000, 480000);
 			Flags = eFlags.FLYING;
-			++Orb1Count;
 
 			Faction = FactionMgr.GetFactionByID(8);
 
@@ -269,9 +270,9 @@ namespace DOL.AI.Brain
 			AggroRange = 250;
 			ThinkInterval = 1500;
 		}
-		private protected static bool IsTargetPicked = false;
-		private protected static GameLiving randomtarget = null;
-		private protected static GameLiving RandomTarget
+		private protected bool IsTargetPicked = false;
+		private protected GameLiving randomtarget = null;
+		private protected GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -284,7 +285,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget.IsAlive && RandomTarget != null)
+			if (RandomTarget != null && RandomTarget.IsAlive)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -357,12 +358,6 @@ namespace DOL.GS
 		public override void StartAttack(GameObject target)
 		{
 		}
-		public static int Orb2Count = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--Orb2Count;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 2049;
@@ -376,7 +371,6 @@ namespace DOL.GS
 			MaxSpeedBase = 0;
 			RespawnInterval = -1;// Util.Random(180000, 480000);
 			Flags = eFlags.FLYING;
-			++Orb2Count;
 
 			Faction = FactionMgr.GetFactionByID(8);
 
@@ -400,9 +394,9 @@ namespace DOL.AI.Brain
 			AggroRange = 250;
 			ThinkInterval = 1500;
 		}
-		private protected static bool IsTargetPicked = false;
-		private protected static GameLiving randomtarget = null;
-		private protected static GameLiving RandomTarget
+		private protected bool IsTargetPicked = false;
+		private protected GameLiving randomtarget = null;
+		private protected GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -415,7 +409,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget.IsAlive && RandomTarget != null)
+			if (RandomTarget != null && RandomTarget.IsAlive)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -488,12 +482,6 @@ namespace DOL.GS
 		public override void StartAttack(GameObject target)
 		{
 		}
-		public static int Orb3Count = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--Orb3Count;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 2049;
@@ -507,7 +495,6 @@ namespace DOL.GS
 			MaxSpeedBase = 0;
 			RespawnInterval = -1;// Util.Random(180000, 480000);
 			Flags = eFlags.FLYING;
-			++Orb3Count;
 
 			Faction = FactionMgr.GetFactionByID(8);
 
@@ -531,9 +518,9 @@ namespace DOL.AI.Brain
 			AggroRange = 250;
 			ThinkInterval = 1500;
 		}
-		private protected static bool IsTargetPicked = false;
-		private protected static GameLiving randomtarget = null;
-		private protected static GameLiving RandomTarget
+		private protected bool IsTargetPicked = false;
+		private protected GameLiving randomtarget = null;
+		private protected GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -546,7 +533,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget.IsAlive && RandomTarget != null)
+			if (RandomTarget != null && RandomTarget.IsAlive)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -619,12 +606,6 @@ namespace DOL.GS
 		public override void StartAttack(GameObject target)
 		{
 		}
-		public static int Orb4Count = 0;
-        public override void ProcessDeath(GameObject killer)
-        {
-			--Orb4Count;
-            base.ProcessDeath(killer);
-        }
         public override bool AddToWorld()
 		{
 			Model = 2049;
@@ -638,7 +619,6 @@ namespace DOL.GS
 			Flags = eFlags.FLYING;
 			MaxSpeedBase = 0;
 			RespawnInterval = -1;// Util.Random(180000, 480000);
-			++Orb4Count;
 
 			Faction = FactionMgr.GetFactionByID(8);
 
@@ -662,9 +642,9 @@ namespace DOL.AI.Brain
 			AggroRange = 250;
 			ThinkInterval = 1500;
 		}
-		private protected static bool IsTargetPicked = false;
-		private protected static GameLiving randomtarget = null;
-		private protected static GameLiving RandomTarget
+		private protected bool IsTargetPicked = false;
+		private protected GameLiving randomtarget = null;
+		private protected GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -677,7 +657,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget.IsAlive && RandomTarget != null)
+			if (RandomTarget != null && RandomTarget.IsAlive)
 			{
 				switch (Util.Random(1, 4))
 				{
