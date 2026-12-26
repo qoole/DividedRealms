@@ -266,6 +266,59 @@ namespace DOL.UnitTests
             Assert.That(brain.HealTarget(HealSpell("Realm")), Is.Null);
         }
 
+        [Test] public void PetBuffsItsOwnerThenItselfThenTheCompanionsInTheGroup()
+        {
+            Bot owner = MakeHealingPetOwner(out HealingPetBrain brain, out Pet pet);
+            Bot ally = NewBot(100);
+            var group = new Group(owner);
+            Add(group, ally);
+            Add(group, owner);
+            Spell buff = Buff("StrengthBuff", "Realm");
+
+            Assert.That(brain.HealTarget(buff), Is.SameAs(owner));
+            Give(owner, buff);
+            Assert.That(brain.HealTarget(buff), Is.SameAs(pet));
+            Give(pet, buff);
+            Assert.That(brain.HealTarget(buff), Is.SameAs(ally), "a companion bot is buffed like a player");
+            Give(ally, buff);
+            Assert.That(brain.HealTarget(buff), Is.Null, "everyone has it: no more casts");
+        }
+
+        [Test] public void PetCuresACompanionInTheGroup()
+        {
+            Bot owner = MakeHealingPetOwner(out HealingPetBrain brain, out _);
+            Bot ally = NewBot(100);
+            var group = new Group(owner);
+            Add(group, owner);
+            Add(group, ally);
+            Spell cure = Buff("CureDisease", "Realm");
+
+            Assert.That(brain.HealTarget(cure), Is.Null, "nobody is diseased");
+            Field(typeof(GameLiving), ally, "m_diseasedCount", 1);
+            Assert.That(ally.IsDiseased, Is.True);
+            Assert.That(brain.HealTarget(cure), Is.SameAs(ally));
+        }
+
+        [Test] public void ASelfBuffStaysOnThePetAndAnUnknownEffectIsNotCast()
+        {
+            MakeHealingPetOwner(out HealingPetBrain brain, out Pet pet);
+
+            Assert.That(brain.HealTarget(Buff("StrengthBuff", "Self")), Is.SameAs(pet));
+            Assert.That(brain.HealTarget(Buff("PowerTransferPet", "Realm")), Is.Null);
+        }
+
+        private static void Give(GameLiving target, Spell buff)
+        {
+            var effect = new StatBuffECSEffect(new(target, 600_000, 1, new DOL.GS.Spells.SpellHandler(target, buff, new SpellLine("Test", "Test", "Test", true))));
+            effect.FinalizeState(EffectListComponent.AddEffectResult.Added);
+            var effects = (Dictionary<eEffect, List<ECSGameEffect>>)typeof(EffectListComponent)
+                .GetField("_effects", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target.effectListComponent);
+            effects[effect.EffectType] = [effect];
+        }
+
+        private static Spell Buff(string type, string target) =>
+            new(new DbSpell { SpellID = 990002, Type = type, Target = target, Range = 2000, Value = 20, Duration = 600, CastTime = 2 }, 1);
+
         [TestCase(1400)]
         [TestCase(1800)]
         public void PlayerLedApproachChasesTargetsFarOutsideSpellRange(int engagementRange)

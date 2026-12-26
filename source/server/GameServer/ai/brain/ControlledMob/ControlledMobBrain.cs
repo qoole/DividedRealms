@@ -498,252 +498,91 @@ namespace DOL.AI.Brain
 
         protected override GameLiving FindTargetForDefensiveSpell(Spell spell)
         {
-            GameLiving target = null;
-
-            // This does not include every spell type.
-            switch (spell.SpellType)
+            if (IsHeal(spell))
             {
-                #region Buffs
-
-                case eSpellType.AcuityBuff:
-                case eSpellType.AFHitsBuff:
-                case eSpellType.AllMagicResistBuff:
-                case eSpellType.AllSecondaryMagicResistsBuff:
-                case eSpellType.ArmorAbsorptionBuff:
-                case eSpellType.BaseArmorFactorBuff:
-                case eSpellType.SpecArmorFactorBuff:
-                case eSpellType.PaladinArmorFactorBuff:
-                case eSpellType.BodyResistBuff:
-                case eSpellType.BodySpiritEnergyBuff:
-                case eSpellType.CelerityBuff:
-                case eSpellType.ColdResistBuff:
-                case eSpellType.CombatSpeedBuff:
-                case eSpellType.ConstitutionBuff:
-                case eSpellType.CourageBuff:
-                case eSpellType.CrushSlashTrustBuff:
-                case eSpellType.DexterityBuff:
-                case eSpellType.DexterityQuicknessBuff:
-                case eSpellType.EffectivenessBuff:
-                case eSpellType.EnduranceRegenBuff:
-                case eSpellType.EnergyResistBuff:
-                case eSpellType.FatigueConsumptionBuff:
-                case eSpellType.FlexibleSkillBuff:
-                case eSpellType.HasteBuff:
-                case eSpellType.HealthRegenBuff:
-                case eSpellType.HeatColdMatterBuff:
-                case eSpellType.HeatResistBuff:
-                case eSpellType.HeroismBuff:
-                case eSpellType.KeepDamageBuff:
-                case eSpellType.MagicResistBuff:
-                case eSpellType.MatterResistBuff:
-                case eSpellType.MeleeDamageBuff:
-                case eSpellType.MesmerizeDurationBuff:
-                case eSpellType.MLABSBuff:
-                case eSpellType.ParryBuff:
-                case eSpellType.PowerHealthEnduranceRegenBuff:
-                case eSpellType.PowerRegenBuff:
-                case eSpellType.SavageCombatSpeedBuff:
-                case eSpellType.SavageCrushResistanceBuff:
-                case eSpellType.SavageDPSBuff:
-                case eSpellType.SavageParryBuff:
-                case eSpellType.SavageSlashResistanceBuff:
-                case eSpellType.SavageThrustResistanceBuff:
-                case eSpellType.SpiritResistBuff:
-                case eSpellType.StrengthBuff:
-                case eSpellType.StrengthConstitutionBuff:
-                case eSpellType.SuperiorCourageBuff:
-                case eSpellType.ToHitBuff:
-                case eSpellType.WeaponSkillBuff:
-                case eSpellType.DamageAdd:
-                case eSpellType.OffensiveProc:
-                case eSpellType.DefensiveProc:
-                case eSpellType.DamageShield:
-                case eSpellType.Bladeturn:
-                {
-                    // Buff self.
-                    if (!LivingHasEffect(Body, spell))
-                    {
-                        target = Body;
-                        break;
-                    }
-
-                    if (spell.Target is eSpellTarget.REALM or eSpellTarget.GROUP)
-                    {
-                        GameLiving owner = (this as IControlledBrain).Owner;
-
-                        // Buff owner.
-                        if (!LivingHasEffect(owner, spell) && Body.IsWithinRadius(owner, spell.CalculateEffectiveRange(Body)))
-                        {
-                            target = owner;
-                            break;
-                        }
-
-                        if (owner is GameNPC npc)
-                        {
-                            //Buff other minions
-                            foreach (IControlledBrain brain in npc.ControlledNpcList)
-                            {
-                                if (brain?.Body != null &&
-                                    !LivingHasEffect(brain.Body, spell) &&
-                                    Body.IsWithinRadius(brain.Body, spell.CalculateEffectiveRange(Body)))
-                                {
-                                    target = brain.Body;
-                                    break;
-                                }
-                            }
-                        }
-
-                        GamePlayer player = GetPlayerOwner();
-
-                        // Buff group members.
-                        if (player != null)
-                        {
-                            if (!LivingHasEffect(player, spell))
-                            {
-                                target = player;
-                                break;
-                            }
-
-                            if (player.Group != null)
-                            {
-                                foreach (GamePlayer member in player.Group.GetPlayersInTheGroup())
-                                {
-                                    if (!LivingHasEffect(member, spell) && Body.IsWithinRadius(member, spell.CalculateEffectiveRange(Body)))
-                                    {
-                                        target = member;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    break;
-                }
-
-                #endregion Buffs
-
-                #region Disease Cure/Poison Cure/Summon
-
-                case eSpellType.CureDisease:
-                {
-                    GameLiving owner = (this as IControlledBrain).Owner;
-
-                    // Cure owner.
-                    if (owner.IsDiseased)
-                    {
-                        target = owner;
-                        break;
-                    }
-
-                    // Cure self.
-                    if (Body.IsDiseased)
-                    {
-                        target = Body;
-                        break;
-                    }
-
-                    GamePlayer player = GetPlayerOwner();
-
-                    // Cure group members.
-                    if (player?.Group != null)
-                    {
-                        foreach (GamePlayer member in player.Group.GetPlayersInTheGroup())
-                        {
-                            if (member.IsDiseased && Body.IsWithinRadius(member, spell.CalculateEffectiveRange(Body)))
-                            {
-                                target = member;
-                                break;
-                            }
-                        }
-                    }
-
-                    break;
-                }
-                case eSpellType.CurePoison:
-                {
-                    GameLiving owner = (this as IControlledBrain).Owner;
-
-                    // Cure owner.
-                    if (owner.IsPoisoned)
-                    {
-                        target = owner;
-                        break;
-                    }
-
-                    // Cure self.
-                    if (Body.IsPoisoned)
-                    {
-                        target = Body;
-                        break;
-                    }
-
-                    GamePlayer player = GetPlayerOwner();
-
-                    // Cure group members.
-                    if (player?.Group != null)
-                    {
-                        foreach (GamePlayer member in player.Group.GetPlayersInTheGroup())
-                        {
-                            if (member.IsPoisoned && Body.IsWithinRadius(member, spell.CalculateEffectiveRange(Body)))
-                            {
-                                target = member;
-                                break;
-                            }
-                        }
-                    }
-                     
-                    break;
-                }
-                {
-                    target = Body;
-                    break;
-                }
-
-                #endregion
-
-                #region Heals
-
-                case eSpellType.CombatHeal:
-                case eSpellType.Heal:
-                case eSpellType.HealOverTime:
-                case eSpellType.MercHeal:
-                case eSpellType.OmniHeal:
-                case eSpellType.PBAoEHeal:
-                case eSpellType.SpreadHeal:
-                {
-                    // Special case for underhill ally. It cannot heal itself.
-                    // Consider implementing a brain for it.
-                    bool underhillAllyHeal = spell.ID == 60015;
-
-                    int bodyPercent = Body.HealthPercent;
-                    int healThreshold = Properties.PET_HEAL_THRESHOLD;
-
-                    if (spell.Target == eSpellTarget.SELF)
-                    {
-                        if (bodyPercent < healThreshold && !LivingHasEffect(Body, spell))
-                            target = Body;
-
-                        break;
-                    }
-
-                    // Heal the most injured eligible ally. Each candidate is checked
-                    // once, so an emergency found in the group can no longer be
-                    // replaced by a less-injured owner or pet further down.
-                    // Companion GameBots in the group are eligible like players.
-                    target = HealCandidates(spell, underhillAllyHeal)
-                        .Where(living => living.HealthPercent < healThreshold && !LivingHasEffect(living, spell))
-                        .OrderBy(living => living.HealthPercent)
-                        .ThenBy(living => living == Owner ? 0 : living == Body ? 1 : 2)
-                        .FirstOrDefault();
-
-                    break;
-                }
-
-                #endregion
+                // Heal the most injured ally, not the first one in the list who needs it.
+                return GetPrioritizedTargetsForDefensiveSpell(spell)
+                    .Where(candidate => CanSpellStillBeCastOnTarget(spell, candidate))
+                    .MinBy(candidate => candidate.HealthPercent);
             }
 
-            return target;
+            // Nothing tells whether a spell without a known effect is still needed, so the pet would cast it without end.
+            if (spell.SpellType is not (eSpellType.CureDisease or eSpellType.CurePoison) && EffectHelper.GetEffectFromSpell(spell) is eEffect.Unknown)
+                return null;
+
+            return base.FindTargetForDefensiveSpell(spell);
+
+            static bool IsHeal(Spell spell) => spell.SpellType is eSpellType.CombatHeal or eSpellType.Heal or eSpellType.HealOverTime or
+                eSpellType.MercHeal or eSpellType.OmniHeal or eSpellType.PBAoEHeal or eSpellType.SpreadHeal;
+        }
+
+        /// <summary>
+        /// Allies this pet may help, most important first, each once (OpenDAoC-Core cc0595ec6): the player or bot it serves, the
+        /// pet that commands it, itself, its own minions, its commander's other minions, then the group. Unlike Core's, the
+        /// group includes bots, and only realm and group spells go beyond the owner and the pet itself.
+        /// </summary>
+        protected override List<GameLiving> GetPrioritizedTargetsForDefensiveSpell(Spell spell)
+        {
+            List<GameLiving> candidates = GameLoop.GetListForTick<GameLiving>();
+
+            if (spell.Target is eSpellTarget.SELF)
+            {
+                candidates.Add(Body);
+                return candidates;
+            }
+
+            GameLiving owner = Owner;
+            GameLiving master = GetMaster();
+            Add(master);
+            Add(owner);
+            Add(Body);
+
+            if (spell.Target is not (eSpellTarget.REALM or eSpellTarget.GROUP))
+                return candidates;
+
+            AddMinions(Body);
+
+            if (owner != master)
+                AddMinions(owner);
+
+            Group group = CanCastDefensiveSpellsOnGroupMembers ? master?.Group : null;
+
+            if (group != null)
+            {
+                foreach (GameLiving member in group.GetMembersInTheGroup())
+                    Add(member);
+            }
+
+            return candidates;
+
+            void AddMinions(GameLiving commander)
+            {
+                if (commander is not GameNPC { ControlledNpcList: { } minions })
+                    return;
+
+                foreach (IControlledBrain minion in minions)
+                    Add(minion?.Body);
+            }
+
+            void Add(GameLiving living)
+            {
+                if (living == Body || (living != null && living.IsAlive && living.ObjectState is GameObject.eObjectState.Active && living.CurrentRegion == Body.CurrentRegion))
+                {
+                    if (!candidates.Contains(living))
+                        candidates.Add(living);
+                }
+            }
+        }
+
+        /// <summary>The player or bot at the top of this pet's chain of owners.</summary>
+        private GameLiving GetMaster()
+        {
+            GameLiving master = Owner;
+
+            for (int i = 0; i < 50 && master is GameNPC npc and not GameBot && npc.Brain is IControlledBrain { Owner: { } next }; i++)
+                master = next;
+
+            return master;
         }
 
 		public override bool CanSpellStillBeCastOnTarget(Spell spell, GameLiving target)
@@ -758,41 +597,6 @@ namespace DOL.AI.Brain
 
 			return base.CanSpellStillBeCastOnTarget(spell, target);
 		}
-
-        /// <summary>
-        /// Living allies this pet may heal with the spell, each once: the owner
-        /// and the pet itself, plus (for realm/group heals) every member of the
-        /// owner's group, companion bots included. All must be alive and in range.
-        /// </summary>
-        private IEnumerable<GameLiving> HealCandidates(Spell spell, bool excludeSelf)
-        {
-            int range = spell.CalculateEffectiveRange(Body);
-            HashSet<GameLiving> seen = [];
-
-            if (Owner != null && seen.Add(Owner) && IsHealable(Owner) && Body.IsWithinRadius(Owner, range))
-                yield return Owner;
-
-            if (!excludeSelf && seen.Add(Body))
-                yield return Body;
-
-            if (spell.Target is not (eSpellTarget.REALM or eSpellTarget.GROUP))
-                yield break;
-
-            Group group = Owner?.Group ?? GetPlayerOwner()?.Group;
-
-            if (group == null)
-                yield break;
-
-            foreach (GameLiving member in group.GetMembersInTheGroup())
-            {
-                if (member != null && seen.Add(member) && IsHealable(member) &&
-                    member.CurrentRegion == Body.CurrentRegion && Body.IsWithinRadius(member, range))
-                    yield return member;
-            }
-
-            static bool IsHealable(GameLiving living) =>
-                living.IsAlive && living.ObjectState == GameObject.eObjectState.Active;
-        }
 
 		public override bool CanAggroTarget(GameLiving target)
 		{
