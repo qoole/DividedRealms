@@ -167,12 +167,7 @@ namespace DOL.GS
 
 			Faction = FactionMgr.GetFactionByID(105);
 
-			CanSpawnHeads = false;
-			if(CanSpawnHeads == false)
-            {
-				SpawnHeads();
-				CanSpawnHeads = true;
-            }
+			SpawnHeads();
 
 			MyrddraxisBrain sbrain = new MyrddraxisBrain();
 			SetOwnBrain(sbrain);
@@ -182,52 +177,74 @@ namespace DOL.GS
 			return true;
 		}
         #region Spawn Heads
-        public static bool CanSpawnHeads = false;
+		// Her own four heads.
+		public MyrddraxisSecondHead SecondHead { get; private set; }
+		public MyrddraxisThirdHead ThirdHead { get; private set; }
+		public MyrddraxisFourthHead FourthHead { get; private set; }
+		public MyrddraxisFifthHead FifthHead { get; private set; }
+
+		/// <summary>Spawns each of her heads that isn't there or isn't alive.</summary>
 		public void SpawnHeads()
         {
 			//Second Head
-			MyrddraxisSecondHead Add1 = new MyrddraxisSecondHead();
-			Add1.X = 32384;
-			Add1.Y = 31942;
-			Add1.Z = 15931;
-			Add1.CurrentRegion = CurrentRegion;
-			Add1.Heading = 455;
-			Add1.Flags = eFlags.FLYING;
-			Add1.RespawnInterval = -1;
-			Add1.AddToWorld();
+			if (SecondHead == null || !SecondHead.IsAlive)
+			{
+				MyrddraxisSecondHead Add1 = new MyrddraxisSecondHead();
+				Add1.X = 32384;
+				Add1.Y = 31942;
+				Add1.Z = 15931;
+				Add1.CurrentRegion = CurrentRegion;
+				Add1.Heading = 455;
+				Add1.Flags = eFlags.FLYING;
+				Add1.RespawnInterval = -1;
+				SecondHead = Add1;
+				Add1.AddToWorld();
+			}
 
 			//Third Head
-			MyrddraxisThirdHead Add2 = new MyrddraxisThirdHead();
-			Add2.X = 32187;
-			Add2.Y = 32205;
-			Add2.Z = 15961;
-			Add2.CurrentRegion = CurrentRegion;
-			Add2.Heading = 4095;
-			Add2.Flags = eFlags.FLYING;
-			Add2.RespawnInterval = -1;
-			Add2.AddToWorld();
+			if (ThirdHead == null || !ThirdHead.IsAlive)
+			{
+				MyrddraxisThirdHead Add2 = new MyrddraxisThirdHead();
+				Add2.X = 32187;
+				Add2.Y = 32205;
+				Add2.Z = 15961;
+				Add2.CurrentRegion = CurrentRegion;
+				Add2.Heading = 4095;
+				Add2.Flags = eFlags.FLYING;
+				Add2.RespawnInterval = -1;
+				ThirdHead = Add2;
+				Add2.AddToWorld();
+			}
 
 			//Fourth Head
-			MyrddraxisFourthHead Add3 = new MyrddraxisFourthHead();
-			Add3.X = 32371;
-			Add3.Y = 32351;
-			Add3.Z = 15936;
-			Add3.CurrentRegion = CurrentRegion;
-			Add3.Heading = 971;
-			Add3.Flags = eFlags.FLYING;
-			Add3.RespawnInterval = -1;
-			Add3.AddToWorld();
+			if (FourthHead == null || !FourthHead.IsAlive)
+			{
+				MyrddraxisFourthHead Add3 = new MyrddraxisFourthHead();
+				Add3.X = 32371;
+				Add3.Y = 32351;
+				Add3.Z = 15936;
+				Add3.CurrentRegion = CurrentRegion;
+				Add3.Heading = 971;
+				Add3.Flags = eFlags.FLYING;
+				Add3.RespawnInterval = -1;
+				FourthHead = Add3;
+				Add3.AddToWorld();
+			}
 
 			//Fifth Head
-			MyrddraxisFifthHead Add4 = new MyrddraxisFifthHead();
-			Add4.X = 32576;
-			Add4.Y = 32133;
-			Add4.Z = 15936;
-			Add4.CurrentRegion = CurrentRegion;
-			Add4.Heading = 4028;
-			Add4.Flags = eFlags.FLYING;
-			Add4.RespawnInterval = -1;
-			Add4.AddToWorld();
+			if (FifthHead == null || !FifthHead.IsAlive)
+			{
+				MyrddraxisFifthHead Add4 = new MyrddraxisFifthHead();
+				Add4.X = 32576;
+				Add4.Y = 32133;
+				Add4.Z = 15936;
+				Add4.CurrentRegion = CurrentRegion;
+				Add4.Heading = 4028;
+				Add4.Flags = eFlags.FLYING;
+				Add4.RespawnInterval = -1;
+				FifthHead = Add4;
+				Add4.AddToWorld();
+			}
 		}
 		#endregion
 		#region spells
@@ -307,16 +324,16 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool IsPulled = false;
-		public static bool CanCast = false;
-		public static bool CanCast2 = false;
-		public static bool CanCastStun1 = false;
-		public static bool CanCastStun2 = false;
-		public static bool CanCastStun3 = false;
-		public static bool CanCastStun4 = false;
-		public static bool CanCastPBAOE1 = false;
-		public static bool CanCastPBAOE2 = false;
-		public static bool CanCastPBAOE3 = false;
+		public bool IsPulled = false;
+		public bool CanCast = false;
+		public bool CanCast2 = false;
+		public bool CanCastStun1 = false;
+		public bool CanCastStun2 = false;
+		public bool CanCastStun3 = false;
+		public bool CanCastStun4 = false;
+		public bool CanCastPBAOE1 = false;
+		public bool CanCastPBAOE2 = false;
+		public bool CanCastPBAOE3 = false;
 		public void BroadcastMessage(String message)
 		{
 			foreach (GamePlayer player in Body.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
@@ -325,8 +342,8 @@ namespace DOL.AI.Brain
 			}
 		}
 		#region Hydra DOT
-		public static GameLiving randomtarget2 = null;
-		public static GameLiving RandomTarget2
+		public GameLiving randomtarget2 = null;
+		public GameLiving RandomTarget2
 		{
 			get { return randomtarget2; }
 			set { randomtarget2 = value; }
@@ -352,7 +369,7 @@ namespace DOL.AI.Brain
 					if (CanCast2 == false)
 					{
 						GameLiving Target = Enemys_To_DOT[Util.Random(0, Enemys_To_DOT.Count - 1)];//pick random target from list
-						RandomTarget2 = Target;//set random target to static RandomTarget
+						RandomTarget2 = Target;//set random target to RandomTarget2
 						new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastDOT), 2000);
 						CanCast2 = true;
 					}
@@ -385,8 +402,8 @@ namespace DOL.AI.Brain
 		}
 		#endregion
 		#region Hydra DD
-		public static GameLiving randomtarget = null;
-		public static GameLiving RandomTarget
+		public GameLiving randomtarget = null;
+		public GameLiving RandomTarget
 		{
 			get { return randomtarget; }
 			set { randomtarget = value; }
@@ -412,7 +429,7 @@ namespace DOL.AI.Brain
 					if (CanCast == false)
 					{
 						GameLiving Target = Enemys_To_DD[Util.Random(0, Enemys_To_DD.Count - 1)];//pick random target from list
-						RandomTarget = Target;//set random target to static RandomTarget
+						RandomTarget = Target;//set random target to RandomTarget
 						new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CastDD), 5000);
 						BroadcastMessage(String.Format(Body.Name + " taking a big flame breath at " + RandomTarget.Name + "."));
 						CanCast = true;
@@ -461,8 +478,8 @@ namespace DOL.AI.Brain
 			return 0;
 		}
 		#endregion
-		public static bool StartCastDD = false;
-		public static bool StartCastDOT = false;
+		public bool StartCastDD = false;
+		public bool StartCastDOT = false;
 		private bool RemoveAdds = false;
 		public override void Think()
 		{
@@ -487,60 +504,7 @@ namespace DOL.AI.Brain
 				CanCastPBAOE3 = false;
 				if (!RemoveAdds)
 				{
-					foreach (GameNPC npc in Body.GetNPCsInRadius(2500))
-					{
-						if (npc != null)
-						{
-							if (MyrddraxisSecondHead.SecondHeadCount == 0)
-							{
-								MyrddraxisSecondHead Add1 = new MyrddraxisSecondHead();
-								Add1.X = 32384;
-								Add1.Y = 31942;
-								Add1.Z = 15931;
-								Add1.CurrentRegion = Body.CurrentRegion;
-								Add1.Heading = 455;
-								Add1.Flags = GameNPC.eFlags.FLYING;
-								Add1.RespawnInterval = -1;
-								Add1.AddToWorld();
-							}
-							if (MyrddraxisThirdHead.ThirdHeadCount == 0)
-							{
-								MyrddraxisThirdHead Add2 = new MyrddraxisThirdHead();
-								Add2.X = 32187;
-								Add2.Y = 32205;
-								Add2.Z = 15961;
-								Add2.CurrentRegion = Body.CurrentRegion;
-								Add2.Heading = 4095;
-								Add2.Flags = GameNPC.eFlags.FLYING;
-								Add2.RespawnInterval = -1;
-								Add2.AddToWorld();
-							}
-							if (MyrddraxisFourthHead.FourthHeadCount == 0)
-							{
-								MyrddraxisFourthHead Add3 = new MyrddraxisFourthHead();
-								Add3.X = 32371;
-								Add3.Y = 32351;
-								Add3.Z = 15936;
-								Add3.CurrentRegion = Body.CurrentRegion;
-								Add3.Heading = 971;
-								Add3.Flags = GameNPC.eFlags.FLYING;
-								Add3.RespawnInterval = -1;
-								Add3.AddToWorld();
-							}
-							if (MyrddraxisFifthHead.FifthHeadCount == 0)
-							{
-								MyrddraxisFifthHead Add4 = new MyrddraxisFifthHead();
-								Add4.X = 32576;
-								Add4.Y = 32133;
-								Add4.Z = 15936;
-								Add4.CurrentRegion = Body.CurrentRegion;
-								Add4.Heading = 4028;
-								Add4.Flags = GameNPC.eFlags.FLYING;
-								Add4.RespawnInterval = -1;
-								Add4.AddToWorld();
-							}
-						}
-					}
+					(Body as Myrddraxis)?.SpawnHeads(); // a head lost in the last fight grows back
 					RemoveAdds = true;
 				}
 			}
@@ -852,12 +816,6 @@ namespace DOL.GS
 		{
 			get { return 40000; }
 		}
-		public static int SecondHeadCount = 0;
-		public override void ProcessDeath(GameObject killer)
-		{
-			--SecondHeadCount;
-			base.ProcessDeath(killer);
-		}
         public override void DealDamage(AttackData ad)
         {
 			if(ad != null)
@@ -892,7 +850,6 @@ namespace DOL.GS
 
 			RespawnInterval = -1;
 			MaxSpeedBase = 0;
-			++SecondHeadCount;
 			Faction = FactionMgr.GetFactionByID(105);
 
 			MyrddraxisSecondHeadBrain sbrain = new MyrddraxisSecondHeadBrain();
@@ -914,7 +871,7 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool IsPulled1 = false;
+		public bool IsPulled1 = false;
 		public override void Think()
 		{
 			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
@@ -1055,12 +1012,6 @@ namespace DOL.GS
 		{
 			get { return 40000; }
 		}
-		public static int ThirdHeadCount = 0;
-		public override void ProcessDeath(GameObject killer)
-		{
-			--ThirdHeadCount;
-			base.ProcessDeath(killer);
-		}
 		public override void DealDamage(AttackData ad)
 		{
 			if (ad != null)
@@ -1095,7 +1046,6 @@ namespace DOL.GS
 
 			RespawnInterval = -1;
 			MaxSpeedBase = 0;
-			++ThirdHeadCount;
 
 			Faction = FactionMgr.GetFactionByID(105);
 
@@ -1118,7 +1068,7 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool IsPulled2 = false;
+		public bool IsPulled2 = false;
 		public override void Think()
 		{
 			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
@@ -1259,12 +1209,6 @@ namespace DOL.GS
 		{
 			get { return 40000; }
 		}
-		public static int FourthHeadCount = 0;
-		public override void ProcessDeath(GameObject killer)
-		{
-			--FourthHeadCount;
-			base.ProcessDeath(killer);
-		}
 		public override void DealDamage(AttackData ad)
 		{
 			if (ad != null)
@@ -1299,7 +1243,6 @@ namespace DOL.GS
 
 			RespawnInterval = -1;
 			MaxSpeedBase = 0;
-			++FourthHeadCount;
 
 			Faction = FactionMgr.GetFactionByID(105);
 
@@ -1322,7 +1265,7 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool IsPulled3 = false;
+		public bool IsPulled3 = false;
 		public override void Think()
 		{
 			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
@@ -1463,12 +1406,6 @@ namespace DOL.GS
 		{
 			get { return 40000; }
 		}
-		public static int FifthHeadCount = 0;
-		public override void ProcessDeath(GameObject killer)
-		{
-			--FifthHeadCount;
-			base.ProcessDeath(killer);
-		}
 		public override void DealDamage(AttackData ad)
 		{
 			if (ad != null)
@@ -1502,7 +1439,6 @@ namespace DOL.GS
 			LoadTemplate(npcTemplate);
 			RespawnInterval = -1;
 			MaxSpeedBase = 0;
-			++FifthHeadCount;
 
 			Faction = FactionMgr.GetFactionByID(105);
 
@@ -1525,7 +1461,7 @@ namespace DOL.AI.Brain
 			AggroRange = 600;
 			ThinkInterval = 1500;
 		}
-		public static bool IsPulled4 = false;
+		public bool IsPulled4 = false;
 		public override void Think()
 		{
 			if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))
