@@ -16,8 +16,6 @@ namespace DOL.AI.Brain
     {
         public NecromancerPetBrain(GameLiving owner) : base(owner) { }
 
-        public override int ThinkInterval => 500;
-
         public void CancelCompanionTravelBuffs()
         {
             if (Owner is not GameBot bot || !CompanionFollowPolicy.WaitingForLeaderToStop(bot) ||

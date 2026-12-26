@@ -1171,7 +1171,9 @@ namespace DOL.GS
 
             static bool JumpToClosestReachableNode(NpcMovementComponent component, Vector3 destination)
             {
-                if (!component._pathfinder.TryGetClosestReachableNode(component.Owner.CurrentZone, destination, component._ownerPosition, out Vector3? node) || !node.HasValue)
+                Zone zone = component.Owner.CurrentRegion.GetZone((int) destination.X, (int) destination.Y);
+
+                if (!component._pathfinder.TryGetClosestReachableNode(zone, destination, component._ownerPosition, out Vector3? node) || !node.HasValue)
                     return false;
 
                 component._ownerPosition = node.Value;

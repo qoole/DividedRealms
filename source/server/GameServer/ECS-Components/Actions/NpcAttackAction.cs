@@ -80,12 +80,6 @@ namespace DOL.GS
                 if (_losCheckTarget is GameLiving livingLosCheckTarget)
                     brain.RemoveFromAggroList(livingLosCheckTarget);
 
-                brain.AttackMostWanted(); // This won't immediately start the attack on the new target, but we can use `TargetObject` to start checking it.
-                GameObject nextTarget = _npcOwner.TargetObject;
-
-                if (nextTarget != _losCheckTarget)
-                    _checkLosTimer?.ChangeTarget(nextTarget); // The timer might be already cleaned up if this was the last target.
-
                 return true;
             }
             else if (AttackComponent.AttackState && !_hasLos)
@@ -284,10 +278,7 @@ namespace DOL.GS
                 _hasLos = response is LosCheckResponse.True;
 
             if (!_hasLos)
-            {
                 OnOutOfRangeOrNoLosRangedAttack();
-                return;
-            }
         }
 
         private void SwitchToMeleeAndTick()
@@ -388,12 +379,8 @@ namespace DOL.GS
 
             protected override int OnTick(ECSGameTimer timer)
             {
-                if (_losChecker == null ||
-                    !_npcOwner.attackComponent.AttackState ||
-                    _npcOwner.ObjectState is not eObjectState.Active)
-                {
+                if (_losChecker == null || _npcOwner.ObjectState is not eObjectState.Active)
                     return 0;
-                }
 
                 // Run 24: the checker (a player or a pet's player owner) can be gone by the time the timer ticks
                 // (NullReferenceException in TimerService); fall back to the forced LoS like "no checker" above.

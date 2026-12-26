@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `0303b890a` | 2026-06-30 |
+| Last merged | `31028d41b` | 2026-07-07 |
 
 ## Setup, once per clone
 
@@ -52,9 +52,8 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`) and non-truncated distances (`23a41f784`) | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
-| `Managers/GameLoop/GameLoopTickPacer.cs` | Its own changes to tick timing | Ours is a different design with its own metrics. Keep ours |
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -72,6 +71,9 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `0303b890a`, `14cbf9299`, `f7a04dac3`, `9f3d5c6da` | NPC movement reworked: patrol paths, arrival by distance, unreachable targets. Merged by hand with our falls, seams, formations, pet recovery and scripted paths |
 | `195c4adb9`, `7e04423df` | A brain thinks at once when its state changes, and setting the current state again does nothing. A repeated AGGRO no longer clears the aggro list |
 | `489b9dcfd`, `deaf5beaf` | Every effect is cancelled by its own tooltip ID instead of its icon. This replaces our mapping for private tooltips |
+| `21737045a` | A mob checks at most 5 line of sight requests per think and takes turns between candidates. Without a line of sight check it now adds every player in range, not just the first |
+| `862405034` | The Necromancer servant thinks every `PET_THINK_INTERVAL` (600 ms), was 500 ms |
+| `2b5be8f33`, `2c6865d95` | NPC archers keep checking line of sight after they lose a target |
 
 To check: `CalculateHthSwingChances` adds the Dualist's Reflexes bonus as a fraction (`* 0.01`) to what looks like a
 percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.
