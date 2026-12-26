@@ -3,7 +3,7 @@ using System;
 namespace DOL.GS.Commands
 {
     /// <summary>DR-577: free full buffs from the realm's own buff lines (BuffMe).</summary>
-    [CmdAttribute("&buffme", ePrivLevel.Player, "Gives you a full set of your realm's buffs (group: your companions and pets too)",
+    [CmdAttribute("&buffme", ePrivLevel.Player, "Gives you a full set of your realm's buffs (group: your companions, grouped gamebots and pets too)",
         "/buffme", "/buffme group")]
     public sealed class BuffMeCommandHandler : AbstractCommandHandler, ICommandHandler
     {
@@ -30,7 +30,7 @@ namespace DOL.GS.Commands
                 return;
             }
             DisplayMessage(client, $"You are buffed for {BuffMe.DurationMinutes} minutes: {string.Join(", ", names)}." +
-                (group ? $" ({landed} buffs landed on you, your pets and your companions.)" : string.Empty));
+                (group ? $" ({landed} buffs landed on you, your companions, the gamebots in your group and all your pets.)" : string.Empty));
         }
     }
 }

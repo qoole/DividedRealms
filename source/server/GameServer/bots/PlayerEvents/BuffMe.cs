@@ -9,14 +9,14 @@ namespace DOL.GS
 {
     /// <summary>
     /// DR-577 (owner yes 2026-12-05, idea from _frostalf's community BuffMe script): /buffme gives the player a full set
-    /// of buffs for free, /buffme group also their own companions (and everyone's pets). The buffs come from the realm's
+    /// of buffs for free, /buffme group also their own companions and the gamebots in their group (and everyone's pets). The buffs come from the realm's
     /// own buff lines at full strength: the best lasting spell of each kind a level 50 buffer of that realm has (the
     /// seven stat and armor buffs: strength, constitution, dexterity, armor, strength/constitution, dexterity/quickness,
     /// spec armor; then the realm's acuity, haste and regeneration lines). Each is read from the spell lines at run time,
     /// so a later spell fix carries over. They are cast as free self buffs (no concentration, no power, no cast time) for
     /// <see cref="DurationMinutes"/> minutes, at full effectiveness whatever the player's class or level.
     ///
-    /// Unlike the community script this never touches gamebots, never runs on login and never changes a real spell.
+    /// Unlike the community script this never touches gamebots outside the player's group, never runs on login and never changes a real spell.
     /// No guard on who may use it (owner rule: no limits on player cheat commands).
     /// </summary>
     public static class BuffMe
@@ -125,7 +125,7 @@ namespace DOL.GS
         }
 
         /// <summary>Who /buffme (or /buffme group) buffs: the player and their pet; with group, also the companions the player
-        /// owns in their group, and those companions' pets.</summary>
+        /// owns and the gamebots in their group, and those bots' pets. Other players and their companions are left out.</summary>
         public static List<GameLiving> Targets(GamePlayer player, bool group)
         {
             var targets = new List<GameLiving> { player };
@@ -133,7 +133,7 @@ namespace DOL.GS
             if (!group || player.Group == null) return targets;
             foreach (GameBot bot in player.Group.GetMembersInTheGroup().OfType<GameBot>())
             {
-                if (!bot.IsTemporaryGroupHelper || bot.Owner != player || !bot.IsAlive) continue;
+                if (!bot.IsAlive || !bot.IsAutonomousWorldBot && (!bot.IsTemporaryGroupHelper || bot.Owner != player)) continue;
                 targets.Add(bot);
                 if (bot.ControlledBrain?.Body is GameLiving botPet) targets.Add(botPet);
             }

@@ -1,4 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using DOL.AI.Brain;
 using DOL.Database;
 using DOL.GS;
 using NUnit.Framework;
@@ -18,6 +22,48 @@ namespace DOL.UnitTests
             }, level);
 
         // ---- /buffme ----
+
+        private sealed class BuffPlayer : GamePlayer
+        {
+            private BuffPlayer() : base(null, null) { }
+            public override IControlledBrain ControlledBrain { get => null; set { } }
+        }
+
+        private sealed class BuffBot : GameBot
+        {
+            private BuffBot() : base((OfflineWorldBotRecord)null) { }
+            public bool Alive;
+            public override bool IsAlive => Alive;
+            public override IControlledBrain ControlledBrain { get => null; set { } }
+        }
+
+        [Test]
+        public void BuffMeGroupCoversOwnCompanionsAndGroupedGamebots()
+        {
+            var player = (BuffPlayer)RuntimeHelpers.GetUninitializedObject(typeof(BuffPlayer));
+            var friend = (BuffPlayer)RuntimeHelpers.GetUninitializedObject(typeof(BuffPlayer));
+            BuffBot companion = Bot(false, player), gamebot = Bot(true, null), theirs = Bot(false, friend), dead = Bot(true, null, false);
+            var group = new Group(player);
+            ((List<GameLiving>)typeof(Group).GetField("_groupMembers", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group))
+                .AddRange([player, friend, companion, gamebot, theirs, dead]);
+            player.Group = group;
+
+            Assert.That(BuffMe.Targets(player, true), Is.EquivalentTo(new GameLiving[] { player, companion, gamebot }));
+            Assert.That(BuffMe.Targets(player, false), Is.EqualTo(new GameLiving[] { player }));
+
+            static BuffBot Bot(bool gamebot, GamePlayer owner, bool alive = true)
+            {
+                var bot = (BuffBot)RuntimeHelpers.GetUninitializedObject(typeof(BuffBot));
+                bot.Alive = alive;
+                Set(bot, nameof(GameBot.IsAutonomousWorldBot), gamebot);
+                Set(bot, nameof(GameBot.IsTemporaryGroupHelper), !gamebot);
+                Set(bot, nameof(GameBot.Owner), owner);
+                return bot;
+            }
+
+            static void Set(GameBot bot, string property, object value) =>
+                typeof(GameBot).GetProperty(property).SetValue(bot, value);
+        }
 
         [Test]
         public void EveryRealmGetsTheSevenStatAndArmorBuffs()
