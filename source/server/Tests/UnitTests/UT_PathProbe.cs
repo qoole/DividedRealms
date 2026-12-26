@@ -51,7 +51,7 @@ namespace DOL.UnitTests
                     // The server's bounded corridor proof (16 partial segments) for the same pair.
                     bool corridor = AutonomousZoneItinerary.HasCompleteCorridor(nav, zone, ends[0], ends[1]);
                     lines.Add($"{result.Status} {length:0} corridor={corridor} " + string.Join(" ", nodes.Take(result.NodeCount).Select(n =>
-                        $"{n.Position.X:0},{n.Position.Y:0},{n.Position.Z:0}{((n.Flags & DOL.GS.EDtPolyFlags.Jump) != 0 ? "J" : "")}")));
+                        $"{n.Position.X:0},{n.Position.Y:0},{n.Position.Z:0}{((n.Flags & EDtPolyFlags.Jump) != 0 ? "J" : "")}")));
                 }
             }
             finally

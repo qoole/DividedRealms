@@ -147,7 +147,7 @@ namespace DOL.GS
 
         public virtual bool CheckInterruptTimer()
         {
-            if (!_owner.IsBeingInterruptedByOther)
+            if (!_owner.IsInterrupted)
                 return false;
 
             _owner.attackComponent.StopAttack();
@@ -155,7 +155,7 @@ namespace DOL.GS
             return true;
         }
 
-        public virtual void OnAimInterrupt(GameObject attacker) { }
+        public virtual void OnAimInterrupt(GameLiving attacker) { }
 
         public virtual void OnForcedWeaponSwitch() { }
 

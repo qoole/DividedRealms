@@ -708,7 +708,7 @@ namespace DOL.GS
 
 			if (attacker == this)
 			{
-				SelfInterruptTime = newInterruptTime;
+				_selfInterruptTime = newInterruptTime;
 				return;
 			}
 
@@ -722,10 +722,10 @@ namespace DOL.GS
 
 				// Don't update the interrupt time if it's shorter than the current one.
 				// If that's the case, we can assume the target is still being interrupted and isn't able to attack.
-				if (InterruptTime >= newInterruptTime)
+				if (_interruptTime >= newInterruptTime)
 					return;
 
-				InterruptTime = newInterruptTime;
+				_interruptTime = newInterruptTime;
 				LastInterrupter = attacker;
 
 				// If the time is updated, we also check if the target was already interrupted.
@@ -749,7 +749,10 @@ namespace DOL.GS
 			}
 		}
 
-		public GameObject LastInterrupter { get; private set; }
+		private long _interruptTime; // Represents a soft interrupt timer inflicted by attackers.
+		private long _selfInterruptTime; // Represents a hard interrupt timer inflicted by self.
+
+		public GameLiving LastInterrupter { get; private set; }
 
 		/// <summary>True for an object that has left the world (deleted, or removed until it comes back).</summary>
 		public static bool HasDeparted(GameObject obj) => obj != null && obj.ObjectState != eObjectState.Active;
@@ -765,8 +768,8 @@ namespace DOL.GS
 		public virtual void ForgetDeparted()
 		{
 			// Port of OpenDAoC-Core 08c896ac0 (memory leak): the last interrupter is only read while the interrupt lasts
-			// (IsBeingInterruptedByOther), so once it has expired the reference is dropped too, not only once it left the world.
-			if (HasDeparted(LastInterrupter) || LastInterrupter != null && !IsBeingInterruptedByOther)
+			// (IsInterrupted), so once it has expired the reference is dropped too, not only once it left the world.
+			if (HasDeparted(LastInterrupter) || LastInterrupter != null && !IsInterrupted)
 				LastInterrupter = null;
 			attackComponent?.ForgetDeparted();
 			// Damage credit decides XP, loot and realm points, so only what can never earn any is dropped: departed neutral
@@ -789,13 +792,11 @@ namespace DOL.GS
 			}
 			ClearObjectsInRadiusCache();
 		}
-		public long InterruptTime { get; private set; }
-		public long SelfInterruptTime { get; private set; }
-		public long InterruptRemainingDuration => Math.Max(0, Math.Max(InterruptTime, SelfInterruptTime) - GameLoop.GameLoopTime);
-		public virtual int SelfInterruptDurationOnMeleeAttack => 3000;
-		public virtual bool IsBeingInterrupted => IsBeingInterruptedByOther || IsBeingSelfInterrupted;
-		public bool IsBeingInterruptedByOther => InterruptTime > GameLoop.GameLoopTime;
-		public bool IsBeingSelfInterrupted => SelfInterruptTime > GameLoop.GameLoopTime;
+		public long InterruptRemainingDuration => Math.Max(0, Math.Max(_interruptTime, _selfInterruptTime) - GameLoop.GameLoopTime);
+		public virtual bool SelfInterruptsOnMeleeAttack => true;
+		public virtual bool IsBeingInterrupted => IsInterrupted || IsSelfInterrupted;
+		public bool IsInterrupted => _interruptTime > GameLoop.GameLoopTime;
+		public bool IsSelfInterrupted => _selfInterruptTime > GameLoop.GameLoopTime;
 
 		/// <summary>
 		/// How long does an interrupt last?

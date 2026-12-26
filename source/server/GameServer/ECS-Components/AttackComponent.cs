@@ -1216,8 +1216,8 @@ namespace DOL.GS
             ad.Target.StartDamageInterruptTimer(interval, ad);
 
             // If we're attacking via melee, start an interrupt timer on ourselves so we cannot swing + immediately cast.
-            if (ad.IsMeleeAttack)
-                owner.StartInterruptTimer(owner.SelfInterruptDurationOnMeleeAttack, ad.AttackType, ad.Attacker);
+            if (ad.IsMeleeAttack && owner.SelfInterruptsOnMeleeAttack)
+                owner.StartInterruptTimer(interval, ad.AttackType, owner);
 
             // Handles CC breaks, ablatives...
             owner.OnAttackEnemy(ad);

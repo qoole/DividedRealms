@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `25f281d13` | 2026-07-16 |
+| Last merged | `d17195fd7` | 2026-07-20 |
 
 ## Setup, once per clone
 
@@ -52,7 +52,7 @@ Files still on our version, to be merged by hand:
 
 | Files | What Core did | Why it waits |
 |---|---|---|
-| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`) | Our door, raid and Darkness Falls handling for bots is written against the old code |
+| `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`, `152b87aec`) and non-truncated distances (`23a41f784`), waited with a new path while a mob jumps between two meshes (`9071ad689`), and moved the Detour calls into the new `Pathing/Detour.Managed` project (`8476af40f`). That project is built, but only its enums are used: our `LocalPathfindingMgr` still calls Detour itself | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
 | `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 
@@ -86,6 +86,10 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `cd2308ada` | Aggressive mobs keep separate line of sight check budgets for players and for other NPCs, so many players nearby no longer stop them from noticing NPCs |
 | `b6317804f` | Armor factor on the character sheet is worked out differently |
 | `2e791235f`, `d73447af2` | Login immunity covers PvP only: an immune player can attack mobs, and takes fall damage |
+| `90855fd37`, `73beca262`, `2da06dcb8` | A mob archer or caster asks any player nearby to check its line of sight, and another one when the first stops answering. With no player near it shoots anyway, unlike Core, where it would wait forever. Bots only ask the player they attack |
+| `c2c8dd498` | After a melee swing a player cannot cast until the swing interval has passed, was a fixed 3 seconds |
+| `e9cfdbf01` | An immobile archer can be interrupted by anyone, not just by its target in melee range. Keep lords keep the old rule |
+| `02d1bf44e` | A mob returns to its exact spawn point and heading, was within 25 units |
 | `22c7e9de8` | Spell descriptions show how often and how long an effect works |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the

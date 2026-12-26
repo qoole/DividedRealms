@@ -5,6 +5,7 @@ using DOL.Database;
 using DOL.GS.Movement;
 using DOL.GS.ServerProperties;
 using DOL.Logging;
+using OpenDAoC.Pathing;
 using static DOL.GS.GameObject;
 
 namespace DOL.GS
@@ -155,8 +156,8 @@ namespace DOL.GS
         public ref Vector3 Velocity => ref _velocity;
         public ref Vector3 Destination => ref _destination;
         public GameLiving FollowTarget { get; private set; }
-        public int MinFollowDistance { get; private set; }
-        public int MaxFollowDistance { get; private set; }
+        public long MinFollowDistance { get; private set; }
+        public long MaxFollowDistance { get; private set; }
         /// <summary>
         /// Offline DAoC: the first point of a path built in code (MovementMgr.CreatePath) for a scripted boss's patrol, set by
         /// <see cref="SetScriptedPath"/>. Core lets such a CurrentPathPoint drive the patrol on its own, but forgets it when the
@@ -172,7 +173,6 @@ namespace DOL.GS
         public override short MaxSpeed => FixedSpeed ? MaxSpeedBase : Owner is GameBot bot
             ? AutonomousGroupPace.Apply(bot, CompanionFollowPolicy.SpeedLimit(bot, base.MaxSpeed)) : base.MaxSpeed;
         public bool IsMovingOnPath => IsFlagSet(MovementState.OnPath);
-        public bool IsNearSpawn => Owner.IsWithinRadius(Owner.SpawnPoint, 25);
         public bool IsDestinationValid { get; private set; }
         public bool IsAtDestination => !IsDestinationValid || (_destination - _ownerPosition).LengthSquared() < 1.0f;
         public bool CanRoam => Properties.ALLOW_ROAM && RoamingRange > 0 && !CanMoveOnPath;
@@ -371,7 +371,7 @@ namespace DOL.GS
                 UpdateMovement(0);
         }
 
-        public void Follow(GameLiving target, int minDistance, int maxDistance)
+        public void Follow(GameLiving target, long minDistance, long maxDistance)
         {
             if (target == null || target.ObjectState is not eObjectState.Active || !Owner.IsAllowedToFollow(target))
                 return;
@@ -1023,7 +1023,7 @@ namespace DOL.GS
 
             // The way position is updated ensures that we never move past the destination, so we need to take potential small inaccuracies into account.
             // A formation follower of a standing leader settles within a few units of its slot instead of jittering onto it.
-            int arrived = formation && !leaderWalking ? AutonomousGroupFormationFollow.ArrivedTolerance : MinFollowDistance + 1;
+            long arrived = formation && !leaderWalking ? AutonomousGroupFormationFollow.ArrivedTolerance : MinFollowDistance + 1;
             if (distanceSquared <= arrived * arrived)
             {
                 ClearAntiExploitImmunity();

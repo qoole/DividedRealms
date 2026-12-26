@@ -43,6 +43,7 @@ namespace DOL.AI.Brain
 			{
 				if (!CanAggroTarget(npc))
 					continue;
+
 				if ((npc.Flags & GameNPC.eFlags.FLYING) != 0)
 					continue;
 				if (LeavesToPlayer(DOL.GS.Quests.ClassicQuests.IsQuestMonster(npc), npc.GetDistanceTo(npc.SpawnPoint)))

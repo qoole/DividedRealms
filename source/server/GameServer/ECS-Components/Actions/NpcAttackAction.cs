@@ -32,7 +32,7 @@ namespace DOL.GS
                 _losCheckTarget = null;
         }
 
-        public override void OnAimInterrupt(GameObject attacker)
+        public override void OnAimInterrupt(GameLiving attacker)
         {
             // Use the follow target or current target (maybe redundant) instead of the interrupter.
             // We really don't want guards to move because a pet attacked them in melee.
@@ -118,16 +118,16 @@ namespace DOL.GS
                 !_npcOwner.IsWithinRadius(_target, meleeAttackRange) &&
                 !_wasMeleeWeaponSwitchForced)
             {
-                bool timerInactive = _checkLosTimer == null || !_checkLosTimer.IsAlive;
+                bool timerActive = _checkLosTimer != null && _checkLosTimer.IsAlive;
                 bool targetChanged = _losCheckTarget != _target;
 
-                if (!timerInactive && targetChanged)
+                if (timerActive && targetChanged)
                 {
                     _hasLos = false;
                     _checkLosTimer.ChangeTarget(_target);
                 }
 
-                if (timerInactive || targetChanged || _hasLos)
+                if (!timerActive || targetChanged || _hasLos)
                 {
                     SwitchToRangedAndTick();
                     return false;
@@ -284,6 +284,13 @@ namespace DOL.GS
                 return;
             }
 
+            // Refresh the LoS checker if the current one stops responding, and wait for a reply.
+            if (response is LosCheckResponse.Timeout && _checkLosTimer != null && _checkLosTimer.IsAlive)
+            {
+                _checkLosTimer.RefreshLosCheckerForCurrentTarget();
+                return;
+            }
+
             _hasLos = response is LosCheckResponse.True;
 
             // Only react immediately if we aren't currently waiting for a bow draw completion.
@@ -391,21 +398,11 @@ namespace DOL.GS
                     return;
                 }
 
-                if (_target != newTarget)
-                {
-                    _target = newTarget;
+                _target = newTarget;
+                RefreshLosCheckerForCurrentTarget();
 
-                    if (_npcOwner.Brain is IControlledBrain brain)
-                        _losChecker = brain.GetPlayerOwner();
-                    else if (_target is GamePlayer targetPlayer)
-                        _losChecker = targetPlayer;
-                    else if (_target is GameNPC npcTarget && npcTarget.Brain is IControlledBrain targetBrain)
-                        _losChecker = targetBrain.GetPlayerOwner();
-                    else
-                        _losChecker = null;
-                }
-
-                // If there's no LoS checker, stop the timer and force LoS.
+                // Nobody near can answer: stop the timer and accept the line of sight. Bots and monsters fight without players
+                // around, and an archer that waits for a reply would never shoot.
                 if (_losChecker == null)
                 {
                     _attackAction.ForceLos();
@@ -417,9 +414,14 @@ namespace DOL.GS
                 Interval = LosCheckInterval;
             }
 
+            public void RefreshLosCheckerForCurrentTarget()
+            {
+                _losChecker = _npcOwner.Brain.GetLosChecker(_target);
+            }
+
             protected override int OnTick(ECSGameTimer timer)
             {
-                if (_losChecker == null || _npcOwner.ObjectState is not eObjectState.Active)
+                if (_npcOwner.ObjectState is not eObjectState.Active)
                     return 0;
 
                 // Run 24: the checker (a player or a pet's player owner) can be gone by the time the timer ticks

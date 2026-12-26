@@ -3798,9 +3798,9 @@ namespace DOL.AI.Brain
                     return;
 
                 // End our own staff swings/chase before considering a spell.
-                // Otherwise each new swing refreshes SelfInterruptTime forever.
+                // Otherwise each new swing refreshes the self interrupt forever.
                 // Actual incoming interruption still goes through native rules.
-                if (rangedCaster && !Body.IsBeingInterruptedByOther && Body.attackComponent.AttackState)
+                if (rangedCaster && !Body.IsInterrupted && Body.attackComponent.AttackState)
                     Body.StopAttack();
 
                 if (!UsesDefensiveOnlyPet)
@@ -4120,12 +4120,12 @@ namespace DOL.AI.Brain
 
             // Being close to an enemy is not itself an interruption. A caster
             // may legally finish a spell while the selected mob has not yet
-            // attacked. SelfInterruptTime is also raised by the bot's own
+            // attacked. The self interrupt is also raised by the bot's own
             // melee swings, so only an external hit/targeted attack should
             // force the melee fallback.
             // LastInterrupter retains the last actor indefinitely; identity is
             // not proof of a current hit once the interruption window expires.
-            bool actuallyUnderAttack = SpellCastPushback.RequiresMeleeFallback(Body, Body.IsBeingInterruptedByOther,
+            bool actuallyUnderAttack = SpellCastPushback.RequiresMeleeFallback(Body, Body.IsInterrupted,
                 target == _recentDirectAttacker &&
                 GameLoop.GameLoopTime - _recentDirectAttackTick <= 5_000);
             if (!actuallyUnderAttack)
@@ -4851,7 +4851,7 @@ namespace DOL.AI.Brain
                         instantOffense = instantOffense.OrderByDescending(BotCasterPriority.IsDamage);
                     foreach (Spell spell in instantOffense)
                     {
-                        bool meleePressure = Body.IsBeingInterruptedByOther &&
+                        bool meleePressure = Body.IsInterrupted &&
                             Body.IsWithinRadius(Body.TargetObject, Body.MeleeAttackRange + 35);
                         if (!BotCasterPriority.AllowInstant(spell, PrefersCurrentSpellRange(), meleePressure))
                         {
@@ -4911,7 +4911,7 @@ namespace DOL.AI.Brain
                     if (livingTarget?.TargetObject == Body && Body.IsWithinRadius(Body.TargetObject, 500))
                         ccChance = 95;
 
-                    if ((!PrefersCurrentSpellRange() || Body.IsBeingInterruptedByOther) && Util.Chance(ccChance))
+                    if ((!PrefersCurrentSpellRange() || Body.IsInterrupted) && Util.Chance(ccChance))
                     {
                         foreach (Spell spell in BotBody.CrowdControlSpells)
                         {
@@ -5013,7 +5013,7 @@ namespace DOL.AI.Brain
                     if (spellToCast.Uninterruptible || !Body.IsBeingInterrupted)
                         casted = CheckOffensiveSpells(spellToCast);
                     else if (shamanHybrid && ShamanBotCombatPolicy.HoldMeleeForCast(true,
-                                 Body.IsBeingInterruptedByOther, Body.IsBeingSelfInterrupted))
+                                 Body.IsInterrupted, Body.IsSelfInterrupted))
                     {
                         // A ready nuke or an expired damage over time ends the
                         // melee: stop swinging so the Shaman's own swing timer
@@ -5022,7 +5022,7 @@ namespace DOL.AI.Brain
                         return true;
                     }
                     else
-                        BotTesterLog.Skipped(Body, spellToCast, Body.IsBeingInterruptedByOther
+                        BotTesterLog.Skipped(Body, spellToCast, Body.IsInterrupted
                             ? "cast: chosen, but the bot is being hit" : "cast: chosen, waiting for its own swing");
                     // Bots never use Quickcast. Instants remain available above;
                     // an interrupted ordinary cast waits for its legal window.
@@ -5949,7 +5949,7 @@ namespace DOL.AI.Brain
         bool CheckHealSpell(Spell spell)
         {
             return spell != null
-                && (!BotBody.IsBeingInterruptedByOther || spell.IsInstantCast)
+                && (!BotBody.IsInterrupted || spell.IsInstantCast)
                 && (!spell.HasRecastDelay || BotBody.GetSkillDisabledDuration(spell) <= 0)
                 && BotBody.Mana >= BotBody.PowerCost(spell);
         }
@@ -6265,7 +6265,7 @@ namespace DOL.AI.Brain
             bool canCastInstantHeal = CheckHealSpell(BotBody.HealInstant);
             bool canCastInstantGroupHeal = CheckHealSpell(BotBody.HealInstantGroup);
 
-            if (BotBody.IsBeingInterruptedByOther && !canCastInstantHeal && !canCastInstantGroupHeal)
+            if (BotBody.IsInterrupted && !canCastInstantHeal && !canCastInstantGroupHeal)
                 return false;
 
             bool isCastingHeal = BotBody.IsCasting && BotBody.castingComponent.SpellHandler.Spell.IsHealing &&
@@ -6651,7 +6651,7 @@ namespace DOL.AI.Brain
                     // A melee healer's own last swing (Friar, Bard) still blocks a cast for a moment after the
                     // attack stops; the cast would only be refused. Hold the turn and heal once it clears.
                     if (HealWaitsForOwnSwing(spellToCast.IsInstantCast, spellToCast.Uninterruptible,
-                            BotBody.IsBeingSelfInterrupted, BotBody.IsBeingInterruptedByOther))
+                            BotBody.IsSelfInterrupted, BotBody.IsInterrupted))
                     {
                         BotGroupSupport.CancelHeal(BotBody);
                         return true;
@@ -6864,7 +6864,7 @@ namespace DOL.AI.Brain
                 {
                     ReportResurrectionBlock(resurrection, Body.IsCasting ? "casting another spell" :
                         BotBody.Mana < BotBody.PowerCost(resurrection) ? $"not enough power to cast ({BotBody.Mana}/{BotBody.PowerCost(resurrection)})" :
-                        BotBody.IsBeingInterruptedByOther ? "being interrupted" : "resurrection on recast");
+                        BotBody.IsInterrupted ? "being interrupted" : "resurrection on recast");
                     return false;
                 }
                 // A real player is raised where the caster stands: clear what would hit them first (play test 2026-10-28).

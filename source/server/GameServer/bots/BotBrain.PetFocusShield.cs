@@ -57,7 +57,7 @@ namespace DOL.AI.Brain
         }
 
         private bool PetShieldCasterUnderAttack() =>
-            Body.IsBeingInterruptedByOther || RecentDirectAttacker() != null || EnemyOnCaster();
+            Body.IsInterrupted || RecentDirectAttacker() != null || EnemyOnCaster();
 
         private Spell BestPetFocusShield() =>
             Body.Spells?.Where(spell => BotPetFocusShieldPolicy.IsPetFocusShield(spell) && spell.Level <= Body.Level &&

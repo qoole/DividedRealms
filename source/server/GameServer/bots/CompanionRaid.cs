@@ -159,7 +159,7 @@ namespace DOL.GS
         public static bool IsMember(GameBot bot) => bot?.Group?.IsCompanionRaid == true &&
             bot.IsTemporaryGroupHelper && !bot.IsAutonomousWorldBot && bot.Group.CompanionRaidOwner == bot.Owner;
 
-        private static bool UnderAttack(GameLiving member) => member.IsBeingInterruptedByOther ||
+        private static bool UnderAttack(GameLiving member) => member.IsInterrupted ||
             GameLoop.GameLoopTime - member.LastAttackedByEnemyTick < 3000 ||
             member.attackComponent.AttackerTracker.Attackers.Any(attacker => attacker.IsAlive && attacker.TargetObject == member);
 

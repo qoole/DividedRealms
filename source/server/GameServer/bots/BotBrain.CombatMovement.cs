@@ -116,7 +116,7 @@ namespace DOL.AI.Brain
                 bot.IsCasting || bot.castingComponent?.HasPendingSkillRequests == true || bot.IsCrowdControlled ||
                 bot.MaxSpeed <= 0 || bot.IsStealthed || bot.ActiveWeaponSlot == eActiveWeaponSlot.Distance ||
                 _flankTarget != null || bot.IsTurningDisabled ||
-                !bot.IsWithinRadius(target, bot.movementComponent.MinFollowDistance + BotCombatMovement.SettledSlack))
+                !bot.IsWithinRadius(target, (int) bot.movementComponent.MinFollowDistance + BotCombatMovement.SettledSlack))
             {
                 if (_circleTarget != target || bot?.IsAttacking != true)
                 {

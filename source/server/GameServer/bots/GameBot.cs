@@ -3516,7 +3516,7 @@ namespace DOL.GS
             if (IsCasting || castingComponent.HasPendingSkillRequests)
                 return true;
 
-            if (BotArcheryShots.HoldShotUnderMeleePressure(IsBeingInterruptedByOther,
+            if (BotArcheryShots.HoldShotUnderMeleePressure(IsInterrupted,
                     attackComponent?.AttackerTracker?.Attackers?.OfType<GameLiving>().Any(attacker => attacker.IsAlive &&
                         attacker != this && IsWithinRadius(attacker, MeleeAttackRange + 100)) == true) &&
                 Brain is BotBrain archerBrain)
@@ -5788,7 +5788,7 @@ namespace DOL.GS
             base.PathTo(position, speed);
         }
 
-        public override void Follow(GameObject target, int minDistance, int maxDistance)
+        public override void Follow(GameObject target, long minDistance, long maxDistance)
         {
             if (target != null && IsRecoveryResting)
                 return;
@@ -5800,7 +5800,7 @@ namespace DOL.GS
         /// short of the stick distance, the same for the same bot every fight (BotCombatMovement.StandOff), so bots don't all
         /// stand on one exact ring. Not for companions, player-led groups, dragons, epic encounters or raid dungeons.
         /// </summary>
-        private int MeleeStandOff(GameObject target, int minDistance)
+        private long MeleeStandOff(GameObject target, long minDistance)
         {
             if (!IsAutonomousWorldBot || IsTemporaryGroupHelper || IsEpicSpecialForce || IsPlayerLedGroup ||
                 target == null || target != TargetObject || target is not GameNPC monster || monster is GameBot ||
@@ -5808,7 +5808,7 @@ namespace DOL.GS
                 DragonCombatGeometry.TargetReach(monster) > 0 || EpicEncounterTactics.For(monster) != null ||
                 EpicEncounterTactics.IsTacticPart(monster) || AutonomousRealmRaid.IsRaidDungeon(CurrentRegionID))
                 return minDistance;
-            return BotCombatMovement.StandOff(minDistance, DatabaseID > 0 ? DatabaseID : ObjectID);
+            return BotCombatMovement.StandOff((int) minDistance, DatabaseID > 0 ? DatabaseID : ObjectID);
         }
 
         public new void StopFollowing()

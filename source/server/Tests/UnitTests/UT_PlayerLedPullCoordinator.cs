@@ -91,7 +91,7 @@ namespace DOL.UnitTests
             public override void WalkTo(Vector3 target, short speed) { }
             public override void StopAttack() { Stops++; }
             public override void StartAttack(GameObject target) { MeleeStarts++; }
-            public override void Follow(GameObject target, int minDistance, int maxDistance) { FollowRange = minDistance; }
+            public override void Follow(GameObject target, long minDistance, long maxDistance) { FollowRange = (int)minDistance; }
             public override int Mana { get; set; }
             public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override byte EndurancePercent => 0;
@@ -206,7 +206,7 @@ namespace DOL.UnitTests
             Bot caster = MakeBot(new ClassCabalist());
             Enemy target = Actor<Enemy>();
             Field(typeof(GameLiving), caster, "<LastInterrupter>k__BackingField", target);
-            Field(typeof(GameLiving), caster, "<InterruptTime>k__BackingField", GameLoop.GameLoopTime - 1);
+            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime - 1);
             var method = typeof(BotBrain).GetMethod("TryEngageUnderMeleePressure", Hidden);
             Assert.That(method.Invoke(B(caster), new object[] { target }), Is.False);
         }
@@ -281,7 +281,7 @@ namespace DOL.UnitTests
             Field(typeof(GameLiving), caster, "m_abilities", new Dictionary<string, Ability>());
             Field(typeof(GameLiving), caster, "_abilitiesLock", new System.Threading.Lock());
             Field(typeof(GameBot), caster, "<IsAutonomousWorldBot>k__BackingField", true);
-            Field(typeof(GameLiving), caster, "<InterruptTime>k__BackingField", GameLoop.GameLoopTime + 1000);
+            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime + 1000);
             B(caster).SpellResult = false;
             B(caster).AddToAggroList(target, 10);
             B(caster).AttackMostWanted();
@@ -348,7 +348,7 @@ namespace DOL.UnitTests
             caster.TargetObject = target;
             Field(typeof(GameBot), caster, "<IsAutonomousWorldBot>k__BackingField", true);
             Field(typeof(GameBot), caster, "<IsTemporaryGroupHelper>k__BackingField", temporary);
-            Field(typeof(GameLiving), caster, "<InterruptTime>k__BackingField", GameLoop.GameLoopTime + 1000);
+            Field(typeof(GameLiving), caster, "_interruptTime", GameLoop.GameLoopTime + 1000);
             Assert.That(B(caster).IsActive, Is.True);
             B(caster).AttackMostWanted();
             Assert.That(caster.TargetObject, Is.SameAs(target));

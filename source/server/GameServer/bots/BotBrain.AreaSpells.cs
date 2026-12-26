@@ -244,7 +244,7 @@ namespace DOL.AI.Brain
                     EndPointBlankWalk(true, 5_000);
                     return false;
                 }
-                if (Body.IsBeingInterruptedByOther || EnemyOnCaster())
+                if (Body.IsInterrupted || EnemyOnCaster())
                 {
                     EndPointBlankWalk(true, BotAoePolicy.PointBlankBackoffMilliseconds);
                     return false;

@@ -283,7 +283,7 @@ namespace DOL.GS
                     if (ReplaysCastOnPulse(spell))
                     {
                         if (!pulseEffect.Owner.IsCrowdControlled)
-                            (spellHandler as SpellHandler).SendCastAnimation();
+                            (spellHandler as SpellHandler).SendCastAnimation(0);
                     }
                 }
 

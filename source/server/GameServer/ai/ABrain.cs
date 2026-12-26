@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
+using DOL.AI.Brain;
 using DOL.Events;
 using DOL.GS;
 using DOL.GS.Movement;
@@ -75,12 +77,68 @@ namespace DOL.AI
             // while changing regions. Returning it to spawn from inside that
             // transfer creates a nested MoveTo and must not happen.
             if (ShouldReturnToSpawnOnStop(Body is GameBot, (Body as GameBot)?.IsIntentionalWorldMove == true,
-                    Body.IsAlive, Body.IsNearSpawn, IsActive))
+                    Body.IsAlive, Body.IsAtSpawn, IsActive))
                 Body.MoveTo(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading);
 
             Body.ClearObjectsInRadiusCache();
             FSM?.SetCurrentState(eFSMStateType.WAKING_UP);
             return ServiceObjectStore.Remove(this);
+        }
+
+        public GamePlayer GetLosChecker(GameObject target)
+        {
+            // Returns the GamePlayer that should perform LoS checks on behalf of this entity.
+
+            if (target == null || target == Body)
+                return null;
+
+            GamePlayer losChecker = target as GamePlayer;
+
+            if (CanReplyToLosCheckRequests(losChecker))
+                return losChecker;
+
+            // GameBot's own BotBrain implements IControlledBrain so it can use
+            // the ordinary pet/group command surface.  That does not make the
+            // playerbot itself a pet.  Resolving its casts and shots through the
+            // human owner's client, or a bystander's, leaves autonomous and /spawn
+            // list casters waiting on client LoS replies and lets repeated cast
+            // attempts consume every AI turn.  Actual summoned pets still use
+            // their controlling player's LoS proxy.
+            if (Body is GameBot)
+                return null;
+
+            if (this is IControlledBrain controlledBrain)
+            {
+                losChecker = controlledBrain.GetPlayerOwner();
+
+                if (CanReplyToLosCheckRequests(losChecker))
+                    return losChecker;
+            }
+
+            List<GamePlayer> playersInRadius = Body.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE);
+
+            if (playersInRadius.Count == 0)
+                return null;
+
+            int start = Util.Random(playersInRadius.Count - 1);
+
+            for (int i = 0; i < playersInRadius.Count; i++)
+            {
+                GamePlayer player = playersInRadius[(start + i) % playersInRadius.Count];
+
+                if (CanReplyToLosCheckRequests(player))
+                    return player;
+            }
+
+            return null;
+
+            static bool CanReplyToLosCheckRequests(GamePlayer player)
+            {
+                // Currently allows players with a soft linkdeath timer running.
+                return player != null &&
+                    player.ObjectState is GameObject.eObjectState.Active &&
+                    player.Client.ClientState is GameClient.eClientState.Playing;
+            }
         }
 
         public virtual bool OnPathPointReached(PathPoint pathPoint)

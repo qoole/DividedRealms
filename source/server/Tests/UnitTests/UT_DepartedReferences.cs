@@ -139,7 +139,7 @@ namespace DOL.UnitTests
             Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
                 .GetConstructor(Type.EmptyTypes).Invoke(null));
             typeof(GameLiving).GetProperty("LastInterrupter").SetValue(monster, other);
-            typeof(GameLiving).GetProperty("InterruptTime").SetValue(monster, GameLoop.GameLoopTime + 60_000);
+            typeof(GameLiving).GetField("_interruptTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(monster, GameLoop.GameLoopTime + 60_000);
 
             monster.ForgetDeparted();
 
@@ -158,7 +158,7 @@ namespace DOL.UnitTests
             Field(typeof(GameObject), "_objectsInRadiusCaches").SetValue(monster, Field(typeof(GameObject), "_objectsInRadiusCaches").FieldType
                 .GetConstructor(Type.EmptyTypes).Invoke(null));
             typeof(GameLiving).GetProperty("LastInterrupter").SetValue(monster, other);
-            typeof(GameLiving).GetProperty("InterruptTime").SetValue(monster, GameLoop.GameLoopTime - 1);
+            typeof(GameLiving).GetField("_interruptTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(monster, GameLoop.GameLoopTime - 1);
 
             monster.ForgetDeparted();
 

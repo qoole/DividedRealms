@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using DOL.Logging;
+using OpenDAoC.Pathing;
 
 namespace DOL.GS
 {

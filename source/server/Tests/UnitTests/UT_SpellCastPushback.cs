@@ -69,7 +69,8 @@ namespace DOL.UnitTests
             typeof(SpellHandler).GetProperty(nameof(SpellHandler.CastState)).SetValue(cast, eCastState.Casting);
             typeof(SpellHandler).GetField("_castStartTick", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(cast, 10000L);
             typeof(CastingComponent).GetProperty(nameof(CastingComponent.SpellHandler)).SetValue(_caster.castingComponent, cast);
-            cast.SendCastAnimation(30);
+            typeof(SpellHandler).GetField("_calculatedCastTime", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(cast, 3000);
+            typeof(SpellHandler).GetField("_castEndTick", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(cast, 13000L);
             return cast;
         }
 
@@ -82,7 +83,7 @@ namespace DOL.UnitTests
             _caster.StartDamageInterruptTimer(3000, new AttackData { Attacker = (GameNPC)RuntimeHelpers.GetUninitializedObject(typeof(GameNPC)), Damage = 10, AttackResult = eAttackResult.HitUnstyled });
             Assert.That(cast.DamagePushbackApplied, Is.EqualTo(500));
             Assert.That(cast.IsCastEndingSoon(0), Is.False);
-            Assert.That(_caster.IsBeingInterruptedByOther, Is.False);
+            Assert.That(_caster.IsInterrupted, Is.False);
             Assert.That(_caster.IsBeingInterrupted, Is.False, "BotBrain's ordinary casting/healing gates must stay open");
             Now(13000);
             Assert.That(cast.IsCastEndingSoon(0), Is.False);
@@ -196,9 +197,9 @@ namespace DOL.UnitTests
             typeof(CastingComponent).GetProperty(nameof(CastingComponent.SpellHandler)).SetValue(_caster.castingComponent, null);
             _caster.StartDamageInterruptTimer(3000, new AttackData { Attacker = (GameNPC)RuntimeHelpers.GetUninitializedObject(typeof(GameNPC)), Damage = 10, AttackResult = eAttackResult.HitStyle });
             Assert.That(_caster.IsBeingInterrupted, Is.False);
-            Assert.That(_caster.IsBeingInterruptedByOther, Is.False);
+            Assert.That(_caster.IsInterrupted, Is.False);
             _caster.StartInterruptTimer(3000, AttackData.eAttackType.MeleeOneHand, _caster);
-            Assert.That(_caster.IsBeingSelfInterrupted, Is.True, "The existing own-swing lockout remains separate");
+            Assert.That(_caster.IsSelfInterrupted, Is.True, "The existing own-swing lockout remains separate");
         }
     }
 }

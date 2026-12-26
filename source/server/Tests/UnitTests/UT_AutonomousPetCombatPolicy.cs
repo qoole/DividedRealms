@@ -49,14 +49,11 @@ public sealed class UT_AutonomousPetCombatPolicy
     [Test]
     public void PlayerBotCasterNeverUsesItsHumanOwnerAsClientLosProxy()
     {
-        Assert.Multiple(() =>
-        {
-            Assert.That(NpcCastingComponent.ShouldUseControlledOwnerLosProxy(true, true), Is.False,
-                "A GameBot is an independent actor even though BotBrain implements IControlledBrain.");
-            Assert.That(NpcCastingComponent.ShouldUseControlledOwnerLosProxy(false, true), Is.True,
-                "A real controlled summon retains the normal player-client LoS proxy.");
-            Assert.That(NpcCastingComponent.ShouldUseControlledOwnerLosProxy(false, false), Is.False);
-        });
+        // The brain asks its human owner's client only for real pets. For a bot it must not even look for one.
+        var brain = (BotBrain)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(BotBrain));
+        brain.Body = (GameBot)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(GameBot));
+        var target = (GameNPC)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(GameNPC));
+        Assert.That(brain.GetLosChecker(target), Is.Null);
     }
 
     [TestCase(eCharacterClass.Bonedancer)]

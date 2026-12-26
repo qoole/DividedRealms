@@ -67,36 +67,8 @@ namespace DOL.GS
 
         protected override GamePlayer GetLosChecker(GameLiving target)
         {
-            if (target == Owner || target == null)
-                return null;
-
-            GamePlayer losChecker = target as GamePlayer;
-
-            // GameBot's own BotBrain implements IControlledBrain so it can use
-            // the ordinary pet/group command surface.  That does not make the
-            // playerbot itself a pet.  Resolving its casts through the human
-            // owner's client leaves autonomous and /spawn list casters waiting
-            // on client LoS replies and lets repeated cast attempts consume
-            // every AI turn.  Actual summoned pets still use their controlling
-            // player's LoS proxy exactly as before.
-            if (losChecker == null &&
-                ShouldUseControlledOwnerLosProxy(_npcOwner is GameBot, _npcOwner.Brain is IControlledBrain) &&
-                _npcOwner.Brain is IControlledBrain controlledBrain)
-                losChecker = controlledBrain.GetPlayerOwner();
-
-            if (losChecker == null && _npcOwner.Brain is StandardMobBrain)
-            {
-                List<GamePlayer> playersInRadius = _npcOwner.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE);
-
-                if (playersInRadius.Count > 0)
-                    losChecker = playersInRadius[Util.Random(playersInRadius.Count - 1)];
-            }
-
-            return losChecker;
+            return _npcOwner.Brain.GetLosChecker(target);
         }
-
-        public static bool ShouldUseControlledOwnerLosProxy(bool ownerIsGameBot, bool brainIsControlled) =>
-            brainIsControlled && !ownerIsGameBot;
 
         public override void OnSpellCast(Spell spell)
         {
@@ -159,16 +131,16 @@ namespace DOL.GS
                         if (spellLine != null && spell != null)
                             base.RequestCastSpellInternal(spell, spellLine, null, target as GameLiving, losChecker);
                     }
-
-                    return;
                 }
-
-                OnOutOfRangeOrNoLos(target);
-
-                if (_npcOwner is NecromancerPet necromancerPet && necromancerPet.Owner is GamePlayer playerOwner)
+                else
                 {
-                    string message = LanguageMgr.GetTranslation(playerOwner.Client.Account.Language, "AI.Brain.Necromancer.PetCantSeeTarget", _npcOwner.Name);
-                    NecromancerPetBrain.MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
+                    OnOutOfRangeOrNoLos(target);
+
+                    if (_npcOwner is NecromancerPet necromancerPet && necromancerPet.Owner is GamePlayer playerOwner)
+                    {
+                        string message = LanguageMgr.GetTranslation(playerOwner.Client.Account.Language, "AI.Brain.Necromancer.PetCantSeeTarget", _npcOwner.Name);
+                        NecromancerPetBrain.MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
+                    }
                 }
             }
         }

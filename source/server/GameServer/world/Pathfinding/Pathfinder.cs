@@ -7,6 +7,7 @@ using DOL.GS.Movement;
 using DOL.GS.Keeps;
 using DOL.Logging;
 using static DOL.GS.GameNPC;
+using OpenDAoC.Pathing;
 
 namespace DOL.GS
 {
