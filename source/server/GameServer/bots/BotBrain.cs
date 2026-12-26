@@ -3012,7 +3012,7 @@ namespace DOL.AI.Brain
                 tier = int.MaxValue;
             }
 
-            // A point-blank realm buff lands on the caster's own group only (SpellHandler.GetGroupAndPets), not the raid.
+            // A point-blank realm buff lands on every friend in its radius (SpellHandler.SelectTargets); its need is judged on the caster's own group.
             IEnumerable<GameLiving> members = spell.Target == eSpellTarget.REALM && !spell.IsPBAoE
                 ? AutonomousRealmRaid.SupportMembers(BotBody) : group?.GetMembersInTheGroup() ?? [Body];
             // BUFF_RULES: real players first, then bots that need the buff, then bots for whom it is
@@ -3023,7 +3023,7 @@ namespace DOL.AI.Brain
             // Night 2026-11-04: 1,600 of 2,482 BOT_BUFF_RECAST_LOOP lines were point-blank baseline buffs (Cleric 75007/75011,
             // Druid 75095/75101, Shaman 75365/75366) recast for a pet or charmed monster they never held on to ("abomination",
             // "grove protector", "hunter's avatar", "corrosive slime"). Such a buff is cast for the group's members; their
-            // pets within its radius take it along (SpellHandler.GetGroupAndPets), so a pet alone never calls for a recast.
+            // pets within its radius take it along (SpellHandler.SelectTargets), so a pet alone never calls for a recast.
             IEnumerable<GameLiving> petTargets = AreaBuffSkipsPets(spell) ? [] : BotGroupPetBuffTargets.Enumerate(BotBody, spell);
             foreach (GameLiving target in members.Concat(petTargets))
             {

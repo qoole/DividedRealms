@@ -298,15 +298,6 @@ namespace DOL.GS.Tests
         }
 
         [Test]
-        public void APointBlankGroupBuffReachesItsRadius()
-        {
-            // Archangel's Allotment (75007): realm target, no range, radius 1,000. It used to reach only the caster.
-            var allotment = new Spell(new DOL.Database.DbSpell { Type = eSpellType.StrengthConstitutionBuff.ToString(), Target = "Realm", Range = 0, Radius = 1000, Duration = 600 }, 50);
-            Assert.That(allotment.IsPBAoE, Is.True);
-            Assert.That(DOL.GS.Spells.SpellHandler.BuffReach(allotment, null), Is.EqualTo(1000));
-        }
-
-        [Test]
         public void AGamebotCorpseUnderAFightingBossWaits()
         {
             // Overnight run 2026-11-02: one Mauler raised under Prince Ba'alorien 78 times in an hour.

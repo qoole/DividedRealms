@@ -363,7 +363,6 @@ namespace DOL.UnitTests
             var handler = new SpeedEnhancementSpellHandler(members[singerSlot], song, Line);
             var expected = members.Concat(pets).ToArray();
             Assert.That(handler.SelectTargets(members[singerSlot]).ToArray(), Is.EquivalentTo(expected));
-            Assert.That(handler.GetGroupAndPets(song).ToArray(), Is.EquivalentTo(expected));
             owner.PositionX = 2100;
             Assert.That(handler.SelectTargets(members[singerSlot]), Does.Not.Contain(owner),
                 "Raid support still obeys the actual song range; it is not a global speed cheat.");

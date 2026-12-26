@@ -2162,66 +2162,6 @@ namespace DOL.GS.Spells
 		}
 
 		/// <summary>
-		/// How far from the caster a realm buff for the whole group reaches. The 1.130 baseline buffs (Acuity of the Council,
-		/// Archangel's Allotment, Strength of the Wildwood and the like) have no range and a 1,000 radius around the caster;
-		/// measured by their range (0) they reached only the caster, and on the 2026-11-02 overnight run Clerics, Druids and
-		/// Shamans recast them at their group thousands of times. Pure.
-		/// </summary>
-		public static int BuffReach(Spell spell, GameLiving caster) =>
-			spell.IsPBAoE ? spell.Radius : spell.CalculateEffectiveRange(caster);
-
-		public virtual List<GameLiving> GetGroupAndPets(Spell spell)
-		{
-			List<GameLiving> livingsInRange = GameLoop.GetListForTick<GameLiving>();
-			List<GameLiving> groupMembers = Caster.Group?.GetMembersInTheGroup() ?? (Caster as NecromancerPet)?.Owner.Group?.GetMembersInTheGroup();
-			// Bonedancer subpets are controlled by the commander rather than
-			// directly by the caster. Resolve the root Bonedancer group so Realm
-			// broad support buffs such as Bogdar's Boon and Renew Flesh expand to
-			// the actual companion/playerbot party instead of only the subpet.
-			if (groupMembers == null &&
-				Caster is BdSubPet { Brain: IControlledBrain subPetBrain } &&
-				subPetBrain.Owner is CommanderPet { Brain: IControlledBrain commanderBrain })
-			{
-				GameLiving bonedancer = commanderBrain.Owner;
-				groupMembers = bonedancer?.Group?.GetMembersInTheGroup();
-				if (groupMembers == null && bonedancer != null)
-					groupMembers = new List<GameLiving> { bonedancer };
-			}
-
-			if (groupMembers == null)
-			{
-				groupMembers = GameLoop.GetListForTick<GameLiving>();
-				groupMembers.Add(Caster);
-			}
-
-			int reach = BuffReach(Spell, Caster);
-
-			foreach (GameLiving living in groupMembers)
-			{
-				IControlledBrain controlledBrain = living.ControlledBrain;
-				IControlledBrain[] subControlledBrains = controlledBrain?.Body.ControlledNpcList;
-
-				if (subControlledBrains != null)
-				{
-					foreach (IControlledBrain subControlledBrain in subControlledBrains.Where(x => x != null && Caster.IsWithinRadius(x.Body, reach)))
-						livingsInRange.Add(subControlledBrain.Body);
-				}
-
-				if (controlledBrain != null)
-				{
-					if (Caster.IsWithinRadius(controlledBrain.Body, reach))
-						livingsInRange.Add(controlledBrain.Body);
-				}
-
-				if (Caster == living || Caster.IsWithinRadius(living, reach))
-					livingsInRange.Add(living);
-			}
-
-			TemporaryCompanionPetHealing.AdjustHealingTargets(Caster, spell, livingsInRange, true);
-			return livingsInRange;
-		}
-
-		/// <summary>
 		/// Tries to start a spell attached to an item (/use with at least 1 charge)
 		/// Override this to do a CheckBeginCast if needed, otherwise spell will always cast and item will be used.
 		/// </summary>
@@ -2255,28 +2195,7 @@ namespace DOL.GS.Spells
 				}
 			}
 
-			List<GameLiving> targets;
-			// Bonedancer support minions explicitly select one finite, in-range
-			// target at a time. Do not re-expand their Realm buffs here: doing so
-			// gives Bogdar's Boon different semantics from Bladeturn/Renew Flesh
-			// and makes the brain unable to tell which member still needs a cast.
-			// The Patroller also limits Shards of Bone to its commander tree.
-			bool isBonedancerSupportMinion = Caster is BdSubPet
-			{
-				Brain: BdBufferBrain or BdHealerBrain
-			};
-
-			if (!isBonedancerSupportMinion
-				&& Spell.Target is eSpellTarget.REALM
-				&& (Target == Caster || (Caster is NecromancerPet nPet && Target == nPet.Owner))
-				&& !Spell.IsConcentration
-				&& !Spell.IsHealing
-				&& Spell.IsBuff
-				&& Spell.SpellType is not eSpellType.Bladeturn
-				&& Spell.SpellType is not eSpellType.Bomber)
-				targets = GetGroupAndPets(Spell);
-			else
-				targets = SelectTargets(Target);
+			List<GameLiving> targets = SelectTargets(Target);
 
 			CasterEffectiveness = Caster.Effectiveness;
             ModernConcentrationFactor = DOL.GS.RealmAbilities.ModernMasteryOfConcentration.SpellFactor(Caster, SpellLine);
