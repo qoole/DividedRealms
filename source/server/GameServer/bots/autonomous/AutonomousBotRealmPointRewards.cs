@@ -261,7 +261,7 @@ public static class AutonomousBotRealmPointRewards
                     continue;
                 }
 
-                playerContributions[member] = new EntityCountTotalDamagePair(0, 0, member);
+                playerContributions[member] = new EntityCountTotalDamagePair(0, 0, member.EffectiveLevel);
             }
         }
 
@@ -463,12 +463,11 @@ public static class AutonomousBotRealmPointRewards
         {
             value.Count++;
             value.Damage += damage;
-            if (value.HighestLevelPlayer.Level < participant.Level)
-                value.HighestLevelPlayer = participant;
+            value.HighestLevel = Math.Max(value.HighestLevel, participant.EffectiveLevel);
         }
         else
         {
-            contributions[entity] = new EntityCountTotalDamagePair(1, damage, participant);
+            contributions[entity] = new EntityCountTotalDamagePair(1, damage, participant.EffectiveLevel);
         }
     }
 }

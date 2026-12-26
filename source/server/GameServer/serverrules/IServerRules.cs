@@ -435,11 +435,15 @@ namespace DOL.GS.ServerRules
 		/// </summary>
 		void OnPlayerLevelUp(GamePlayer player, int previousLevel);
 
-		public class EntityCountTotalDamagePair(int count, double damage, GameLiving highestLevelPlayer)
+		/// <summary>
+		/// A participant's or group's share of a kill. HighestLevel is taken when the damage is added up, so a member
+		/// who levels up from the kill does not change what the others earn.
+		/// </summary>
+		public class EntityCountTotalDamagePair(int count, double damage, int highestLevel)
 		{
 			public int Count { get; set; } = count;
 			public double Damage { get; set; } = damage;
-			public GameLiving HighestLevelPlayer { get; set; } = highestLevelPlayer;
+			public int HighestLevel { get; set; } = highestLevel;
 		}
 	}
 }
