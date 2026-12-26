@@ -27,6 +27,7 @@ public class UT_BotRangedCombat
         private Bot() : base((OfflineWorldBotRecord)null) { }
         public override byte Level { get; set; }
         public override int Endurance { get; set; }
+        public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
         public override short Quickness { get => 60; set { } }
         public override int GetModified(eProperty property) => property == eProperty.MeleeSpeed ? 100 : 0;
         public override bool HasAbilityToUseItem(DbItemTemplate item) => true;

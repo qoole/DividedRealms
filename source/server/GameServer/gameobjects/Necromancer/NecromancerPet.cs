@@ -59,8 +59,7 @@ namespace DOL.GS
         public NecromancerPet(INpcTemplate npcTemplate) : base(npcTemplate)
         {
             AppearanceTemplateId = npcTemplate.TemplateId;
-            // Update max health on summon.
-            GetModified(eProperty.MaxHealth);
+
             // Set immunities/load equipment/etc.
             // Keep the original level-45 equipment/combat path when its display name changes.
             switch (AppearanceTemplateId == 206 ? "abomination" : Name.ToLower())
@@ -106,8 +105,7 @@ namespace DOL.GS
                 if (oldPercent != HealthPercent)
                 {
                     // Update pet health in group window.
-                    if ((Brain as IControlledBrain)?.Owner is GamePlayer owner)
-                        owner.Group?.UpdateMember(owner, false, false);
+                    (Brain as IControlledBrain)?.GetPlayerOwner()?.RefreshCachedHealthPercentGroupWindowAndNotifyGroup();
                 }
             }
         }

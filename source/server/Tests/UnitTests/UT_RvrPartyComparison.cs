@@ -50,8 +50,10 @@ public sealed class UT_RvrPartyComparison : RvrBotFixture
         public override eRealm Realm { get; set; }
         public override byte Level => 50;
         public override int Health { get; set; }
+        public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int MaxHealth => 100;
         public override int Mana { get; set; }
+        public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
         public override bool IsAlive => Health > 0 && ObjectState == GameObject.eObjectState.Active;
         public override bool IsMoving => false;
         public override bool IsBeingInterrupted => false;

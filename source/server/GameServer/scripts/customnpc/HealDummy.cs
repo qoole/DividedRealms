@@ -9,6 +9,7 @@ namespace DOL.GS
         Boolean StartCheck = true;
 
         public override int Health { get => base.MaxHealth / 5; set { } }
+        public override byte HealthPercent => 20; // Always hurt.
 
         public override bool Interact(GamePlayer player)
         {

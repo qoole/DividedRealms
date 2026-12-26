@@ -34,6 +34,7 @@ public class UT_StormforgedSquad
         public override byte Level => 50;
         public override int MaxHealth => 100;
         public override int Health { get; set; }
+        public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override bool IsAlive => Health > 0;
         public override int GetModified(eProperty property) => 100;
     }

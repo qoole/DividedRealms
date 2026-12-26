@@ -57,8 +57,11 @@ namespace DOL.UnitTests
             public override ushort CurrentRegionID { get => 1; set { } }
             public override short MaxSpeed => 200;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int MaxHealth => 100;
             public override int MaxMana => 100;
             public override int MaxEndurance => 100;
@@ -86,6 +89,7 @@ namespace DOL.UnitTests
             public override IPacketLib Out => Packets ?? base.Out;
             public override int MaxHealth => 100;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public short? SpeedForFollow;
             public override short MaxSpeed => SpeedForFollow ?? base.MaxSpeed;
             private Player() : base(null, null) { }

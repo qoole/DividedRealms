@@ -321,12 +321,12 @@ namespace DOL.GS
         private bool _calledForHelp;
         private long _nextGuardMessage;
 
-        public override int MaxHealth
+        public override double MaxHealthScalingFactor
         {
             get
             {
                 int factor = ArtifactEncounters.Find(ArtifactId)?.HealthFactor ?? 1;
-                return base.MaxHealth * Math.Max(1, CastsSpells ? factor : factor / AddHealthDivisor);
+                return base.MaxHealthScalingFactor * Math.Max(1, CastsSpells ? factor : factor / AddHealthDivisor);
             }
         }
 
@@ -431,7 +431,7 @@ namespace DOL.GS
     /// <summary>The one the players walk to safety in an escort stage.</summary>
     public class ArtifactEscort : GameNPC
     {
-        public override int MaxHealth => base.MaxHealth * 8;
+        public override double MaxHealthScalingFactor => base.MaxHealthScalingFactor * 8;
     }
 
     /// <summary>

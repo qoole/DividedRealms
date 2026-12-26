@@ -453,7 +453,7 @@ namespace DOL.GS
 
                 // Update the group window for non-player group members (e.g. bots) so buff icons appear.
                 if (Owner is not GamePlayer && Owner.Group != null)
-                    Owner.Group.UpdateMember(Owner, true, false);
+                    Owner.Group.UpdateMemberIcons(Owner, false);
             }
         }
 
@@ -1055,6 +1055,7 @@ namespace DOL.GS
             }
 
             RequestPlayerUpdate(EffectHelper.PlayerUpdate.Concentration);
+            Owner.OnUsedConcentrationChanged();
         }
 
         private void RemoveFromConcentrationEffectList(ECSGameSpellEffect spellEffect)
@@ -1066,6 +1067,7 @@ namespace DOL.GS
             }
 
             RequestPlayerUpdate(EffectHelper.PlayerUpdate.Concentration);
+            Owner.OnUsedConcentrationChanged();
         }
 
         public enum AddEffectResult

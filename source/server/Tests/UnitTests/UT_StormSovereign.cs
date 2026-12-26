@@ -53,8 +53,11 @@ namespace DOL.UnitTests
             public override int MaxMana=>1000;
             public override int MaxEndurance=>1000;
             public override int Health { get; set; }=100;
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int Mana { get; set; }=100;
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int Endurance { get; set; }=100;
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override ushort Model { get; set; }=153;
             public override bool IsAlive=>Health>0;
             public override int GetModified(eProperty p)=>0;

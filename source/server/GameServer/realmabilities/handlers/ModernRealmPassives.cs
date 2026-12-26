@@ -206,7 +206,7 @@ namespace DOL.GS.RealmAbilities
         public override int MaxLevel => 9;
         public override int CostForUpgrade(int currentLevel) => ModernRealmRanks.PassiveCost(currentLevel);
         public override int GetAmountForLevel(int level) => ModernRealmRanks.Health(level);
-        protected override void SendUpdates(GameLiving target) => target.effectListComponent.RequestPlayerUpdate(EffectHelper.PlayerUpdate.Stats | EffectHelper.PlayerUpdate.Status);
+        protected override void SendUpdates(GameLiving target) => target.effectListComponent.RequestPlayerUpdate(EffectHelper.PlayerUpdate.Stats);
         public override bool CheckRequirement(GamePlayer player) => ModernRealmRanks.MeetsMinimumLevel(player);
     }
 
@@ -216,7 +216,7 @@ namespace DOL.GS.RealmAbilities
         public override int MaxLevel => 9;
         public override int CostForUpgrade(int currentLevel) => ModernRealmRanks.PassiveCost(currentLevel);
         public override int GetAmountForLevel(int level) => ModernRealmRanks.Power(level);
-        protected override void SendUpdates(GameLiving target) => target.effectListComponent.RequestPlayerUpdate(EffectHelper.PlayerUpdate.Stats | EffectHelper.PlayerUpdate.Status);
+        protected override void SendUpdates(GameLiving target) => target.effectListComponent.RequestPlayerUpdate(EffectHelper.PlayerUpdate.Stats);
     }
 
     public class ModernLightTankDetermination : ModernDetermination, IModernRealmAbility

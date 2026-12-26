@@ -93,6 +93,7 @@ namespace DOL.UnitTests
             public override void StartAttack(GameObject target) { MeleeStarts++; }
             public override void Follow(GameObject target, int minDistance, int maxDistance) { FollowRange = minDistance; }
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override byte EndurancePercent => 0;
             public override int GetModified(eProperty property) => property == eProperty.SpellRange ? 100 : 0;
         }

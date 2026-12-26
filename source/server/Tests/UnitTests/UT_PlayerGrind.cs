@@ -59,10 +59,13 @@ namespace DOL.UnitTests
             public override eRealm Realm { get => eRealm.Albion; set { } }
             public override byte Level { get => 10; set { } }
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int MaxHealth => 100;
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int MaxMana => 100;
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int MaxEndurance => 100;
             public override IControlledBrain ControlledBrain { get; set; }
             public override void Sit(bool sit) => IsSitting = sit;
@@ -88,10 +91,13 @@ namespace DOL.UnitTests
             public override byte Level { get => 10; set { } }
             public override ICharacterClass CharacterClass => Class;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int MaxHealth => 100;
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int MaxMana => PowerMax;
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int MaxEndurance => 100;
             public override IControlledBrain ControlledBrain { get; set; }
         }

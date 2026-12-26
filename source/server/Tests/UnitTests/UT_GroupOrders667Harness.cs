@@ -97,6 +97,7 @@ namespace DOL.UnitTests
             public override byte Level { get => 50; set { } }
             public override int EffectiveLevel => Level;
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int GetSkillDisabledDuration(Skill skill) => 0;
             public void LearnResurrection()
             {

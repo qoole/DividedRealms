@@ -211,11 +211,15 @@ namespace DOL.GS
         {
         }
 
-        public void SendGroupMembersUpdate(bool updateIcons, bool updateMap)
+        public void SendGroupMembersUpdate(ReadOnlySpan<GameLiving> livings)
         {
         }
 
-        public void SendGroupMemberUpdate(bool updateIcons, bool updateMap, GameLiving living)
+        public void SendGroupMembersIconsUpdate(ReadOnlySpan<GameLiving> livings)
+        {
+        }
+
+        public void SendGroupMembersMapUpdate(ReadOnlySpan<GameLiving> livings)
         {
         }
 

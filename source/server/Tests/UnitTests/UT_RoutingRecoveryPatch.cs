@@ -18,8 +18,11 @@ public class UT_RoutingRecoveryPatch
         public bool MoveSucceeds, ThrowOnMove;
         public int HealthWhenMoving;
         public override int Health { get; set; }
+        public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int Mana { get; set; }
+        public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
         public override int Endurance { get; set; }
+        public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
         public override int MaxHealth => 90;
         public override int MaxMana => 60;
         public override int MaxEndurance => 120;

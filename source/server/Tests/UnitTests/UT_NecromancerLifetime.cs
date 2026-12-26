@@ -31,6 +31,7 @@ namespace DOL.UnitTests
             private Bot() : base((OfflineWorldBotRecord)null) { }
             public override bool IsAlive => Health > 0;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int MaxHealth => 200;
             public override byte Level { get; set; }
             public override ushort Model { get; set; }
@@ -49,6 +50,7 @@ namespace DOL.UnitTests
             public int PositionX;
             public override int X => PositionX;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override bool IsAlive => Health > 0;
             public override void Die(GameObject killer) { Deaths++; Health = 0; }
         }

@@ -562,7 +562,7 @@ namespace DOL.GS
                     player?.Out.SendEmoteAnimation(this, eEmote.LvlUp);
             }
 
-            Group?.UpdateMember(this, false, false);
+            Group?.UpdateMember(this, false);
             Group?.UpdateGroupWindow();
 
             if (Owner?.Client?.ClientState is not GameClient.eClientState.Playing)

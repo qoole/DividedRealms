@@ -65,8 +65,11 @@ namespace DOL.UnitTests
             public override int Z => 0;
             public override ushort CurrentRegionID { get => 1; set { } }
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int MaxHealth => 1000;
             public override int MaxMana => 1000;
             public override int MaxEndurance => 100;
@@ -84,6 +87,7 @@ namespace DOL.UnitTests
         {
             private static readonly ICharacterClass PaladinClass = new ClassPaladin();
             private Player() : base(null, null) { }
+            public override int MaxConcentration => 100;
             public IPacketLib Packets;
             public bool Sitting;
             public override IPacketLib Out => Packets;

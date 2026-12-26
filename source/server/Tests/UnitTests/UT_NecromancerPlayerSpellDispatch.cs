@@ -31,6 +31,7 @@ public class UT_NecromancerPlayerSpellDispatch
         private Player() : base(null, null) { }
         public override bool IsAlive => true;
         public override int Mana { get; set; }
+        public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
         public override ICharacterClass CharacterClass => new ClassNecromancer();
         public override int GetModified(eProperty property) => 0;
         public override int GetModifiedSpecLevel(string spec) => 1;
@@ -49,6 +50,7 @@ public class UT_NecromancerPlayerSpellDispatch
         public override bool IsCasting => false;
         public override bool IsMoving => Moving;
         public override int Mana { get; set; }
+        public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
         public override int GetModified(eProperty property) => 0;
         public override IControlledBrain ControlledBrain { get; set; }
         public override int ChangeMana(GameObject source, eManaChangeType type, int amount) { Mana += amount; return amount; }
@@ -63,6 +65,7 @@ public class UT_NecromancerPlayerSpellDispatch
         public bool Moving;
         public int StopMovingCalls;
         public override int Health { get; set; }
+        public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
         public override int MaxHealth => 100;
         public override GameObject TargetObject { get; set; }
         public override bool IsAlive => true;

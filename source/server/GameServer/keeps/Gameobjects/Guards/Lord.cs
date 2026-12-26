@@ -58,12 +58,12 @@ namespace DOL.GS.Keeps
             return false;
         }
 
+        public override double MaxHealthScalingFactor => 3.0;
+
         public override double GetArmorAbsorb(eArmorSlot slot)
         {
             return base.GetArmorAbsorb(slot) + 0.05;
         }
-
-        public override int MaxHealth => base.MaxHealth * 3;
 
         public override int RealmPointsValue
         {

@@ -58,7 +58,6 @@ namespace DOL.GS.Spells
 			if (owner is GamePlayer player)
 			{
 				player.Out.SendUpdateWeaponAndArmorStats();
-				player.Out.SendStatusUpdate();
 			}
 		}
 
@@ -78,7 +77,6 @@ namespace DOL.GS.Spells
 			if (owner is GamePlayer player)
 			{
 				player.Out.SendUpdateWeaponAndArmorStats();
-				player.Out.SendStatusUpdate();
 			}
 
 			return 0;

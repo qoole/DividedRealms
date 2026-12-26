@@ -38,7 +38,9 @@ namespace DOL.UnitTests
             public override byte Level { get; set; }
             public override ICharacterClass CharacterClass => Class;
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override double Effectiveness => 1;
             public override SpellLine GetSpellLine(string key) => null;
             public override bool IsAlive => true;
@@ -64,6 +66,7 @@ namespace DOL.UnitTests
             public override byte Level { get; set; }
             public override ICharacterClass CharacterClass => Class;
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override double Effectiveness => 1;
             public override SpellLine GetSpellLine(string key) => null;
             public override int GetBaseStat(eStat stat) => 100;
@@ -124,8 +127,11 @@ namespace DOL.UnitTests
             public override int MaxMana => 100;
             public override int MaxEndurance => 100;
             public override int Health { get; set; }
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int Mana { get; set; }
+            public override byte ManaPercent => (byte)System.Math.Clamp(Mana * 100 / System.Math.Max(1, MaxMana), 0, 100);
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int GetModified(eProperty p) => p == eProperty.PowerRegenerationAmount
                 ? new PowerRegenerationAmountCalculator().CalcValue(this, p) : p == eProperty.HealthRegenerationAmount ? 3 : 0;
             public int PowerTick() => PowerRegenerationTimerCallback(null);
@@ -172,8 +178,10 @@ namespace DOL.UnitTests
                 }
                 Player human = Actor<Player>(); human.Class = (ICharacterClass)Activator.CreateInstance(type); human.Level = 7; human.Stat = 100;
                 Field(typeof(GameLiving), human, "m_mana", 10);
+                Field(typeof(GameLiving), human, "_cachedMaxManaAtPercentCalc", 0); // The setter would refresh the cached share.
                 int humanLow = new PowerRegenerationAmountCalculator().CalcValue(human, eProperty.PowerRegenerationAmount);
                 Field(typeof(GameLiving), human, "m_mana", human.MaxMana);
+                Field(typeof(GameLiving), human, "_cachedMaxManaAtPercentCalc", 0); // The setter would refresh the cached share.
                 Assert.That(new PowerRegenerationAmountCalculator().CalcValue(human, eProperty.PowerRegenerationAmount), Is.GreaterThan(humanLow));
             }
             finally
@@ -206,6 +214,7 @@ namespace DOL.UnitTests
                 }
                 Player human = Actor<Player>(); human.Class = new ClassWizard(); human.Level = 7; human.Stat = 100;
                 Field(typeof(GameLiving), human, "m_mana", human.MaxMana * manaPercent / 100);
+                Field(typeof(GameLiving), human, "_cachedMaxManaAtPercentCalc", 0); // The setter would refresh the cached share.
                 Assert.That(human.ManaPercent, Is.EqualTo(manaPercent).Within(2));
                 Assert.That(new PowerRegenerationAmountCalculator().CalcValue(human, eProperty.PowerRegenerationAmount), Is.EqualTo(expected), "player");
             }

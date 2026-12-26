@@ -75,7 +75,6 @@ namespace DOL.GS.Spells
 			player.TempProperties.SetProperty(AfKey(m_slot), AfPenalty(player, m_slot) + af);
 			player.TempProperties.SetProperty(AbsorbKey(m_slot), AbsorbPenalty(player, m_slot) + absorb);
 			player.Out.SendCharStatsUpdate();
-			player.UpdatePlayerStatus();
 			player.Out.SendUpdatePlayer();
 			player.Out.SendUpdateWeaponAndArmorStats();
 			player.Out.SendCharResistsUpdate();

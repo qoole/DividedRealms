@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `f45f95145` | 2026-07-09 |
+| Last merged | `0b614d653` | 2026-07-14 |
 
 ## Setup, once per clone
 
@@ -77,6 +77,9 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `2b5be8f33`, `2c6865d95` | NPC archers keep checking line of sight after they lose a target |
 | `4b4efda29` to `7391dfd16` | Players' dice: the card decks avoid streaks more strongly, each style chain stage has its own deck, and offhand swings use plain random numbers. Bots and mobs already used plain random numbers and still do |
 | `43b1274a0` | Range, view and target are checked before the dice are rolled, so an invalid swing no longer uses up a card |
+| `763dfd1dc` | Health, power, endurance and concentration percentages are stored, not worked out on each read, and players get one status packet per tick. A class that overrides `Health`, `Mana` or `Endurance` without calling the base setter must also override the percentage. To raise maximum health, override `MaxHealthScalingFactor`, not `MaxHealth` |
+| `f3943156a` to `e3fe8dea1` | Group window: health, icons and map positions are separate packets, and positions go out every 2.5 seconds. Ours also sends the positions of bots |
+| `970282fba` | Pets no longer inherit their owner's speed bonus |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
 target, and a Reflex Attack counter still needs a living enemy in range. Core dropped all three.

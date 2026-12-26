@@ -225,7 +225,7 @@ namespace DOL.GS
             // is still usable without Init().
 
             if (Group != null)
-                Group.UpdateMember(this, false, true);
+                Group.UpdateMember(this, false);
 
             return true;
         }
@@ -280,7 +280,7 @@ namespace DOL.GS
                 base.Health = value;
 
                 if (oldPercent != HealthPercent)
-                    Group?.UpdateMember(this, false, false);
+                    Group?.UpdateMember(this, false);
             }
         }
 
@@ -296,12 +296,18 @@ namespace DOL.GS
                 if (m_mana < maxMana)
                     StartPowerRegeneration();
 
-                if (oldPercent != ManaPercent)
-                    Group?.UpdateMember(this, false, false);
+                if (oldPercent != UpdateCachedManaPercent(maxMana))
+                    Group?.UpdateMember(this, false);
             }
         }
 
-        public override int MaxMana => GetModified(eProperty.MaxMana);
+        // GameNPC gives every NPC a fixed pool; bots have a player's.
+        public override int MaxMana => ResolveMaxManaAndUpdateCache(GetModified(eProperty.MaxMana));
+
+        // The maximum changed, so the share did too.
+        protected override void OnCachedHealthPercentChanged(byte oldPercent, byte newPercent) => Group?.UpdateMember(this, false);
+        protected override void OnCachedManaPercentChanged(byte oldPercent, byte newPercent) => Group?.UpdateMember(this, false);
+        protected override void OnCachedEndurancePercentChanged(byte oldPercent, byte newPercent) => Group?.UpdateMember(this, false);
 
         /// <summary>A player drags an item onto the bot: only a beggar takes it (AutonomousBeggars), into its own saved pack.</summary>
         public override bool ReceiveItem(GameLiving source, DbInventoryItem item) =>
@@ -321,8 +327,13 @@ namespace DOL.GS
             return said;
         }
 
-        public override int MaxConcentration => GetModified(eProperty.MaxConcentration);
         public override int Concentration => MaxConcentration - (effectListComponent?.UsedConcentration ?? 0);
+
+        public override void OnUsedConcentrationChanged()
+        {
+            int maxConcentration = MaxConcentration;
+            UpdateCachedConcentrationPercent(maxConcentration, Math.Max(0, maxConcentration - effectListComponent.UsedConcentration));
+        }
 
         // Bot buffs retain their real point budget, but not the human 20-effect cap.
         // Check before queuing a cast so exhausted buffers can move/rest instead of retrying.
@@ -341,8 +352,8 @@ namespace DOL.GS
                 if (m_endurance < maxEndurance)
                     StartEnduranceRegeneration();
 
-                if (oldPercent != EndurancePercent)
-                    Group?.UpdateMember(this, false, false);
+                if (oldPercent != UpdateCachedEndurancePercent(maxEndurance))
+                    Group?.UpdateMember(this, false);
             }
         }
 
@@ -3983,7 +3994,9 @@ namespace DOL.GS
             {
                 // GameNPC.ChangeBaseStat(CON) invokes a setter that refills HP.
                 // A stat rebuild must not heal; real level-up refills happen later.
-                m_health = Math.Min(previousHealth, MaxHealth);
+                int maximumHealth = MaxHealth;
+                m_health = Math.Min(previousHealth, maximumHealth);
+                UpdateCachedHealthPercent(maximumHealth);
             }
             int maximumMana = MaxMana;
             if (Mana > maximumMana) Mana = maximumMana;

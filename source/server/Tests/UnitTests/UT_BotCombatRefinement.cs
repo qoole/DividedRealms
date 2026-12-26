@@ -117,6 +117,7 @@ namespace DOL.UnitTests
             public override eRealm Realm { get; set; }
             public override ushort CurrentRegionID { get; set; }
             public override int Endurance { get; set; }
+            public override byte EndurancePercent => (byte)System.Math.Clamp(Endurance * 100 / System.Math.Max(1, MaxEndurance), 0, 100);
             public override int GetModified(eProperty property) => property == eProperty.FatigueConsumption ? 100 : 0;
             public override ICharacterClass CharacterClass => new ClassShadowblade();
             public override int GetModifiedSpecLevel(string name) => 20;

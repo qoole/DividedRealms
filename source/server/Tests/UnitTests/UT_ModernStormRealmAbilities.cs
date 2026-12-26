@@ -24,6 +24,7 @@ namespace DOL.UnitTests
             public override bool IsMoving => Moving;
             public override int MaxHealth => 1000;
             public override int Health { get; set; } = 1000;
+            public override byte HealthPercent => (byte)System.Math.Clamp(Health * 100 / System.Math.Max(1, MaxHealth), 0, 100);
             public override int GetModified(eProperty property) => 90;
             public override void StartHealthRegeneration() { }
             public override void StartEnduranceRegeneration() { }
