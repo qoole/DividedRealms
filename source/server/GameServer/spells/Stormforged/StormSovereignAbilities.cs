@@ -265,8 +265,8 @@ namespace DOL.GS.Spells
             var attack=base.CalculateDamageToTarget(target);
             // Roll only the added probability after the ordinary roll failed: +10 points, not +10% multiplicative.
             int baseline=Math.Clamp(attack.CriticalChance,0,50);
-            if(attack.CriticalDamage==0 && _critBonus>0 && Caster.Chance(RandomDeckEvent.CriticalChance,100.0*_critBonus/(100-baseline)))
-                attack.CriticalDamage=(int)(attack.Damage*(0.1+Caster.GetPseudoDoubleIncl(RandomDeckEvent.CriticalVariance)*(target is GamePlayer?0.4:0.9)));
+            if(attack.CriticalDamage==0 && _critBonus>0 && Caster.RandomProvider.Chance(RandomContextFactory.MagicCriticalChance(),100.0*_critBonus/(100-baseline)))
+                attack.CriticalDamage=(int)(attack.Damage*(0.1+Caster.RandomProvider.GetPseudoDoubleIncl(RandomContextFactory.MagicCriticalVariance())*(target is GamePlayer?0.4:0.9)));
             if(StormforgedHeroicRules.HasAvatar(Caster)) {
                 attack.Damage=(int)(attack.Damage*StormSovereignAbilities.CrownSpellDamage);
                 attack.CriticalDamage=(int)(attack.CriticalDamage*StormSovereignAbilities.CrownSpellDamage);

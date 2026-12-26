@@ -38,7 +38,14 @@ namespace DOL.UnitTests
             public override int MaxEndurance => 100;
             public int CriticalHealChance;
             public override int GetModified(eProperty property) => property == eProperty.CriticalHealHitChance ? CriticalHealChance : 0;
-            public override double GetPseudoDoubleIncl(RandomDeckEvent deckEvent) => 1.0;
+            public override IRandomProvider RandomProvider { get; } = new MaximumRolls();
+        }
+        private sealed class MaximumRolls : IRandomProvider
+        {
+            public bool Chance(RandomContext ctx, int chancePercent) => Util.Chance(chancePercent);
+            public bool Chance(RandomContext ctx, double chancePercent) => Util.Chance(chancePercent);
+            public double GetPseudoDouble(RandomContext ctx) => Util.RandomDouble();
+            public double GetPseudoDoubleIncl(RandomContext ctx) => 1.0;
         }
 
         [SetUp]

@@ -42,7 +42,7 @@ namespace DOL.GS
                 if(hit.Target==_marked) { End(); StormSovereignAbilities.Strike(Handler,hit.Target,hit.Damage*0.3); }
                 return;
             }
-            if(GameLoop.GameLoopTime<_lastProc || !Owner.Chance(RandomDeckEvent.OffensiveProcChance,20)) return;
+            if(GameLoop.GameLoopTime<_lastProc || !Owner.RandomProvider.Chance(RandomContextFactory.OffensiveProcChance(),20)) return;
             _lastProc=GameLoop.GameLoopTime+2000;
             eObjectType weapon=(eObjectType)(Owner.ActiveWeapon?.Object_Type??0);
             if(Pendragon)
@@ -103,7 +103,7 @@ namespace DOL.GS
                 _lastProc=GameLoop.GameLoopTime+1000;
                 StormSovereignAbilities.Strike(Handler,hit.Attacker,Owner.Level*2);
             }
-            else if(Key==15 && hit.AttackResult==eAttackResult.Blocked && Owner.Chance(RandomDeckEvent.DefensiveProcChance,Remake?30:20)) {
+            else if(Key==15 && hit.AttackResult==eAttackResult.Blocked && Owner.RandomProvider.Chance(RandomContextFactory.DefensiveProcChance(),Remake?30:20)) {
                 _lastProc=GameLoop.GameLoopTime+5000;
                 Handler.Cast(Owner,500+Owner.Level,eSpellType.BothAblativeArmor,db=>{db.Target="Self";db.Duration=8;db.Value=Owner.Level*3;db.Damage=50;});
             }

@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `31028d41b` | 2026-07-07 |
+| Last merged | `f45f95145` | 2026-07-09 |
 
 ## Setup, once per clone
 
@@ -54,6 +54,7 @@ Files still on our version, to be merged by hand:
 |---|---|---|
 | `world/Pathfinding/Pathfinder.cs`, `LocalPathfindingMgr.cs`, `PathfindingMgrBase.cs` | Rewrote how paths are searched and cached, then added paths across zone borders (`799b4f507`) and non-truncated distances (`23a41f784`) | Our door, raid and Darkness Falls handling for bots is written against the old code |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
+| `serverrules/AbstractServerRules.cs`, `IServerRules.cs`, `NpcKillRewardProcessor.cs` (left out) | Moved the rewards for killing an NPC into a new class to allocate less (`ff0b76e76`), then fixed a group member who levels up lowering the others' experience for the same kill (`6ac049c6e`) | Ours shares rewards with bots. The level up bug is in our version too |
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -74,6 +75,11 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `21737045a` | A mob checks at most 5 line of sight requests per think and takes turns between candidates. Without a line of sight check it now adds every player in range, not just the first |
 | `862405034` | The Necromancer servant thinks every `PET_THINK_INTERVAL` (600 ms), was 500 ms |
 | `2b5be8f33`, `2c6865d95` | NPC archers keep checking line of sight after they lose a target |
+| `4b4efda29` to `7391dfd16` | Players' dice: the card decks avoid streaks more strongly, each style chain stage has its own deck, and offhand swings use plain random numbers. Bots and mobs already used plain random numbers and still do |
+| `43b1274a0` | Range, view and target are checked before the dice are rolled, so an invalid swing no longer uses up a card |
+
+Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
+target, and a Reflex Attack counter still needs a living enemy in range. Core dropped all three.
 
 To check: `CalculateHthSwingChances` adds the Dualist's Reflexes bonus as a fraction (`* 0.01`) to what looks like a
 percentage (`spec * 0.5`), which would make it nearly useless for Hand to Hand.

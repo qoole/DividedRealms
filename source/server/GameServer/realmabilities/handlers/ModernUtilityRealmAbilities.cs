@@ -35,7 +35,7 @@ namespace DOL.GS.RealmAbilities
         public static bool Eligible(AttackData hit) => hit.IsMeleeAttack &&
             hit.AttackResult is eAttackResult.HitStyle or eAttackResult.HitUnstyled && hit.Damage + hit.CriticalDamage > 0;
         public static bool ShouldCounter(GameLiving owner, AttackData hit) => owner.IsAlive && Eligible(hit) &&
-            owner.GetAbility<ModernReflexAttack>() is { Amount: > 0 } ability && owner.Chance(RandomDeckEvent.OffensiveProcChance, ability.Amount);
+            owner.GetAbility<ModernReflexAttack>() is { Amount: > 0 } ability && owner.RandomProvider.Chance(RandomContextFactory.OffensiveProcChance(), ability.Amount);
     }
     public class ModernMasteryOfConcentration : ModernGroupRealmAbility
     {

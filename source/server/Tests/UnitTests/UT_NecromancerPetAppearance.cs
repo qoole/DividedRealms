@@ -82,13 +82,17 @@ namespace DOL.UnitTests
             public override bool IsAlive => Alive;
         }
 
-        private class ProcPet : NecromancerPet
+        private class ProcPet : NecromancerPet, IRandomProvider
         {
             private ProcPet() : base(null) { }
             public bool Roll;
             public int Applied;
             public double ObservedChance;
-            public override bool Chance(RandomDeckEvent deckEvent, double chancePercent)
+            public override IRandomProvider RandomProvider => this;
+            public bool Chance(RandomContext ctx, int chancePercent) => Roll;
+            public double GetPseudoDouble(RandomContext ctx) => 0;
+            public double GetPseudoDoubleIncl(RandomContext ctx) => 0;
+            public bool Chance(RandomContext ctx, double chancePercent)
             {
                 ObservedChance = chancePercent;
                 return Roll;

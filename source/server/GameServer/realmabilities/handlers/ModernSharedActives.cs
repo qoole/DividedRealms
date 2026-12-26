@@ -279,7 +279,7 @@ namespace DOL.GS.RealmAbilities
             if (ad.IsMeleeAttack)
             {
                 double parry = source.TryParry(ad, null, source.attackComponent.AttackerTracker.MeleeCount);
-                if (parry > 0 && parry > source.GetPseudoDouble(RandomDeckEvent.Parry))
+                if (parry > 0 && parry > source.RandomProvider.GetPseudoDouble(RandomContextFactory.Parry(0, 0)))
                 {
                     ad.ParryChance = parry * 100;
                     result = Redirect(ad, source, eAttackResult.Parried);
@@ -289,7 +289,7 @@ namespace DOL.GS.RealmAbilities
                 }
             }
             double block = source.TryBlock(ad, false, out _);
-            if (block > 0 && block > source.GetPseudoDouble(RandomDeckEvent.Block))
+            if (block > 0 && block > source.RandomProvider.GetPseudoDouble(RandomContextFactory.Block(0, 0)))
             {
                 ad.BlockChance = block * 100;
                 result = Redirect(ad, source, eAttackResult.Blocked);

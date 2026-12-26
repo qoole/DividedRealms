@@ -91,7 +91,7 @@ public sealed class UT_DeadEventFixes
         var ad = new AttackData { Attacker = attacker, Target = target, AttackResult = eAttackResult.Missed };
         var action = (WeaponAction) RuntimeHelpers.GetUninitializedObject(typeof(WeaponAction));
         typeof(WeaponAction).GetField("_owner", Hidden).SetValue(action, attacker);
-        MethodInfo makeAttack = typeof(WeaponAction).GetMethod("MakeAttack", Hidden, [typeof(AttackData)]);
+        MethodInfo makeAttack = typeof(WeaponAction).GetMethod("FinalizeAttack", Hidden, [typeof(AttackData)]);
         DOLEventHandler order = (e, sender, args) => defendedFirst = target.AttackedByEnemyCalls;
         GameEventMgr.AddHandler(attacker, GameLivingEvent.AttackFinished, order);
 
