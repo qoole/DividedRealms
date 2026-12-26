@@ -27,7 +27,7 @@ namespace DOL.UnitTests
         private Region _region;
         private ushort _nextId = 3000;
         private EpicTestServerScope _server;
-        private Func<bool> _flying;
+        private Func<GameNPC, bool> _flying;
         private Func<GameObject, Vector3, Vector3?> _snap;
 
         public class Mob : GameNPC
@@ -162,7 +162,7 @@ namespace DOL.UnitTests
             EpicEncounterMechanics.ResetPerEncounter();
             _flying = T.ApocalypseFlying;
             _snap = T.AlbionFloorSnap;
-            T.ApocalypseFlying = () => false;
+            T.ApocalypseFlying = _ => false;
             T.AlbionFloorSnap = (_, _) => null;
         }
 
@@ -254,7 +254,7 @@ namespace DOL.UnitTests
             var apoc = Npc<TestApocalypse>(29467, 25235, 19490);
             var raider = Npc<Raider>(29500, 25400, 19490);
             var live = new List<GameNPC> { apoc, raider };
-            T.ApocalypseFlying = () => true;
+            T.ApocalypseFlying = _ => true;
             var a = Rule(raider, apoc, live, false, Warrior);
             Assert.That(a?.Action, Is.EqualTo(T.BotAction.Reposition));
             Vector3 spot = a.Value.StandAt.Value;
@@ -270,7 +270,7 @@ namespace DOL.UnitTests
             if (T.BarrierMovesBots(T.HorsemenRoom))
             {
                 Assert.That(T.KeepInsideFor(apoc, spot), Is.EqualTo(spot), "the room keeps the fly ring while he flies");
-                T.ApocalypseFlying = () => false;
+                T.ApocalypseFlying = _ => false;
                 Assert.That(Flat(T.KeepInsideFor(apoc, spot), T.HorsemenRoom.Middle), Is.LessThanOrEqualTo(T.HorsemenRoom.InsideRadius + 1),
                     "on the ground the room's 800 again");
             }

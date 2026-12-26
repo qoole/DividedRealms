@@ -62,7 +62,6 @@ namespace DOL.UnitTests
         [TestCase("ungrouped", false)]
         public void AutomatedAnswerRequiresARealPresentEligibleBot(string state, bool expected)
         {
-            bool previous = Fames.CanInteract, waiting = ApocInitializator.FamesWaitForText;
             var boss = (Boss)RuntimeHelpers.GetUninitializedObject(typeof(Boss));
             boss.Alive = true;
             boss.ObjectState = GameObject.eObjectState.Active;
@@ -75,83 +74,65 @@ namespace DOL.UnitTests
             typeof(GameBot).GetField("<IsAutonomousWorldBot>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(actor, true);
             try
             {
-                Fames.CanInteract = false;
                 Assert.That(typeof(Fames).GetMethod("TryAcceptBotChallengeFrom", BindingFlags.NonPublic | BindingFlags.Instance)
                     .Invoke(boss, new object[] { actor }), Is.EqualTo(expected));
             }
             finally
             {
                 ((ECSGameTimer)typeof(Fames).GetField("_challengeTimer", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(boss))?.Stop();
-                Fames.CanInteract = previous;
-                ApocInitializator.FamesWaitForText = waiting;
             }
         }
 
         [Test]
         public void AcceptanceSchedulesOnePreparationTimerRegardlessOfObservers()
         {
-            bool previous = Fames.CanInteract, waiting = ApocInitializator.FamesWaitForText;
             var boss = (Boss)RuntimeHelpers.GetUninitializedObject(typeof(Boss));
             boss.Alive = true;
             boss.ObjectState = GameObject.eObjectState.Active;
             ECSGameTimer timer = null;
             try
             {
-                Fames.CanInteract = false;
-                ApocInitializator.FamesWaitForText = true;
                 Assert.That(Accept(boss), Is.True);
                 timer = (ECSGameTimer)typeof(Fames).GetField("_challengeTimer", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(boss);
                 Assert.That(timer.Interval, Is.EqualTo(120000));
                 for (int i = 0; i < 80; i++) Assert.That(Accept(boss), Is.False);
                 Assert.That(typeof(Fames).GetField("_challengeTimer", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(boss), Is.SameAs(timer));
-                Assert.That(ApocInitializator.FamesWaitForText, Is.False);
+                Assert.That(boss.CanInteract, Is.True);
             }
             finally
             {
                 timer?.Stop();
-                Fames.CanInteract = previous;
-                ApocInitializator.FamesWaitForText = waiting;
             }
         }
 
         [Test]
         public void SimultaneousHumanAndBotAnswersCannotScheduleDuplicateStarts()
         {
-            bool previous = Fames.CanInteract, waiting = ApocInitializator.FamesWaitForText;
             var boss = (Boss)RuntimeHelpers.GetUninitializedObject(typeof(Boss));
             boss.Alive = true;
             boss.ObjectState = GameObject.eObjectState.Active;
             int accepted = 0;
             try
             {
-                Fames.CanInteract = false;
                 Parallel.For(0, 80, _ => { if (Accept(boss)) Interlocked.Increment(ref accepted); });
                 Assert.That(accepted, Is.EqualTo(1));
             }
             finally
             {
                 ((ECSGameTimer)typeof(Fames).GetField("_challengeTimer", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(boss))?.Stop();
-                Fames.CanInteract = previous;
-                ApocInitializator.FamesWaitForText = waiting;
             }
         }
 
         [Test]
         public void RemovedOrDeadBossCannotStartAChallenge()
         {
-            bool previous = Fames.CanInteract;
             var boss = (Boss)RuntimeHelpers.GetUninitializedObject(typeof(Boss));
-            try
-            {
-                Fames.CanInteract = false;
-                boss.ObjectState = GameObject.eObjectState.Active;
-                boss.Alive = false;
-                Assert.That(Accept(boss), Is.False);
-                boss.Alive = true;
-                boss.ObjectState = GameObject.eObjectState.Inactive;
-                Assert.That(Accept(boss), Is.False);
-            }
-            finally { Fames.CanInteract = previous; }
+            boss.ObjectState = GameObject.eObjectState.Active;
+            boss.Alive = false;
+            Assert.That(Accept(boss), Is.False);
+            boss.Alive = true;
+            boss.ObjectState = GameObject.eObjectState.Inactive;
+            Assert.That(Accept(boss), Is.False);
         }
     }
 }

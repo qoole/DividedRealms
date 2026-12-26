@@ -1478,9 +1478,8 @@ namespace DOL.GS
         private static bool Available(string id) => !Raids.ContainsKey(id) &&
             Cooldowns.GetValueOrDefault(id) <= GameLoop.GameLoopTime && Up(Bosses.GetValueOrDefault(id)) &&
             StandingFinalsUp(id) &&
-            (id != "epic-albion" || CaerSidiEncounterOpen(ApocInitializator.PickedTarget,
-                (Bosses[id] as ApocInitializator)?.EncounterRespawnRemainingMilliseconds ?? 0,
-                Fames.FamesIsUp || Bellum.BellumUP || Morbus.MorbusUP || Funus.FunusUp || Apocalypse.ApocUP));
+            (id != "epic-albion" || Bosses[id] is not ApocInitializator caerSidi || CaerSidiEncounterOpen(caerSidi.PickedTarget,
+                caerSidi.EncounterRespawnRemainingMilliseconds, caerSidi.AnyEncounterUp));
 
         private static bool Up(GameNPC npc) => npc != null && npc.IsAlive && !npc.IsRespawning && npc.ObjectState == GameObject.eObjectState.Active;
 

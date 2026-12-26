@@ -705,7 +705,7 @@ namespace DOL.GS
         /// stand-off of a tactic go through here.</summary>
         public static Vector3 KeepInsideFor(GameNPC encounter, Vector3 point) =>
             BarrierRoomOf(encounter) is { } room
-                ? room == HorsemenRoom && ApocalypseFlying() && InApocFlyRing(point) ? point : KeepInside(room, point)
+                ? room == HorsemenRoom && ApocalypseFlying(encounter) && InApocFlyRing(point) ? point : KeepInside(room, point)
                 : point;
 
         /// <summary>
@@ -839,8 +839,11 @@ namespace DOL.GS
         /// around a raider it picks every 31 s), and Harbingers this close to him are his.</summary>
         public const int ApocPartyRing = 650, ApocPartySpots = 8, ApocHarbingerReach = 2_500;
 
-        /// <summary>He is up in the air or on his way there (ApocalypseBrain's flags). Settable for tests.</summary>
-        public static Func<bool> ApocalypseFlying = () => ApocalypseBrain.IsInFlyPhase || ApocalypseBrain.apoc_fly_phase;
+        /// <summary>The Apocalypse this target belongs to (himself, or the one whose Harbinger it is) is up in the air or on his
+        /// way there (his brain's flags). Settable for tests.</summary>
+        public static Func<GameNPC, bool> ApocalypseFlying = target =>
+            (target as Apocalypse ?? (target as HarbringerOfFate)?.Apoc) is { IsAlive: true, Brain: ApocalypseBrain brain } &&
+            (brain.IsInFlyPhase || brain.apoc_fly_phase);
 
         /// <summary>A spot on the fly ring, clear of the door (pure).</summary>
         public static bool InApocFlyRing(Vector3 point) =>
@@ -884,7 +887,7 @@ namespace DOL.GS
         private static Advice? ApocalypsePlan(RuleContext c)
         {
             if (c.Target.CurrentRegionID != HorsemenRoom.Region) return null;
-            if (ApocalypseFlying())
+            if (ApocalypseFlying(c.Target))
             {
                 if (ApocFlyStep(c.At) is Vector3 outOfRain)
                     return new(BotAction.Reposition, c.Target, AlbionFloorSnap(c.Raider, outOfRain) ?? outOfRain,
@@ -906,7 +909,7 @@ namespace DOL.GS
         /// </summary>
         private static void ApocalypseFlyAct(GameBot bot, GameNPC target, IReadOnlyList<GameNPC> live)
         {
-            if (target == null || target.CurrentRegionID != HorsemenRoom.Region || !ApocalypseFlying()) return;
+            if (target == null || target.CurrentRegionID != HorsemenRoom.Region || !ApocalypseFlying(target)) return;
             long now = GameLoop.GameLoopTime;
             if (now - System.Threading.Interlocked.Read(ref _apocFlyHoldTick) < 1_000) return;
             System.Threading.Interlocked.Exchange(ref _apocFlyHoldTick, now);

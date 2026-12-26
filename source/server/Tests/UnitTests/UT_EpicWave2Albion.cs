@@ -382,17 +382,18 @@ namespace DOL.UnitTests
         {
             var morbus = Npc<TestMorbus>(29467, 25235, 19490);
             var swarm = Npc<TestSwarm>(29500, 25235, 19490);
-            Morbus.Morbus_Swarm_count = 0;
-            Assert.That(morbus.SwarmAlive(), Is.True, "a swarm beside him shields him whatever the count says");
+            Assert.That(morbus.SwarmAlive(), Is.False, "a swarm that is not his does not shield him");
+            morbus.Swarm = [swarm];
+            Assert.That(morbus.SwarmAlive(), Is.True, "his own swarm shields him");
             var raider = Npc<Bot>(29600, 25235, 19490);
             var a = EpicEncounterTactics.Decide(raider, morbus, [morbus, swarm], 0, false, 1_000);
             Assert.That(a.Action, Is.EqualTo(EpicEncounterTactics.BotAction.None),
                 "a test class isn't the catalog's Morbus: the required-add rule is the catalog's, checked by name");
             swarm.Dead = true;
-            Morbus.Morbus_Swarm_count = 7; // left over from a swarm removed without dying
-            var fresh = Npc<TestMorbus>(29467, 25235, 19490);
-            Assert.That(fresh.SwarmAlive(), Is.False, "no swarm alive: he can be hurt (the old count kept him immune for good)");
-            Morbus.Morbus_Swarm_count = 0;
+            Assert.That(morbus.SwarmAlive(), Is.False, "no swarm alive: he can be hurt (the old count kept him immune for good)");
+            swarm.Dead = false;
+            swarm.ObjectState = GameObject.eObjectState.Inactive;
+            Assert.That(morbus.SwarmAlive(), Is.False, "nor by one that was removed without dying");
         }
 
         // ---- Apocalypse ----------------------------------------------------------------------------------------------
