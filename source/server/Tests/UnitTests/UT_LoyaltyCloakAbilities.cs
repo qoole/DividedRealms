@@ -16,11 +16,11 @@ namespace DOL.UnitTests
         public void EachBuffRaisesItsStats()
         {
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.ArtifactSpellDamage)), Is.EqualTo(eEffect.SpellDamageBuff));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.SpellDamageBuff), Is.EqualTo(new[] { eProperty.SpellDamage }));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.MeleeCritBuff), Is.EqualTo(new[] { eProperty.CriticalMeleeHitChance }));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.ParryBlockBuff), Is.EqualTo(new[] { eProperty.ParryChance, eProperty.BlockChance }));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.ArcaneLeadership), Is.EqualTo(new[] { eProperty.SpellRange, eProperty.ResistPierce }));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.ControlShrug), Has.Count.EqualTo(6));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.SpellDamageBuff), Is.EqualTo(new[] { eProperty.SpellDamage }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.MeleeCritBuff), Is.EqualTo(new[] { eProperty.CriticalMeleeHitChance }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.ParryBlockBuff), Is.EqualTo(new[] { eProperty.ParryChance, eProperty.BlockChance }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.ArcaneLeadership), Is.EqualTo(new[] { eProperty.SpellRange, eProperty.ResistPierce }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.ControlShrug), Has.Length.EqualTo(6));
         }
 
         [Test]

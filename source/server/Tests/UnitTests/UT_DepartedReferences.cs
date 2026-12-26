@@ -89,7 +89,12 @@ namespace DOL.UnitTests
             Field(typeof(GameLiving), "m_xpGainers").SetValue(monster, new Dictionary<GameLiving, double> { [deleted] = 10, [alive] = 5 });
             var action = (NpcAttackAction)RuntimeHelpers.GetUninitializedObject(typeof(NpcAttackAction));
             Field(typeof(AttackAction), "_target").SetValue(action, deleted);
-            Field(typeof(NpcAttackAction), "_losCheckTarget").SetValue(action, deleted);
+            System.Type timerType = typeof(NpcAttackAction).GetNestedType("CheckLosTimer", System.Reflection.BindingFlags.NonPublic);
+            object timer = RuntimeHelpers.GetUninitializedObject(timerType);
+            Field(typeof(ECSGameTimer), "<ServiceObjectId>k__BackingField").SetValue(timer, new ServiceObjectId(ServiceObjectType.Timer));
+            Field(timerType.BaseType, "<Target>k__BackingField").SetValue(timer, deleted);
+            Field(timerType.BaseType, "<ResolvedTarget>k__BackingField").SetValue(timer, deleted);
+            Field(typeof(NpcAttackAction), "_checkLosTimer").SetValue(action, timer);
 
             monster.ForgetDeparted();
             action.ForgetDeparted();
@@ -99,7 +104,8 @@ namespace DOL.UnitTests
                 Assert.That(monster.XPGainers.Keys, Is.EquivalentTo(new GameLiving[] { deleted, alive }),
                     "a monster's damage credit decides XP and loot: it is never pruned");
                 Assert.That(Field(typeof(AttackAction), "_target").GetValue(action), Is.Null);
-                Assert.That(Field(typeof(NpcAttackAction), "_losCheckTarget").GetValue(action), Is.Null);
+                Assert.That(Field(timerType.BaseType, "<Target>k__BackingField").GetValue(timer), Is.Null);
+                Assert.That(Field(timerType.BaseType, "<ResolvedTarget>k__BackingField").GetValue(timer), Is.Null);
             });
         }
 

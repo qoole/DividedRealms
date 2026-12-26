@@ -252,11 +252,11 @@ public sealed class UT_AutonomousPetCombatPolicy
     public void PetBuffWaitsForEffectConfirmationOrRetryWindow()
     {
         AutonomousPetSupport.PetBuffCadenceState cadence = new();
-        cadence.Record(eEffect.DexQuickBuff, 59049, 16_000);
+        cadence.Record(eEffect.DexQuiBuff, 59049, 16_000);
 
         Assert.Multiple(() =>
         {
-            Assert.That(cadence.PendingSpell, Is.EqualTo((eEffect.DexQuickBuff, 59049)));
+            Assert.That(cadence.PendingSpell, Is.EqualTo((eEffect.DexQuiBuff, 59049)));
             Assert.That(cadence.IsDeferred(4_500, false, false), Is.True,
                 "A missing effect must retain the old bounded retry delay");
             Assert.That(cadence.IsDeferred(4_500, false, true), Is.False,

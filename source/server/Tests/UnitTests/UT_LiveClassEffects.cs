@@ -33,7 +33,7 @@ namespace DOL.UnitTests
             Spell Of(eSpellType type) => new(new DbSpell { SpellID = 1, Type = type.ToString(), Target = "Group", Value = 6, Duration = 6 }, 1);
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.HealthArmorChant)), Is.EqualTo(eEffect.HealthArmorChant));
             Assert.That(HealthArmorChantSpellHandler.Scale(null), Is.EqualTo(1.0));
-            Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.SavageMeleeResistanceBuff)), Is.EqualTo(eEffect.SavageBuff));
+            Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.SavageMeleeResistanceBuff)), Is.EqualTo(eEffect.AllMeleeResistsBuff));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.AllMeleeResistsBuff)), Is.EqualTo(eEffect.AllMeleeResistsBuff));
         }
 
@@ -42,14 +42,14 @@ namespace DOL.UnitTests
         {
             Spell Of(eSpellType type) => new(new DbSpell { SpellID = 1, Type = type.ToString(), Target = "Enemy", Value = 50, Duration = 10 }, 1);
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.SpellDamageDebuff)), Is.EqualTo(eEffect.SpellDamageDebuff));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.SpellDamageDebuff), Is.EqualTo(new[] { eProperty.SpellDamage }));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.PowerCostDebuff), Is.EqualTo(new[] { eProperty.SpellPowerCost }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.SpellDamageDebuff), Is.EqualTo(new[] { eProperty.SpellDamage }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.PowerCostDebuff), Is.EqualTo(new[] { eProperty.SpellPowerCost }));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.CrushSlashThrustDebuff)), Is.EqualTo(eEffect.AllMeleeResistsDebuff));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.StealthDetectionAura)), Is.EqualTo(eEffect.StealthDetectionAura));
             Assert.That(PowerCostDebuff.Scale(null), Is.EqualTo(1.0));
             Assert.That(DamageReductionSpellHandler.Percent(null), Is.Zero);
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.StaffSkillBuff)), Is.EqualTo(eEffect.StaffSkillBuff));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.StaffSkillBuff), Is.EqualTo(new[] { eProperty.Skill_Staff }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.StaffSkillBuff), Is.EqualTo(new[] { eProperty.Skill_Staff }));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.HealingReceivedBuff)), Is.EqualTo(eEffect.HealingReceivedBuff));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.HealingDoneBuff)), Is.EqualTo(eEffect.HealingDoneBuff));
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.SpellCritAura)), Is.EqualTo(eEffect.SpellCritAura));

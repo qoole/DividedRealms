@@ -149,7 +149,7 @@ namespace DOL.UnitTests
             pair.PlayerPet.BaseBuffBonusCategory[eProperty.SpellDamage] = 3;
             pair.BotPet.BaseBuffBonusCategory[eProperty.SpellDamage] = 3;
             BuffEffectivenessPercentCalculator buffEffectiveness = new();
-            SpellCastSpeedPercentCalculator castingSpeed = new();
+            AttackSpeedPercentCalculator castingSpeed = new();
             SpellDamagePercentCalculator spellDamage = new();
             Assert.Multiple(() =>
             {

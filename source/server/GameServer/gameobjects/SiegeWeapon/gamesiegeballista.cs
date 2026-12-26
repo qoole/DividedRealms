@@ -83,6 +83,12 @@ namespace DOL.GS
 			if (TargetObject != CurrentRegion.GetObject(targetId))
 				return;
 
+			if (!GameServer.ServerRules.IsAllowedToAttack(Owner, TargetObject as GameLiving, true))
+			{
+				OwnerOut?.SendMessage("You cannot attack that!", eChatType.CT_Say, eChatLoc.CL_SystemWindow);
+				return;
+			}
+
 			base.Fire();
 		}
 
@@ -90,8 +96,12 @@ namespace DOL.GS
 		{
 			if (Owner is GameBot && !BotSiegeRuntime.CanDamage(this, TargetObject as GameLiving)) return;
 			base.DoDamage();//anim mut be called after damage
-			GameLiving target = (TargetObject as GameLiving);
-			if (target == null || target is Keeps.GuardLord) return; // siege never kills a keep lord
+
+			if (TargetObject is not GameLiving target || target is Keeps.GuardLord) // siege never kills a keep lord
+				return;
+
+			if (!GameServer.ServerRules.IsAllowedToAttack(Owner, target, true))
+				return;
 
 			int damageAmount = SiegeDefense.Reduce(target, ShotDamage(target, CalcDamageToTarget(target) + Util.Random(50)));
 

@@ -84,8 +84,8 @@ namespace DOL.GS
 
         public void AddAttacker(AttackData attackData)
         {
-            long expireTime = GameLoop.GameLoopTime + (attackData.Interval > 0 ? attackData.Interval : Properties.SPELL_INTERRUPT_DURATION);
-            AttackerTracker.AddOrUpdate(attackData.Attacker, attackData.IsMeleeAttack, expireTime);
+            int interval = attackData.AttackType is AttackData.eAttackType.Spell ? Properties.SPELL_INTERRUPT_DURATION : attackData.Interval;
+            AttackerTracker.AddOrUpdate(attackData.Attacker, attackData.IsMeleeAttack, GameLoop.GameLoopTime + interval);
         }
 
         /// <summary>
@@ -318,10 +318,7 @@ namespace DOL.GS
                 {
                     if (Properties.ALLOW_OLD_ARCHERY)
                     {
-                        speed *= quicknessMultiplier;
-                        double percent;
-                        percent = speed * 0.01 * owner.GetModified(eProperty.ArcherySpeed);
-                        speed -= percent;
+                        speed *= quicknessMultiplier * owner.GetModified(eProperty.ArcherySpeed) * 0.001;
 
                         if (owner.rangeAttackComponent.RangedAttackType is eRangedAttackType.Critical)
                             speed = speed * 2 - (owner.GetAbilityLevel(Abilities.Critical_Shot) - 1) * speed / 10;
@@ -335,7 +332,7 @@ namespace DOL.GS
                         speed *= quicknessMultiplier;
                 }
                 else
-                    speed *= quicknessMultiplier * 0.01 * owner.GetModified(eProperty.MeleeSpeed);
+                    speed *= quicknessMultiplier * owner.GetModified(eProperty.MeleeSpeed) * 0.001;
 
                 return (int) Math.Max(minimum, speed * 100);
             }
@@ -373,7 +370,7 @@ namespace DOL.GS
                             }
                         }
 
-                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.01 * modifier;
+                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.001 * modifier;
                     }
                 }
                 else
@@ -382,12 +379,13 @@ namespace DOL.GS
                     {
                         // Old archery uses archery speed, but new archery uses casting speed.
                         if (Properties.ALLOW_OLD_ARCHERY)
-                            speed *= 1.0 - owner.GetModified(eProperty.ArcherySpeed) * 0.01;
+                            speed *= owner.GetModified(eProperty.ArcherySpeed) * 0.001;
                         else
-                            speed *= 1.0 - (owner.GetModified(eProperty.CastingSpeed) + ModernItemBonusRules.BowSpeedAlias(owner)) * 0.01; // Modern rules add item archery speed.
+                            // Modern rules add item archery speed.
+                            speed *= owner.GetModified(eProperty.CastingSpeed) * 0.001 - ModernItemBonusRules.BowSpeedAlias(owner) * 0.01;
                     }
                     else
-                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.01;
+                        speed *= owner.GetModified(eProperty.MeleeSpeed) * 0.001;
                 }
 
                 return (int) Math.Max(minimum, speed);
@@ -420,6 +418,7 @@ namespace DOL.GS
                 IGamePlayer playerBot => CalculatePlayerDamage(playerBot, weapon, action),
                 _ => CalculateNpcDamage(weapon),
             };
+            damage *= CalculateDamageTypeModifier(weapon);
             damage *= effectiveness;
             // Adrenaline Rush doubles base damage, so the base cap must double with it.
             damage *= ModernAdrenalineRush.DamageFactor(owner);
@@ -809,6 +808,9 @@ namespace DOL.GS
                 return;
             }
 
+            if (npc.rangeAttackComponent.AutoFireTarget != null && npc.ActiveWeaponSlot is eActiveWeaponSlot.Distance)
+                return;
+
             if (_startAttackTarget != npc.FollowTarget)
             {
                 if (npc.IsMoving)
@@ -869,7 +871,7 @@ namespace DOL.GS
         /// <summary>
         /// Called whenever a single attack strike is made
         /// </summary>
-        public void MakeAttack(WeaponAction action, AttackData ad, GameLiving target, DbInventoryItem weapon, Style style, double effectiveness, int interval)
+        public void MakeAttack(WeaponAction action, AttackData ad, GameLiving target, DbInventoryItem weapon, Style style, double effectiveness)
         {
             ModernSpeedOfSoundEffect.BreakOnAction(owner);
 
@@ -891,7 +893,7 @@ namespace DOL.GS
                     playerOwner.Out.SendCloseTimerWindow();
                 }
 
-                LivingMakeAttack(action, ad, target, weapon, style, effectiveness, interval);
+                LivingMakeAttack(action, ad, target, weapon, style, effectiveness);
 
                 switch (ad.AttackResult)
                 {
@@ -1027,12 +1029,12 @@ namespace DOL.GS
                 else
                     effectiveness = 1;
 
-                LivingMakeAttack(action, ad, target, weapon, style, effectiveness, interval);
+                LivingMakeAttack(action, ad, target, weapon, style, effectiveness);
                 RunTelemetry.Swing(ad);
             }
         }
 
-        public void LivingMakeAttack(WeaponAction action, AttackData ad, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, int interval, bool ignoreLos = false)
+        public void LivingMakeAttack(WeaponAction action, AttackData ad, GameObject target, DbInventoryItem weapon, Style style, double effectiveness, bool ignoreLos = false)
         {
             if (ad.Target == null)
                 return;
@@ -1046,7 +1048,7 @@ namespace DOL.GS
             GamePlayer playerOwner = owner as GamePlayer;
 
             // Strafing miss.
-            if (playerOwner != null && playerOwner.IsStrafing && ad.IsMeleeAttack && ad.Target is GamePlayer && Util.Chance(30))
+            if (playerOwner != null && playerOwner.IsStrafing && ad.IsMeleeAttack && Util.Chance(30))
             {
                 // Used to tell the difference between a normal miss and a strafing miss.
                 // Ugly, but we shouldn't add a new field to 'AttackData' just for that purpose.
@@ -1090,28 +1092,15 @@ namespace DOL.GS
                     // We apply the resistances later, and calculate the cap differently. But it should be mathematically equivalent.
                     double resistMod = CalculateTargetResistanceFactor(ad.Target, ad.DamageType, armor);
 
-                    // Melee damage and style damage ToA bonuses are pretty weird.
-                    // * They're both calculated from base damage.
-                    // * They effectively add the same amount of damage when used independently.
-                    // * Style damage bonus works even on styles that have no growth rate.
-                    // * However, the first one will be added to base damage, and the second one to style damage. This is really just for display purposes.
-                    // * They stack multiplicatively. Assuming a GR of 0, two 10% bonuses result in the attack doing 21% more damage.
-                    // * The higher the GR, the lower their contribution to total damage is (since GR is actually ignored).
-                    double baseDamageSnapshot = damage;
-
-                    // These bonuses don't increase the cap. This is correct for ToA melee bonus, but unknown for Savage/Cleric self-buff (they currently are of the same type).
-                    damage *= CalculateDamageTypeModifier(weapon);
-
                     double styleDamage = 0.0;
                     double styleDamageCap = 0.0;
                     double resistModifier = 0.0;
 
                     if (style != null)
                     {
-                        if (StyleProcessor.ExecuteStyle(ad, baseDamageSnapshot, baseDamageCap, out styleDamage, out styleDamageCap, out int animationId))
+                        if (StyleProcessor.ExecuteStyle(ad, damage, baseDamageCap, out styleDamage, out styleDamageCap, out int animationId))
                         {
-                            // Apply style bonus, calculated on base damage.
-                            styleDamage += damage * owner.GetModified(eProperty.StyleDamage) * 0.01;
+
                             styleDamage *= ModernRr5.StyleFactor(owner); // Warden RR5 Fury of Nature
 
                             // Enchantment of Zeal multiplies the style damage bonus and its cap.
@@ -1219,11 +1208,11 @@ namespace DOL.GS
             BroadcastObserverMessage(ad);
 
             // Interrupt the target of the attack.
-            ad.Target.StartDamageInterruptTimer(interval, ad);
+            ad.Target.StartDamageInterruptTimer(ad.Interval, ad);
 
             // If we're attacking via melee, start an interrupt timer on ourselves so we cannot swing + immediately cast.
             if (ad.IsMeleeAttack && owner.SelfInterruptsOnMeleeAttack)
-                owner.StartInterruptTimer(interval, ad.AttackType, owner);
+                owner.StartInterruptTimer(ad.Interval, ad.AttackType, owner);
 
             // Handles CC breaks, ablatives...
             owner.OnAttackEnemy(ad);
@@ -1316,7 +1305,7 @@ namespace DOL.GS
                 if (playerOwner.SpecLock > 0)
                     return (playerOwner.SpecLock, playerOwner.SpecLock);
 
-                double specRatio = Math.Min((spec - 1) / ((double) target.Level + 1), 1.0);
+                double specRatio = Math.Clamp((spec - 1) / ((double) target.Level + 1), 0, 1);
                 double minVariance = 0.75 + 0.5 * specRatio;
                 varianceRange = (minVariance, minVariance + 0.5);
             }
@@ -1634,12 +1623,9 @@ namespace DOL.GS
             if (!defenseDisabled)
             {
                 // Savage style buffs.
-                foreach (ECSGameEffect savageBuff in owner.effectListComponent.GetEffects(eEffect.SavageBuff))
+                foreach (ECSGameEffect savageBuff in owner.effectListComponent.GetEffects(static e => e.EffectType is eEffect.SavageStyleEvadeBuff or eEffect.SavageStyleParryBuff))
                 {
-                    if (!savageBuff.IsActive)
-                        continue;
-
-                    if (savageBuff.SpellHandler.Spell.SpellType is eSpellType.SavageStyleEvadeBuff or eSpellType.SavageStyleParryBuff)
+                    if (savageBuff.IsActive)
                         savageBuff.End();
                 }
 
@@ -2270,15 +2256,15 @@ namespace DOL.GS
             }
         }
 
-        public static double CalculateSlowWeaponDamageModifier(DbInventoryItem weapon)
+        public double CalculateSlowWeaponDamageModifier(DbInventoryItem weapon)
         {
             // Slow weapon bonus as found here: https://www2.uthgard.net/tracker/issue/2753/@/Bow_damage_variance_issue_(taking_item_/_spec_???)
-            return 1 + (weapon.SPD_ABS - 20) * 0.003;
+            return owner is GameNPC and not IGamePlayer ? 1.0 : 1 + (weapon.SPD_ABS - 20) * 0.003;
         }
 
         public double CalculateTwoHandedDamageModifier(DbInventoryItem weapon)
         {
-            return 1.1 + owner.WeaponSpecLevel(weapon) * 0.005;
+            return owner is GameNPC and not IGamePlayer ? 1.0 : 1.1 + owner.WeaponSpecLevel(weapon) * 0.005;
         }
 
         /// <summary>
@@ -2405,10 +2391,12 @@ namespace DOL.GS
 
         public class BlockRoundHandler
         {
-            private GameObject _owner;
-            private int _usedBlockRoundCount;
+            private readonly GameLiving _owner;
+            private readonly Dictionary<GameLiving, BlockRoundReservation> _reservationsByAttacker = new();
+            private readonly Stack<BlockRoundReservation> _reservationPool = new();
+            private readonly Lock _lock = new();
 
-            public BlockRoundHandler(GameObject owner)
+            public BlockRoundHandler(GameLiving owner)
             {
                 _owner = owner;
             }
@@ -2433,37 +2421,72 @@ namespace DOL.GS
                     return true;
                 }
 
-                // Many threads can enter this block simultaneously, so we increment the count first, then decrement if we've overshot the shield size.
-                usedBlockRoundCount = Interlocked.Increment(ref _usedBlockRoundCount);
+                GameLiving attacker = attackData.Attacker;
 
-                if (usedBlockRoundCount > shieldSize)
+                lock (_lock)
                 {
-                    Relinquish();
-                    return false;
+                    if (_reservationsByAttacker.TryGetValue(attacker, out BlockRoundReservation reservation))
+                    {
+                        // This attacker already holds a round. If they're swinging faster than their
+                        // expected interval (can happen with an archer whose target is closing the distance),
+                        // extend their existing reservation instead of attempting to take another slot.
+                        reservation.Start(attackData.Interval);
+                        usedBlockRoundCount = _reservationsByAttacker.Count;
+                        action?.HasConsumedBlockRound = true;
+                        return true;
+                    }
+
+                    if (_reservationsByAttacker.Count >= shieldSize)
+                    {
+                        usedBlockRoundCount = _reservationsByAttacker.Count;
+                        return false;
+                    }
+
+                    reservation = _reservationPool.Count > 0 ? _reservationPool.Pop() : new(_owner, this);
+                    reservation.Begin(attacker, attackData.Interval);
+                    _reservationsByAttacker.Add(attacker, reservation);
+                    usedBlockRoundCount = _reservationsByAttacker.Count;
                 }
 
                 action?.HasConsumedBlockRound = true;
-                new BlockRoundCountDecrementTimer(_owner, Relinquish).Start(attackData.Interval);
                 return true;
             }
 
-            private void Relinquish()
+            private void Relinquish(BlockRoundReservation reservation)
             {
-                Interlocked.Decrement(ref _usedBlockRoundCount);
+                lock (_lock)
+                {
+                    _reservationsByAttacker.Remove(reservation.Attacker);
+                    reservation.Reset();
+                    _reservationPool.Push(reservation);
+                }
             }
 
-            class BlockRoundCountDecrementTimer : ECSGameTimerWrapperBase
+            private class BlockRoundReservation : ECSGameTimerWrapperBase
             {
-                private Action _decrementBlockRoundCount;
+                private readonly BlockRoundHandler _handler;
 
-                public BlockRoundCountDecrementTimer(GameObject owner, Action decrementBlockRoundCount) : base(owner)
+                public GameLiving Attacker { get; private set; }
+
+                public BlockRoundReservation(GameObject owner, BlockRoundHandler handler) : base(owner)
                 {
-                    _decrementBlockRoundCount = decrementBlockRoundCount;
+                    _handler = handler;
+                }
+
+                public void Begin(GameLiving attacker, int interval)
+                {
+                    Attacker = attacker;
+                    Start(interval);
+                }
+
+                public void Reset()
+                {
+                    Attacker = null;
                 }
 
                 protected override int OnTick(ECSGameTimer timer)
                 {
-                    _decrementBlockRoundCount();
+                    _handler.Relinquish(this);
                     return 0;
                 }
             }

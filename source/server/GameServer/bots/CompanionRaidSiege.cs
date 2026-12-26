@@ -571,7 +571,7 @@ namespace DOL.GS
             if (!owned.SiegeWeaponTimer.IsAlive)
             {
                 (owned as GameSiegeRam)?.UpdateRamStatus(); // the squad standing at the ram crews it
-                if ((owned.CurrentState & GameSiegeWeapon.eState.Armed) == 0) owned.Arm();
+                if ((owned.CurrentState & GameSiegeWeapon.eState.Armed) == 0) owned.Arm(false);
                 else if ((owned.CurrentState & GameSiegeWeapon.eState.Aimed) == 0) owned.Aim();
                 else
                 {

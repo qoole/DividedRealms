@@ -12,6 +12,8 @@ namespace DOL.GS
     {
         private static readonly Logger log = LoggerManager.Create(MethodBase.GetCurrentMethod().DeclaringType);
 
+        public const int MAX_PROPERTIES_PER_EFFECT = 6; // Must be at least equal to the maximum number of properties that can be applied by a single effect.
+
         public static bool IsWithinConcentrationBuffRadius(GameLiving effectOwner, GameLiving effectSource, eSpellType spellType)
         {
             int radius = spellType is eSpellType.EnduranceRegenBuff ?
@@ -101,10 +103,13 @@ namespace DOL.GS
                 case eSpellType.GroupAblativeHalfOnCaster:
                     return eEffect.AblativeArmor;
                 case eSpellType.MeleeDamageBuff:
+                case eSpellType.SavageDPSBuff:
                     return eEffect.MeleeDamageBuff;
                 case eSpellType.ParryBuff:
+                case eSpellType.SavageParryBuff:
                     return eEffect.ParryBuff;
                 case eSpellType.CombatSpeedBuff:
+                case eSpellType.SavageCombatSpeedBuff:
                     return eEffect.MeleeHasteBuff;
                 //case eSpellType.Celerity: // Possibly the same as CombatSpeedBuff?
                 //    return eEffect.Celerity;
@@ -124,9 +129,9 @@ namespace DOL.GS
                 case eSpellType.ConstitutionBuff:
                     return eEffect.ConstitutionBuff;
                 case eSpellType.StrengthConstitutionBuff:
-                    return eEffect.StrengthConBuff;
+                    return eEffect.StrConBuff;
                 case eSpellType.DexterityQuicknessBuff:
-                    return eEffect.DexQuickBuff;
+                    return eEffect.DexQuiBuff;
                 case eSpellType.AcuityBuff:
                     return eEffect.AcuityBuff;
                 case eSpellType.ArmorAbsorptionBuff:
@@ -135,10 +140,25 @@ namespace DOL.GS
                     return eEffect.BaseAFBuff;
                 case eSpellType.SpecArmorFactorBuff:
                     return eEffect.SpecAFBuff;
+                case eSpellType.SavageEvadeBuff:
+                    return eEffect.EvadeBuff;
+                case eSpellType.SavageStyleEvadeBuff:
+                    return eEffect.SavageStyleEvadeBuff;
+                case eSpellType.SavageStyleParryBuff:
+                    return eEffect.SavageStyleParryBuff;
                 case eSpellType.PaladinArmorFactorBuff:
                     return eEffect.PaladinAf;
 
                 // Resists.
+                case eSpellType.CrushResistBuff:
+                case eSpellType.SavageCrushResistanceBuff:
+                    return eEffect.CrushResistBuff;
+                case eSpellType.SlashResistBuff:
+                case eSpellType.SavageSlashResistanceBuff:
+                    return eEffect.SlashResistBuff;
+                case eSpellType.ThrustResistBuff:
+                case eSpellType.SavageThrustResistanceBuff:
+                    return eEffect.ThrustResistBuff;
                 case eSpellType.BodyResistBuff:
                     return eEffect.BodyResistBuff;
                 case eSpellType.SpiritResistBuff:
@@ -160,6 +180,7 @@ namespace DOL.GS
                 case eSpellType.AllSecondaryMagicResistsBuff:
                     return eEffect.AllMagicResistsBuff;
                 case eSpellType.AllMeleeResistsBuff:
+                case eSpellType.SavageMeleeResistanceBuff:
                     return eEffect.AllMeleeResistsBuff;
                 case eSpellType.Fury:
                     return eEffect.TankFury;
@@ -345,25 +366,18 @@ namespace DOL.GS
                     return eEffect.ColdResistDebuff;
                 case eSpellType.MatterResistDebuff:
                     return eEffect.MatterResistDebuff;
+                case eSpellType.CrushResistDebuff:
+                    return eEffect.CrushResistDebuff;
+                case eSpellType.ThrustResistDebuff:
+                    return eEffect.ThrustResistDebuff;
+                case eSpellType.AcuityDebuff:
+                    return eEffect.AcuityDebuff;
                 case eSpellType.SlashResistDebuff:
                     return eEffect.SlashResistDebuff;
                 case eSpellType.CrushSlashThrustDebuff:
                     return eEffect.AllMeleeResistsDebuff;
 
                 // Misc.
-                case eSpellType.SavageCombatSpeedBuff:
-                    return eEffect.MeleeHasteBuff;
-                case eSpellType.SavageCrushResistanceBuff:
-                case eSpellType.SavageDPSBuff:
-                case eSpellType.SavageEnduranceHeal:
-                case eSpellType.SavageEvadeBuff:
-                case eSpellType.SavageStyleEvadeBuff:
-                case eSpellType.SavageParryBuff:
-                case eSpellType.SavageStyleParryBuff:
-                case eSpellType.SavageSlashResistanceBuff:
-                case eSpellType.SavageThrustResistanceBuff:
-                case eSpellType.SavageMeleeResistanceBuff:
-                    return eEffect.SavageBuff;
                 case eSpellType.DirectDamage:
                     return eEffect.DirectDamage;
                 case eSpellType.FacilitatePainworking:
@@ -456,191 +470,204 @@ namespace DOL.GS
                 player.Out.SendSpellEffectAnimation(e.SpellHandler.Caster, e.Owner, e.SpellHandler.Spell.ClientEffect, 0, false, 0);
         }
 
-        public static List<eProperty> GetPropertiesFromEffect(eEffect e)
+        public static int FillPropertiesFromEffect(eEffect effect, Span<eProperty> properties)
         {
-            List<eProperty> list = new();
+            if (properties.Length < MAX_PROPERTIES_PER_EFFECT)
+                throw new ArgumentException($"The properties span must have a length of at least {MAX_PROPERTIES_PER_EFFECT}.", nameof(properties));
 
-            switch (e)
+            int count = 0;
+
+            switch (effect)
             {
                 case eEffect.StrengthBuff:
                 case eEffect.StrengthDebuff:
-                    list.Add(eProperty.Strength);
-                    return list;
+                    properties[count++] = eProperty.Strength;
+                    break;
                 case eEffect.DexterityBuff:
                 case eEffect.DexterityDebuff:
-                    list.Add(eProperty.Dexterity);
-                    return list;
+                    properties[count++] = eProperty.Dexterity;
+                    break;
                 case eEffect.ConstitutionBuff:
                 case eEffect.ConstitutionDebuff:
-                    list.Add(eProperty.Constitution);
-                    return list;
+                    properties[count++] = eProperty.Constitution;
+                    break;
                 case eEffect.AcuityBuff:
                 case eEffect.AcuityDebuff:
-                    list.Add(eProperty.Acuity);
-                    return list;
-                case eEffect.StrengthConBuff:
+                    properties[count++] = eProperty.Acuity;
+                    break;
+                case eEffect.StrConBuff:
                 case eEffect.StrConDebuff:
-                    list.Add(eProperty.Strength);
-                    list.Add(eProperty.Constitution);
-                    return list;
+                    properties[count++] = eProperty.Strength;
+                    properties[count++] = eProperty.Constitution;
+                    break;
                 case eEffect.WsConDebuff:
-                    list.Add(eProperty.WeaponSkill);
-                    list.Add(eProperty.Constitution);
-                    return list;
+                    properties[count++] = eProperty.WeaponSkill;
+                    properties[count++] = eProperty.Constitution;
+                    break;
                 case eEffect.WeaponSkillDebuff:
-                    list.Add(eProperty.WeaponSkill);
-                    return list;
+                    properties[count++] = eProperty.WeaponSkill;
+                    break;
                 case eEffect.SpellDamageDebuff:
-                    list.Add(eProperty.SpellDamage);
-                    return list;
+                    properties[count++] = eProperty.SpellDamage;
+                    break;
                 case eEffect.PowerCostDebuff:
-                    list.Add(eProperty.SpellPowerCost);
-                    return list;
+                    properties[count++] = eProperty.SpellPowerCost;
+                    break;
                 case eEffect.SpellRangeBuff:
-                    list.Add(eProperty.SpellRange);
-                    return list;
+                    properties[count++] = eProperty.SpellRange;
+                    break;
                 case eEffect.SpellDamageBuff:
-                    list.Add(eProperty.SpellDamage);
-                    return list;
+                    properties[count++] = eProperty.SpellDamage;
+                    break;
                 case eEffect.MeleeCritBuff:
-                    list.Add(eProperty.CriticalMeleeHitChance);
-                    return list;
+                    properties[count++] = eProperty.CriticalMeleeHitChance;
+                    break;
                 case eEffect.ParryBlockBuff:
-                    list.Add(eProperty.ParryChance);
-                    list.Add(eProperty.BlockChance);
-                    return list;
+                    properties[count++] = eProperty.ParryChance;
+                    properties[count++] = eProperty.BlockChance;
+                    break;
                 case eEffect.ArcaneLeadership:
-                    list.Add(eProperty.SpellRange);
-                    list.Add(eProperty.ResistPierce);
-                    return list;
+                    properties[count++] = eProperty.SpellRange;
+                    properties[count++] = eProperty.ResistPierce;
+                    break;
                 case eEffect.ControlShrug:
-                    list.Add(eProperty.Resist_Body);
-                    list.Add(eProperty.Resist_Cold);
-                    list.Add(eProperty.Resist_Energy);
-                    list.Add(eProperty.Resist_Heat);
-                    list.Add(eProperty.Resist_Matter);
-                    list.Add(eProperty.Resist_Spirit);
-                    return list;
+                    properties[count++] = eProperty.Resist_Body;
+                    properties[count++] = eProperty.Resist_Cold;
+                    properties[count++] = eProperty.Resist_Energy;
+                    properties[count++] = eProperty.Resist_Heat;
+                    properties[count++] = eProperty.Resist_Matter;
+                    properties[count++] = eProperty.Resist_Spirit;
+                    break;
                 case eEffect.StaffSkillBuff:
-                    list.Add(eProperty.Skill_Staff);
-                    return list;
-                case eEffect.DexQuickBuff:
+                    properties[count++] = eProperty.Skill_Staff;
+                    break;
+                case eEffect.DexQuiBuff:
                 case eEffect.DexQuiDebuff:
-                    list.Add(eProperty.Dexterity);
-                    list.Add(eProperty.Quickness);
-                    return list;
+                    properties[count++] = eProperty.Dexterity;
+                    properties[count++] = eProperty.Quickness;
+                    break;
                 case eEffect.BaseAFBuff:
                 case eEffect.SpecAFBuff:
                 case eEffect.PaladinAf:
                 case eEffect.ArmorFactorDebuff:
-                    list.Add(eProperty.ArmorFactor);
-                    return list;
+                    properties[count++] = eProperty.ArmorFactor;
+                    break;
                 case eEffect.ArmorAbsorptionDebuff:
-                    list.Add(eProperty.ArmorAbsorption);
-                    return list;
+                    properties[count++] = eProperty.ArmorAbsorption;
+                    break;
                 case eEffect.PhysicalAbsorptionBuff:
-                    list.Add(eProperty.PhysicalAbsorption);
-                    return list;
+                    properties[count++] = eProperty.PhysicalAbsorption;
+                    break;
                 case eEffect.MeleeDamageBuff:
                 case eEffect.MeleeDamageDebuff:
-                    list.Add(eProperty.MeleeDamage);
-                    return list;
+                    properties[count++] = eProperty.MeleeDamage;
+                    break;
                 case eEffect.NaturalResistDebuff:
-                    list.Add(eProperty.Resist_Natural);
-                    return list;
+                    properties[count++] = eProperty.Resist_Natural;
+                    break;
                 case eEffect.BodyResistBuff:
                 case eEffect.BodyResistDebuff:
-                    list.Add(eProperty.Resist_Body);
-                    return list;
+                    properties[count++] = eProperty.Resist_Body;
+                    break;
                 case eEffect.SpiritResistBuff:
                 case eEffect.SpiritResistDebuff:
-                    list.Add(eProperty.Resist_Spirit);
-                    return list;
+                    properties[count++] = eProperty.Resist_Spirit;
+                    break;
                 case eEffect.EnergyResistBuff:
                 case eEffect.EnergyResistDebuff:
-                    list.Add(eProperty.Resist_Energy);
-                    return list;
+                    properties[count++] = eProperty.Resist_Energy;
+                    break;
                 case eEffect.HeatResistBuff:
                 case eEffect.HeatResistDebuff:
-                    list.Add(eProperty.Resist_Heat);
-                    return list;
+                    properties[count++] = eProperty.Resist_Heat;
+                    break;
                 case eEffect.ColdResistBuff:
                 case eEffect.ColdResistDebuff:
-                    list.Add(eProperty.Resist_Cold);
-                    return list;
+                    properties[count++] = eProperty.Resist_Cold;
+                    break;
                 case eEffect.MatterResistBuff:
                 case eEffect.MatterResistDebuff:
-                    list.Add(eProperty.Resist_Matter);
-                    return list;
+                    properties[count++] = eProperty.Resist_Matter;
+                    break;
                 case eEffect.HeatColdMatterBuff:
-                    list.Add(eProperty.Resist_Heat);
-                    list.Add(eProperty.Resist_Cold);
-                    list.Add(eProperty.Resist_Matter);
-                    return list;
+                    properties[count++] = eProperty.Resist_Heat;
+                    properties[count++] = eProperty.Resist_Cold;
+                    properties[count++] = eProperty.Resist_Matter;
+                    break;
                 case eEffect.BodySpiritEnergyBuff:
-                    list.Add(eProperty.Resist_Body);
-                    list.Add(eProperty.Resist_Spirit);
-                    list.Add(eProperty.Resist_Energy);
-                    return list;
+                    properties[count++] = eProperty.Resist_Body;
+                    properties[count++] = eProperty.Resist_Spirit;
+                    properties[count++] = eProperty.Resist_Energy;
+                    break;
                 case eEffect.AllMagicResistsBuff:
                 case eEffect.TankFury:
-                    list.Add(eProperty.Resist_Body);
-                    list.Add(eProperty.Resist_Spirit);
-                    list.Add(eProperty.Resist_Energy);
-                    list.Add(eProperty.Resist_Heat);
-                    list.Add(eProperty.Resist_Cold);
-                    list.Add(eProperty.Resist_Matter);
-                    return list;
+                    properties[count++] = eProperty.Resist_Body;
+                    properties[count++] = eProperty.Resist_Spirit;
+                    properties[count++] = eProperty.Resist_Energy;
+                    properties[count++] = eProperty.Resist_Heat;
+                    properties[count++] = eProperty.Resist_Cold;
+                    properties[count++] = eProperty.Resist_Matter;
+                    break;
                 case eEffect.SlashResistBuff:
                 case eEffect.SlashResistDebuff:
-                    list.Add(eProperty.Resist_Slash);
-                    return list;
+                    properties[count++] = eProperty.Resist_Slash;
+                    break;
                 case eEffect.ThrustResistBuff:
                 case eEffect.ThrustResistDebuff:
-                    list.Add(eProperty.Resist_Thrust);
-                    return list;
+                    properties[count++] = eProperty.Resist_Thrust;
+                    break;
                 case eEffect.CrushResistBuff:
                 case eEffect.CrushResistDebuff:
-                    list.Add(eProperty.Resist_Crush);
-                    return list;
+                    properties[count++] = eProperty.Resist_Crush;
+                    break;
                 case eEffect.AllMeleeResistsBuff:
                 case eEffect.AllMeleeResistsDebuff:
-                    list.Add(eProperty.Resist_Crush);
-                    list.Add(eProperty.Resist_Thrust);
-                    list.Add(eProperty.Resist_Slash);
-                    return list;
+                    properties[count++] = eProperty.Resist_Crush;
+                    properties[count++] = eProperty.Resist_Thrust;
+                    properties[count++] = eProperty.Resist_Slash;
+                    break;
                 case eEffect.HealthRegenBuff:
-                    list.Add(eProperty.HealthRegenerationAmount);
-                    return list;
+                    properties[count++] = eProperty.HealthRegenerationAmount;
+                    break;
                 case eEffect.PowerRegenBuff:
-                    list.Add(eProperty.PowerRegenerationAmount);
-                    return list;
+                    properties[count++] = eProperty.PowerRegenerationAmount;
+                    break;
                 case eEffect.EnduranceRegenBuff:
-                    list.Add(eProperty.EnduranceRegenerationAmount);
-                    return list;
+                    properties[count++] = eProperty.EnduranceRegenerationAmount;
+                    break;
                 case eEffect.MeleeHasteBuff:
                 case eEffect.MeleeHasteDebuff:
-                    list.Add(eProperty.MeleeSpeed);
-                    return list;
+                    properties[count++] = eProperty.MeleeSpeed;
+                    break;
                 case eEffect.MovementSpeedBuff:
                 case eEffect.MovementSpeedDebuff:
-                    list.Add(eProperty.MaxSpeed);
-                    return list;
+                    properties[count++] = eProperty.MaxSpeed;
+                    break;
                 case eEffect.MesmerizeDurationBuff:
-                    list.Add(eProperty.MesmerizeDurationReduction);
-                    return list;
+                    properties[count++] = eProperty.MesmerizeDurationReduction;
+                    break;
                 case eEffect.VampiirDetermination:
-                    list.Add(eProperty.MesmerizeDurationReduction);
-                    list.Add(eProperty.StunDurationReduction);
-                    list.Add(eProperty.SpeedDecreaseDurationReduction);
-                    return list;
+                    properties[count++] = eProperty.MesmerizeDurationReduction;
+                    properties[count++] = eProperty.StunDurationReduction;
+                    properties[count++] = eProperty.SpeedDecreaseDurationReduction;
+                    break;
                 case eEffect.FatigueConsumptionBuff:
                 case eEffect.FatigueConsumptionDebuff:
-                    list.Add(eProperty.FatigueConsumption);
-                    return list;
+                    properties[count++] = eProperty.FatigueConsumption;
+                    break;
+                case eEffect.EvadeBuff:
+                case eEffect.SavageStyleEvadeBuff:
+                    properties[count++] = eProperty.EvadeChance;
+                    break;
+                case eEffect.ParryBuff:
+                case eEffect.SavageStyleParryBuff:
+                    properties[count++] = eProperty.ParryChance;
+                    break;
                 default:
-                    return list;
+                    break;
             }
+
+            return count;
         }
 
         public static PlayerUpdate GetPlayerUpdateFromEffect(eEffect effect)
@@ -652,14 +679,7 @@ namespace DOL.GS
             {
                 case eEffect.StrengthBuff:
                 case eEffect.StrengthDebuff:
-                case eEffect.Disease:
-                {
-                    playerUpdate |= PlayerUpdate.Stats;
-                    playerUpdate |= PlayerUpdate.Encumbrance;
-                    playerUpdate |= PlayerUpdate.WeaponArmor;
-                    break;
-                }
-                case eEffect.StrengthConBuff:
+                case eEffect.StrConBuff:
                 case eEffect.StrConDebuff:
                 {
                     playerUpdate |= PlayerUpdate.Stats;
@@ -669,30 +689,22 @@ namespace DOL.GS
                 }
                 case eEffect.ConstitutionBuff:
                 case eEffect.ConstitutionDebuff:
-                case eEffect.WsConDebuff:
+                case eEffect.QuicknessBuff:
+                case eEffect.QuicknessDebuff:
+                case eEffect.AcuityBuff:
+                case eEffect.AcuityDebuff:
                 {
                     playerUpdate |= PlayerUpdate.Stats;
                     break;
                 }
                 case eEffect.DexterityBuff:
                 case eEffect.DexterityDebuff:
-                case eEffect.QuicknessBuff:
-                case eEffect.QuicknessDebuff:
-                {
-                    playerUpdate |= PlayerUpdate.Stats;
-                    break;
-                }
-                case eEffect.DexQuickBuff:
+                case eEffect.DexQuiBuff:
                 case eEffect.DexQuiDebuff:
+                case eEffect.WsConDebuff:
                 {
                     playerUpdate |= PlayerUpdate.Stats;
                     playerUpdate |= PlayerUpdate.WeaponArmor;
-                    break;
-                }
-                case eEffect.AcuityBuff:
-                case eEffect.AcuityDebuff:
-                {
-                    playerUpdate |= PlayerUpdate.Stats;
                     break;
                 }
                 case eEffect.BodyResistBuff:
@@ -731,13 +743,22 @@ namespace DOL.GS
                     playerUpdate |= PlayerUpdate.WeaponArmor;
                     break;
                 }
-                case eEffect.SavageBuff:
+                case eEffect.Mez:
                 {
-                    // One effect type for every Savage self buff (melee resists, parry, evade, damage): without this the
-                    // resist sheet kept its old numbers while Ignore Attacks ran (DR-573).
-                    playerUpdate |= PlayerUpdate.Resists;
+                    playerUpdate |= PlayerUpdate.GroupWindow;
+                    break;
+                }
+                case eEffect.Disease:
+                {
                     playerUpdate |= PlayerUpdate.Stats;
+                    playerUpdate |= PlayerUpdate.Encumbrance;
                     playerUpdate |= PlayerUpdate.WeaponArmor;
+                    playerUpdate |= PlayerUpdate.GroupWindow;
+                    break;
+                }
+                case eEffect.DamageOverTime:
+                {
+                    playerUpdate |= PlayerUpdate.GroupWindow;
                     break;
                 }
             }
@@ -801,14 +822,15 @@ namespace DOL.GS
         [Flags]
         public enum PlayerUpdate : ushort
         {
-            PetWindow =     1 << 7,
-            Icons =         1 << 6,
-            Stats =         1 << 5,
-            Resists =       1 << 4,
-            WeaponArmor =   1 << 3,
-            Encumbrance =   1 << 2,
-            Concentration = 1,
-            None =          0
+            None =          0,
+            Icons =         1,
+            Stats =         1 << 2,
+            Resists =       1 << 3,
+            WeaponArmor =   1 << 4,
+            Encumbrance =   1 << 5,
+            Concentration = 1 << 6,
+            GroupWindow =   1 << 7,
+            PetWindow =     1 << 8
         }
     }
 }

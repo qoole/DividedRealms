@@ -5335,8 +5335,8 @@ namespace DOL.AI.Brain
                 case eSpellType.SavageDPSBuff:
                 case eSpellType.SavageParryBuff:
                 case eSpellType.SavageEvadeBuff:
-                    int activeSavageBuffs = Body.effectListComponent.GetEffects(eEffect.SavageBuff)
-                        .Count(effect => effect?.SpellHandler?.Spell != null);
+                    int activeSavageBuffs = Body.effectListComponent.GetEffects(static effect =>
+                        SavageBotCombatPolicy.IsHealthCostSelfBuff(effect.SpellHandler?.Spell)).Count;
                     // Health-cost buffs only once the Savage is actually at its
                     // target, never while still walking up (a level 1 Savage
                     // arrived half dead), and just one of them below level 10.
@@ -5917,11 +5917,11 @@ namespace DOL.AI.Brain
                 return false;
             }
 
-            // Every native Savage self-buff intentionally shares eEffect.SavageBuff.
-            // A category-only lookup therefore made the first active buff suppress
-            // all other DPS, haste, parry, evade, and resistance families.
-            if (spellEffect == eEffect.SavageBuff)
-                return target.effectListComponent.GetEffects(eEffect.SavageBuff)
+            // Savage self-buffs are compared by family (DPS, haste, parry, evade, resistance): some share an effect type
+            // with other classes' buffs, and one family can use several effect types.
+            if (SavageBotCombatPolicy.IsHealthCostSelfBuff(spell))
+                return target.effectListComponent.GetEffects(static effect =>
+                        SavageBotCombatPolicy.IsHealthCostSelfBuff(effect.SpellHandler?.Spell))
                     .Any(effect => SavageBotCombatPolicy.SameBuffFamily(
                         spell, effect?.SpellHandler?.Spell));
 

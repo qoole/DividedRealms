@@ -17,20 +17,18 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void SavageParryBuffKeepsItsSavageEffect()
+        public void SavageParryBuffIsAParryBuff()
         {
             var spell = new Spell(new DbSpell { SpellID = 1, Type = "SavageParryBuff", Target = "Self", Value = 10, Duration = 30 }, 20);
-            Assert.That(EffectHelper.GetEffectFromSpell(spell), Is.EqualTo(eEffect.SavageBuff));
+            Assert.That(EffectHelper.GetEffectFromSpell(spell), Is.EqualTo(eEffect.ParryBuff));
         }
 
         [Test]
-        public void SavageBuffsRefreshTheCharacterSheet()
+        public void SavageResistBuffsRefreshTheCharacterSheet()
         {
             // DR-573: Ignore Attacks raised the resists but the sheet never showed it.
-            EffectHelper.PlayerUpdate update = EffectHelper.GetPlayerUpdateFromEffect(eEffect.SavageBuff);
+            EffectHelper.PlayerUpdate update = EffectHelper.GetPlayerUpdateFromEffect(eEffect.AllMeleeResistsBuff);
             Assert.That(update.HasFlag(EffectHelper.PlayerUpdate.Resists), Is.True);
-            Assert.That(update.HasFlag(EffectHelper.PlayerUpdate.Stats), Is.True);
-            Assert.That(update.HasFlag(EffectHelper.PlayerUpdate.WeaponArmor), Is.True);
         }
     }
 }

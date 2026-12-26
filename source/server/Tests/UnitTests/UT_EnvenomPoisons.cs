@@ -27,7 +27,7 @@ namespace DOL.UnitTests
         public void TheWeaponskillDebuffTouchesOnlyWeaponskill()
         {
             Assert.That(EffectHelper.GetEffectFromSpell(Of(eSpellType.WeaponSkillDebuff)), Is.EqualTo(eEffect.WeaponSkillDebuff));
-            Assert.That(EffectHelper.GetPropertiesFromEffect(eEffect.WeaponSkillDebuff), Is.EqualTo(new[] { eProperty.WeaponSkill }));
+            Assert.That(DOL.Tests.Unit.EffectProperties.Of(eEffect.WeaponSkillDebuff), Is.EqualTo(new[] { eProperty.WeaponSkill }));
         }
     }
 }

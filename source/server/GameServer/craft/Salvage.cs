@@ -149,7 +149,7 @@ namespace DOL.GS
 		/// <summary>Actual yield after the player's skill penalty, for items without an explicit recipe.</summary>
 		public static DbSalvageYield GetCalculatedYield(GamePlayer player, DbInventoryItem item)
 		{
-			SalvageReturn result = new SalvageCalculator().GetSalvage(player, item);
+			SalvageReturn result = SalvageCalculator.GetSalvage(player, item);
 			return new DbSalvageYield
 			{
 				MaterialId_nb = result.ID,

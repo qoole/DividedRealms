@@ -42,10 +42,22 @@ namespace DOL.GS.PropertyCalc
             result += (int) ((1 - result * 0.01) * abilityBonus); // Secondary resists.
 
             // Treat NPC resists from constitution buffs as another layer of resists for now.
-            if (living is GameNPC)
+            if (!forCrowdControlDuration && living is GameNPC)
             {
-                double resistanceFromConstitution = StatCalculator.CalculateBuffContributionToAbsorbOrResist(living, eProperty.Constitution) / 8 * 100;
-                result += (int) ((1 - result * 0.01) * resistanceFromConstitution);
+                switch (property)
+                {
+                    case eProperty.Resist_Heat:
+                    case eProperty.Resist_Cold:
+                    case eProperty.Resist_Matter:
+                    case eProperty.Resist_Energy:
+                    case eProperty.Resist_Spirit:
+                    case eProperty.Resist_Body:
+                    {
+                        double resistanceFromConstitution = StatCalculator.CalculateBuffContributionToAbsorbOrResist(living, eProperty.Constitution) / 8 * 100;
+                        result += (int) ((1 - result * 0.01) * resistanceFromConstitution);
+                        break;
+                    }
+                }
             }
 
             // http://www.postcount.net/forum/showthread.php?192979-Primary-Secondary-and-Tertiary-resist-graphs-plus-racial-resist-oddities
@@ -58,18 +70,11 @@ namespace DOL.GS.PropertyCalc
         /// </summary>
         public override int CalcValueFromBuffs(GameLiving living, eProperty property)
         {
-            GameLiving livingToCheck;
-
-            if (living is NecromancerPet necroPet && necroPet.Owner is GamePlayer or IGamePlayer)
-                livingToCheck = necroPet.Owner;
-            else
-                livingToCheck = living;
-
             int buff = living.BaseBuffBonusCategory[property] + living.SpecBuffBonusCategory[property];
             // A bot-owned servant has the same cap as a player-owned servant.
             // Do not change ordinary NPC or other bot-class calculations here.
             bool playerOwnedServant = living is NecromancerPet { Owner: GamePlayer or IGamePlayer };
-            buff = livingToCheck is GameNPC && !playerOwnedServant ? buff : Math.Min(buff, BuffBonusCap);
+            buff = living is GameNPC && !playerOwnedServant ? buff : Math.Min(buff, living.Level / 2 + 1);
             int debuff = Math.Abs(living.DebuffCategory[property]) + Math.Abs(living.SpecDebuffCategory[property]);
             buff -= debuff;
 
@@ -119,14 +124,6 @@ namespace DOL.GS.PropertyCalc
             return Math.Min(capIncrease, ModernItemBonusRules.ResistCapIncreaseCap);
         }
 
-        /// <summary>
-        /// Cap for player cast resist buffs.
-        /// </summary>
-        public static int BuffBonusCap => 24;
-
-        /// <summary>
-        /// Hard cap for resists.
-        /// </summary>
         public static int HardCap => 70;
     }
 }

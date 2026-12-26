@@ -241,7 +241,7 @@ namespace DOL.GS
             if (raised == 0)
                 return Tell(player, "You are already a Legendary Grandmaster there.");
 
-            player.CraftingPrimarySkill = PrimaryAfterToken(player.CraftingPrimarySkill, only);
+            player.ChangeCraftingPrimarySkill(PrimaryAfterToken(player.CraftingPrimarySkill, only));
             player.Out.SendUpdateCraftingSkills();
             player.SaveIntoDatabase();
             string done = raised == 1 ? "You are now a Legendary Grandmaster." : $"You are now a Legendary Grandmaster in {raised} trades.";

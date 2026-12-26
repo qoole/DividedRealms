@@ -5405,7 +5405,7 @@ namespace DOL.GS
                 {
                     // If attacked by a non-damaging spell, we should not show damage numbers.
                     // We need to check the damage on the spell here, not in the AD, since this could in theory be a damaging spell that had its damage modified to 0.
-                    if (ad.AttackType is AttackData.eAttackType.Spell && ad.SpellHandler.Spell?.Damage == 0)
+                    if (ad.AttackType is AttackData.eAttackType.Spell && ad.SpellHandler?.Spell?.Damage == 0)
                         break;
 
                     string hitLocName = null;
@@ -5564,31 +5564,36 @@ namespace DOL.GS
                     armorAbsorb += itemAbsorb * hitChancePercent * 0.01;
                 }
 
-                int bestLevel = -1;
-                bestLevel = Math.Max(bestLevel, GetAbilityLevel(Abilities.AlbArmor));
-                bestLevel = Math.Max(bestLevel, GetAbilityLevel(Abilities.HibArmor));
-                bestLevel = Math.Max(bestLevel, GetAbilityLevel(Abilities.MidArmor));
-
-                int abs = bestLevel switch
-                {
-                    ArmorLevel.Leather => GetArmorTypeAbsorbPercent(eObjectType.Leather),
-                    ArmorLevel.Studded => GetArmorTypeAbsorbPercent(eObjectType.Studded),
-                    ArmorLevel.Chain => GetArmorTypeAbsorbPercent(eObjectType.Chain),
-                    ArmorLevel.Plate => GetArmorTypeAbsorbPercent(eObjectType.Plate),
-                    _ => 0
-                };
-
                 double eaf = 10 * armorLevel * (1 + armorAbsorb);
-                int eafCap = (int) (10 * Level * (1 + abs * 0.01));
-
-                eaf += BaseBuffBonusCategory[eProperty.ArmorFactor]; // Base buff before cap.
-                eaf = Math.Min(eaf, eafCap);
-                eaf += Math.Min(Level * 1.875, SpecBuffBonusCategory[eProperty.ArmorFactor]) -
-                    DebuffCategory[eProperty.ArmorFactor] +
-                    OtherBonus[eProperty.ArmorFactor] +
-                    Math.Min(Level, ItemBonus[eProperty.ArmorFactor]);
-                eaf *= BuffBonusMultCategory1.Get((int) eProperty.ArmorFactor);
+                // Base buff before cap. Shouldn't this be applied on a per armor piece basis?
+                eaf += BaseBuffBonusCategory[eProperty.ArmorFactor];
+                eaf = Math.Min(eaf, GetDisplayedArmorFactorCap(this));
+                eaf += GetModified(eProperty.ArmorFactor);
                 return (int) eaf;
+
+                static int GetDisplayedArmorFactorCap(GamePlayer player)
+                {
+                    int bestLevel = -1;
+                    bestLevel = Math.Max(bestLevel, player.GetAbilityLevel(Abilities.AlbArmor));
+                    bestLevel = Math.Max(bestLevel, player.GetAbilityLevel(Abilities.HibArmor));
+                    bestLevel = Math.Max(bestLevel, player.GetAbilityLevel(Abilities.MidArmor));
+
+                    int abs = bestLevel switch
+                    {
+                        ArmorLevel.Leather => GetArmorTypeAbsorbPercent(eObjectType.Leather),
+                        ArmorLevel.Studded => GetArmorTypeAbsorbPercent(eObjectType.Studded),
+                        ArmorLevel.Chain => GetArmorTypeAbsorbPercent(eObjectType.Chain),
+                        ArmorLevel.Plate => GetArmorTypeAbsorbPercent(eObjectType.Plate),
+                        _ => 0
+                    };
+
+                    int playerLevel = player.Level;
+
+                    if (player.RealmLevel > 39)
+                        playerLevel++;
+
+                    return (int) (10 * playerLevel * (1 + abs * 0.01));
+                }
 
                 static int GetArmorTypeAbsorbPercent(eObjectType armorType)
                 {
@@ -6879,7 +6884,7 @@ namespace DOL.GS
                             m_whistleMountTimer = new(this, new ECSGameTimer.ECSTimerCallback(WhistleMountTimerCallback), 5000);
                         }
 
-                        break;
+                        return;
                     }
                     case Slot.RIGHTHAND:
                     case Slot.LEFTHAND:
@@ -6902,6 +6907,9 @@ namespace DOL.GS
                     }
                     case Slot.RANGED:
                     {
+                        if (type != 0)
+                           break;
+
                         bool newAttack = false;
                         ECSGameEffect volley = EffectListService.GetEffectOnTarget(this, eEffect.Volley);
 
@@ -6959,16 +6967,20 @@ namespace DOL.GS
                             }
                         }
 
-                        break;
+                        // Temporary. We shouldn't use UseSlot even for Volley.
+                        if (volley != null)
+                            Notify(GamePlayerEvent.UseSlot, this, new UseSlotEventArgs(slot, type));
+
+                        return;
                     }
                     case Slot.FIRSTQUIVER: SwitchQuiver(eActiveQuiverSlot.First, false);
-                        break;
+                        return;
                     case Slot.SECONDQUIVER: SwitchQuiver(eActiveQuiverSlot.Second, false);
-                        break;
+                        return;
                     case Slot.THIRDQUIVER: SwitchQuiver(eActiveQuiverSlot.Third, false);
-                        break;
+                        return;
                     case Slot.FOURTHQUIVER: SwitchQuiver(eActiveQuiverSlot.Fourth, false);
-                        break;
+                        return;
                 }
 
                 // A locked artifact ability reads as no spell at all, so the use did nothing and said nothing.
@@ -8991,10 +9003,6 @@ namespace DOL.GS
             return true;
         }
 
-        protected override void OnGroundTargetSet()
-        {
-            SiegeWeapon?.SetGroundTarget(GroundTarget.X, GroundTarget.Y, GroundTarget.Z);
-        }
 
         /// <summary>
         /// Updates Health, Mana, Sitting, Endurance, Concentration and Alive status to client
@@ -12151,8 +12159,8 @@ namespace DOL.GS
         /// </summary>
         public eCraftingSkill CraftingPrimarySkill
         {
-            get { return m_craftingPrimarySkill; }
-            set { m_craftingPrimarySkill = value; }
+            get => m_craftingPrimarySkill;
+            private set => m_craftingPrimarySkill = value;
         }
 
         /// <summary>
@@ -12326,6 +12334,15 @@ namespace DOL.GS
                 }
             }
             return false;
+        }
+
+        public virtual void ChangeCraftingPrimarySkill(eCraftingSkill craftingSkill)
+        {
+            lock (_craftingLock)
+            {
+                CraftingPrimarySkill = craftingSkill;
+                CraftingProgressMgr.TrackChange(this, m_craftingSkills);
+            }
         }
 
         /// <summary>

@@ -201,7 +201,7 @@ public class UT_ModernItemBonuses
         bot.ItemBonus[eProperty.ArcaneSyphon] = 30;
 
         Assert.That(new ResistCalculator().CalcValueFromItems(bot, eProperty.Resist_Body), Is.EqualTo(20));
-        Assert.That(new MeleeSpeedPercentCalculator().CalcValue(bot, eProperty.MeleeSpeed), Is.EqualTo(90), "item haste capped at 10%");
+        Assert.That(new AttackSpeedPercentCalculator().CalcValue(bot, eProperty.MeleeSpeed), Is.EqualTo(900), "item haste capped at 10%");
         Assert.That(new ArmorFactorCalculator().CalcValue(bot, eProperty.ArmorFactor) - new ArmorFactorCalculator().CalcValue(bareBot, eProperty.ArmorFactor), Is.EqualTo(30));
         Assert.That(new ArcaneSyphonCalculator().CalcValue(bot, eProperty.ArcaneSyphon), Is.EqualTo(25));
     }
@@ -239,10 +239,8 @@ public class UT_ModernItemBonuses
             field.SetValue(npc, Activator.CreateInstance(field.FieldType));
         }
         npc.ItemBonus[eProperty.Resist_Body] = 20;
-        npc.ItemBonus[eProperty.MeleeSpeed] = 15;
         npc.ItemBonus[eProperty.ArcaneSyphon] = 30;
         Assert.That(new ResistCalculator().CalcValueFromItems(npc, eProperty.Resist_Body), Is.Zero);
-        Assert.That(new MeleeSpeedPercentCalculator().CalcValue(npc, eProperty.MeleeSpeed), Is.EqualTo(100));
         Assert.That(new ArcaneSyphonCalculator().CalcValue(npc, eProperty.ArcaneSyphon), Is.Zero);
         Assert.That(AttackComponent.CalculateTargetConversionFactor(npc), Is.EqualTo(1.0));
     }

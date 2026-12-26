@@ -10,7 +10,7 @@ namespace DOL.GS.Spells
     {
         public ValkyrieDexQuiShearCone(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
 
-        protected override eEffect ShearedEffect => eEffect.DexQuickBuff;
+        protected override eEffect ShearedEffect => eEffect.DexQuiBuff;
         protected override string ShearedName => "Dex/Qui";
     }
 

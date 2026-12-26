@@ -256,7 +256,7 @@ namespace DOL.GS
             if (!owned.SiegeWeaponTimer.IsAlive)
             {
                 (owned as GameSiegeRam)?.UpdateRamStatus(); // crew at the ram shortens the reload
-                if ((owned.CurrentState & GameSiegeWeapon.eState.Armed) == 0) owned.Arm();
+                if ((owned.CurrentState & GameSiegeWeapon.eState.Armed) == 0) owned.Arm(false);
                 else if ((owned.CurrentState & GameSiegeWeapon.eState.Aimed) == 0) owned.Aim();
                 else owned.Fire();
             }

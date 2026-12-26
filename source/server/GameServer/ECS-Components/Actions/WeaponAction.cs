@@ -181,21 +181,14 @@ namespace DOL.GS
         {
             DualWieldMechanic = DualWieldMechanic.None;
 
-            if (!_owner.attackComponent.CanUseLefthandedWeapon ||
-                _leftWeapon == null ||
-                (eObjectType) _leftWeapon.Object_Type is eObjectType.Shield)
-            {
+            // NPCs don't exactly have dual wield mechanics, but are able to perform double attacks.
+            if (!_owner.attackComponent.CanUseLefthandedWeapon)
                 return 0;
-            }
 
             if (_owner is GameNPC npcOwner && _owner is not IGamePlayer)
             {
-                if (_attackWeapon == null ||
-                    _attackWeapon.SlotPosition is not Slot.RIGHTHAND ||
-                    npcOwner.LeftHandSwingChance <= 0)
-                {
+                if (npcOwner.LeftHandSwingChance <= 0)
                     return 0;
-                }
 
                 DualWieldMechanic = DualWieldMechanic.Classic;
 
@@ -206,8 +199,12 @@ namespace DOL.GS
                 return random < npcOwner.LeftHandSwingChance ? 1 : 0;
             }
 
-            if (_owner is not GamePlayer && _owner is not IGamePlayer || _attackWeapon == null)
+            if (_attackWeapon == null ||
+                _leftWeapon == null ||
+                (eObjectType) _leftWeapon.Object_Type is eObjectType.Shield)
+            {
                 return 0;
+            }
 
             // Left Axe.
             if (_owner.GetBaseSpecLevel(Specs.Left_Axe) > 0)
@@ -512,7 +509,7 @@ namespace DOL.GS
         private AttackData InitiateAttack(DbInventoryItem weapon, Style style)
         {
             AttackData ad = CreateAttackData(weapon, style);
-            _owner.attackComponent.MakeAttack(this, ad, _target, weapon, style, _effectiveness, _interval);
+            _owner.attackComponent.MakeAttack(this, ad, _target, weapon, style, _effectiveness);
             SwingsExecuted++;
             return ad;
         }
@@ -520,7 +517,7 @@ namespace DOL.GS
         private AttackData CounterAttack(DbInventoryItem weapon)
         {
             AttackData ad = CreateAttackData(weapon, null);
-            _owner.attackComponent.LivingMakeAttack(this, ad, _target, weapon, null, _effectiveness, _interval, true);
+            _owner.attackComponent.LivingMakeAttack(this, ad, _target, weapon, null, _effectiveness, true);
             SwingsExecuted++;
             return ad;
         }

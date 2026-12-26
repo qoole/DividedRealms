@@ -1,5 +1,4 @@
 ﻿using System;
-using DOL.GS.Spells;
 
 namespace DOL.GS
 {
@@ -7,28 +6,10 @@ namespace DOL.GS
     {
         public SavageBuffECSGameEffect(in ECSGameEffectInitParams initParams) : base(initParams) { }
 
-        public override void OnStartEffect()
-        {
-            ApplyBonuses(false);
-
-            // "You parry with extra skill!"
-            // "{0} begins parrying faster!"
-            OnEffectStartsMsg(true, false, true);
-        }
-
         public override void OnStopEffect()
         {
-            ApplyBonuses(true);
+            base.OnStopEffect();
             OnHealthCost();
-        }
-
-        // Property2 and Property3 are Undefined (ignored) except for the live all-melee resist buff.
-        private void ApplyBonuses(bool isSubtracted)
-        {
-            AbstractSavageBuff buff = SpellHandler as AbstractSavageBuff;
-
-            foreach (eProperty property in new[] { buff.Property1, buff.Property2, buff.Property3 })
-                ApplyBonus(Owner, buff.BonusCategory1, property, SpellHandler.Spell.Value, Effectiveness, isSubtracted);
         }
 
         private void OnHealthCost()

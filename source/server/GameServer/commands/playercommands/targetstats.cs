@@ -26,7 +26,7 @@ namespace DOL.GS.Commands
             AddResistances(info, target);
             AddWeaponsInfo(info, client, target);
             AddArmorInfo(info, target);
-            AddDefenseInfo(info, target);
+            AddDefenseInfo(info, client, target);
             AddMiscellaneousInfo(info, target);
 
             client.Out.SendCustomTextWindow($"[{target.Name} stats]", info);
@@ -84,13 +84,14 @@ namespace DOL.GS.Commands
                 if (target is GameNPC || mainWeapon != null)
                     AddMainHandInfo(info, client, target, mainWeapon, attackType);
 
-                if (target.attackComponent.CanUseLefthandedWeapon)
+                if (target is GamePlayer && leftWeapon != null && (eObjectType) leftWeapon.Object_Type is eObjectType.Shield && target.GetModifiedSpecLevel(Specs.Shields) > 0)
+                    AddShieldInfo(info, client, target, leftWeapon, attackType);
+                else if (target.attackComponent.CanUseLefthandedWeapon)
                     AddOffHandInfo(info, client, target, leftWeapon, attackType);
 
                 static void AddWeaponInfo(List<string> info, string header, GameClient client, GameLiving target, DbInventoryItem weapon, AttackData.eAttackType attackType)
                 {
                     double weaponDamage = target.attackComponent.WeaponDamage(weapon, null, target.Effectiveness, out double weaponDamageCap);
-                    weaponDamage *= target.attackComponent.CalculateDamageTypeModifier(weapon);
 
                     info.Add("");
                     info.Add(header);
@@ -127,6 +128,11 @@ namespace DOL.GS.Commands
                 static void AddMainHandInfo(List<string> info, GameClient client, GameLiving target, DbInventoryItem rightWeapon, AttackData.eAttackType attackType)
                 {
                     AddWeaponInfo(info, "+ Attack (main hand):", client, target, rightWeapon, attackType);
+                }
+
+                static void AddShieldInfo(List<string> info, GameClient client, GameLiving target, DbInventoryItem leftWeapon, AttackData.eAttackType attackType)
+                {
+                    AddWeaponInfo(info, "+ Attack (shield):", client, target, leftWeapon, attackType);
                 }
 
                 static void AddOffHandInfo(List<string> info, GameClient client, GameLiving target, DbInventoryItem leftWeapon, AttackData.eAttackType attackType)
@@ -187,14 +193,14 @@ namespace DOL.GS.Commands
                 info.Add($"Armor (AF / ABS):  {targetArmor:0.00}");
             }
 
-            static void AddDefenseInfo(List<string> info, GameLiving target)
+            static void AddDefenseInfo(List<string> info, GameClient client, GameLiving target)
             {
                 AttackData lastAttackData = target.attackComponent.attackAction.LastAttackData;
                 int meleeAttackerCount = target.attackComponent.AttackerTracker.MeleeCount;
 
                 AttackData dummyAttackData = new()
                 {
-                    Attacker = target
+                    Attacker = client.Player
                 };
 
                 Span<AttackData.eAttackType> attackTypes =

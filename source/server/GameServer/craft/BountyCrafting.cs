@@ -25,7 +25,6 @@ namespace DOL.GS
 			eSkill = eCraftingSkill.BountyCrafting;
 		}
 
-		public override string CRAFTER_TITLE_PREFIX => "Bountycrafter";
 
 		/// <summary>Bountycraft is worked at a forge (relic towns, capitals and houses have them).</summary>
 		protected override bool CheckForTools(GamePlayer player, Recipe recipe)

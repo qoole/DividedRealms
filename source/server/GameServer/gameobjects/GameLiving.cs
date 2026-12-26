@@ -45,9 +45,9 @@ namespace DOL.GS
 		}
 
 		// Both represent what percentage of this entity's target's defenses should be used, not how much is removed.
-		// Dual wield: monsters keep the old 50%; players and bots use 75% (see PlayerDefenseFormula, DR-191).
+		// Dual wield: monsters ignore no defense; players and bots leave 75% (see PlayerDefenseFormula, DR-191).
 		public virtual double DualWieldDefensePenetrationFactor =>
-			PlayerDefenseFormula.UsesPlayerDefense(this) ? PlayerDefenseFormula.DualWieldDefenseFactor : 0.5;
+			PlayerDefenseFormula.UsesPlayerDefense(this) ? PlayerDefenseFormula.DualWieldDefenseFactor : 1.0;
 		// 1.87: parry is no longer penalized against a two-handed weapon (DR-192).
 		public virtual double TwoHandedDefensePenetrationFactor => 1.0;
 
@@ -299,7 +299,7 @@ namespace DOL.GS
 
             double castTime = spell.CastTime;
             double dexterityModifier = 1 - (GetModified(eProperty.Dexterity) - 60) / 600.0;
-            double bonusModifier = 1 - GetModified(eProperty.CastingSpeed) * 0.01;
+            double bonusModifier = GetModified(eProperty.CastingSpeed) * 0.001;
             castTime *= dexterityModifier * bonusModifier;
             return (int) Math.Max(castTime, spell.CastTime * 0.4); // Capped at 40% of the delve speed.
         }
@@ -346,7 +346,7 @@ namespace DOL.GS
 
 		private double GetStatContributionToArmorAbsorb()
 		{
-			const double DIVISOR = 5.5;
+			const double DIVISOR = 6.0;
 			double conPart = StatCalculator.CalculateBuffContributionToAbsorbOrResist(this, eProperty.Constitution) / DIVISOR;
 			double dexPart = StatCalculator.CalculateBuffContributionToAbsorbOrResist(this, eProperty.Dexterity) / DIVISOR;
 			return 1 - (1 - conPart) * (1 - dexPart);
@@ -1013,17 +1013,20 @@ namespace DOL.GS
 
 			double evadeChance = 0;
 			GamePlayer player = this as GamePlayer;
-			ECSGameEffect evadeBuff = EffectListService.GetEffectOnTarget(this, eEffect.SavageBuff, eSpellType.SavageEvadeBuff);
 
 			if (player != null)
 			{
-				if (player.HasAbility(Abilities.Advanced_Evade) ||
-					player.HasAbility(Abilities.Enhanced_Evade) ||
-					player.EffectList.GetOfType<CombatAwarenessEffect>() != null ||
-					player.EffectList.GetOfType<RuneOfUtterAgilityEffect>() != null)
-					evadeChance = GetModified(eProperty.EvadeChance);
-				else if (IsObjectInFront(ad.Attacker, 120) && (evadeBuff != null || player.HasAbility(Abilities.Evade)))
-					evadeChance = Math.Max(GetModified(eProperty.EvadeChance), 0);
+				if (player.HasAbility(Abilities.Evade) || player.effectListComponent.ContainsEffectForEffectType(eEffect.EvadeBuff))
+				{
+					if (IsObjectInFront(ad.Attacker, 120) ||
+						player.HasAbility(Abilities.Advanced_Evade) ||
+						player.HasAbility(Abilities.Enhanced_Evade) ||
+						player.EffectList.GetOfType<CombatAwarenessEffect>() != null ||
+						player.EffectList.GetOfType<RuneOfUtterAgilityEffect>() != null)
+					{
+						evadeChance = GetModified(eProperty.EvadeChance);
+					}
+				}
 			}
 			else if (this is GameBot)
 			{
@@ -1031,7 +1034,7 @@ namespace DOL.GS
 				// ability (all directions with Advanced/Enhanced Evade) or a Savage evade buff.
 				if (HasAbility(Abilities.Advanced_Evade) || HasAbility(Abilities.Enhanced_Evade))
 					evadeChance = GetModified(eProperty.EvadeChance);
-				else if (IsObjectInFront(ad.Attacker, 120) && (evadeBuff != null || HasAbility(Abilities.Evade)))
+				else if (IsObjectInFront(ad.Attacker, 120) && (HasAbility(Abilities.Evade) || effectListComponent.ContainsEffectForEffectType(eEffect.EvadeBuff)))
 					evadeChance = Math.Max(GetModified(eProperty.EvadeChance), 0);
 			}
 			else if (this is GameNPC && IsObjectInFront(ad.Attacker, 120))
@@ -1045,30 +1048,27 @@ namespace DOL.GS
 			{
 				evadeChance *= 0.001;
 
-				// Kelgor's Claw 15% evade.
-				if (lastAD != null && lastAD.Style != null && lastAD.Style.ID == 380)
-					evadeChance += 15 * 0.01;
-
 				// OpenDAoC-Core a36db6f43 divides evade by 1 + (attackerCount - 1) / 3 here. Its author calls the exact
 				// mechanic and values unknown, and it changes class balance, so it is held back until the owner decides.
 
 				// Reduce chance by attacker's defense penetration.
 				evadeChance *= 1 - ad.DefensePenetration;
 
-				if (ad.AttackType == eAttackType.Ranged)
+				if (PlayerDefenseFormula.UsesPlayerDefense(this) && ad.AttackType is eAttackType.Ranged)
 					evadeChance /= 5.0;
 
 				if (ad.AttackType is eAttackType.MeleeDualWield)
 					evadeChance *= ad.Attacker.DualWieldDefensePenetrationFactor;
 
 				// Infiltrator RR5.
-				if (player != null)
+				// Outdated.
+				/*if (player != null)
 				{
 					OverwhelmEffect Overwhelm = player.EffectList.GetOfType<OverwhelmEffect>();
 
 					if (Overwhelm != null)
 						evadeChance = Math.Max(evadeChance - OverwhelmAbility.BONUS, 0);
-				}
+				}*/
 
 				if (evadeChance > Properties.EVADE_CAP && PlayerDefenseFormula.UsesPlayerDefense(ad.Attacker) && PlayerDefenseFormula.UsesPlayerDefense(ad.Target))
 					evadeChance = Properties.EVADE_CAP;
@@ -1101,22 +1101,18 @@ namespace DOL.GS
 
 			if (ad.IsMeleeAttack)
 			{
-				BladeBarrierEffect BladeBarrier = null;
-				// A parry buff lets its owner parry without the Parry specialization.
-				ECSGameEffect parryBuff = EffectListService.GetEffectOnTarget(this, eEffect.SavageBuff, eSpellType.SavageParryBuff) ??
-					EffectListService.GetEffectOnTarget(this, eEffect.ParryBuff);
-
 				if (player != null)
 				{
 					// BladeBarrier overwrites all parrying, 90% chance to parry any attack, does not consider other bonuses to parry.
-					// They still need an active weapon to parry with BladeBarrier
-					BladeBarrier = player.EffectList.GetOfType<BladeBarrierEffect>();
+					// They still need an active weapon to parry with BladeBarrier.
+					// Outdated.
+					/*if (player.EffectList.GetOfType<BladeBarrierEffect>() != null && ActiveWeapon != null)
+						return 0.90;*/
 
-					if (BladeBarrier != null && ActiveWeapon != null)
-						parryChance = 0.90;
-					else if (IsObjectInFront(ad.Attacker, 120))
+					if (player.HasSpecialization(Specs.Parry) || player.effectListComponent.ContainsEffectForEffectType(eEffect.ParryBuff))
 					{
-						if ((player.HasSpecialization(Specs.Parry) || parryBuff != null) && ActiveWeapon != null &&
+						if (IsObjectInFront(ad.Attacker, 120) &&
+							ActiveWeapon != null &&
 							(eObjectType) ActiveWeapon.Object_Type is not eObjectType.RecurvedBow &&
 							(eObjectType) ActiveWeapon.Object_Type is not eObjectType.Longbow &&
 							(eObjectType) ActiveWeapon.Object_Type is not eObjectType.CompositeBow &&
@@ -1131,15 +1127,12 @@ namespace DOL.GS
 				{
 					// Gamebots and companions follow the player rules: the Parry
 					// specialization (or a parry buff) and a melee weapon in hand.
-					if (IsObjectInFront(ad.Attacker, 120) && (bot.HasSpecialization(Specs.Parry) || parryBuff != null) &&
+					if (IsObjectInFront(ad.Attacker, 120) && (bot.HasSpecialization(Specs.Parry) || effectListComponent.ContainsEffectForEffectType(eEffect.ParryBuff)) &&
 						CanParryWith(ActiveWeapon))
 						parryChance = GetModified(eProperty.ParryChance);
 				}
 				else if (this is GameNPC && IsObjectInFront(ad.Attacker, 120))
 					parryChance = GetModified(eProperty.ParryChance);
-
-				if (BladeBarrier != null)
-					return parryChance;
 
 				if (parryChance > 0)
 				{
@@ -1148,13 +1141,9 @@ namespace DOL.GS
 					// Parry chance is divided by the number of attackers.
 					// 1.87 "greatly reduced" the penalty without a number, and the 2020-10-23 Grab Bag says that in RvR
 					// several attackers in the frontal arc do not lower parry at all (DR-193). So: no penalty between
-					// players and bots, the old division against monsters.
-					if (attackerCount > 0 && !PlayerDefenseFormula.IgnoresAttackerCountForParry(ad.Attacker, this))
+					// players and bots, the old division against monsters. Monsters themselves have no penalty.
+					if (attackerCount > 0 && PlayerDefenseFormula.UsesPlayerDefense(this) && !PlayerDefenseFormula.IgnoresAttackerCountForParry(ad.Attacker, this))
 						parryChance /= attackerCount;
-
-					// Tribal Wrath 25% evade.
-					if (lastAD != null && lastAD.Style != null && lastAD.Style.ID == 381)
-						parryChance += 25 * 0.01;
 
 					// Reduce chance by attacker's defense penetration.
 					parryChance *= 1 - ad.DefensePenetration;
@@ -1163,13 +1152,14 @@ namespace DOL.GS
 						parryChance *= ad.Attacker.TwoHandedDefensePenetrationFactor;
 
 					// Infiltrator RR5.
-					if (player != null)
+					// Outdated.
+					/*if (player != null)
 					{
 						OverwhelmEffect Overwhelm = player.EffectList.GetOfType<OverwhelmEffect>();
 
 						if (Overwhelm != null)
 							parryChance = Math.Max(parryChance - OverwhelmAbility.BONUS, 0);
-					}
+					}*/
 
 					if (parryChance > Properties.PARRY_CAP && PlayerDefenseFormula.UsesPlayerDefense(ad.Attacker) && PlayerDefenseFormula.UsesPlayerDefense(ad.Target))
 						parryChance = Properties.PARRY_CAP;
@@ -1251,28 +1241,14 @@ namespace DOL.GS
 			DbInventoryItem shield = ActiveLeftWeapon;
 			GamePlayer player = this as GamePlayer;
 
-			// NPCs too require a shield (left hand weapon) to block.
-			if (shield == null)
-				return 0;
-
 			if (player != null || this is GameBot)
 			{
 				// Players and GameBots carry real items: only a shield blocks, and its
 				// size limits how many attackers it covers (block rounds).
-				if ((eObjectType) shield.Object_Type is not eObjectType.Shield)
+				if (shield == null || (eObjectType) shield.Object_Type is not eObjectType.Shield)
 					return 0;
 
 				shieldSize = Math.Max(shield.Type_Damage, 1);
-			}
-			else if (this is GameNPC npc)
-			{
-				// This is a bit of a hack.
-				// NPC items don't use `Object_Type`, so we typically use `SlotPosition` instead.
-				// But `SlotPosition` is the same between a shield and a left hand weapon.
-				// So to prevent dual wielding NPCs from blocking, we have no choice but rely on this property.
-				// This assumes that a NPC cannot have a positive `LeftHandSwingChance` and a positive `BlockChance` at the same time.
-				if (npc.LeftHandSwingChance > 0)
-					return 0;
 			}
 
 			if (player != null || this is GameBot)
@@ -1287,28 +1263,19 @@ namespace DOL.GS
 				if (!hasValidWeaponSetup)
 					return 0;
 
-				blockChance = GetModified(eProperty.BlockChance);
+				blockChance = GetModified(eProperty.BlockChance) * 0.001;
 				blockChance *= shield.Quality * 0.01 * shield.ConditionPercent * 0.01;
+
+				// Increase block chance by 25% if the attack is ranged, which simulates a base of 30%.
+				if (ad.AttackType is eAttackType.Ranged)
+					blockChance += 0.25;
 			}
 			else
-			{
-				blockChance = GetModified(eProperty.BlockChance);
-
-				// Ensure NPCs with no base block chance set don't receive any bonus.
-				// This is probably a NPC with an offhand weapon but no offhand swing chance set either.
-				if (blockChance == 0)
-					return 0;
-			}
-
-			blockChance *= 0.001;
+				blockChance = GetModified(eProperty.BlockChance) * 0.001;
 
 			// 5% additional chance to guard with each Guard level.
 			if (isGuard)
 				blockChance += GetAbilityLevel(Abilities.Guard) * 0.05;
-
-			// Increase block chance by 25% if the attack is ranged, which simulates a base of 30%.
-			if (ad.AttackType is eAttackType.Ranged)
-				blockChance += 0.25;
 
 			// Engage mechanics are not fully known.
 			// Traditionally, people would sometimes put only a few points in Shield to get it, hinting that it provided a good block chance even at low spec.
@@ -3016,15 +2983,12 @@ namespace DOL.GS
 				return;
 
 			GroundTarget.Set(x, y, z);
-			OnGroundTargetSet();
 		}
 
 		protected virtual bool CanSetGroundTarget()
 		{
 			return true;
 		}
-
-		protected virtual void OnGroundTargetSet() { }
 
 		/// <summary>
 		/// Gets or Sets the current level of the Object

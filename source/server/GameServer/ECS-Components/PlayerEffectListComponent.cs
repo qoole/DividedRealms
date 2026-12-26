@@ -74,6 +74,9 @@ namespace DOL.GS
                 _requestedPlayerUpdates = EffectHelper.PlayerUpdate.None;
             }
 
+            if (_owner.ObjectState is GameObject.eObjectState.Deleted)
+                return;
+
             if ((requestedUpdates & EffectHelper.PlayerUpdate.Icons) != 0)
             {
                 _owner.Group?.UpdateMemberIcons(_owner, false);
@@ -97,6 +100,9 @@ namespace DOL.GS
 
             if ((requestedUpdates & EffectHelper.PlayerUpdate.PetWindow) != 0)
                 _owner.ControlledBrain?.UpdatePetWindow();
+
+            if ((requestedUpdates & EffectHelper.PlayerUpdate.GroupWindow) != 0)
+                _owner.Group?.UpdateMember(_owner, false);
         }
     }
 }

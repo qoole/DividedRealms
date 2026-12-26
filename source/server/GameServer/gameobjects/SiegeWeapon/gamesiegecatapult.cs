@@ -54,9 +54,6 @@ namespace DOL.GS
 		/// <summary>Blast radius of the pending shot (ammo can widen or narrow it).</summary>
 		public ushort ShotRadius => (ushort)System.Math.Max(25, AttackRadius * PendingShot.Area);
 
-		private GameNPC tempLOSSkyChecker;
-		private GameNPC tempLOSGTChecker;
-		private int loschecks;
 		public override void Aim()
 		{
 			if (!CanUse()) return;
@@ -69,7 +66,7 @@ namespace DOL.GS
 			Point3D newGroundTarget = null;
 
 			if (Owner.TargetObject != null)
-				newGroundTarget = TargetObject;
+				newGroundTarget = Owner.TargetObject;
 			else if (Owner.GroundTarget.IsValid)
 				newGroundTarget = Owner.GroundTarget;
 
@@ -142,10 +139,6 @@ namespace DOL.GS
 				}
 			}
 			
-			if (!list.Contains(this.TargetObject))
-			{
-				list.Add(this.TargetObject);
-			}
 			return list;
 		}
 

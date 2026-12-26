@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `ff5449555` | 2026-09-01 |
+| Last merged | `f0aaa1ea2` | 2026-09-25 |
 
 ## Setup, once per clone
 
@@ -49,6 +49,9 @@ change inside the merge and list it below. Git will not offer it again.
 | `a36db6f43` | More attackers lower the chance to evade | Balance change with values its author calls unknown. The attacker count is passed in, but not used |
 | `276df9bf0` | One semaphore wakes the game loop's worker threads instead of one event each | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
+| `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
+| `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
+| part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules |
 
 Files still on our version, to be merged by hand:
 
@@ -110,6 +113,16 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `dda75528c`, `3fa9934e4`, `5200f9e00`, `99e18b6b2` | Melee, archery and casting speed use one calculator. Buffs, realm abilities and item bonuses multiply instead of adding up, and item bonuses now count for archery |
+| `8274b06c1` | Melee, ranged and style damage bonuses raise the damage cap too |
+| `1713a0e8f`, `2fe6ae6ad` | Savage self buffs are separate effects instead of one shared kind. The fixed +15% evade of Kelgor's Claw and +25% parry of Tribal Wrath are gone, because Core gives them through the style's own effect. Whether our world's styles 380 and 381 have that effect is not checked |
+| `8721f20a1`, `b0fd5c055`, `9c161ae20`, `7539cebb9` | Monsters no longer defend like players: they block without a shield, and get no player bonuses to parry, evade, two-handed or slow weapon damage. Gamebots keep the player rules |
+| `8457ac5d3`, `25a5f6cad` | An interrupted pet waits 2.5 seconds longer before it casts again, like a monster. Necromancer servants and companion bots are left out. Autonomous gamebots already had the longer wait before this merge |
+| `0abde7b61`, `02a03913f` | Archers and caster guards commit to a target when they draw, and move when they lose sight of it |
+| `5b60e16ab` | Siege weapons fire again after being moved, and ground targeting changed |
+| `c3067e84d`, `6ef9a089f`, `58bc5cdff`, `738f82fa1` | Monsters gain nothing from specialization armor buffs or the Paladin's armor chant, and slightly less from constitution and dexterity |
+| `8ad486e27` | Attacks made while strafing can miss monsters |
+| `c92f7407c` | Pets may cast on rooted targets |
 | `324780db2` | Speed of Sound sets the speed itself and ignores every other speed change, instead of switching them off and on. No speed gain while stealthed |
 | `ff5449555` | Only one movement speed buff at a time. A weaker speed song no longer waits in reserve: it returns with its next pulse |
 | `6e709adae`, `a89bfef81`, `27ec0ed7a` | Animist turrets that fire on their own pick a random target and prefer very close ones. Enemy players and gamebots always count as close |
@@ -149,6 +162,10 @@ These were found by reading the code or by our own tests, are still on Core's ma
   its first death. Fixed here in `Path.WithPathPoint`.
 - `AggroTable.GetOrdered` computes `skip + take`, which overflows when `take` is left at `int.MaxValue`, so any skip gives an
   empty list. Legion's throw is the only caller that skips: on Core he never throws anyone. Fixed here.
+- `GameLiving.TryEvade`, `TryParry` and `TryBlock` test `player != null && ad.Target is GamePlayer` before applying the RvR
+  caps. Both describe the defender, so the caps also apply against monsters. Here both sides must be players or gamebots.
+- `AttackSpeedPercentCalculator` reads a Necromancer servant's speed debuffs from its owner, so slowing the servant does
+  nothing. Here they are read from the servant.
 
 ## Sending a fix to OpenDAoC-Core
 

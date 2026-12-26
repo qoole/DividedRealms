@@ -11,6 +11,14 @@ namespace DOL.GS;
 /// </summary>
 public static class SavageBotCombatPolicy
 {
+    /// <summary>The Savage self-buffs that shared one effect type before OpenDAoC-Core 1713a0e8f (haste never did).</summary>
+    public static bool IsHealthCostSelfBuff(Spell spell) => spell?.SpellType is
+        eSpellType.SavageCrushResistanceBuff or eSpellType.SavageSlashResistanceBuff or
+        eSpellType.SavageThrustResistanceBuff or eSpellType.SavageMeleeResistanceBuff or
+        eSpellType.SavageDPSBuff or eSpellType.SavageEnduranceHeal or
+        eSpellType.SavageEvadeBuff or eSpellType.SavageStyleEvadeBuff or
+        eSpellType.SavageParryBuff or eSpellType.SavageStyleParryBuff;
+
     public const int FailedSoloPullRouteRetryMilliseconds = 6_000;
     public const int FailedMeleePullRetryMilliseconds = 90_000;
     public const int MeleePullProgressDistance = 64;

@@ -93,7 +93,7 @@ public class UT_RulesAuditMinors
         Assert.That(PlayerDefenseFormula.DualWieldDefenseFactor, Is.EqualTo(0.75));
         Assert.That(Bare<GamePlayer>().DualWieldDefensePenetrationFactor, Is.EqualTo(0.75));
         Assert.That(Bare<GameBot>().DualWieldDefensePenetrationFactor, Is.EqualTo(0.75));
-        Assert.That(Bare<Monster>().DualWieldDefensePenetrationFactor, Is.EqualTo(0.5), "monsters keep the old value");
+        Assert.That(Bare<Monster>().DualWieldDefensePenetrationFactor, Is.EqualTo(1.0), "monsters ignore no defense");
     }
 
     [Test]
