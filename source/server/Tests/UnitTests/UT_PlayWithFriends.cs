@@ -136,7 +136,7 @@ namespace DOL.UnitTests
         public void Cleanup()
         {
             foreach (GameLiving actor in _actors)
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.effectListComponent.ServiceObjectId.Unregister();
             _actors.Clear();
             BotDutyLeases.Clear();
             GameServer.LoadTestDouble(_previous);

@@ -3,18 +3,19 @@ using System.Threading;
 
 namespace DOL.GS
 {
-    public class CraftComponent : IServiceObject
+    public class CraftComponent : IServiceObject<CraftComponent>
     {
         public GamePlayer Owner { get; }
         public CraftAction CraftAction { get; set; }
         public bool CraftState { get; set; }
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.CraftComponent);
+        public ServiceObjectId ServiceObjectId { get; }
         public List<Recipe> Recipes { get; } = new();
         private readonly Lock _recipesLock = new();
 
         public CraftComponent(GamePlayer owner)
         {
             Owner = owner;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
         public void AddRecipe(Recipe recipe)
@@ -45,7 +46,7 @@ namespace DOL.GS
             CraftAction?.Tick();
 
             if (CraftAction == null)
-                ServiceObjectStore.Remove(this);
+                ServiceObjectId.Unregister();
         }
 
         public void StartCraft(Recipe recipe, AbstractCraftingSkill skill, int craftingTime)
@@ -53,7 +54,7 @@ namespace DOL.GS
             if (CraftAction == null)
             {
                 CraftAction = new CraftAction(Owner, craftingTime, recipe, skill);
-                ServiceObjectStore.Add(this);
+                ServiceObjectId.Register();
             }
         }
 

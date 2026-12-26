@@ -77,7 +77,7 @@ namespace DOL.UnitTests
         [TearDown]
         public void TearDown()
         {
-            foreach (GameLiving actor in _actors) ServiceObjectStore.Remove(actor.effectListComponent);
+            foreach (GameLiving actor in _actors) actor.effectListComponent.ServiceObjectId.Unregister();
             _actors.Clear();
             Clock.SetValue(null, _oldTime);
             GameServer.LoadTestDouble(_oldServer);

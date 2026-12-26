@@ -91,7 +91,7 @@ namespace DOL.UnitTests
             Field(typeof(AttackAction), "_target").SetValue(action, deleted);
             System.Type timerType = typeof(NpcAttackAction).GetNestedType("CheckLosTimer", System.Reflection.BindingFlags.NonPublic);
             object timer = RuntimeHelpers.GetUninitializedObject(timerType);
-            Field(typeof(ECSGameTimer), "<ServiceObjectId>k__BackingField").SetValue(timer, new ServiceObjectId(ServiceObjectType.Timer));
+            Field(typeof(ECSGameTimer), "<ServiceObjectId>k__BackingField").SetValue(timer, ServiceObjectId.Create((ECSGameTimer)timer));
             Field(timerType.BaseType, "<Target>k__BackingField").SetValue(timer, deleted);
             Field(timerType.BaseType, "<ResolvedTarget>k__BackingField").SetValue(timer, deleted);
             Field(typeof(NpcAttackAction), "_checkLosTimer").SetValue(action, timer);

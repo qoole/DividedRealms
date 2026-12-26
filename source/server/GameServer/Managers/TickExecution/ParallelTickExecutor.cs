@@ -20,7 +20,6 @@ namespace DOL.GS
         private const int MAX_DEGREE_OF_PARALLELISM = 128;
 
         // Thread pool configuration and state.
-        private bool _running;
         private int _degreeOfParallelism;               // Total threads, including caller.
         private int _workerCount;                       // Number of dedicated worker threads (= _degreeOfParallelism - 1).
         private double[] _workSplitBiasTable;           // Lookup table for chunk size biasing.
@@ -59,15 +58,16 @@ namespace DOL.GS
             _threadNamePrefix = threadNamePrefix ?? nameof(ParallelTickExecutor);
         }
 
-        public override void Start()
+        public override bool Start()
         {
-            if (Interlocked.CompareExchange(ref _running, true, false))
-                return;
+            if (!base.Start())
+                return false;
 
             Configure();
             BuildChunkDivisorTable();
             StartWorkers();
             StartWatchdog();
+            return true;
 
             void Configure()
             {
@@ -149,7 +149,7 @@ namespace DOL.GS
             }
             finally
             {
-                (_workProcessor as WorkProcessor<T>)?.Clear();
+                _workProcessor?.Clear();
             }
         }
 
@@ -187,7 +187,7 @@ namespace DOL.GS
             }
             finally
             {
-                (_workProcessor as ShardedWorkProcessor<T>)?.Clear();
+                _workProcessor?.Clear();
             }
         }
 
@@ -224,9 +224,9 @@ namespace DOL.GS
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_workException).Throw();
         }
 
-        public override void Dispose()
+        protected override void Dispose(bool disposing)
         {
-            if (!Interlocked.CompareExchange(ref _running, false, true))
+            if (!disposing)
                 return;
 
             _watchdog.Stop();
@@ -403,7 +403,7 @@ namespace DOL.GS
                     Invoke(_action, _items[i], ref firstException);
             }
 
-            public void Clear()
+            public override void Clear()
             {
                 _items = null;
                 _action = null;
@@ -471,7 +471,7 @@ namespace DOL.GS
                 }
             }
 
-            public void Clear()
+            public override void Clear()
             {
                 _shards = null;
                 _shardStartIndices = null;
@@ -482,6 +482,7 @@ namespace DOL.GS
         private abstract class WorkProcessor
         {
             public abstract void Process(int start, int end, ref Exception firstException);
+            public abstract void Clear();
 
             protected static void Invoke<T>(Action<T> action, T item, ref Exception firstException)
             {

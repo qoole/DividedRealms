@@ -295,7 +295,7 @@ public class UT_NecromancerPlayerSpellDispatch
     [TearDown]
     public void Teardown()
     {
-        foreach (GameLiving actor in _actors) ServiceObjectStore.Remove(actor.effectListComponent);
+        foreach (GameLiving actor in _actors) actor.effectListComponent.ServiceObjectId.Unregister();
         _actors.Clear();
         GameServer.LoadTestDouble(_previousServer);
         _language.Dispose();

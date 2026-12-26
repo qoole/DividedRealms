@@ -1,111 +1,88 @@
-using System.Collections.Frozen;
-using System.Collections.Generic;
-using DOL.AI;
-using DOL.GS.ServerProperties;
+using System;
 
 namespace DOL.GS
 {
     public static class ServiceObjectStore
     {
-        /* 3 types of array are currently available:
-         * 
-         * ServiceObjectArray:
-         *   Simple array with deferred additions and removals.
-         *   Single threaded update.
-         *   Doesn't support scheduling.
-         *   Scales somewhat poorly with object count (O(n)).
-         *   Memory efficient.
-         *   Best for objects meant to be processed only once, or on every game loop tick.
-         * 
-         * SchedulableServiceObjectArray:
-         *   Inherits ServiceObjectArray, controlled by a timing wheel.
-         *   Single threaded update.
-         *   Supports scheduling.
-         *   Memory efficiency depends on its bucket count.
-         *   Scales well with object count, but has slow updates if objects need to be rescheduled frequently.
-         *   No use case for now.
-         * 
-         * ShardedServiceObjectArray:
-         *   Backed by an array of SchedulableServiceObjectArray.
-         *   Multithreaded update.
-         *   Supports scheduling.
-         *   Scales well with object count and has fairly fast updates (depending on CPU count).
-         *   Memory efficiency depends on SchedulableServiceObjectArray's bucket count and CPU count.
-         *   Best for everything that ticks much slower than the game loop, if object count is high enough to justify the overhead.
-         */
+        private const int DEFAULT_CAPACITY = 100;
 
-        private static FrozenDictionary<ServiceObjectType, IServiceObjectArray> _serviceObjectArrays =
-            new Dictionary<ServiceObjectType, IServiceObjectArray>()
+        // Discovers all service object types in this assembly and publishes their arrays.
+        // Must run before any service objects are registered.
+        public static bool Init()
+        {
+            foreach (Type type in typeof(ServiceObjectStore).Assembly.GetTypes())
             {
-                { ServiceObjectType.Client, new ServiceObjectArray<GameClient>(Properties.MAX_PLAYERS) },
-                { ServiceObjectType.Brain, new ServiceObjectArray<ABrain>(Properties.MAX_ENTITIES) },
-                { ServiceObjectType.AttackComponent, new ServiceObjectArray<AttackComponent>(1250) },
-                { ServiceObjectType.CastingComponent, new ServiceObjectArray<CastingComponent>(1250) },
-                { ServiceObjectType.Effect, new ServiceObjectArray<ECSGameEffect>(10000) },
-                { ServiceObjectType.EffectListComponent, new ServiceObjectArray<EffectListComponent>(1250) },
-                { ServiceObjectType.MovementComponent, new ServiceObjectArray<MovementComponent>(1250) },
-                { ServiceObjectType.CraftComponent, new ServiceObjectArray<CraftComponent>(100) },
-                { ServiceObjectType.SubZoneObject, new ServiceObjectArray<SubZoneObject>(Properties.MAX_ENTITIES) },
-                { ServiceObjectType.LivingBeingKilled, new ServiceObjectArray<LivingBeingKilled>(200) },
-                { ServiceObjectType.Timer, new ServiceObjectArray<ECSGameTimer>(500) }
-            }.ToFrozenDictionary();
+                foreach (Type interfaceType in type.GetInterfaces())
+                {
+                    if (!interfaceType.IsGenericType ||
+                        interfaceType.GetGenericTypeDefinition() != typeof(IServiceObject<>) ||
+                        interfaceType.GetGenericArguments()[0] != type)
+                    {
+                        continue;
+                    }
 
-        public static bool Add<T>(T serviceObject) where T : class, IServiceObject
-        {
-            ServiceObjectId id = serviceObject.ServiceObjectId;
+                    IRegistrar registrar = (IRegistrar) Activator.CreateInstance(typeof(Registrar<>).MakeGenericType(type));
+                    registrar.Register();
+                    break;
+                }
+            }
 
-            // Prevent re-entry if the object is already registered, but not being removed or scheduled.
-            if (id.IsRegistered && id.PeekAction() is not ServiceObjectId.PendingAction.Remove and not ServiceObjectId.PendingAction.Schedule)
-                return false;
-
-            // Prevent re-entry if the object is already being added.
-            if (!id.TrySetAction(ServiceObjectId.PendingAction.Add))
-                return false;
-
-            (_serviceObjectArrays[serviceObject.ServiceObjectId.Type] as ServiceObjectArrayBase<T>).Add(serviceObject);
-            return true;
-        }
-
-        // Schedule an object to be returned at a later time.
-        // Scheduling in the past is allowed (the item will be returned immediately), and it's the caller's responsibility to ensure this makes sense.
-        public static bool Schedule<T>(T serviceObject, long nextTickMs) where T : class, ISchedulableServiceObject
-        {
-            SchedulableServiceObjectId id = serviceObject.ServiceObjectId;
-
-            // Prevent re-entry if the object is already being scheduled.
-            if (!id.TrySetAction(ServiceObjectId.PendingAction.Schedule))
-                return false;
-
-            (_serviceObjectArrays[id.Type] as ServiceObjectArrayBase<T>).Schedule(serviceObject, nextTickMs);
-            return true;
-        }
-
-        public static bool Remove<T>(T serviceObject) where T : class, IServiceObject
-        {
-            ServiceObjectId id = serviceObject.ServiceObjectId;
-
-            // Prevent re-entry if the object is already unregistered, but not being added or scheduled.
-            if (!id.IsRegistered && id.PeekAction() is not ServiceObjectId.PendingAction.Add and not ServiceObjectId.PendingAction.Schedule)
-                return false;
-
-            // Prevent re-entry if the object is already being removed.
-            if (!id.TrySetAction(ServiceObjectId.PendingAction.Remove))
-                return false;
-
-            (_serviceObjectArrays[serviceObject.ServiceObjectId.Type] as ServiceObjectArrayBase<T>).Remove(serviceObject);
             return true;
         }
 
         // Applies pending additions and removals then returns the list alongside the last valid index.
-        public static ServiceObjectView<T> UpdateAndGetView<T>(ServiceObjectType type) where T : class, IServiceObject
+        public static ServiceObjectView<T> UpdateAndGetView<T>(long now) where T : class, IServiceObject<T>
         {
-            ServiceObjectArrayBase<T> array = _serviceObjectArrays[type] as ServiceObjectArrayBase<T>;
-            array.Update(GameLoop.GameLoopTime);
+            ServiceObjectArrayBase<T> array = ViewSlot<T>.Array ??
+                throw new InvalidOperationException($"{typeof(T)} is not registered in {nameof(ServiceObjectStore)}.");
 
-            if (array.IsSharded)
-                return new(array.Shards, array.ShardStartIndices, array.TotalValidCount);
-            else
-                return new(array.Items, array.LastValidIndex + 1);
+            return array.UpdateAndGetView(now);
+        }
+
+        public static ServiceObjectArrayBase<T, TId> GetArray<T, TId>()
+            where T : class, IServiceObject<T>
+            where TId : ServiceObjectId<T>
+        {
+            return ArraySlot<T, TId>.Array ??
+                throw new InvalidOperationException($"{typeof(T)} is not registered as a {typeof(TId).Name} owner. Check the interface it implements.");
+        }
+
+        public static void Publish<T, TId>(ServiceObjectArrayBase<T, TId> array)
+            where T : class, IServiceObject<T>
+            where TId : ServiceObjectId<T>
+        {
+            ViewSlot<T>.Array = array;
+            ArraySlot<T, TId>.Array = array;
+        }
+
+        public static void Register<T>(int capacity = DEFAULT_CAPACITY) where T : class, IServiceObject<T>
+        {
+            T.CreateArray(capacity).Publish();
+        }
+
+        private static class ViewSlot<T> where T : class, IServiceObject<T>
+        {
+            public static ServiceObjectArrayBase<T> Array;
+        }
+
+        private static class ArraySlot<T, TId>
+            where T : class, IServiceObject<T>
+            where TId : ServiceObjectId<T>
+        {
+            public static ServiceObjectArrayBase<T, TId> Array;
+        }
+
+        private interface IRegistrar
+        {
+            void Register();
+        }
+
+        private sealed class Registrar<T> : IRegistrar where T : class, IServiceObject<T>
+        {
+            public void Register()
+            {
+                Register<T>();
+            }
         }
     }
 }

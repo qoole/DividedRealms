@@ -78,9 +78,9 @@ public class UT_HybridCoopRules
     {
         foreach (var pet in _pets)
         {
-            ServiceObjectStore.Remove(pet.effectListComponent);
-            ServiceObjectStore.Remove(pet.castingComponent);
-            if (pet.Brain != null) ServiceObjectStore.Remove(pet.Brain);
+            pet.effectListComponent.ServiceObjectId.Unregister();
+            pet.castingComponent.ServiceObjectId.Unregister();
+            if (pet.Brain != null) pet.Brain.ServiceObjectId.Unregister();
         }
         _pets.Clear();
         GS.ServerProperties.Properties.HYBRID_COOP_PVP = _enabled;

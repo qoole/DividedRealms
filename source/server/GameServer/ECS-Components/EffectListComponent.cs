@@ -10,7 +10,7 @@ using DOL.Logging;
 
 namespace DOL.GS
 {
-    public class EffectListComponent : IServiceObject
+    public class EffectListComponent : IServiceObject<EffectListComponent>
     {
         private static readonly Logger log = LoggerManager.Create(MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -44,12 +44,13 @@ namespace DOL.GS
         private readonly Lock _concentrationEffectsLock = new();
 
         public GameLiving Owner { get; }
+        public ServiceObjectId ServiceObjectId { get; }
         public int UsedConcentration => Volatile.Read(ref _usedConcentration);
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.EffectListComponent);
 
         protected EffectListComponent(GameLiving owner)
         {
             Owner = owner;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
         public static EffectListComponent Create(GameLiving living)
@@ -89,7 +90,7 @@ namespace DOL.GS
         public void EndTick()
         {
             if (_pendingEffects.Count == 0)
-                ServiceObjectStore.Remove(this);
+                ServiceObjectId.Unregister();
         }
 
         public void TryEnableBestEffectOfSameType(ECSGameEffect effect)
@@ -461,7 +462,7 @@ namespace DOL.GS
         {
             lock (_effectsLock)
             {
-                ServiceObjectStore.Add(this);
+                ServiceObjectId.Register();
 
                 if (effect.IsStarting || effect.IsEnabling)
                     AddOrEnableEffect(effect);
@@ -554,6 +555,7 @@ namespace DOL.GS
                 try
                 {
                     bool start = effect.FinalizeState(result);
+                    component.RequestPlayerUpdate(EffectHelper.GetPlayerUpdateFromEffect(effect.EffectType));
 
                     component._pendingEffects.Enqueue(new(effect, effect.IsBeingReplaced, static (effect, start) =>
                     {
@@ -565,9 +567,8 @@ namespace DOL.GS
                             // An effect ended before this callback ran was already taken out of the store, and its stop callback is
                             // queued behind this one. Adding it here left it ticking forever: 30 million such effects (mostly
                             // Sovereign chant children replaced in the same tick) on the 2026-10-27 3,000-bot overnight run.
-                            if (!effect.IsEnded && !effect.IsEnding)
-                                ServiceObjectStore.Add(effect);
-                            effect.Owner.effectListComponent.RequestPlayerUpdate(EffectHelper.GetPlayerUpdateFromEffect(effect.EffectType));
+                            if (effect.ShouldBeRegistered && !effect.IsEnded && !effect.IsEnding)
+                                effect.ServiceObjectId.Register();
 
                             // Animations must be sent after calling `OnStartEffect` to prevent interrupts from interfering with them.
                             if (effect is ECSGameSpellEffect spellEffect and not ECSImmunityEffect)
@@ -759,9 +760,12 @@ namespace DOL.GS
                     else
                     {
                         // Replace the instance both in our list and in ServiceObjectStore.
-                        ServiceObjectStore.Remove(existingEffect);
+                        existingEffect.ServiceObjectId.Unregister();
                         existingEffect.IsBeingReplaced = true;
-                        ServiceObjectStore.Add(effect);
+
+                        if (effect.ShouldBeRegistered)
+                            effect.ServiceObjectId.Register();
+
                         existingEffects[i] = effect;
                         result = existingEffect.IsActive ? AddEffectResult.RenewedActive : AddEffectResult.RenewedDisabled;
                         // HearthDAoC: every effect, not only speed songs (#190). Two companions' chants landing
@@ -954,7 +958,7 @@ namespace DOL.GS
             // An ending effect this list no longer holds (it was cleared when its owner died or left) failed to remove and
             // stayed in the effect service for good, ticking and holding its owner (orphan census, 2026-10-21).
             else if (effect.IsEnding)
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
 
             static void OnEffectRemovedOrDisabled(EffectListComponent component, RemoveEffectResult result, ECSGameEffect effect)
             {
@@ -964,6 +968,8 @@ namespace DOL.GS
                     if (effect.IsSuperseded) // HearthDAoC: every renewed effect, not only speed songs (#190)
                         stop = false;
 
+                    component.RequestPlayerUpdate(EffectHelper.GetPlayerUpdateFromEffect(effect.EffectType));
+
                     component._pendingEffects.Enqueue(new(effect, effect.IsBeingReplaced, static (effect, stop) =>
                     {
                         try
@@ -971,11 +977,9 @@ namespace DOL.GS
                             if (stop)
                                 effect.OnStopEffect();
 
-                            effect.Owner.effectListComponent.RequestPlayerUpdate(EffectHelper.GetPlayerUpdateFromEffect(effect.EffectType));
-
                             // Keep disabled effects in the store.
                             if (!effect.IsDisabled)
-                                ServiceObjectStore.Remove(effect);
+                                effect.ServiceObjectId.Unregister();
                         }
                         catch (Exception e)
                         {
@@ -1104,7 +1108,7 @@ namespace DOL.GS
                 // Its original start callback may have been queued before a
                 // second singer refreshed it. Do not re-register that old child.
                 if (Effect.IsSuperseded) // HearthDAoC: every renewed effect, not only speed songs (#190)
-                    ServiceObjectStore.Remove(Effect);
+                    Effect.ServiceObjectId.Unregister();
                 Effect.IsBeingReplaced = false; // This need to always be set to false.
             }
         }

@@ -1,31 +1,35 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace DOL.GS
 {
-    public class ShardedServiceObjectArray<T> : ServiceObjectArrayBase<T>
-        where T : class, IShardedServiceObject
+    public class ShardedServiceObjectArray<T> : ServiceObjectArrayBase<T, ShardedServiceObjectId<T>>
+        where T : class, IShardedServiceObject<T>
     {
+        private readonly IExecutor _executor;
         private readonly List<SchedulableServiceObjectArray<T>> _shards;
         private readonly List<T>[] _shardsView;
         private readonly int[] _shardStartIndices;
+        private readonly Action<SchedulableServiceObjectArray<T>> _updateShardView;
         private int _roundRobinCounter;
         private int _totalValidCount;
 
-        public override bool IsSharded => true;
         public override List<T> Items => null;
         public override int LastValidIndex => TotalValidCount - 1;
         public override List<T>[] Shards => _shardsView;
         public override int[] ShardStartIndices => _shardStartIndices;
         public override int TotalValidCount => _totalValidCount;
 
-        public ShardedServiceObjectArray(int initialCapacity)
+        public ShardedServiceObjectArray(int initialCapacity, IExecutor executor)
         {
-            int shardCount = GameLoop.DegreeOfParallelism;
+            _executor = executor;
+
+            int shardCount = _executor.DegreeOfParallelism;
+            int capacityPerShard = initialCapacity / shardCount;
+
             _shards = new(shardCount);
             _shardsView = new List<T>[shardCount];
-
-            int capacityPerShard = initialCapacity / shardCount;
 
             for (int i = 0; i < shardCount; i++)
             {
@@ -34,39 +38,35 @@ namespace DOL.GS
             }
 
             _shardStartIndices = new int[shardCount];
+            _updateShardView = shard => shard.UpdateAndGetView(_currentUpdateNow);
         }
 
-        private SchedulableServiceObjectArray<T> RouteItem(T item)
+        private SchedulableServiceObjectArray<T> RouteItem(ShardedServiceObjectId<T> id)
         {
-            ShardedServiceObjectId id = item.ServiceObjectId;
-
             if (id.ShardIndex == -1)
                 id.ShardIndex = (int) ((uint) Interlocked.Increment(ref _roundRobinCounter) % _shards.Count);
 
             return _shards[id.ShardIndex];
         }
 
-        public override void Add(T item)
+        public override bool Add(ShardedServiceObjectId<T> id)
         {
-            RouteItem(item).Add(item);
+            return RouteItem(id).Add(id);
         }
 
-        public override void Schedule(T item, long wakeUpTimeMs)
+        public override bool Remove(ShardedServiceObjectId<T> id)
         {
-            RouteItem(item).Schedule(item, wakeUpTimeMs);
+            return id.ShardIndex != -1 && _shards[id.ShardIndex].Remove(id);
         }
 
-        public override void Remove(T item)
+        public override bool Reschedule(ShardedServiceObjectId<T> id)
         {
-            if (item.ServiceObjectId.ShardIndex == -1)
-                return;
-
-            RouteItem(item).Remove(item);
+            return id.ShardIndex != -1 && _shards[id.ShardIndex].Reschedule(id);
         }
 
-        public override void Update(long now)
+        protected override ServiceObjectView<T> UpdateAndGetView()
         {
-            GameLoop.ExecuteForEach(_shards, _shards.Count, static shard => shard.Update(GameLoop.GameLoopTime));
+            _executor.ExecuteForEach(_shards, _shards.Count, _updateShardView);
 
             int currentTotal = 0;
 
@@ -77,6 +77,7 @@ namespace DOL.GS
             }
 
             _totalValidCount = currentTotal;
+            return new(_shardsView, _shardStartIndices, _totalValidCount);
         }
     }
 }

@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace DOL.GS
 {
-    public class MovementComponent : IServiceObject
+    public class MovementComponent : IServiceObject<MovementComponent>
     {
         private const int SUBZONE_RELOCATION_CHECK_INTERVAL = 2000; // Subzone update is forced by OnPositionUpdate, so this doesn't need to be very frequent.
 
@@ -13,17 +13,18 @@ namespace DOL.GS
         private int _turningDisabledCount;
 
         public GameLiving Owner { get; }
+        public ServiceObjectId ServiceObjectId { get; }
         public short CurrentSpeed { get; set; }
         public short MaxSpeedBase { get; set; } // Currently unused for players.
         public long LastMovementTick { get; private set; }
         public virtual short MaxSpeed => (short) Owner.GetModified(eProperty.MaxSpeed);
         public bool IsMoving => CurrentSpeed != 0;
         public bool IsTurningDisabled => Interlocked.CompareExchange(ref _turningDisabledCount, 0, 0) > 0 && !Owner.effectListComponent.ContainsEffectForEffectType(eEffect.SpeedOfSound);
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.MovementComponent);
 
         protected MovementComponent(GameLiving owner)
         {
             Owner = owner;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
         public static MovementComponent Create(GameLiving living)
@@ -79,12 +80,12 @@ namespace DOL.GS
 
         protected void AddToServiceObjectStore()
         {
-            ServiceObjectStore.Add(this);
+            ServiceObjectId.Register();
         }
 
         protected virtual void RemoveFromServiceObjectStore()
         {
-            ServiceObjectStore.Remove(this);
+            ServiceObjectId.Unregister();
         }
     }
 }

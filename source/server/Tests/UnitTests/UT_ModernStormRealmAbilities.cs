@@ -38,10 +38,10 @@ namespace DOL.UnitTests
         {
             foreach (var actor in _actors)
             {
-                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); ServiceObjectStore.Remove(effect); }
+                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); effect.ServiceObjectId.Unregister(); }
                 actor.effectListComponent.BeginTick();
-                foreach (var effect in actor.effectListComponent.GetEffects()) ServiceObjectStore.Remove(effect);
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                foreach (var effect in actor.effectListComponent.GetEffects()) effect.ServiceObjectId.Unregister();
+                actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear(); _scope.Dispose();
         }

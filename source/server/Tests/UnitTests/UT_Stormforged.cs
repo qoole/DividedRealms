@@ -172,7 +172,7 @@ namespace DOL.UnitTests
                 owner.effectListComponent.BeginTick();
                 Assert.That(covers.Invoke(null, new object[] { ward, songSpell }), Is.False);
             }
-            finally { ServiceObjectStore.Remove<ECSGameEffect>(ward); }
+            finally { ward.ServiceObjectId.Unregister(); }
         }
 
         [TestCase(62000, "StormforgedStrike")]

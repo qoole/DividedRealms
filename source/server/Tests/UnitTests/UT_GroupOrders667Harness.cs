@@ -135,7 +135,7 @@ namespace DOL.UnitTests
         public void Cleanup()
         {
             foreach (GameLiving actor in _actors)
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.effectListComponent.ServiceObjectId.Unregister();
             _actors.Clear();
             Properties.BOT_GROUP_ORDERS = _previousSwitch;
             Clock.SetValue(null, _previousTime);

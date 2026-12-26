@@ -5,15 +5,15 @@ using System.Threading;
 namespace DOL.GS
 {
     // Manages a contiguous array of active items.
-    public class ServiceObjectArray<T> : ServiceObjectArrayBase<T>
-        where T : class, IServiceObject
+    public class ServiceObjectArray<T, TId> : ServiceObjectArrayBase<T, TId>
+        where T : class, IServiceObject<T>
+        where TId : ServiceObjectId<T>
     {
-        private readonly DrainArray<T> _itemsToAdd = new();
-        private readonly DrainArray<T> _itemsToRemove = new();
+        private readonly DrainArray<TId> _idsToAdd = new();
+        private readonly DrainArray<TId> _idsToRemove = new();
         private bool _updating;
         private int _lastValidIndex = -1;
 
-        public override bool IsSharded => false;
         public override List<T> Items { get; }
         public override int LastValidIndex => _lastValidIndex;
         public override List<T>[] Shards => null;
@@ -25,93 +25,135 @@ namespace DOL.GS
             Items = new(capacity);
         }
 
-        public override void Add(T item)
+        public override bool Add(TId id)
         {
-            _itemsToAdd.Add(item);
+            if (!TryPrepareAdd(id))
+                return false;
+
+            _idsToAdd.Add(id);
+            return true;
         }
 
-        public override void Schedule(T item, long wakeUpTimeMs) { }
-
-        public override void Remove(T item)
+        public override bool Remove(TId id)
         {
-            _itemsToRemove.Add(item);
+            if (!TryPrepareRemove(id))
+                return false;
+
+            _idsToRemove.Add(id);
+            return true;
         }
 
-        public override void Update(long now)
+        public override bool Reschedule(TId id)
+        {
+            return false;
+        }
+
+        protected virtual bool TryPrepareAdd(TId id)
+        {
+            // Prevent re-entry if the object is already registered, but not being removed.
+            if (id.IsRegistered && id.PeekAction() is not ServiceObjectId.PendingAction.Remove)
+                return false;
+
+            // Prevent re-entry if the object is already being added.
+            if (!id.TrySetAction(ServiceObjectId.PendingAction.Add))
+                return false;
+
+            return true;
+        }
+
+        protected virtual bool TryPrepareRemove(TId id)
+        {
+            // Prevent re-entry if the object is already unregistered, but not being added.
+            if (!id.IsRegistered && id.PeekAction() is not ServiceObjectId.PendingAction.Add)
+                return false;
+
+            // Prevent re-entry if the object is already being removed.
+            if (!id.TrySetAction(ServiceObjectId.PendingAction.Remove))
+                return false;
+
+            return true;
+        }
+
+        protected override ServiceObjectView<T> UpdateAndGetView()
         {
             if (Interlocked.Exchange(ref _updating, true) != false)
                 throw new InvalidOperationException($"{typeof(T)} is already being updated.");
 
             try
             {
-                ProcessItemsToRemove(now);
-                ProcessItemsToAdd(now);
+                ProcessItemsToRemove();
+                ProcessItemsToAdd();
             }
             finally
             {
                 _updating = false;
             }
+
+            return new(Items, LastValidIndex + 1);
         }
 
-        protected virtual void ProcessItemsToRemove(long now)
+        protected virtual void ProcessItemsToRemove()
         {
-            if (_itemsToRemove.Any)
-                _itemsToRemove.DrainTo(static (item, ctx) => ctx.RemoveInternal(item), this);
+            if (_idsToRemove.Any)
+                _idsToRemove.DrainTo(static (id, ctx) => ctx.RemoveInternal(id), this);
         }
 
-        protected virtual void ProcessItemsToAdd(long now)
+        protected virtual void ProcessItemsToAdd()
         {
-            if (_itemsToAdd.Any)
-                _itemsToAdd.DrainTo(static (item, ctx) => ctx.AddInternal(item), this);
+            if (_idsToAdd.Any)
+                _idsToAdd.DrainTo(static (id, ctx) => ctx.AddInternal(id), this);
         }
 
-        private void RemoveInternal(T item)
+        protected static bool TryPrepareRemoveFromList(ServiceObjectId id)
         {
-            ServiceObjectId id = item.ServiceObjectId;
+            return id.TryConsumeAction(ServiceObjectId.PendingAction.Remove);
+        }
 
-            if (!id.TryConsumeAction(ServiceObjectId.PendingAction.Remove))
+        protected virtual void RemoveInternal(TId id)
+        {
+            if (!TryPrepareRemoveFromList(id))
                 return;
 
             RemoveFromList(id);
+            id.Unset();
         }
 
-        private void AddInternal(T item)
+        protected static bool TryPrepareAddToList(ServiceObjectId id)
         {
-            ServiceObjectId id = item.ServiceObjectId;
+            return id.TryConsumeAction(ServiceObjectId.PendingAction.Add);
+        }
 
-            if (!id.TryConsumeAction(ServiceObjectId.PendingAction.Add))
+        protected virtual void AddInternal(TId id)
+        {
+            if (!TryPrepareAddToList(id))
                 return;
 
-            AddToList(item);
+            AddToList(id);
         }
 
         protected void RemoveFromList(ServiceObjectId id)
         {
             int idValue = id.Value;
 
-            if (idValue >= 0 && idValue <= LastValidIndex)
-            {
-                // Swap the item being removed with the item at the end.
-                if (idValue == LastValidIndex)
-                    Items[LastValidIndex] = null;
-                else
-                {
-                    T lastItem = Items[LastValidIndex];
-                    Items[idValue] = lastItem;
-                    lastItem.ServiceObjectId.MoveTo(idValue);
-                    Items[LastValidIndex] = null;
-                }
+            if (idValue < 0 || idValue > LastValidIndex)
+                return;
 
-                _lastValidIndex--;
+            // Swap the item being removed with the item at the end.
+            if (idValue == LastValidIndex)
+                Items[LastValidIndex] = null;
+            else
+            {
+                T lastItem = Items[LastValidIndex];
+                Items[idValue] = lastItem;
+                lastItem.ServiceObjectId.Value = idValue;
+                Items[LastValidIndex] = null;
             }
 
-            id.Unset();
+            _lastValidIndex--;
         }
 
-        protected void AddToList(T item)
+        protected void AddToList(TId id)
         {
-            ServiceObjectId id = item.ServiceObjectId;
-
             if (id.IsRunning)
                 return;
 
@@ -125,12 +167,20 @@ namespace DOL.GS
                 Items.Resize(newCapacity);
             }
 
+            T item = id.Owner;
+
             if (LastValidIndex >= Items.Count)
                 Items.Add(item);
             else
                 Items[LastValidIndex] = item;
 
-            id.MoveTo(LastValidIndex);
+            id.Value = LastValidIndex;
         }
+    }
+
+    public class ServiceObjectArray<T> : ServiceObjectArray<T, ServiceObjectId<T>>
+        where T : class, IServiceObject<T>
+    {
+        public ServiceObjectArray(int capacity) : base(capacity) { }
     }
 }

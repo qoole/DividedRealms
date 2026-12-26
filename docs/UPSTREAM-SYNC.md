@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `b80cd6635` | 2026-11-03 |
+| Last merged | `a4dc4ed15` | 2026-11-09 |
 
 ## Setup, once per clone
 
@@ -116,9 +116,12 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `08c896ac0` | Who interrupted a living, and until when, is kept by `AttackerTracker`. Replaces our port |
 | `f1327630d` | A pet without a target goes back to following or its last spot in one place (`ResumeWalkState`), and no longer stops an attack from `FollowOwner` |
 | `d53eceb0c` | A mob starts walking home at once instead of finishing its current movement first |
+| `f6e1650b1`, `face2ba1a`, `fdee2b391`, `732ed6ac7` | Brains, effects and timers sleep until they are due instead of being checked every tick, and effects that never expire or pulse are not tracked at all. A sleeping brain is registered but not running, so our stuck-bot watchdog and the wake-up of monsters near bots now ask `IsRegistered` |
+| `a981b22f7` | UDP packets are received through a fixed set of buffers. Our router mapping, Passport Desk port and exposure warning are kept |
+| `b9b32cf03` | Cure spells list real effects instead of names. This replaces our own fix for cures stripping Bladeturn. Bolstering Roar still removes snares |
 | `27bc0293f`, `6258566a3`, `a7468c046` | Attack speed is worked out once per hand, and a bow draw keeps the speed it started with. Bows use casting speed under the new archery rules, plus our item archery speed |
 | `2e607ddeb` | Weapon and armor procs were rewritten. The old code only let players' weapons proc, so gamebots' and monsters' weapons can now proc too |
-| `b80cd6635` | Core's own support for encrypted 1.130 clients, off by default (`client_enable_1130_crypto`). Our launcher's client does not encrypt |
+| `b80cd6635` | Core's own support for encrypted 1.130 clients, off by default (`client_enable_encryption_rsa`). Our launcher's client does not encrypt |
 | `e4b9e02b1` | `/rent` and `/bountyrent` were rewritten |
 | `2fecd64f0` | Border keep doors no longer open and close at once |
 | `dda75528c`, `3fa9934e4`, `5200f9e00`, `99e18b6b2` | Melee, archery and casting speed use one calculator. Buffs, realm abilities and item bonuses multiply instead of adding up, and item bonuses now count for archery |
@@ -174,6 +177,8 @@ These were found by reading the code or by our own tests, are still on Core's ma
   caps. Both describe the defender, so the caps also apply against monsters. Here both sides must be players or gamebots.
 - `AttackSpeedPercentCalculator` reads a Necromancer servant's speed debuffs from its owner, so slowing the servant does
   nothing. Here they are read from the servant.
+- `GameLoopTickPacer.Stop` returns when the pacer was running, because its check is inverted, so its thread is never stopped.
+  Fixed here.
 - Since `c874f75da`, `SpellLineAbstractAbility.SpellLine` sets `Level` on the shared spell line, so two players with
   different levels of the same ability change each other's.
 

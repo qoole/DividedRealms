@@ -125,7 +125,7 @@ public class UT_DragonEncounterAdds
             add.Flags=GameNPC.eFlags.PEACE;
             Assert.That(addBrain.CanAggroTarget(bot),Is.False,"Keep the normal safety and attack-legality rules");
         }
-        finally {ServiceObjectStore.Remove(bot.effectListComponent);ServiceObjectStore.Remove(add.effectListComponent);}
+        finally {bot.effectListComponent.ServiceObjectId.Unregister();add.effectListComponent.ServiceObjectId.Unregister();}
     }
 
     [Test,Explicit("Read-only installed navmesh probe for six reachable add positions at each dragon" )]

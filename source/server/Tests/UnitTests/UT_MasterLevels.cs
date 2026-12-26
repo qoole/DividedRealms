@@ -69,10 +69,10 @@ namespace DOL.UnitTests
                 foreach (ECSGameEffect effect in actor.effectListComponent.GetEffects())
                 {
                     effect.End();
-                    ServiceObjectStore.Remove(effect);
+                    effect.ServiceObjectId.Unregister();
                 }
                 actor.effectListComponent.BeginTick();
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear();
             typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, _time);

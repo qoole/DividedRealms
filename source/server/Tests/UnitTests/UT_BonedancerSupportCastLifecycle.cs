@@ -169,8 +169,8 @@ public sealed class UT_BonedancerSupportCastLifecycle
     {
         foreach (GameLiving actor in _actors)
         {
-            ServiceObjectStore.Remove(actor.castingComponent);
-            ServiceObjectStore.Remove(actor.effectListComponent);
+            actor.castingComponent.ServiceObjectId.Unregister();
+            actor.effectListComponent.ServiceObjectId.Unregister();
         }
         _actors.Clear();
         _language.Dispose();

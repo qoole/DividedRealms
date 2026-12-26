@@ -19,12 +19,12 @@ using static DOL.GS.GameObject;
 
 namespace DOL.GS
 {
-    public class AttackComponent : IServiceObject
+    public class AttackComponent : IServiceObject<AttackComponent>
     {
         public GameLiving owner;
         public AttackAction attackAction;
         public WeaponAction weaponAction; // This represents the current weapon action, which will be stale when resolving ranged attacks.
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.AttackComponent);
+        public ServiceObjectId ServiceObjectId { get; }
         public AttackerTracker AttackerTracker { get; private set; }
 
         /// <summary>
@@ -51,6 +51,7 @@ namespace DOL.GS
         {
             this.owner = owner;
             attackAction = AttackAction.Create(owner);
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
             AttackerTracker = new(owner);
             _blockRoundHandler = new(owner);
         }
@@ -79,7 +80,7 @@ namespace DOL.GS
             weaponAction = null;
             _startAttackTarget = null;
             _startAttackRequested = false;
-            ServiceObjectStore.Remove(this);
+            ServiceObjectId.Unregister();
         }
 
         public void AddAttacker(AttackData attackData)
@@ -488,7 +489,7 @@ namespace DOL.GS
         {
             _startAttackTarget = attackTarget ?? owner.TargetObject;
             _startAttackRequested = true;
-            ServiceObjectStore.Add(this);
+            ServiceObjectId.Register();
         }
 
         private void StartAttack()

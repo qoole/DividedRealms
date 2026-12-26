@@ -125,7 +125,7 @@ namespace DOL.UnitTests
 
         [TearDown] public void Cleanup()
         {
-            foreach (GameLiving actor in _actors) ServiceObjectStore.Remove(actor.effectListComponent);
+            foreach (GameLiving actor in _actors) actor.effectListComponent.ServiceObjectId.Unregister();
             _actors.Clear();
             Properties.PET_HEAL_THRESHOLD = _previousHealThreshold;
             _language.Dispose();

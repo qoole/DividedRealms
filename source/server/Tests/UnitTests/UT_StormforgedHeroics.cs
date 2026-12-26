@@ -75,10 +75,10 @@ namespace DOL.UnitTests
             {
                 effect.End();
                 effect.Owner.effectListComponent.BeginTick();
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
             }
             foreach (var actor in _actors)
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.effectListComponent.ServiceObjectId.Unregister();
             _effects.Clear();
             _actors.Clear();
             typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, _time);

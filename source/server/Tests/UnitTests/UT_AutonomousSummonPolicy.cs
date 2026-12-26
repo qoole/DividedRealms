@@ -160,8 +160,8 @@ public class UT_AutonomousSummonPolicy
     {
         foreach (GameLiving actor in _actors)
         {
-            ServiceObjectStore.Remove(actor.effectListComponent);
-            if (actor is GameNPC npc && npc.Brain != null) ServiceObjectStore.Remove(npc.Brain);
+            actor.effectListComponent.ServiceObjectId.Unregister();
+            if (actor is GameNPC npc && npc.Brain != null) npc.Brain.ServiceObjectId.Unregister();
         }
         typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, _time);
         GameServer.LoadTestDouble(_previous);

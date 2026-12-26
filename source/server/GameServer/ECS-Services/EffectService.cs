@@ -28,7 +28,7 @@ namespace DOL.GS
 
             try
             {
-                _view = ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
+                _view = ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(GameLoop.GameLoopTime);
             }
             catch (Exception e)
             {
@@ -38,7 +38,7 @@ namespace DOL.GS
                 return;
             }
 
-            _view.ExecuteForEach(TickInternal);
+            GameLoop.ExecuteView(_view, TickInternal);
 
             if (Diagnostics.CheckServiceObjectCount)
                 Diagnostics.PrintServiceObjectCount(ServiceName, ref EntityCount, _view.TotalValidCount);
@@ -135,7 +135,7 @@ namespace DOL.GS
             // pulse forever (chant children healing and recasting their damage add every few seconds).
             if (IsStaleEndedEffect(effect.IsEnded, effect.IsStarting, effect.IsEnabling))
             {
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
                 return;
             }
 
@@ -146,7 +146,7 @@ namespace DOL.GS
                 // An effect whose ending was lost (its owner's list no longer had it) can't be ended again, so it is always taken
                 // out of the service as well (2026-10-21 live run: orphan effects still grew by about 200 an hour with End() alone).
                 effect.End();
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
                 return;
             }
 

@@ -11,7 +11,7 @@ using static DOL.GS.GameObject;
 
 namespace DOL.GS
 {
-    public class CastingComponent : IServiceObject
+    public class CastingComponent : IServiceObject<CastingComponent>
     {
         private static readonly Logger log = LoggerManager.Create(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -50,7 +50,7 @@ namespace DOL.GS
         public SpellHandler SpellHandler { get; protected set; }
         public virtual SpellHandler QueuedSpellHandler { get; protected set; }
 
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.CastingComponent);
+        public ServiceObjectId ServiceObjectId { get; }
         public bool IsCasting => SpellHandler != null; // May not be actually casting yet.
 
         /// <summary>A focus spell's channel after its cast (the caster stands; its next spell ends the focus).</summary>
@@ -81,6 +81,7 @@ namespace DOL.GS
         protected CastingComponent(GameLiving owner)
         {
             Owner = owner;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
             _duringCastLosCheckListener = new(this);
             _endOfCastLosCheckListener = new(this);
         }
@@ -202,7 +203,7 @@ namespace DOL.GS
                 _startSkillRequests.Enqueue(request);
             }
 
-            ServiceObjectStore.Add(this);
+            ServiceObjectId.Register();
             return true;
         }
 
@@ -277,7 +278,7 @@ namespace DOL.GS
                 _startSkillRequests.Enqueue(startUseAbilityRequest);
             }
 
-            ServiceObjectStore.Add(this);
+            ServiceObjectId.Register();
         }
 
         public int CalculateSpellRange(Spell spell)
@@ -369,7 +370,7 @@ namespace DOL.GS
 
         protected virtual void Stop()
         {
-            ServiceObjectStore.Remove(this);
+            ServiceObjectId.Unregister();
             _duringCastLosCheckListener.StopAndClear();
             SpellHandler = null;
             QueuedSpellHandler = null;

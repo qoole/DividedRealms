@@ -8,7 +8,7 @@ using DOL.Language;
 
 namespace DOL.GS
 {
-    public abstract class ECSGameEffect : IServiceObject, ITickPooledList<ECSGameEffect>
+    public abstract class ECSGameEffect : IShardedServiceObject<ECSGameEffect>, ITickPooledList<ECSGameEffect>
     {
         private State _state;
         private TransitionalState _transitionalState;
@@ -23,7 +23,12 @@ namespace DOL.GS
         public eEffect EffectType;
         public GameLiving Owner;
         public GamePlayer OwnerPlayer;
-        public long NextTick;
+        public ServiceObjectId ServiceObjectId { get; }
+        public long NextTick
+        {
+            get => ServiceObjectId.NextTickMs;
+            set => ServiceObjectId.NextTickMs = value;
+        }
 
         public ISpellHandler SpellHandler { get; protected set; }
         public virtual ushort Icon => SpellHandler != null ? SpellHandler.Spell.Icon : (ushort) 0;
@@ -57,10 +62,10 @@ namespace DOL.GS
         // store. This ownership flag must outlive the temporary IsBeingReplaced message-suppression flag, so the
         // old child never removes the bonus or the icon its successor now owns.
         internal bool IsSuperseded { get; set; }
-        public bool IsBeingReplaced { get; set; } // Used externally to force an effect to be silent (no message, no immunity) when being refreshed.
-        public int LastClientIndex { get; set; } = -1; // Used eternally for effect list updates.
-        public bool NeedsClientUpdate { get; set; } // Used eternally for effect list updates.
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.Effect);
+        public bool IsBeingReplaced { get; set; }       // Used externally to force an effect to be silent (no message, no immunity) when being refreshed.
+        public int LastClientIndex { get; set; } = -1;  // Used externally for effect list updates.
+        public bool NeedsClientUpdate { get; set; }     // Used externally for effect list updates.
+        public bool ShouldBeRegistered => Duration > 0 || PulseFreq > 0;
 
         // State properties.
         public bool IsActive => _state is State.Active;
@@ -83,9 +88,10 @@ namespace DOL.GS
         public ECSGameEffect(in ECSGameEffectInitParams initParams)
         {
             Owner = initParams.Target;
+            OwnerPlayer = Owner as GamePlayer;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
             Duration = initParams.Duration;
             Effectiveness = initParams.Effectiveness;
-            OwnerPlayer = Owner as GamePlayer; // will be null on NPCs, but here for convenience.
             EffectType = eEffect.Unknown; // Should be overridden in subclasses.
             ExpireTick = Duration + GameLoop.GameLoopTime;
             StartTick = GameLoop.GameLoopTime;

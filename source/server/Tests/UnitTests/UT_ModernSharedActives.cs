@@ -41,8 +41,8 @@ namespace DOL.UnitTests
             DOL.GS.ServerProperties.Properties.GROUP_MAX_MEMBER = _groupLimit;
             foreach (var actor in _actors)
             {
-                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); ServiceObjectStore.Remove(effect); }
-                actor.effectListComponent.BeginTick(); ServiceObjectStore.Remove(actor.effectListComponent);
+                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); effect.ServiceObjectId.Unregister(); }
+                actor.effectListComponent.BeginTick(); actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear(); _scope.Dispose();
         }

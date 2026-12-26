@@ -34,7 +34,7 @@ namespace DOL.UnitTests
         {
             Properties.BOT_PARTY_MAIN_ASSIST = _previous;
             foreach (GameNPC npc in _monsters)
-                ServiceObjectStore.Remove(npc.effectListComponent);
+                npc.effectListComponent.ServiceObjectId.Unregister();
             _monsters.Clear();
         }
 

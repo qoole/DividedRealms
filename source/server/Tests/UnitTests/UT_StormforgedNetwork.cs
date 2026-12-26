@@ -97,14 +97,14 @@ namespace DOL.UnitTests
         {
             foreach (var effect in _effects)
             {
-                effect.End(); effect.Owner.effectListComponent.BeginTick(); ServiceObjectStore.Remove(effect);
+                effect.End(); effect.Owner.effectListComponent.BeginTick(); effect.ServiceObjectId.Unregister();
             }
             foreach (var actor in _actors)
             {
                 foreach (var entry in AutonomousPetSupport.OwnedFieldTurrets(actor).ToArray())
                     AutonomousPetSupport.UnregisterFieldTurret(actor, entry.Turret);
-                ServiceObjectStore.Remove(actor.effectListComponent);
-                if (actor is GameNPC npc && npc.Brain != null) ServiceObjectStore.Remove(npc.Brain);
+                actor.effectListComponent.ServiceObjectId.Unregister();
+                if (actor is GameNPC npc && npc.Brain != null) npc.Brain.ServiceObjectId.Unregister();
             }
             _actors.Clear(); _effects.Clear();
             typeof(GameLoop).GetProperty(nameof(GameLoop.GameLoopTime)).SetValue(null, _time);

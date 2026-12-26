@@ -44,8 +44,8 @@ namespace DOL.UnitTests
                 foreach (GameLiving member in group.GetMembersInTheGroup().ToArray()) group.RemoveMember(member);
             foreach (Actor actor in _actors)
             {
-                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); ServiceObjectStore.Remove(effect); }
-                actor.effectListComponent.BeginTick(); ServiceObjectStore.Remove(actor.effectListComponent);
+                foreach (var effect in actor.effectListComponent.GetEffects()) { effect.End(); effect.ServiceObjectId.Unregister(); }
+                actor.effectListComponent.BeginTick(); actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _groups.Clear(); _actors.Clear();
             DOL.GS.ServerProperties.Properties.GROUP_MAX_MEMBER = _groupLimit;

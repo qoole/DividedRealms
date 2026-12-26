@@ -75,8 +75,8 @@ namespace DOL.UnitTests
         {
             foreach(var actor in _actors)
             {
-                foreach(var effect in actor.effectListComponent.GetEffects()) { effect.End();ServiceObjectStore.Remove(effect); }
-                actor.effectListComponent.BeginTick();ServiceObjectStore.Remove(actor.effectListComponent);
+                foreach(var effect in actor.effectListComponent.GetEffects()) { effect.End();effect.ServiceObjectId.Unregister(); }
+                actor.effectListComponent.BeginTick();actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear();GameServer.LoadTestDouble(_previous);_language.Dispose();
         }

@@ -101,10 +101,11 @@ namespace DOL.GS.Spells
     {
         public override string ShortDescription => "Removes roots and snares from the target. Cannot be cast on yourself.";
 
-        public CureRootSpellHandler(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line)
-        {
-            m_spellTypesToRemove = [nameof(eEffect.MovementSpeedDebuff)];
-        }
+        private static readonly eEffect[] _effects = [eEffect.MovementSpeedDebuff];
+
+        protected override ReadOnlySpan<eEffect> EffectsToRemove => _effects;
+
+        public CureRootSpellHandler(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
 
         public override bool CheckBeginCast(GameLiving selectedTarget)
         {

@@ -4075,7 +4075,7 @@ namespace DOL.GS
             Dictionary<string, int> beforeSpecs = GetSpecList()
                 .Where(spec => spec.Trainable)
                 .ToDictionary(spec => spec.KeyName, spec => spec.Level, StringComparer.OrdinalIgnoreCase);
-            int abilitiesBefore = GetAllAbilities().Count;
+            HasAbilities(out int abilitiesBefore);
             SpendSpecPoints(Level, previous);
             _lastAutonomousTrainedLevel = Level;
             RefreshSpecDependantSkills(false);
@@ -4110,7 +4110,7 @@ namespace DOL.GS
             if (AutonomousDiagnosticsProperties.Training && BotDiagnostics.Enabled)
                 log.Info($"AUTONOMOUS_TRAINING bot=\"{Name}\" id={DatabaseID} class=\"{ClassName}\" level={Level} " +
                      $"trainer=\"{trainer.Name}\" trainedFrom={previous} trainedThrough={_lastAutonomousTrainedLevel} " +
-                     $"specializations=\"{changes}\" abilities={abilitiesBefore}->{GetAllAbilities().Count} unspent={m_leftOverSpecPoints}");
+                     $"specializations=\"{changes}\" abilities={abilitiesBefore}->{(HasAbilities(out int abilitiesAfter) ? abilitiesAfter : 0)} unspent={m_leftOverSpecPoints}");
             return true;
         }
 
@@ -5539,7 +5539,7 @@ namespace DOL.GS
             if (CharacterClass != null && BotRangedCombat.PreferredRangedType((eCharacterClass)CharacterClass.ID) is eObjectType own &&
                 HasAbility(BotRangedCombat.AbilityFor(own)))
                 BotEquipment.SetRangedWeapon(this, own);
-            foreach (Ability ability in GetAllAbilities())
+            foreach (Ability ability in GetAbilities() ?? [])
             {
                 switch (ability.KeyName)
                 {

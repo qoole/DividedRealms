@@ -25,7 +25,7 @@ namespace DOL.GS
 
             try
             {
-                _view = ServiceObjectStore.UpdateAndGetView<ECSGameTimer>(ServiceObjectType.Timer);
+                _view = ServiceObjectStore.UpdateAndGetView<ECSGameTimer>(GameLoop.GameLoopTime);
             }
             catch (Exception e)
             {
@@ -35,7 +35,7 @@ namespace DOL.GS
                 return;
             }
 
-            _view.ExecuteForEach(TickInternal);
+            GameLoop.ExecuteView(_view, TickInternal);
 
             if (Diagnostics.CheckServiceObjectCount)
                 Diagnostics.PrintServiceObjectCount(ServiceName, ref EntityCount, _view.TotalValidCount);
@@ -64,34 +64,36 @@ namespace DOL.GS
         }
     }
 
-    public class ECSGameTimer : IServiceObject
+    public class ECSGameTimer : IShardedServiceObject<ECSGameTimer>
     {
         public delegate int ECSTimerCallback(ECSGameTimer timer);
 
         public GameObject Owner { get; }
+        public ServiceObjectId ServiceObjectId { get; }
         public ECSTimerCallback Callback { private get; set; }
         public int Interval { get; set; }
-        public long NextTick { get; protected set; }
+        public long NextTick
+        {
+            get => ServiceObjectId.NextTickMs;
+            private set => ServiceObjectId.NextTickMs = value;
+        }
         public bool IsAlive { get; private set; }
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.Timer);
         public int TimeUntilElapsed => (int) (NextTick - GameLoop.GameLoopTime);
         public MethodInfo CallbackInfo => Callback?.GetMethodInfo();
 
         public ECSGameTimer(GameObject timerOwner)
         {
             Owner = timerOwner;
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
         }
 
-        public ECSGameTimer(GameObject timerOwner, ECSTimerCallback callback)
+        public ECSGameTimer(GameObject timerOwner, ECSTimerCallback callback) : this(timerOwner)
         {
-            Owner = timerOwner;
             Callback = callback;
         }
 
-        public ECSGameTimer(GameObject timerOwner, ECSTimerCallback callback, int interval)
+        public ECSGameTimer(GameObject timerOwner, ECSTimerCallback callback, int interval) : this(timerOwner, callback)
         {
-            Owner = timerOwner;
-            Callback = callback;
             Interval = interval;
             Start(interval);
         }
@@ -107,13 +109,13 @@ namespace DOL.GS
             Interval = interval;
             NextTick = GameLoop.GameLoopTime + interval;
 
-            if (ServiceObjectStore.Add(this))
+            if (ServiceObjectId.Register())
                 IsAlive = true;
         }
 
         public void Stop()
         {
-            if (ServiceObjectStore.Remove(this))
+            if (ServiceObjectId.Unregister())
                 IsAlive = false;
         }
 

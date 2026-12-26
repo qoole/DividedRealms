@@ -11,16 +11,25 @@ namespace DOL.AI
     /// <summary>
     /// This class is the base of all artificial intelligence in game objects
     /// </summary>
-    public abstract class ABrain : IServiceObject
+    public abstract class ABrain : IShardedServiceObject<ABrain>
     {
         public FSM FSM { get; set; }
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.Brain);
+        public ServiceObjectId ServiceObjectId { get; }
         public virtual GameNPC Body { get; set; }
         public virtual int ThinkInterval { get; set; } = 2500;
         public bool IsActive => Body != null && Body.IsAlive && Body.ObjectState is GameObject.eObjectState.Active &&
                                 (Body is GameBot { IsAutonomousWorldBot: true } || AutonomousSummonActivity.IsVisibleOrAutonomousSummon(Body));
-        public long NextThinkTick { get; set; }
+        public long NextThinkTick
+        {
+            get => ServiceObjectId.NextTickMs;
+            set => ServiceObjectId.NextTickMs = value;
+        }
         protected virtual int ThinkOffsetOnStart => Util.Random(750, 3000);
+
+        public ABrain()
+        {
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
+        }
 
         /// <summary>
         /// Returns the string representation of the ABrain
@@ -42,7 +51,7 @@ namespace DOL.AI
         /// <returns>true if started</returns>
         public virtual bool Start()
         {
-            if (!ServiceObjectStore.Add(this))
+            if (!ServiceObjectId.Register())
                 return false;
 
             // Offset the first think tick by a random amount so that not too many are grouped in one server tick.
@@ -67,7 +76,7 @@ namespace DOL.AI
 
         public virtual bool Stop()
         {
-            if (!ServiceObjectStore.Remove(this))
+            if (!ServiceObjectId.Unregister())
                 return false;
 
             // Without `IsActive` check, charming a NPC that's returning to spawn would teleport it.

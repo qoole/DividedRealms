@@ -152,8 +152,8 @@ namespace DOL.UnitTests
         {
             foreach (GameLiving actor in _actors)
             {
-                ServiceObjectStore.Remove(actor.castingComponent);
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.castingComponent.ServiceObjectId.Unregister();
+                actor.effectListComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear();
             _language.Dispose();
@@ -237,7 +237,7 @@ namespace DOL.UnitTests
                 target.effectListComponent.BeginTick();
                 Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(1));
             }
-            finally { ServiceObjectStore.Remove<ECSGameEffect>(first); ServiceObjectStore.Remove<ECSGameEffect>(second); }
+            finally { first.ServiceObjectId.Unregister(); second.ServiceObjectId.Unregister(); }
         }
 
         [Test]
@@ -268,7 +268,7 @@ namespace DOL.UnitTests
                 nextWeak.End(); target.effectListComponent.BeginTick();
                 Assert.That(target.BuffBonusMultCategory1.Get((int)eProperty.MaxSpeed), Is.EqualTo(1));
             }
-            finally { foreach (ECSGameEffect effect in new[] { weak, strong, refreshedWeak, nextWeak }) ServiceObjectStore.Remove(effect); }
+            finally { foreach (ECSGameEffect effect in new[] { weak, strong, refreshedWeak, nextWeak }) effect.ServiceObjectId.Unregister(); }
         }
         [TestCase(false)]
         [TestCase(true)]

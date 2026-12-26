@@ -56,7 +56,7 @@ public sealed class UT_RvrOpeningMez : RvrBotFixture
         Clock(_oldTime);
         Properties.RVR_BOT_PARTY_TACTICS = _enabled;
         foreach (Bot bot in _bots)
-            ServiceObjectStore.Remove(bot.effectListComponent);
+            bot.effectListComponent.ServiceObjectId.Unregister();
         _bots.Clear();
     }
 
@@ -124,7 +124,7 @@ public sealed class UT_RvrOpeningMez : RvrBotFixture
         }
         finally
         {
-            ServiceObjectStore.Remove(_caster.castingComponent);
+            _caster.castingComponent.ServiceObjectId.Unregister();
         }
     }
 

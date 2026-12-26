@@ -37,11 +37,11 @@ namespace DOL.UnitTests
             foreach (var effect in _actor.effectListComponent.GetEffects())
             {
                 effect.End();
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
             }
 
             _actor.effectListComponent.BeginTick();
-            ServiceObjectStore.Remove(_actor.effectListComponent);
+            _actor.effectListComponent.ServiceObjectId.Unregister();
             _scope.Dispose();
         }
 

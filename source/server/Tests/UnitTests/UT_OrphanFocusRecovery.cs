@@ -49,8 +49,8 @@ namespace DOL.UnitTests
         {
             foreach (GameLiving actor in _actors)
             {
-                ServiceObjectStore.Remove(actor.effectListComponent);
-                ServiceObjectStore.Remove(actor.castingComponent);
+                actor.effectListComponent.ServiceObjectId.Unregister();
+                actor.castingComponent.ServiceObjectId.Unregister();
             }
             _actors.Clear();
             GameServer.LoadTestDouble(_previousServer);

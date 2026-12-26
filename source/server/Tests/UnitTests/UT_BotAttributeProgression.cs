@@ -80,9 +80,9 @@ namespace DOL.UnitTests
         {
             foreach (var bot in _constructed)
             {
-                if (bot.castingComponent != null) ServiceObjectStore.Remove(bot.castingComponent);
-                if (bot.effectListComponent != null) ServiceObjectStore.Remove(bot.effectListComponent);
-                if (bot.movementComponent != null) ServiceObjectStore.Remove(bot.movementComponent);
+                if (bot.castingComponent != null) bot.castingComponent.ServiceObjectId.Unregister();
+                if (bot.effectListComponent != null) bot.effectListComponent.ServiceObjectId.Unregister();
+                if (bot.movementComponent != null) bot.movementComponent.ServiceObjectId.Unregister();
                 if (bot.Owner != null) DOL.Events.GameEventMgr.RemoveAllHandlersForObject(bot.Owner);
             }
             _constructed.Clear();
@@ -265,7 +265,7 @@ namespace DOL.UnitTests
                 typeof(GameBot).GetProperty(nameof(GameBot.IsAccountCompanion)).SetValue(bot, true);
 
             GameLiving credited = GS.ServerRules.AbstractServerRules.ResolveNpcKillRewardOwner(bot);
-            Assert.That(credited, Is.SameAs(accountCompanion ? bot : owner));
+            Assert.That(credited, Is.SameAs(accountCompanion ? (GameLiving)bot : owner));
         }
 
         [Test]

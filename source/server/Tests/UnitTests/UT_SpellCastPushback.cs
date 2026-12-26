@@ -50,7 +50,7 @@ namespace DOL.UnitTests
         [TearDown]
         public void Cleanup()
         {
-            if (_caster?.effectListComponent != null) ServiceObjectStore.Remove(_caster.effectListComponent);
+            if (_caster?.effectListComponent != null) _caster.effectListComponent.ServiceObjectId.Unregister();
             Properties.SPELL_DAMAGE_PUSHBACK = _enabled;
             Properties.SPELL_DAMAGE_PUSHBACK_PER_HIT = _hit;
             Properties.SPELL_DAMAGE_PUSHBACK_CAP = _cap;

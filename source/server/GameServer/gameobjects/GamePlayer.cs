@@ -3127,16 +3127,6 @@ namespace DOL.GS
         }
 
         /// <summary>
-        /// returns a list with all non trainable skills without styles
-        /// This is a copy of Ability until any unhandled Skill subclass needs to go in there...
-        /// </summary>
-        /// <returns>list of Skill's</returns>
-        public virtual IList GetNonTrainableSkillList()
-        {
-            return GetAllAbilities();
-        }
-
-        /// <summary>
         /// Retrives a specific specialization by name
         /// </summary>
         /// <param name="name">the name of the specialization line</param>
@@ -11298,7 +11288,7 @@ namespace DOL.GS
             int range = HasAbility(Abilities.DetectHidden) && !bot.HasAbility(Abilities.DetectHidden) && !camouflage
                 ? levelDiff * 50 + 250
                 : levelDiff * 20 + 125;
-            if (HasAbilityType(typeof(AtlasOF_SeeHidden)) && bot.CharacterClass?.IsAssassin != true && !camouflage)
+            if (GetAbility<AtlasOF_SeeHidden>() != null && bot.CharacterClass?.IsAssassin != true && !camouflage)
                 range = Math.Max(range, 2700 - 36 * stealthLevel);
             range += BaseBuffBonusCategory[eProperty.Skill_Stealth];
             range += ModernMasteryOfStealth.DetectionBonus(this, bot);
@@ -11358,7 +11348,7 @@ namespace DOL.GS
                         range = levelDiff * 20 + 125;
 
                     // See Hidden only works against non assassin classes, if they don't have Camouflage enabled.
-                    if (HasAbilityType(typeof(AtlasOF_SeeHidden)) &&
+                    if (HasAbility(typeof(AtlasOF_SeeHidden)) &&
                         !enemyPlayer.CharacterClass.IsAssassin &&
                         !enemyPlayer.effectListComponent.ContainsEffectForEffectType(eEffect.Camouflage))
                     {

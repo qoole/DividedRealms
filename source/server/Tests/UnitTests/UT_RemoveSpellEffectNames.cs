@@ -4,27 +4,37 @@ using NUnit.Framework;
 
 namespace DOL.UnitTests
 {
-    /// <summary>Cure spells list effects by name. An unknown name parsed to 0 (Bladeturn) and stripped Bladeturn.</summary>
+    /// <summary>Cure Nearsight, Cure All and Bolstering Roar once stripped Bladeturn, because an unknown name parsed to 0.</summary>
     [TestFixture]
     public sealed class UT_RemoveSpellEffectNames
     {
-        [Test]
-        public void UnknownNamesRemoveNothing() => Assert.Multiple(() =>
+        private sealed class Nearsight : CureNearsightSpellHandler
         {
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("Silence"), Is.Empty);
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("MagicAblativeArmor"), Is.Empty);
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("0"), Is.Empty);
-            Assert.That(RemoveSpellEffectHandler.EffectsFor(null), Is.Empty);
-        });
+            private Nearsight() : base(null, null, null) { }
+            public eEffect[] Effects => EffectsToRemove.ToArray();
+        }
+
+        private sealed class All : CureAllSpellHandler
+        {
+            private All() : base(null, null, null) { }
+            public eEffect[] Effects => EffectsToRemove.ToArray();
+        }
+
+        private sealed class Roar : BolsteringRoarSpellHandler
+        {
+            private Roar() : base(null, null, null) { }
+            public eEffect[] Effects => EffectsToRemove.ToArray();
+        }
+
+        private static T Bare<T>() => (T)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(T));
 
         [Test]
-        public void RealNamesAndAliasesMapToTheirEffects() => Assert.Multiple(() =>
+        public void CuresNeverRemoveBladeturn() => Assert.Multiple(() =>
         {
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("Nearsight"), Is.EqualTo(new[] { eEffect.Nearsight }));
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("Mesmerize"), Is.EqualTo(new[] { eEffect.Mez }));
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("StyleBleeding"), Is.EqualTo(new[] { eEffect.Bleed }));
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("WarlockSpeedDecrease"), Does.Contain(eEffect.Snare));
-            Assert.That(RemoveSpellEffectHandler.EffectsFor("PveResurrectionIllness"), Is.EqualTo(new[] { eEffect.ResurrectionIllness }));
+            Assert.That(Bare<Nearsight>().Effects, Is.EqualTo(new[] { eEffect.Nearsight }));
+            Assert.That(Bare<All>().Effects, Has.No.Member(eEffect.Bladeturn).And.Member(eEffect.Bleed));
+            Assert.That(Bare<Roar>().Effects, Is.EquivalentTo(new[] { eEffect.Mez, eEffect.MovementSpeedDebuff, eEffect.Snare }));
+            Assert.That((int)eEffect.Unknown, Is.Zero, "an unset effect type must not name a real effect");
         });
     }
 }

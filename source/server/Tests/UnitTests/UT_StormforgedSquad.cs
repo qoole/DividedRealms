@@ -97,9 +97,9 @@ public class UT_StormforgedSquad
     {
         foreach (var actor in _actors)
         {
-            ServiceObjectStore.Remove(actor.castingComponent);
-            ServiceObjectStore.Remove(actor.effectListComponent);
-            if (actor.Brain != null) ServiceObjectStore.Remove(actor.Brain);
+            actor.castingComponent.ServiceObjectId.Unregister();
+            actor.effectListComponent.ServiceObjectId.Unregister();
+            if (actor.Brain != null) actor.Brain.ServiceObjectId.Unregister();
         }
         _actors.Clear();
         ((DOL.GS.PropertyCalc.IPropertyCalculator[])typeof(GameLiving)
@@ -187,7 +187,7 @@ public class UT_StormforgedSquad
             human.CurrentRegion = null;
             Assert.That(brain.Choose(buff), Is.SameAs(commander));
         }
-        finally { ServiceObjectStore.Remove(human.effectListComponent); }
+        finally { human.effectListComponent.ServiceObjectId.Unregister(); }
     }
 
     [Test]

@@ -4670,10 +4670,10 @@ namespace DOL.AI.Brain
 
         public void CheckOffensiveAbilities()
         {
-            if (Body.AbilityCount <= 0)
+            if (!Body.HasAbilities(out _))
                 return;
 
-            foreach (Ability ab in Body.GetAllAbilities())
+            foreach (Ability ab in Body.GetAbilities() ?? [])
             {
                 if (Body.GetSkillDisabledDuration(ab) == 0)
                 {

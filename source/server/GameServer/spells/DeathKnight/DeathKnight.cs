@@ -819,9 +819,10 @@ namespace DOL.GS.Spells
     {
         public override string ShortDescription => "Dissipates all ablative barriers from the target.";
 
-        public DeathKnightAblativeStripHandler(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line)
-        {
-            m_spellTypesToRemove = ["AblativeArmor", "MagicAblativeArmor", "BothAblativeArmor"];
-        }
+        private static readonly eEffect[] _effects = [eEffect.AblativeArmor];
+
+        protected override ReadOnlySpan<eEffect> EffectsToRemove => _effects;
+
+        public DeathKnightAblativeStripHandler(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
     }
 }

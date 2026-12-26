@@ -79,9 +79,9 @@ public sealed class UT_RvrPartyComparison : RvrBotFixture
         Properties.RVR_BOT_PARTY_TACTICS = _previousTactics;
         foreach (GameLiving actor in _actors)
         {
-            ServiceObjectStore.Remove(actor.castingComponent);
-            ServiceObjectStore.Remove(actor.effectListComponent);
-            ServiceObjectStore.Remove(actor.attackComponent);
+            actor.castingComponent.ServiceObjectId.Unregister();
+            actor.effectListComponent.ServiceObjectId.Unregister();
+            actor.attackComponent.ServiceObjectId.Unregister();
         }
         _actors.Clear();
     }

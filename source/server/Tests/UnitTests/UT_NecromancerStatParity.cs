@@ -74,7 +74,7 @@ namespace DOL.UnitTests
             foreach (GameLiving actor in _actors)
             {
                 if (actor.effectListComponent != null)
-                    ServiceObjectStore.Remove(actor.effectListComponent);
+                    actor.effectListComponent.ServiceObjectId.Unregister();
             }
 
             _actors.Clear();

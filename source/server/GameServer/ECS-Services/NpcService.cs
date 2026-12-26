@@ -48,7 +48,7 @@ namespace DOL.GS
 
             try
             {
-                _view = ServiceObjectStore.UpdateAndGetView<ABrain>(ServiceObjectType.Brain);
+                _view = ServiceObjectStore.UpdateAndGetView<ABrain>(GameLoop.GameLoopTime);
             }
             catch (Exception e)
             {
@@ -60,7 +60,7 @@ namespace DOL.GS
 
             step = AiTurnStallMonitor.SerialStart();
             long parallelStart = AiProfile.Timestamp();
-            _view.ExecuteForEach(TickInternal);
+            GameLoop.ExecuteView(_view, TickInternal);
             AiProfile.EndParallel(parallelStart);
             // The whole parallel dispatch; compare it with the slowest single turn in the same SERVER_STALL line.
             AiTurnStallMonitor.EndSerial("NpcService.BrainDispatch", step);

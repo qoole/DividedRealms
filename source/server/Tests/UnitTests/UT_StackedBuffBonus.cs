@@ -123,6 +123,10 @@ namespace DOL.UnitTests
             }
         }
 
+        // The game loop is not running here, so the effects need a store that works through them on this thread.
+        [OneTimeSetUp]
+        public void UseSerialEffectStore() => new ShardedServiceObjectArray<ECSGameEffect>(100, DOL.GS.Tests.TestExecutor.Instance).Publish();
+
         [SetUp]
         public void SetUp()
         {
@@ -145,18 +149,18 @@ namespace DOL.UnitTests
         public void TearDown()
         {
             foreach (ECSGameEffect effect in _created)
-                ServiceObjectStore.Remove(effect);
+                effect.ServiceObjectId.Unregister();
 
             foreach (GameLiving actor in _actors)
             {
                 foreach (ECSGameEffect effect in actor.effectListComponent.GetEffects())
-                    ServiceObjectStore.Remove(effect);
+                    effect.ServiceObjectId.Unregister();
 
-                ServiceObjectStore.Remove(actor.castingComponent);
-                ServiceObjectStore.Remove(actor.effectListComponent);
+                actor.castingComponent.ServiceObjectId.Unregister();
+                actor.effectListComponent.ServiceObjectId.Unregister();
             }
 
-            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
+            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(GameLoop.GameLoopTime);
             _actors.Clear();
             _created.Clear();
             _language.Dispose();
@@ -525,13 +529,11 @@ namespace DOL.UnitTests
         private void TickEffectsInStore(GameLiving target = null)
         {
             target ??= _player;
-            ServiceObjectView<ECSGameEffect> all = ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
+            ServiceObjectView<ECSGameEffect> all = ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(GameLoop.GameLoopTime);
             List<ECSGameEffect> mine = new();
 
-            for (int i = 0; i < all.TotalValidCount; i++)
+            foreach (ECSGameEffect effect in all.Shards.SelectMany(shard => shard))
             {
-                ECSGameEffect effect = all.Items[i];
-
                 if (effect != null && effect.ServiceObjectId.IsRunning && effect.Owner == target && effect is not ECSPulseEffect)
                     mine.Add(effect);
             }
@@ -544,7 +546,7 @@ namespace DOL.UnitTests
 
         private static bool InStore(ECSGameEffect effect)
         {
-            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(ServiceObjectType.Effect);
+            ServiceObjectStore.UpdateAndGetView<ECSGameEffect>(GameLoop.GameLoopTime);
             return effect.ServiceObjectId.IsRunning;
         }
 

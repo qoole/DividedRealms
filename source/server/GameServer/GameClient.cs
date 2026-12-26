@@ -16,11 +16,13 @@ using DOL.Network;
 
 namespace DOL.GS
 {
-    public class GameClient : BaseClient, ICustomParamsValuable, IServiceObject, ITickPooledList<GameClient>
+    public class GameClient : BaseClient, ICustomParamsValuable, IServiceObject<GameClient>, ITickPooledList<GameClient>
     {
         private static readonly Logger log = LoggerManager.Create(MethodBase.GetCurrentMethod().DeclaringType);
         private ConcurrentDictionary<int, ConcurrentDictionary<int, long>> _tooltipRequestTimes = new();
         private readonly Lock _disconnectLock = new();
+
+        public ServiceObjectId ServiceObjectId { get; }
 
         public DbAccount Account
         {
@@ -74,11 +76,11 @@ namespace DOL.GS
             }
         }
 
+        public IPAddress TcpAddress { get; private set; }
         public IPEndPoint UdpEndPoint { get; set; }
         public Dictionary<string, object> CustomParamsDictionary { get; set; }
         public bool IsPlaying => ClientState is eClientState.Playing or eClientState.Linkdead;
         public ushort SessionID => SessionId.Value;
-        public ServiceObjectId ServiceObjectId { get; } = new(ServiceObjectType.Client);
         public bool HasSeenPatchNotes { get; set; }
         public List<Tuple<Specialization, List<Tuple<int, int, Skill>>>> TrainerSkillCache { get; set; }
         public long LinkDeathTime { get; set; }
@@ -99,7 +101,10 @@ namespace DOL.GS
         public HashSet<eChatType> DisabledChatTypes { get; } = new();
         public eEffectFilter EffectFilter { get; set; }
 
-        public GameClient(Socket socket) : base(socket) { }
+        public GameClient(Socket socket) : base(socket)
+        {
+            ServiceObjectId = ServiceObjectFactory.CreateId(this);
+        }
 
         public bool CanSendTooltip(int type, int id)
         {
@@ -473,6 +478,9 @@ namespace DOL.GS
 
         public override void OnConnect(SessionId sessionId)
         {
+            if (Socket?.RemoteEndPoint is IPEndPoint ipEndPoint)
+                TcpAddress = ipEndPoint.Address;
+
             base.OnConnect(sessionId);
 
             // `OnConnect` is exclusively called from outside the game loop.

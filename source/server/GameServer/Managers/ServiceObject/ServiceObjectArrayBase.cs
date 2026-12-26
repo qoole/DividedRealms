@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace DOL.GS
 {
-    public abstract class ServiceObjectArrayBase<T> : IServiceObjectArray
-        where T : class, IServiceObject
+    public abstract class ServiceObjectArrayBase<T>
+        where T : class, IServiceObject<T>
     {
-        // Indicates how the caller should iterate over this collection.
-        public abstract bool IsSharded { get; }
+        protected long _currentUpdateNow;
 
         // Flat array API.
         public abstract List<T> Items { get; }
@@ -18,47 +16,27 @@ namespace DOL.GS
         public abstract int[] ShardStartIndices { get; }
         public abstract int TotalValidCount { get; }
 
-        public abstract void Add(T item);
-        public abstract void Schedule(T item, long wakeUpTimeMs);
-        public abstract void Remove(T item);
-        public abstract void Update(long now);
+        public abstract void Publish();
+        protected abstract ServiceObjectView<T> UpdateAndGetView();
+
+        public ServiceObjectView<T> UpdateAndGetView(long now)
+        {
+            _currentUpdateNow = now;
+            return UpdateAndGetView();
+        }
     }
 
-    public readonly struct ServiceObjectView<T> where T : class, IServiceObject
+    public abstract class ServiceObjectArrayBase<T, TId> : ServiceObjectArrayBase<T>
+        where T : class, IServiceObject<T>
+        where TId : ServiceObjectId<T>
     {
-        public readonly bool IsSharded;
-        public readonly int TotalValidCount;
-        public readonly List<T> Items;
-        public readonly List<T>[] Shards;
-        public readonly int[] ShardStartIndices;
+        public abstract bool Add(TId id);
+        public abstract bool Remove(TId id);
+        public abstract bool Reschedule(TId id);
 
-        public ServiceObjectView(List<T> items, int totalValidCount)
+        public override void Publish()
         {
-            IsSharded = false;
-            Items = items;
-            TotalValidCount = totalValidCount;
-            Shards = null;
-            ShardStartIndices = null;
-        }
-
-        public ServiceObjectView(List<T>[] shards, int[] shardStartIndices, int totalValidCount)
-        {
-            IsSharded = true;
-            Shards = shards;
-            ShardStartIndices = shardStartIndices;
-            TotalValidCount = totalValidCount;
-            Items = null;
-        }
-
-        public void ExecuteForEach(Action<T> action)
-        {
-            if (TotalValidCount <= 0)
-                return;
-
-            if (IsSharded)
-                GameLoop.ExecuteForEachSharded(Shards, ShardStartIndices, TotalValidCount, action);
-            else
-                GameLoop.ExecuteForEach(Items, TotalValidCount, action);
+            ServiceObjectStore.Publish(this);
         }
     }
 }
