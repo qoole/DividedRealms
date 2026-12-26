@@ -59,7 +59,7 @@ git worktree add --no-track -b upstream/<fix> ../core-<fix> opendaoc/master
 
 The paths there have no `source/server` prefix. Make the fix against Core's own code, without bots, `GameBot` or
 1.130 classes, then build and test it there. To carry a commit over from here, use
-`git cherry-pick -x -Xsubtree=source/server <commit>` and trim it to what Core needs.
+`git cherry-pick -Xsubtree=source/server <commit>` and trim it to what Core needs.
 
 Push the branch to a fork of OpenDAoC-Core. This repository is in another GitHub fork network, so a pull request to
 Core cannot be opened from it. Once Core accepts the fix, the next merge brings it back; keep whichever version is better.
