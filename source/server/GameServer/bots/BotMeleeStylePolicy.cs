@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DOL.Database;
 using DOL.GS.Styles;
 
@@ -140,12 +141,19 @@ namespace DOL.GS
             return GameServer.ServerRules.IsObjectTypesEqual((eObjectType)style.WeaponTypeRequirement, type);
         }
 
+        /// <summary>The style's hit stuns (Slam and the like).</summary>
+        public static bool Stuns(Style style) => style?.Procs?.Any(p => p?.Spell?.SpellType == eSpellType.StyleStun) == true;
+
         public static Style Select(GameBot bot, AttackData lastAttack, bool preserveQueued = true)
         {
             if (bot?.Styles == null || !BotWeaponStats.FitsConfiguredSlot(bot, bot.ActiveWeapon,
                     bot.ActiveWeaponSlot == eActiveWeaponSlot.TwoHanded ? eInventorySlot.TwoHandWeapon : eInventorySlot.RightHandWeapon) ||
                 bot.ActiveWeaponSlot == eActiveWeaponSlot.Distance)
                 return null;
+            // A boss that a stun stops now (Galladoria's Water primal): the stun style before anything else.
+            if (EpicEncounterTactics.WantsStun(bot.TargetObject as GameLiving) &&
+                bot.Styles.FirstOrDefault(s => Stuns(s) && Usable(bot, s, lastAttack)) is { } stun)
+                return stun;
             // Preserve a deliberate tank taunt, but revalidate at the actual swing.
             Style queued = bot.styleComponent.NextCombatStyle;
             if (preserveQueued && Usable(bot, queued, lastAttack)) return queued;

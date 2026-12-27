@@ -11,7 +11,7 @@
       "source": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs"
     },
     {
-      "text": "Level 83, 125,000 health. Below 30% it walks to its pool once, cannot be hurt while it retreats, heals a sixth of its health and comes back.",
+      "text": "Level 83, 125,000 health. At 10% it announces its escape: a stun in the next 5 seconds stops that for the rest of the fight (no stun works on it at any other time). Otherwise it vanishes, appears in the waterfall and heals 5% every 2 seconds until it is full or someone hits it.",
       "provenance": "game",
       "source": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs; docs/encounters/hand-notes.json"
     },
@@ -21,8 +21,8 @@
       "source": "docs/encounters/epic-encounters.json"
     }
   ],
-  "story": "The rivers of Hy Brasil run toward the hollow now, and the water that reaches it stays. The Primal of Water is what the Root made of it: a guardian that remembers it was a spring. Hurt it badly and it does what water does when it is wounded. It goes home. It slides back into its pool, where nothing can reach it, and drinks, and comes back stronger. It does this once. The Sylvan say a spring can only forgive itself so many times. It also has a current's habit of carrying people where they did not mean to go.\n\nEvery spring of Hy Brasil once ran to the sea. Now the rivers bend toward the hollow, and the water that reaches it stays. The Root made a guardian of it, and the guardian remembers it was a spring: it fights like a flood, it once carried people where they did not mean to go, and when it is badly hurt it does what water does.\n\nIt goes home. It slides back to its pool at the foot of the bridge, and while it is going nothing can hurt it, any more than a sword can hurt a river. In the pool it drinks, and comes back stronger, and fights again. It does this once. The Sylvan say a spring can forgive itself only so many times. When it dies the waters of the hollow run clear for a moment, and the Conservator's pool, far off in the galleries, dims, as if something had been taken from its hoard.\n\nThe Sylvan named the isle's springs like children; when the rivers bent, the Root gathered what was left into this guardian. Cass of the Domnann wardens worked out its one forgiveness for Orlaith's company, and each time it is freed one of Domnann's dry springs runs for an hour.",
-  "legend": "Burn it to thirty, then stop: it runs to its pool and nothing hurts it there. Wait at the edge, let it heal, and kill it when it comes back. It only does it once. Watch for being swept to the far side of the falls. The trap is mana. A raid that keeps casting while it walks to the pool spends everything on nothing, and has nothing left when it comes back. Call the pause loudly, hold, and burst it on its return. The old hands' word for it is simple: patience. Water forgives itself once; a raid gets no second chance if it wastes its mana.",
+  "story": "The rivers of Hy Brasil run toward the hollow now, and the water that reaches it stays. The Primal of Water is what the Root made of it: a guardian that remembers it was a spring. Hurt it badly and it does what water does when it is wounded. It goes home. It turns to water, slips into the waterfall and drinks there until it is whole again, or until someone strikes it. The Sylvan say a spring forgives itself as often as it is let. It also has a current's habit of carrying people where they did not mean to go.\n\nEvery spring of Hy Brasil once ran to the sea. Now the rivers bend toward the hollow, and the water that reaches it stays. The Root made a guardian of it, and the guardian remembers it was a spring: it fights like a flood, it once carried people where they did not mean to go, and when it is badly hurt it does what water does.\n\nIt goes home. Near its end it gathers itself for a breath or two, and if nobody strikes it senseless in that moment it is gone, and stands in the great waterfall, and drinks. It drinks until it is whole or until a blade or a spell finds it there, and then it fights again. The Sylvan say a spring forgives itself as often as it is let. When it dies the waters of the hollow run clear for a moment, and the Conservator's pool, far off in the galleries, dims, as if something had been taken from its hoard.\n\nThe Sylvan named the isle's springs like children; when the rivers bent, the Root gathered what was left into this guardian. Cass of the Domnann wardens worked out for Orlaith's company how to stop its going home, and each time it is freed one of Domnann's dry springs runs for an hour.",
+  "legend": "At ten it says it is about to flee, and you have five seconds. Stun it then and it cannot flee for the rest of the fight; at any other time a stun does nothing to it. Watch for being swept to the far side of the falls. If nobody stuns it, it is gone, and it stands in the waterfall healing fast: get anything on it at once, one arrow is enough to stop the healing. Then bring it down to ten again and have the stun ready this time. The trap is the stun spent early. Keep one back, and call who has it.",
   "yells": {
     "aggro": [
       "The water remembers. The water returns.",
@@ -31,8 +31,8 @@
     ],
     "phases": [
       {
-        "trigger": "health<=30",
-        "text": "The spring goes home to drink."
+        "trigger": "health<=10",
+        "text": "The spring would go home to drink."
       }
     ],
     "death": [
@@ -52,8 +52,8 @@
     ],
     "phases": [
       {
-        "trigger": "health<=30",
-        "text": "The Water Primal sinks into its pool!"
+        "trigger": "health<=10",
+        "text": "The Water Primal begins to turn to water!"
       },
       {
         "trigger": "death",
@@ -64,35 +64,35 @@
   },
   "botLines": {
     "briefing": [
-      "water primal runs to its pool at thirty. [stop hitting|hold dps] till it comes back, its immune in there",
-      "water primal: when it walks to its pool call hold. [nobody casts|stop everything] till it comes back",
-      "dont chase the water primal to its pool, it cant be hurt while it walks. [let it go|wait at the edge]",
-      "burst it the moment it comes out of the pool. [everything|all in]"
+      "water primal tries to flee at ten. [stun it|slam it] in the five seconds after it says so",
+      "stuns do nothing on the water primal till it says its fleeing. [save them|keep one back]",
+      "if the water primal gets away its in the waterfall healing. [one hit stops it|shoot it fast]",
+      "one stun at ten and the water primal cant run anymore. [who has it|call it]"
     ],
     "aftermathWin": [
-      "water down, [and nobody wasted their mana on the pool|good discipline]",
-      "held at thirty like pros, burst it on the way back. [clean|lovely]",
+      "water down, [stunned right as it tried to run|good stun]",
+      "stun landed at ten and it never got to the waterfall. [clean|lovely]",
       "the conservator's pool dimmed when the water died, someone saw it from the gallery. [creepy|cool]",
-      "water down, nobody wasted a spell on the pool. [discipline|nice]"
+      "water down, somebody saved a stun for it. [discipline|nice]"
     ],
     "aftermathLoss": [
-      "half the raid burned mana into the pool while it was immune. [again|every time]",
-      "kept casting into the pool and [had no mana when it came back|went oom]",
-      "half the casters nuked it on the walk to the pool and [were empty when it came back|had nothing left]",
+      "nobody had a stun when the water primal ran. [again|every time]",
+      "it healed in the waterfall and we [had no mana for a second go|went oom]",
+      "stuns all went out early and [it ran at ten|had nothing left at ten]",
       "it came back healed and we [had nothing|were empty]"
     ],
     "rumour": [
-      "[heard|word is] the water primal [heals in its pool|goes back to the pool]. you have to wait it out",
+      "[heard|word is] the water primal [heals in the waterfall|runs to the waterfall]. you have to stun it first",
       "[heard|someone said] every river on hy brasil bends toward galladoria now",
       "[word is|heard] the conservator's pool goes dark when the water primal dies",
-      "someone says the water primal [only heals once|cant go home twice]. sylvan say a spring forgives itself once"
+      "someone says the water primal [flees again and again|keeps going home] till you stun it. sylvan say a spring forgives itself as often as you let it"
     ]
   },
   "loremasterTopic": {
     "keyword": "Primal of Water",
-    "text": "The springs of the isle, turned to his use. Wounded, it slips back into its pool where nothing can follow, heals, and returns, but only once."
+    "text": "The springs of the isle, turned to his use. Near its end it slips away into the great waterfall and heals there, unless it is stunned as it gathers itself to go."
   },
-  "bookPage": "A Sylvan water-song, as Aodhan heard it in Domnann: Spring, little spring, run to the sea; the sea is your mother, she waits for thee. They sang it to me with long faces and explained that the springs no longer run to the sea but down, into the hollow, and that the guardian at the bridge is all of them together, turned. I asked how Orlaith's company had freed it. A Sylvan warden said: they wounded it, and it went home to the pool to forgive itself, and they waited at the edge with their swords down, and when it came back they finished it. Water is patient, he said, and so must anyone be who stands against it. That is the whole of the song.",
+  "bookPage": "A Sylvan water-song, as Aodhan heard it in Domnann: Spring, little spring, run to the sea; the sea is your mother, she waits for thee. They sang it to me with long faces and explained that the springs no longer run to the sea but down, into the hollow, and that the guardian at the bridge is all of them together, turned. I asked how Orlaith's company had freed it. A Sylvan warden said: they wounded it, and when it gathered itself to go home they struck it senseless, and it stayed, and they finished it. Water is patient, he said, and so must anyone be who stands against it. That is the whole of the song.",
   "chronicle": {
     "win": "{realm} cut through Galladoria to the Corrupt Primal of Water; {raidLeader}'s raid finished it in {minutes} minutes.",
     "loss": "{realm} went down into Galladoria under {raidLeader} and broke on the Corrupt Primal of Water after {minutes} minutes."
@@ -127,7 +127,7 @@
     },
     {
       "title": "The Way Water Forgives",
-      "text": "It fights like a flood. In the first years it carried the living where they did not mean to go, always to the same two places beside the falls, as a river leaves its drift on the same sandbanks; the Sylvan say it has stopped, and that it only drowns now. And when it is badly hurt it goes home: it walks back to its pool at the bridge's foot, and while it walks nothing can harm it, any more than a sword can harm a river, and in the pool it drinks and comes back stronger than it left.\n\nThe three hundred and forty did not understand this and paid for it. They poured everything they had into the retreating water and had nothing left when it returned. A Sylvan warden who had gone down with them, Cass of the Domnann wardens, thought it through on the long walk home and went to Orlaith before the second going-down. It forgives itself once, he told her; a spring can only forgive itself so many times. Orlaith's company stood at the edge of the pool with their swords down until the water came back to them, and the Sylvan's water-song has a new verse for that night.\n\nCass was one of the wardens who guard the forest paths of Domnann, and he went down with the three hundred and forty as their guide. He is the reason the Sylvan's water-song has a verse about patience, and the reason the children of Domnann, playing at the bridge in the stream below the grove, shout the words he used: sword down, wait for the river."
+      "text": "It fights like a flood. In the first years it carried the living where they did not mean to go, always to the same two places beside the falls, as a river leaves its drift on the same sandbanks; the Sylvan say it has stopped, and that it only drowns now. And when it is nearly spent it goes home: it gathers itself for the space of a few breaths, turns to water, and is gone, and then it stands in the great waterfall and drinks until it is whole, unless somebody finds it there and strikes it.\n\nThe three hundred and forty did not understand this and paid for it. They wore it down three times, and three times it went to the waterfall and came back whole, and then they had nothing left. A Sylvan warden who had gone down with them, Cass of the Domnann wardens, thought it through on the long walk home and went to Orlaith before the second going-down. A spring forgives itself as often as it is let, he told her; so do not let it. Nothing dazes it while it fights, but when it gathers itself to go it can be struck senseless like anything else, and then it does not go. Orlaith's company kept one shield back for that moment, and the Sylvan's water-song has a new verse for that night.\n\nCass was one of the wardens who guard the forest paths of Domnann, and he went down with the three hundred and forty as their guide. He is the reason the Sylvan's water-song has a verse about patience, and the reason the children of Domnann, playing at the bridge in the stream below the grove, shout the words he used: shield back, wait for the river."
     },
     {
       "title": "The Pool and the Hoard",

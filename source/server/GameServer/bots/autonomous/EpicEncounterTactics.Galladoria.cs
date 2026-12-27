@@ -31,12 +31,13 @@ namespace DOL.GS
             new("PrimalOrder", ["AirPrimal", "WaterPrimal"], PrimalsInTheRoom)
             {
                 Summary = "The primals in the period's order (Water, Fire, the Earthmenders and Earth, Air last): the route " +
-                          "takes the next one alive. Below 30% the Water primal is immune while it walks to its pool and " +
-                          "heals: nobody hits it until it fights again. The Air primal flies its ring 690 up: casters and " +
+                          "takes the next one alive. At 10% the Water primal announces its escape and can be stunned for 5 " +
+                          "seconds: every raider with a stun uses it then. The Air primal flies its ring 690 up: casters and " +
                           "archers shoot it from the room's middle, melee fight another primal; pets do 5 to it, so they don't.",
                 Route = PrimalOrderRoute,
                 NoPets = npc => IsOfType(npc, "AirPrimal"),
             },
+                Control = StunTheWaterPrimal,
             new(nameof(Olcasgean2), [nameof(Olcasgean2)], OneBodyOfOlcasgean)
             {
                 Summary = "The two bodies share one health pool and each answers its own attackers with Olcasgean's Root (450, " +
@@ -84,15 +85,39 @@ namespace DOL.GS
         /// </summary>
         public static readonly string[] PrimalKillOrder = ["WaterPrimal", "FirePrimal", "EarthPrimal", "AirPrimal"];
 
-        /// <summary>The middle of the Air primal's ring (AirPrimalBrain.Think: eleven points 1,050-1,230 around it, 690 up; the
+        /// <summary>The middle of the Air primal's ring (AirPrimal.PatrolPoints: eleven points 1,050-1,230 around it, 690 up; the
         /// middle of their extent), where a shooter has it within 1,440 at every point of the ring.</summary>
         public static readonly Vector3 AirPrimalRingCentre = new(39589, 62547, 11685);
         /// <summary>A shooter this close (3D) to the Air primal shoots it.</summary>
         public const int AirPrimalShootReach = 1_450;
 
-        /// <summary>The Water primal is walking to its pool or healing there (WaterPrimalBrain.dontattack: it takes no damage).
-        /// Settable for tests.</summary>
-        public static Func<GameNPC, bool> WaterPrimalRetreating = _ => DOL.AI.Brain.WaterPrimalBrain.dontattack;
+        /// <summary>The Water primal has announced its escape: a stun lands on it now, and stops it for the rest of the fight
+        /// (WaterPrimalBrain). Settable for tests.</summary>
+        public static Func<GameNPC, bool> WaterPrimalEscaping = npc => npc?.Brain is DOL.AI.Brain.WaterPrimalBrain { IsPreparingEscape: true };
+
+        /// <summary>A stun on this monster is wanted more than anything else now. Asked by a bot's choice of melee style too.</summary>
+        public static bool WantsStun(GameLiving target) =>
+            target is GameNPC npc && IsOfType(npc, "WaterPrimal") && WaterPrimalEscaping(npc) && !npc.IsStunned;
+
+        /// <summary>The stun to cast on it (pure): the fastest of the single-target stuns a bot can cast now, or null.</summary>
+        public static Spell QuickestStun(IEnumerable<Spell> spells, int level, Func<Spell, bool> ready) =>
+            (spells ?? []).Where(s => s != null && s.SpellType == eSpellType.Stun && HoldRank(s) >= 0 && s.Level <= level && ready(s))
+                .OrderBy(s => s.CastTime).ThenByDescending(s => s.Level).FirstOrDefault();
+
+        /// <summary>The rule's <see cref="DungeonRule.Control"/>: while the Water primal prepares its escape a bot with a stun
+        /// spell casts it, dropping the harmful spell it was casting. True when the turn went to the stun.</summary>
+        private static bool StunTheWaterPrimal(GameBot bot, GameNPC target, IReadOnlyList<GameNPC> live)
+        {
+            if (!WantsStun(target) || bot?.IsAlive != true || bot.Brain is not DOL.AI.Brain.BotBrain brain) return false;
+            Spell stun = QuickestStun(bot.Spells, bot.Level, s => bot.GetSkillDisabledDuration(s) <= 0 && bot.Mana >= bot.PowerCost(s));
+            if (bot.IsCasting && bot.castingComponent?.SpellHandler is { } cast)
+            {
+                if (cast.Spell.SpellType == eSpellType.Stun && cast.Target == target) return true;
+                if (stun == null || !cast.Spell.IsHarmful) return false;
+                bot.StopCurrentSpellcast();
+            }
+            return stun != null && bot.IsWithinRadius(target, Math.Max(1, stun.CalculateEffectiveRange(bot))) && brain.HoldForEncounter(target, stun);
+        }
 
         private static int PrimalRank(GameNPC npc) => npc == null ? -1 : Array.FindIndex(PrimalKillOrder, t => IsOfType(npc, t));
 
@@ -112,19 +137,12 @@ namespace DOL.GS
 
         private static Advice? PrimalsInTheRoom(RuleContext c)
         {
-            if (IsOfType(c.Target, "WaterPrimal"))
-                return WaterPrimalAdvice(c.Target, WaterPrimalRetreating(c.Target));
             if (!IsOfType(c.Target, "AirPrimal")) return null;
             GameNPC other = c.CanShootFlyers ? null : (c.Live ?? []).Where(n => Present(n) && n != c.Target && PrimalRank(n) >= 0 &&
                     !IsOfType(n, "AirPrimal") && n.CurrentRegionID == c.Target.CurrentRegionID && c.Target.IsWithinRadius(n, AddSearchRadius))
                 .OrderBy(PrimalRank).FirstOrDefault();
             return AirPrimalAdvice(c.At, PosOf(c.Target), c.Target, c.CanShootFlyers, other);
         }
-
-        /// <summary>The Water primal's retreat (pure): while it is immune nobody hits it (the raid waits where it stands).</summary>
-        public static Advice? WaterPrimalAdvice(GameNPC water, bool retreating) => retreating
-            ? new(BotAction.StandOff, water, null, "water primal: immune while it walks to its pool and heals; wait for it")
-            : null;
 
         /// <summary>
         /// The Air primal (pure but for the advice's target): 900 health, it flies its ring 690 above the floor, never comes

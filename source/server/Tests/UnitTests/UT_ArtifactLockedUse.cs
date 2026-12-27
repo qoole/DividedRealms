@@ -16,6 +16,7 @@ namespace DOL.UnitTests
     {
         private static readonly IObjectDatabase EmptyDatabase = DispatchProxy.Create<IObjectDatabase, UT_UnobservedConcentration.EmptyReads>();
         private GameServer _previousServer;
+        private PetTestLanguageScope _language;
 
         private sealed class InertServer : GameServer
         {
@@ -30,10 +31,15 @@ namespace DOL.UnitTests
         {
             _previousServer = GameServer.Instance;
             GameServer.LoadTestDouble((InertServer)RuntimeHelpers.GetUninitializedObject(typeof(InertServer)));
+            _language = new PetTestLanguageScope();
         }
 
         [TearDown]
-        public void TearDown() => GameServer.LoadTestDouble(_previousServer);
+        public void TearDown()
+        {
+            _language.Dispose();
+            GameServer.LoadTestDouble(_previousServer);
+        }
 
         private static ArtifactItem Stone(long experience)
         {

@@ -647,8 +647,9 @@ namespace DOL.UnitTests
         [Test]
         public void WithNoCrowdControlBotTheKeptSoulIsOnlyLeftAlone()
         {
-            var rules = T.AllDungeonRules.Where(r => r.Control != null).ToArray();
-            Assert.That(rules.Select(r => r.Encounter), Is.EqualTo(new[] { "SummonerLossrenKeptSoul" }), "only her kept soul is held");
+            var rules = T.AllDungeonRules.Where(r => r.Control != null && r.Encounter != "PrimalOrder").ToArray();
+            Assert.That(rules.Select(r => r.Encounter), Is.EqualTo(new[] { "SummonerLossrenKeptSoul" }),
+                "only her kept soul is held (the Water primal is stunned, not held)");
             UseRegion(248);
             var lossren = Npc<Named.SummonerLossren>(39276, 41166, 16001);
             var soul = Npc<Named.TorturedSouls>(39189, 41500, 16000);

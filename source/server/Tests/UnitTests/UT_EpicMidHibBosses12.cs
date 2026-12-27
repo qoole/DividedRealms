@@ -27,7 +27,7 @@ namespace DOL.UnitTests
         private Region _region;
         private ushort _nextId = 3000;
         private EpicTestServerScope _server;
-        private Func<GameNPC, bool> _waterRetreating, _shield;
+        private Func<GameNPC, bool> _waterEscaping, _shield;
         private Func<GameLiving> _eyeVictim;
 
         // Test doubles carry the boss's own class name: the catalog's rows go by it.
@@ -75,7 +75,7 @@ namespace DOL.UnitTests
             UseRegion(160);
             EpicEncounterMechanics.ResetPerEncounter();
             EncounterSignals.ClearAll();
-            _waterRetreating = T.WaterPrimalRetreating;
+            _waterEscaping = T.WaterPrimalEscaping;
             _shield = T.HasDamageShield;
             _eyeVictim = T.BalorEyeVictim;
         }
@@ -83,7 +83,7 @@ namespace DOL.UnitTests
         [TearDown]
         public void TearDown()
         {
-            T.WaterPrimalRetreating = _waterRetreating;
+            T.WaterPrimalEscaping = _waterEscaping;
             T.HasDamageShield = _shield;
             T.BalorEyeVictim = _eyeVictim;
             EncounterSignals.ClearAll();
@@ -283,7 +283,7 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void TheAirPrimalIsShotFromTheMiddleAndTheWaterPrimalLeftAloneInItsPool()
+        public void TheAirPrimalIsShotFromTheMiddleAndTheWaterPrimalFoughtOnAsItEscapes()
         {
             UseRegion(T.GalladoriaRegion);
             var air = Npc<AirPrimal>(40355, 61543, 12372);
@@ -301,12 +301,10 @@ namespace DOL.UnitTests
             var melee = T.AirPrimalAdvice(new(39900, 62000, 11685), airAt, air, false, water);
             Assert.That((melee?.Action, melee?.Target), Is.EqualTo(((T.BotAction?)T.BotAction.Retarget, (GameNPC)water)));
             Assert.That(T.AirPrimalAdvice(new(39600, 62600, 11685), airAt, air, false, null)?.Action, Is.EqualTo(T.BotAction.StandOff));
-            Assert.That(T.WaterPrimalAdvice(water, true)?.Action, Is.EqualTo(T.BotAction.StandOff));
-            Assert.That(T.WaterPrimalAdvice(water, false), Is.Null);
             var raider = Npc<Raider>(39700, 60900, 11893);
-            T.WaterPrimalRetreating = _ => true;
-            Assert.That(T.DungeonAdvice(new(raider, water, new List<GameNPC> { water, raider }, 0, false, 1_000, Warrior))?.Action,
-                Is.EqualTo(T.BotAction.StandOff));
+            T.WaterPrimalEscaping = _ => true;
+            Assert.That(T.DungeonAdvice(new(raider, water, new List<GameNPC> { water, raider }, 0, false, 1_000, Warrior)), Is.Null,
+                "it can be hurt all the time now: nobody waits for it");
             Assert.That(T.AllDungeonRules.Single(r => r.Encounter == "PrimalOrder").NoPets(air), Is.True, "pets do 5 to it");
         }
 

@@ -4,6 +4,7 @@ using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
 using DOL.GS;
+using DOL.GS.Movement;
 using DOL.GS.PacketHandler;
 using DOL.GS.ServerProperties;
 
@@ -17,7 +18,6 @@ namespace DOL.GS
     public class OlcasgeanInitializator : GameNPC
     {
         public OlcasgeanInitializator() : base() { }
-        public static GameNPC Olcasgean_Initializator = new GameNPC();
         public override int MaxHealth
         {
             get { return 10000; }
@@ -63,8 +63,31 @@ namespace DOL.AI.Brain
             ThinkInterval = 1000;
         }
 
-        public static bool startevent = false;
-        public static int DeadPrimalsCount = 0;
+        private bool startevent = false;
+        private int _deadPrimalsCount;
+        public int DeadPrimalsCount => System.Threading.Volatile.Read(ref _deadPrimalsCount);
+
+        // Looked up when it is needed: Olcasgean and this NPC load in any order, and either can be removed and come back.
+        public static OIBrain Of(GameNPC npc)
+        {
+            OIBrain nearest = null;
+            foreach (GameObject obj in npc?.CurrentRegion?.Objects ?? [])
+            {
+                if (obj is OlcasgeanInitializator { Brain: OIBrain brain } &&
+                    (nearest == null || npc.GetDistanceTo(obj) < npc.GetDistanceTo(nearest.Body)))
+                    nearest = brain;
+            }
+            return nearest;
+        }
+        // Two primals can die in the same tick.
+        public void CountDeadPrimal() => System.Threading.Interlocked.Increment(ref _deadPrimalsCount);
+        public void ForgetDeadPrimals() => System.Threading.Interlocked.Exchange(ref _deadPrimalsCount, 0);
+        public void ResetEvent()
+        {
+            startevent = false;
+            ForgetDeadPrimals();
+        }
+
         public const int BotTriggerRadius = 1500;
         private long _botOnBridgeSince;
 
@@ -442,7 +465,7 @@ namespace DOL.GS
                     }
                 }
             }
-            OIBrain.DeadPrimalsCount = 0;
+            OIBrain.Of(this)?.ForgetDeadPrimals();
 
             bool canReportNews = true;
             // due to issues with attackers the following code will send a notify to all in area in order to force quest credit
@@ -477,11 +500,7 @@ namespace DOL.GS
 
             Flags = (GameNPC.eFlags)156;
             RespawnInterval = Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000;//1min is 60000 miliseconds
-            OIBrain.startevent = false;
-            OIBrain.DeadPrimalsCount = 0;
-            OlcasgeanBrain.setbossflags = false;
-            OlcasgeanBrain.wake_up_boss = false;
-            OlcasgeanBrain.Spawn_Copy = false;
+            OIBrain.Of(this)?.ResetEvent();
             foreach (GameNPC npc in GetNPCsInRadius(5500))
             {
                 if (npc != null && npc.IsAlive)
@@ -558,7 +577,7 @@ namespace DOL.AI.Brain
             AggroRange = 1500;
             ThinkInterval = 1000;
         }
-        public static bool cast1 = true;         
+        private bool cast1 = true;         
         private GameLiving teleporttarget = null;
         private GameLiving TeleportTarget//teleport target 
         {
@@ -566,12 +585,11 @@ namespace DOL.AI.Brain
             set { teleporttarget = value; }
         }
 
-        public static bool setbossflags = false;
-        public static bool teleport_player = false;
-        public static bool spawn_antipass = false;
-        public static bool wake_up_boss = false;
-        public static bool spawn_effect = false;
-        public static bool Spawn_Copy = false;
+        private bool teleport_player = false;
+        private bool spawn_antipass = false;
+        private bool wake_up_boss = false;
+        private bool spawn_effect = false;
+        private bool Spawn_Copy = false;
         private bool RemoveAdds = false;
         List<GameLiving> player_in_range;
         List<GameLiving> player_in_range2;
@@ -664,7 +682,7 @@ namespace DOL.AI.Brain
                     SpawnCopy();
                     Spawn_Copy = true;
                 }
-                if (OIBrain.DeadPrimalsCount >= 4 && !wake_up_boss)
+                if (!wake_up_boss && OIBrain.Of(Body)?.DeadPrimalsCount >= 4)
                 {
                     new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(WakeUpBoss), 25000);
                     wake_up_boss = true;
@@ -1018,7 +1036,6 @@ namespace DOL.GS
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60164624);
             LoadTemplate(npcTemplate);
 
-            OlcasgeanBrain2.wake_up_boss2 = false;
             Flags = (GameNPC.eFlags)156;
             LoadedFromScript = true;
             RespawnInterval = -1;
@@ -1088,7 +1105,7 @@ namespace DOL.AI.Brain
             AggroRange = 1500;
             ThinkInterval = 3000;
         }
-        public static bool wake_up_boss2 = false;
+        private bool wake_up_boss2 = false;
         public override void Think()
         {
             if (Body.InCombatInLast(60 * 1000) == false && this.Body.InCombatInLast(65 * 1000))
@@ -1103,7 +1120,7 @@ namespace DOL.AI.Brain
 
             if (Body.IsAlive)
             {
-                if (OIBrain.DeadPrimalsCount >= 4 && !wake_up_boss2)
+                if (!wake_up_boss2 && OIBrain.Of(Body)?.DeadPrimalsCount >= 4)
                 {
                     new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(WakeUpBoss), 25000);
                     wake_up_boss2 = true;
@@ -1119,6 +1136,20 @@ namespace DOL.AI.Brain
     }
 }
 #endregion Olcasgean Brain
+
+namespace DOL.GS
+{
+    internal static class PrimalLoop
+    {
+        // A path that starts again turns back to the point before the current one. A primal goes on to the point it was
+        // heading for instead: this puts a stand-in after that point, so that it is "the point before".
+        public static void GoOnToTheNextPoint(GameNPC npc)
+        {
+            if (npc.CurrentPathPoint is { } point)
+                npc.CurrentPathPoint = new PathPoint(point.X, point.Y, point.Z, point.MaxSpeed, point.Type) { Prev = point, Next = point.Next };
+        }
+    }
+}
 
 #region Air Elementar
 /// <summary>
@@ -1195,9 +1226,23 @@ namespace DOL.GS
         public override void StopFollowing()
         {
         }      
+        public const short PATROL_SPEED = 250;
+        public static readonly (int X, int Y, int Z)[] PatrolPoints =
+        [
+            (39120, 61387, 12372), (38531, 61871, 12372), (38361, 62497, 12372), (38525, 63092, 12372),
+            (38936, 63471, 12372), (39462, 63707, 12372), (40028, 63647, 12372), (40633, 63236, 12372),
+            (40817, 62737, 12372), (40760, 62068, 12372), (40355, 61543, 12372),
+        ];
+        public override void MoveOnPath(short speed)
+        {
+            if (IsMovingOnPath)
+                return;
+            PrimalLoop.GoOnToTheNextPoint(this);
+            base.MoveOnPath(PATROL_SPEED);
+        }
         public override void ProcessDeath(GameObject killer)
         {
-            ++OIBrain.DeadPrimalsCount;
+            OIBrain.Of(this)?.CountDeadPrimal();
             base.ProcessDeath(killer);
         }
         public override bool AddToWorld()
@@ -1207,6 +1252,8 @@ namespace DOL.GS
             RespawnInterval = -1;//will not respawn
             Faction = FactionMgr.GetFactionByID(96);
             Flags = eFlags.FLYING;
+            MaxSpeedBase = PATROL_SPEED;
+            SetScriptedPath(MovementMgr.CreatePath(EPathType.Loop, PATROL_SPEED, PatrolPoints));
 
             AirPrimalBrain sBrain = new AirPrimalBrain();
             SetOwnBrain(sBrain);
@@ -1298,18 +1345,6 @@ namespace DOL.AI.Brain
             _castDdTimer.Start();
         }
 
-        public static bool path1 = false;
-        public static bool path2 = false;
-        public static bool path3 = false;
-        public static bool path4 = false;
-        public static bool path5 = false;
-        public static bool path6 = false;
-        public static bool path7 = false;
-        public static bool path8 = false;
-        public static bool path9 = false;
-        public static bool path10 = false;
-        public static bool path11 = false;
-
         public override void Think()
         {
             foreach (GameLiving player in EncounterTargets.InRadius(Body, 2500))
@@ -1320,143 +1355,18 @@ namespace DOL.AI.Brain
                         AddNewToAggroList(player, 100);
                 }
             }
-            Point3D point1 = new Point3D();
-            point1.X = 39120; point1.Y = 61387; point1.Z = 12372;
-            Point3D point2 = new Point3D();
-            point2.X = 38531; point2.Y = 61871; point2.Z = 12372;
-            Point3D point3 = new Point3D();
-            point3.X = 38361; point3.Y = 62497; point3.Z = 12372;
-            Point3D point4 = new Point3D();
-            point4.X = 38525; point4.Y = 63092; point4.Z = 12372;
-            Point3D point5 = new Point3D();
-            point5.X = 38936; point5.Y = 63471; point5.Z = 12372;
-            Point3D point6 = new Point3D();
-            point6.X = 39462; point6.Y = 63707; point6.Z = 12372;
-            Point3D point7 = new Point3D();
-            point7.X = 40028; point7.Y = 63647; point7.Z = 12372;
-            Point3D point8 = new Point3D();
-            point8.X = 40633; point8.Y = 63236; point8.Z = 12372;
-            Point3D point9 = new Point3D();
-            point9.X = 40817; point9.Y = 62737; point9.Z = 12372;
-            Point3D point10 = new Point3D();
-            point10.X = 40760; point10.Y = 62068; point10.Z = 12372;
-            Point3D point11 = new Point3D();
-            point11.X = 40355; point11.Y = 61543; point11.Z = 12372;
-
             if (Body.InCombatInLast(20 * 1000) == false && this.Body.InCombatInLast(25 * 1000))
             {
                 Body.Health = Body.MaxHealth;
             }
             if (Body.IsAlive)
             {
-                if (!Body.IsWithinRadius(point1, 20) && path1 == false)
-                {
-                    Body.WalkTo(point1, 250);
-                }
-                else
-                {
-                    path1 = true;
-                    path11 = false;
-                    if (!Body.IsWithinRadius(point2, 20) && path1 == true && path2 == false)
-                    {
-                        Body.WalkTo(point2, 250);
-                    }
-                    else
-                    {
-                        path2 = true;
-                        if (!Body.IsWithinRadius(point3, 20) && path1 == true && path2 == true && path3 == false)
-                        {
-                            Body.WalkTo(point3, 250);
-                        }
-                        else
-                        {
-                            path3 = true;
-                            if (!Body.IsWithinRadius(point4, 20) && path1 == true && path2 == true && path3 == true && path4 == false)
-                            {
-                                Body.WalkTo(point4, 250);
-                            }
-                            else
-                            {
-                                path4 = true;
-                                if (!Body.IsWithinRadius(point5, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == false)
-                                {
-                                    Body.WalkTo(point5, 250);
-                                }
-                                else
-                                {
-                                    path5 = true;
-                                    if (!Body.IsWithinRadius(point6, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                        && path6 == false)
-                                    {
-                                        Body.WalkTo(point6, 250);
-                                    }
-                                    else
-                                    {
-                                        path6 = true;
-                                        if (!Body.IsWithinRadius(point7, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                            && path6 == true && path7 == false)
-                                        {
-                                            Body.WalkTo(point7, 250);
-                                        }
-                                        else
-                                        {
-                                            path7 = true;
-                                            if (!Body.IsWithinRadius(point8, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                                 && path6 == true && path7 == true && path8 == false)
-                                            {
-                                                Body.WalkTo(point8, 250);
-                                            }
-                                            else
-                                            {
-                                                path8 = true;
-                                                if (!Body.IsWithinRadius(point9, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                                    && path6 == true && path7 == true && path8 == true && path9 == false)
-                                                {
-                                                    Body.WalkTo(point9, 250);
-                                                }
-                                                else
-                                                {
-                                                    path9 = true;
-                                                    if (!Body.IsWithinRadius(point10, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                                        && path6 == true && path7 == true && path8 == true && path9 == true && path10 == false)
-                                                    {
-                                                        Body.WalkTo(point10, 250);
-                                                    }
-                                                    else
-                                                    {
-                                                        path10 = true;
-                                                        if (!Body.IsWithinRadius(point11, 20) && path1 == true && path2 == true && path3 == true && path4 == true && path5 == true
-                                                            && path6 == true && path7 == true && path8 == true && path9 == true && path10 == true && path11 == false)
-                                                        {
-                                                            Body.WalkTo(point11, 250);
-                                                        }
-                                                        else
-                                                        {
-                                                            path11 = true;
-                                                            path1 = false;
-                                                            path2 = false;
-                                                            path3 = false;
-                                                            path4 = false;
-                                                            path5 = false;
-                                                            path6 = false;
-                                                            path7 = false;
-                                                            path8 = false;
-                                                            path9 = false;
-                                                            path10 = false;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
                 PickRandomTarget();
             }
             base.Think();
+            // Leaving a fight stops him; he flies on in the same tick.
+            if (Body.IsAlive)
+                Body.MoveOnPath(AirPrimal.PATROL_SPEED);
         }
 
         public Spell m_AirDD;
@@ -1545,12 +1455,20 @@ namespace DOL.GS
         }
         public override void ProcessDeath(GameObject killer)
         {
-            ++OIBrain.DeadPrimalsCount;
+            OIBrain.Of(this)?.CountDeadPrimal();
             base.ProcessDeath(killer);
         }
 
         public override bool HasAbility(string keyName)
         {
+            // While he prepares his escape a stun lands on him; every other control still doesn't.
+            if (IsAlive && Brain is WaterPrimalBrain { IsPreparingEscape: true })
+            {
+                if (keyName == GS.Abilities.CCImmunity)
+                    return false;
+                if (keyName is GS.Abilities.MezzImmunity or GS.Abilities.RootImmunity)
+                    return true;
+            }
             if (IsAlive && keyName == GS.Abilities.CCImmunity)
                 return true;
 
@@ -1573,33 +1491,20 @@ namespace DOL.GS
                 return 125000;
             }
         }
+        protected override int HealthRegenerationTimerCallback(ECSGameTimer callingTimer)
+        {
+            // The waterfall heals him at its own pace.
+            return Brain is WaterPrimalBrain { IsRegenerating: true } ? GetHealthRegenerationInterval() : base.HealthRegenerationTimerCallback(callingTimer);
+        }
 
         public override int MeleeAttackRange => 350;
         public override void TakeDamage(GameObject source, eDamageType damageType, int damageAmount, int criticalAmount)
         {
             if (EpicEncounterActors.IsCombatant(source))
             {
-                if (WaterPrimalBrain.dontattack)//dont take any dmg 
-                {
-                    if (damageType == eDamageType.Body || damageType == eDamageType.Cold || damageType == eDamageType.Energy || damageType == eDamageType.Heat
-                        || damageType == eDamageType.Matter || damageType == eDamageType.Spirit || damageType == eDamageType.Crush || damageType == eDamageType.Thrust
-                        || damageType == eDamageType.Slash)
-                    {
-                        GamePlayer truc;
-                        if (source is GamePlayer)
-                            truc = (source as GamePlayer);
-                        else
-                            truc = ((source as GameSummonedPet)?.Owner as GamePlayer);
-                        if (truc != null)
-                            truc.Out.SendMessage(this.Name + " is under waterfall effect!", eChatType.CT_System, eChatLoc.CL_ChatWindow);
-                        base.TakeDamage(source, damageType, 0, 0);
-                        return;
-                    }
-                }
-                else//take dmg
-                {
-                    base.TakeDamage(source, damageType, damageAmount, criticalAmount);
-                }
+                base.TakeDamage(source, damageType, damageAmount, criticalAmount);
+                if (damageAmount + criticalAmount > 0)
+                    (Brain as WaterPrimalBrain)?.OnHurt();
             }
         }
 
@@ -1607,12 +1512,6 @@ namespace DOL.GS
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60159438);
             LoadTemplate(npcTemplate);
-
-            WaterPrimalBrain.message = false;
-            WaterPrimalBrain.lowhealth1 = false;
-            WaterPrimalBrain.dontattack = false;
-            WaterPrimalBrain.TeleportTarget = null;
-            WaterPrimalBrain.IsTargetTeleported = false;
 
             CurrentRegionID = 191;//galladoria
             Flags ^= eFlags.GHOST;//ghost
@@ -1643,22 +1542,32 @@ namespace DOL.AI.Brain
             AggroRange = 600;
             ThinkInterval = 5000;
         }
-        public static bool dontattack = false;
-        public static bool lowhealth1 = false;
-        public static bool message = false;
+        public const int EscapeHealthPercent = 10;
+        public const int EscapeMilliseconds = 5000;
+        private const int EscapeCheckMilliseconds = 250;
+        private const int RegenerateMilliseconds = 2000;
+        private const int RegeneratePercent = 5;
+        private static Point3D Waterfall => new(39652, 60831, 11893);
+
+        private const int Fighting = 0, PreparingEscape = 1, Regenerating = 2, EscapeBroken = 3;
+        // Changed by compare and exchange: several raiders can hurt him in the same tick.
+        private int _escape;
+        private long _escapeAt;
+        /// <summary>He has announced his escape: a stun lands on him now and stops it for the rest of the fight.</summary>
+        public bool IsPreparingEscape => System.Threading.Volatile.Read(ref _escape) == PreparingEscape;
+        public bool IsRegenerating => System.Threading.Volatile.Read(ref _escape) == Regenerating;
+        private bool ChangeEscape(int from, int to) => System.Threading.Interlocked.CompareExchange(ref _escape, to, from) == from;
         public override void Notify(DOLEvent e, object sender, EventArgs args)
         {
             if (e == GameObjectEvent.AddToWorld)
             {
-                Point3D point1 = new Point3D();
-                point1.X = 39652; point1.Y = 60831; point1.Z = 11893;
-                Body.WalkTo(point1, 300);
+                Body.WalkTo(Waterfall, 300);
             }
             base.Notify(e, sender, args);
         }
         public override void AttackMostWanted()
         {
-            if (dontattack == true)
+            if (IsRegenerating)
                 return;
             else
             {
@@ -1674,37 +1583,74 @@ namespace DOL.AI.Brain
             }
             base.AttackMostWanted();
         }
-        public int CanAttack(ECSGameTimer timer)
+        private void TellRegion(string message)
         {
-            dontattack = false;
-            AggroRange = 1500;
+            foreach (GamePlayer player in ClientService.Instance.GetPlayersOfRegion(Body.CurrentRegion))
+                player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
+        }
+        /// <summary>Something hurt him: it ends his rest in the waterfall, and may make him try to escape.</summary>
+        public void OnHurt()
+        {
+            if (Body?.IsAlive != true)
+                return;
+            EndRegeneration();
+            TryEscape();
+        }
+        private void TryEscape()
+        {
+            if (!Body.IsAlive || Body.HealthPercent > EscapeHealthPercent || !ChangeEscape(Fighting, PreparingEscape))
+                return;
+            _escapeAt = GameLoop.GameLoopTime + EscapeMilliseconds;
+            TellRegion(String.Format("{0} begins to liquefy and prepares to flee!", Body.Name));
+            new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(PrepareEscape), EscapeCheckMilliseconds);
+        }
+        private int PrepareEscape(ECSGameTimer timer)
+        {
+            if (Body?.IsAlive != true || !IsPreparingEscape)
+                return 0;
+            if (Body.IsStunned)
+            {
+                if (ChangeEscape(PreparingEscape, EscapeBroken))
+                    TellRegion(String.Format("The stun breaks {0}'s concentration. It can no longer flee!", Body.Name));
+                return 0;
+            }
+            if (GameLoop.GameLoopTime < _escapeAt)
+                return EscapeCheckMilliseconds;
+            if (ChangeEscape(PreparingEscape, Regenerating))
+                Escape();
             return 0;
         }
-        public void LowOnHealth()
+        private void Escape()
         {
-            Point3D point1 = new Point3D();
-            point1.X = 39652; point1.Y = 60831; point1.Z = 11893;
-
-            if (Body.HealthPercent < 30 && lowhealth1 == false)
+            Body.StopAttack();
+            Body.StopCurrentSpellcast();
+            Body.StopMoving();
+            ClearAggroList();
+            Body.TargetObject = null;
+            // What still burns on him from before would end his rest at once.
+            foreach (eEffect type in new[] { eEffect.DamageOverTime, eEffect.Bleed })
             {
-                if (Body.IsWithinRadius(point1, 80))
-                {
-                    Body.CastSpell(WaterEffect, SkillBase.GetSpellLine(GlobalSpellsLines.Mob_Spells));
-                    Body.Health += Body.MaxHealth / 6;
-                    new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CanAttack), 5000);
-                    lowhealth1 = true;
-                }
-                else
-                {
-                    if (message == false)
-                    {
-                        ClearAggroList();
-                        message = true;
-                    }
-                    Body.WalkTo(point1, 300);
-                    dontattack = true;
-                }
+                foreach (ECSGameEffect effect in Body.effectListComponent.GetEffects(type).ToArray())
+                    effect.End();
             }
+            Body.MoveInRegion(Body.CurrentRegionID, Waterfall.X, Waterfall.Y, Waterfall.Z, Body.Heading);
+            Body.CastSpell(WaterEffect, SkillBase.GetSpellLine(GlobalSpellsLines.Mob_Spells));
+            new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(Regenerate), RegenerateMilliseconds);
+        }
+        private int Regenerate(ECSGameTimer timer)
+        {
+            if (Body?.IsAlive != true || !IsRegenerating)
+                return 0;
+            Body.ChangeHealth(Body, eHealthChangeType.Regenerate, Body.MaxHealth * RegeneratePercent / 100);
+            if (Body.Health < Body.MaxHealth)
+                return RegenerateMilliseconds;
+            EndRegeneration();
+            return 0;
+        }
+        private void EndRegeneration()
+        {
+            if (ChangeEscape(Regenerating, Fighting))
+                AggroRange = 1500;
         }
         public override void Think()
         {
@@ -1722,20 +1668,20 @@ namespace DOL.AI.Brain
             if (Body.InCombatInLast(30 * 1000) == false && this.Body.InCombatInLast(35 * 1000))
             {
                 Body.Health = Body.MaxHealth;
-                dontattack = false;
-                lowhealth1 = false;
-                message = false;
+                System.Threading.Interlocked.Exchange(ref _escape, Fighting);
                 IsTargetTeleported = false;
                 TeleportTarget = null;
                 AggroRange = 600;
             }
-            LowOnHealth();
+            TryEscape();
+            if (IsRegenerating)
+                return;
             base.Think();
         }
         #region Pick player to port
-        public static bool IsTargetTeleported = false;
-        public static GameLiving teleporttarget = null;
-        public static GameLiving TeleportTarget
+        private bool IsTargetTeleported = false;
+        private GameLiving teleporttarget = null;
+        private GameLiving TeleportTarget
         {
             get { return teleporttarget; }
             set { teleporttarget = value; }
@@ -1779,6 +1725,8 @@ namespace DOL.AI.Brain
                     }
                 }
             }
+            else
+                IsTargetTeleported = false;
             return 0;
         }
         public int TeleportPlayer(ECSGameTimer timer)
@@ -1792,8 +1740,9 @@ namespace DOL.AI.Brain
                 }
                 Port_Enemys.Remove(TeleportTarget);
                 TeleportTarget = null;//reset random target to null
-                IsTargetTeleported = false;
             }
+            // Without this he stops teleporting anyone once his target died or he left the fight in between.
+            IsTargetTeleported = false;
             return 0;
         }
         #endregion
@@ -1859,9 +1808,21 @@ namespace DOL.GS
         {
             return;
         }
+        public const short PATROL_SPEED = 200;
+        public static readonly (int X, int Y, int Z)[] PatrolPoints =
+        [
+            (40142, 63014, 11670), (40368, 62034, 11676), (39134, 61783, 11688), (38989, 62939, 11694),
+        ];
+        public override void MoveOnPath(short speed)
+        {
+            if (IsMovingOnPath)
+                return;
+            PrimalLoop.GoOnToTheNextPoint(this);
+            base.MoveOnPath(PATROL_SPEED);
+        }
         public override void ProcessDeath(GameObject killer)
         {
-            ++OIBrain.DeadPrimalsCount;
+            OIBrain.Of(this)?.CountDeadPrimal();
             base.ProcessDeath(killer);
         }
 
@@ -1894,9 +1855,10 @@ namespace DOL.GS
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60159437);
             LoadTemplate(npcTemplate);
-            FirePrimalBrain.CanSpawnFire = false;
 
             Flags ^= eFlags.FLYING;//flying
+            MaxSpeedBase = PATROL_SPEED;
+            SetScriptedPath(MovementMgr.CreatePath(EPathType.Loop, PATROL_SPEED, PatrolPoints));
             RespawnInterval = -1;//will not respawn
             Faction = FactionMgr.GetFactionByID(96);
 
@@ -1925,21 +1887,8 @@ namespace DOL.AI.Brain
             ThinkInterval = 2500;
         }
 
-        public static bool path1 = false;
-        public static bool path2 = false;
-        public static bool path3 = false;
-        public static bool path4 = false;
         public override void Think()
         {
-            Point3D point1 = new Point3D();
-            point1.X = 40142; point1.Y = 63014; point1.Z = 11670;
-            Point3D point2 = new Point3D();
-            point2.X = 40368; point2.Y = 62034; point2.Z = 11676;
-            Point3D point3 = new Point3D();
-            point3.X = 39134; point3.Y = 61783; point3.Z = 11688;
-            Point3D point4 = new Point3D();
-            point4.X = 38989; point4.Y = 62939; point4.Z = 11694;
-
             if (Body.InCombatInLast(30 * 1000) == false && this.Body.InCombatInLast(35 * 1000))
             {
                 Body.Health = Body.MaxHealth;
@@ -1960,46 +1909,13 @@ namespace DOL.AI.Brain
                     new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(SpawnFire), 1000);
                     CanSpawnFire = true;
                 }
-                if (!Body.IsWithinRadius(point1, 20) && path1 == false)
-                {
-                    Body.WalkTo(point1, 200);
-                }
-                else
-                {
-                    path1 = true;
-                    path4 = false;
-                    if (!Body.IsWithinRadius(point2, 20) && path1 == true && path2 == false)
-                    {
-                        Body.WalkTo(point2, 200);
-                    }
-                    else
-                    {
-                        path2 = true;
-                        if (!Body.IsWithinRadius(point3, 20) && path1 == true && path2 == true && path3 == false)
-                        {
-                            Body.WalkTo(point3, 200);
-                        }
-                        else
-                        {
-                            path3 = true;
-                            if (!Body.IsWithinRadius(point4, 20) && path1 == true && path2 == true && path3 == true && path4 == false)
-                            {
-                                Body.WalkTo(point4, 200);
-                            }
-                            else
-                            {
-                                path4 = true;
-                                path1 = false;
-                                path2 = false;
-                                path3 = false;
-                            }
-                        }
-                    }
-                }
             }
             base.Think();
+            // Leaving a fight stops him; he walks on in the same tick.
+            if (Body.IsAlive)
+                Body.MoveOnPath(FirePrimal.PATROL_SPEED);
         }
-        public static bool CanSpawnFire = false;
+        private bool CanSpawnFire = false;
         public int SpawnFire(ECSGameTimer timer)
         {
             if (Body.IsAlive)
@@ -2233,7 +2149,7 @@ namespace DOL.GS
         }
         public override void ProcessDeath(GameObject killer)
         {
-            ++OIBrain.DeadPrimalsCount;
+            OIBrain.Of(this)?.CountDeadPrimal();
             foreach (GameNPC npc in GetNPCsInRadius(8000))
             {
                 if (npc != null)
@@ -2280,6 +2196,7 @@ namespace DOL.GS
 
             EarthPrimalBrain sBrain = new EarthPrimalBrain();
             SetOwnBrain(sBrain);
+            Spells = [.. Spells, sBrain.EarthRoot];
             Brain.Start();
             base.AddToWorld();
             return true;
@@ -2321,7 +2238,7 @@ namespace DOL.AI.Brain
             }
             return 0;
         }
-        public static bool CanSwitchTarget = false;
+        private bool CanSwitchTarget = false;
         public override void Think()
         {
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))
@@ -2330,11 +2247,6 @@ namespace DOL.AI.Brain
                 CanSwitchTarget = false;
                 INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60159436);
                 Body.MaxSpeedBase = npcTemplate.MaxSpeed;
-            }
-            if (Body.InCombat && HasAggro)
-            {
-                if (Util.Chance(15))
-                    Body.CastSpell(EarthRoot, SkillBase.GetSpellLine(GlobalSpellsLines.Mob_Spells));
             }
             if (Body.IsOutOfTetherRange && HasAggro && Body.TargetObject != null)
             {
@@ -2364,7 +2276,7 @@ namespace DOL.AI.Brain
             base.Think();
         }
         private Spell m_EarthRoot;
-        private Spell EarthRoot
+        public Spell EarthRoot
         {
             get
             {
@@ -2752,7 +2664,7 @@ namespace DOL.AI.Brain
             }
             if (Body.IsAlive)
             {
-                foreach (GameNPC npc in Body.GetNPCsInRadius(5000))
+                foreach (GameNPC npc in Body.GetNPCsInRadius(1000))
                 {
                     if (npc != null)
                     {
@@ -2957,7 +2869,7 @@ namespace DOL.AI.Brain
             }
             if (Body.IsAlive)
             {
-                foreach (GameNPC npc in Body.GetNPCsInRadius(5000))
+                foreach (GameNPC npc in Body.GetNPCsInRadius(1000))
                 {
                     if (npc != null)
                     {
@@ -3162,7 +3074,7 @@ namespace DOL.AI.Brain
             }
             if (Body.IsAlive)
             {
-                foreach (GameNPC npc in Body.GetNPCsInRadius(5000))
+                foreach (GameNPC npc in Body.GetNPCsInRadius(1000))
                 {
                     if (npc != null)
                     {

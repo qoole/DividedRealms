@@ -2002,8 +2002,10 @@ namespace DOL.GS
         private string DescribeLiveEncounters()
         {
             var parts = new System.Collections.Generic.List<string>();
+            int deadPrimals = 0;
             foreach (GameNPC npc in WorldMgr.GetRegion(_region)?.Objects.OfType<GameNPC>() ?? [])
             {
+                if (npc.Brain is DOL.AI.Brain.OIBrain olcasgeansRoom) deadPrimals = olcasgeansRoom.DeadPrimalsCount;
                 if (npc is not IGameEpicNpc || !npc.IsAlive) continue;
                 string why = npc.ObjectState != GameObject.eObjectState.Active ? "inactive" :
                     npc.Realm != eRealm.None ? $"realm{(int)npc.Realm}" :
@@ -2014,7 +2016,7 @@ namespace DOL.GS
                     _routeRetry.TryGetValue(npc, out long retry) ? $"retry{(retry - GameLoop.GameLoopTime) / 1000}s" : "candidate";
                 parts.Add($"{npc.Name}@{npc.X},{npc.Y},{npc.Z}:{npc.HealthPercent}%:{why}");
             }
-            return $"deadPrimals={DOL.AI.Brain.OIBrain.DeadPrimalsCount} [{string.Join("; ", parts)}]";
+            return $"deadPrimals={deadPrimals} [{string.Join("; ", parts)}]";
         }
 
         /// <summary>
