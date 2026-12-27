@@ -189,9 +189,11 @@ file check, merging of path points in the same place, the second line-of-sight t
 `DetourGroundedMove.cs` is our only file in Core's project. The native `Detour.dll` also stays ours: it searches 16,384 nodes
 instead of 4,096 and exports `MoveAlongSurfaceGrounded`.
 
-An install needs `Detour.Managed.dll` beside `GameServer.dll`. The release script copies it. The server started
-with it in a run folder outside the repository (2026-12-27), with `Detour.dll` built from `Pathing/Detour`; an install made by the
-release script has not been tried.
+An install needs the whole build folder, not only `GameServer.dll`: .NET does not find `Detour.Managed.dll` unless
+`CoreServer.deps.json` lists it, and the merge also brings newer libraries and language texts. With only our own assemblies replaced, the
+server of 0.1q stopped at the start. The release script now copies the whole build (`install_server_build`), and 0.1q with that build
+started on its own `Detour.dll` (2026-12-27). To put this version in an existing install by hand, copy everything in
+`source/server/Release` except `config`.
 
 ## Balance rules
 

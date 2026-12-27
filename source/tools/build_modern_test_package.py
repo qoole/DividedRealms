@@ -75,6 +75,9 @@ RUNTIME_SKIP_NAMES = {'modern-client.json', 'modern-profile-verification.json', 
                       'INSTALLED.json'}
 LAUNCHER_FILES = ('OfflineDAoC.dll', 'OfflineDAoC.exe', 'OfflineDAoC.pdb', 'OfflineDAoC.deps.json', 'OfflineDAoC.runtimeconfig.json',
                   'Join Friend.cmd')
+# The build's config folder holds the builder's own serverconfig.xml.
+SERVER_BUILD_SKIP_DIRS = {'config', 'logs', 'navmesh', 'win-x64'}
+OWN_ASSEMBLIES = {'CoreBase', 'CoreDatabase', 'CoreServer', 'GameServer'}
 TEXT_SUFFIXES = {'.json', '.xml', '.txt', '.md', '.cmd', '.config', '.ini', '.csv'}
 # Items whose look needs private client art the client patch can't add yet: the developer's world sells them, the
 # package's world doesn't. mount_67 rides mount 89, the saddled Chimera (tools/horses/install_chimera_mount.py adds it
@@ -220,6 +223,25 @@ def latest_dotnet(dotnet: Path) -> str:
     return max(common, key=lambda v: tuple(int(x) for x in v.split('.')))
 
 
+def install_server_build(build: Path, server: Path) -> dict:
+    """Copies the Release build over the server folder and returns {path: sha256}. The settings, the navmeshes and the
+    other data of the install stay. win-x64 gets only the assemblies it already has."""
+    replaced = {}
+    for source in sorted(path for path in build.rglob('*') if path.is_file()):
+        relative = source.relative_to(build)
+        if relative.parts[0] in SERVER_BUILD_SKIP_DIRS:
+            continue
+        target = server / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        replaced[f'server/{relative.as_posix()}'] = sha(target)
+    for target in sorted((server / 'win-x64').glob('*')):
+        if target.stem in OWN_ASSEMBLIES and target.suffix in ('.dll', '.pdb') and (build / target.name).is_file():
+            shutil.copy2(build / target.name, target)
+            replaced[f'server/win-x64/{target.name}'] = sha(target)
+    return replaced
+
+
 def server_config(config: Path):
     """The package's world, relative to the server folder (as the classic packages), automatic account creation, and
     Host for Friends off (loopback, no UPnP, no PublicIP) whatever the developer's install has switched on."""
@@ -348,18 +370,11 @@ def build(install: Path, pristine: Path, classic: Path, repo: Path, out: Path, l
     server_config(runtime / 'server/config/serverconfig.xml')
 
     print('Installing the Release server and launcher builds...', flush=True)
-    replaced = {}
-    # Every server assembly this repository builds, not only GameServer: the install's older Core* copies were built
-    # with the developer's paths (0.38-dev2 shipped them). Build with PathMap and SourceLink off (see the docstring).
-    for folder in ('server', 'server/lib', 'server/win-x64'):
-        for name in [f'{a}.{e}' for a in ('CoreBase', 'CoreDatabase', 'CoreServer', 'GameServer', 'Detour.Managed') for e in ('dll', 'pdb')]:
-            target = runtime / folder / name
-            source = server_build / name if (server_build / name).is_file() else server_build.parent / name
-            # GameServer calls Detour through Detour.Managed, which installs from before the OpenDAoC-Core merge lack.
-            wanted = target.exists() or name == 'Detour.Managed.dll' and (runtime / folder / 'GameServer.dll').exists()
-            if wanted and source.is_file():
-                shutil.copy2(source, target)
-                replaced[f'{folder}/{name}'] = sha(target)
+    # The whole build, not only this repository's assemblies: a merge from OpenDAoC-Core changes package versions, adds
+    # assemblies (Detour.Managed) and language texts, and .NET loads only what CoreServer.deps.json lists. The older
+    # Core* copies were also built with the developer's paths (0.38-dev2 shipped them). Build with PathMap and
+    # SourceLink off (see the docstring).
+    replaced = install_server_build(server_build.parent, runtime / 'server')
     for name in LAUNCHER_FILES:
         shutil.copy2(launcher_build / name, runtime / name)
         replaced[name] = sha(runtime / name)

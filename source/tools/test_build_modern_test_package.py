@@ -29,6 +29,26 @@ class ModernPackageTests(unittest.TestCase):
         self.assertTrue(text.endswith('\r\n'))
         self.assertNotIn('natex', text.lower())
 
+    def test_the_whole_server_build_is_installed_and_the_settings_stay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            build, server = Path(folder) / 'build', Path(folder) / 'server'
+            for name in ['GameServer.dll', 'Detour.Managed.dll', 'CoreServer.deps.json', 'lib/GameServer.dll', 'languages/EN/AI.txt',
+                         'config/serverconfig.xml', 'logs/server.log']:
+                (build / name).parent.mkdir(parents=True, exist_ok=True)
+                (build / name).write_text('new')
+            for name in ['GameServer.dll', 'CoreServer.deps.json', 'config/serverconfig.xml', 'navmesh/zone001.nav', 'lib/Detour.dll',
+                         'win-x64/GameServer.dll', 'win-x64/Other.dll']:
+                (server / name).parent.mkdir(parents=True, exist_ok=True)
+                (server / name).write_text('old')
+            replaced = b.install_server_build(build, server)
+            now = {path.relative_to(server).as_posix(): path.read_text() for path in server.rglob('*') if path.is_file()}
+        new = {'GameServer.dll', 'Detour.Managed.dll', 'CoreServer.deps.json', 'lib/GameServer.dll', 'languages/EN/AI.txt',
+               'win-x64/GameServer.dll'}
+        self.assertEqual({name for name, text in now.items() if text == 'new'}, new)
+        self.assertEqual({name for name, text in now.items() if text == 'old'},
+                         {'config/serverconfig.xml', 'navmesh/zone001.nav', 'lib/Detour.dll', 'win-x64/Other.dll'})
+        self.assertEqual(set(replaced), {f'server/{name}' for name in new})
+
     def test_the_world_path_becomes_package_relative(self):
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / 'serverconfig.xml'
