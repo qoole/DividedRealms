@@ -21,12 +21,13 @@ namespace DOL.UnitTests
         public sealed class Silencer : DOL.GS.Silencer
         {
             public bool Dead, Resting;
+            public long LastFought;
             public int Lost;
             public List<GameLiving> Sent;
             private int _health;
             public override bool IsAlive => !Dead;
             public override int Health { get => _health; set { Lost += _health - value; _health = value; } }
-            public override bool InCombatInLast(int milliseconds) => !Resting;
+            public override bool InCombatInLast(int milliseconds) => LastFought > 0 ? Now - LastFought < milliseconds : !Resting;
             public override bool InCombat => !Resting;
             public override void StartAttack(GameObject target) { }
             public override void AddXPGainer(GameLiving xpGainer, double damageAmount) { }
@@ -238,6 +239,20 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void HealedAfterHalfAMinuteWithoutABlowHeForgetsHisImmunityToo()
+        {
+            Adapt(_boss, eDamageType.Slash);
+            Fighter hiding = Raider();
+            ((SilencerBrain)_boss.Brain).AddToAggroList(hiding, 100); // still hated, so the fight is not over
+            _boss.LastFought = Now;
+            Now += 31_000;
+            _boss.Brain.Think();
+            Assert.That(_boss.Health, Is.EqualTo(_boss.MaxHealth));
+            Assert.That(_boss.Adaptation.AttackerCount, Is.Zero);
+            Assert.That(_boss.Adaptation.IsImmuneTo(eDamageType.Slash, Now), Is.False);
+        }
+
+        [Test]
         public void ANewSilencerStartsClean()
         {
             Adapt(_boss, eDamageType.Slash);
@@ -367,6 +382,20 @@ namespace DOL.UnitTests
             Assert.That((Plan(slasher).Action, T.MeleeForbidden(slasher, _boss)), Is.EqualTo((T.BotAction.None, false)));
             _boss.Dead = true;
             Assert.That(T.MeleeForbidden(crusher, _boss), Is.False);
+        }
+
+        [Test]
+        public void TheTypeABotReallyLandsCounts()
+        {
+            Fighter knight = Raider();
+            knight.Class = new ClassDeathKnight();
+            knight.Weapon.Id_nb = DOL.GS.Spells.DeathKnight.Nethersbane; // his conjured weapon always lands cold
+            Hit(_boss, Raider(), eDamageType.Slash);
+            Assert.That(T.MeleeForbidden(knight, _boss), Is.False, "its slash is never what lands");
+            _boss.Adaptation.Reset();
+            Hit(_boss, Raider(eDamageType.Cold), eDamageType.Cold);
+            Assert.That(T.MeleeForbidden(knight, _boss), Is.True);
+            Assert.That(T.WeaponForbidden(_boss, knight.Weapon, knight), Is.True, "nor does he swap to it");
         }
 
         [Test]

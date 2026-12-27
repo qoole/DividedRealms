@@ -4386,9 +4386,9 @@ namespace DOL.AI.Brain
             // and another that would not, the bot fights with the clean one (a raider swaps weapons for the fight).
             if (Body.TargetObject is GameNPC ruled && oneHandUsable && twoHandUsable)
             {
-                bool oneHandHeals = EpicEncounterTactics.WeaponForbidden(ruled, rightHand) ||
-                                    leftUsable && leftHand.Object_Type != (int)eObjectType.Shield && EpicEncounterTactics.WeaponForbidden(ruled, leftHand);
-                bool twoHandHeals = EpicEncounterTactics.WeaponForbidden(ruled, twoHand);
+                bool oneHandHeals = EpicEncounterTactics.WeaponForbidden(ruled, rightHand, BotBody) ||
+                                    leftUsable && leftHand.Object_Type != (int)eObjectType.Shield && EpicEncounterTactics.WeaponForbidden(ruled, leftHand, BotBody);
+                bool twoHandHeals = EpicEncounterTactics.WeaponForbidden(ruled, twoHand, BotBody);
                 if (oneHandHeals && !twoHandHeals) oneHandUsable = false;
                 else if (twoHandHeals && !oneHandHeals) twoHandUsable = false;
             }

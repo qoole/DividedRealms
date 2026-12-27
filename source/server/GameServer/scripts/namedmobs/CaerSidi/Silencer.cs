@@ -223,6 +223,7 @@ namespace DOL.AI.Brain
             {
                 Body.Health = Body.MaxHealth;
                 Body.Model = 934;
+                (Body as Silencer)?.Adaptation.Reset();
             }
             base.Think();
         }

@@ -528,11 +528,13 @@ namespace DOL.GS
         /// <summary>
         /// A melee swing of <paramref name="weapon"/> lands a forbidden damage type on <paramref name="npc"/>: its own damage
         /// type (real loot: 125 Midgard weapon templates deal cold) or its poison. Weapon procs are not asked: they go off for
-        /// a GamePlayer only (GameLiving.CheckWeaponMagicalEffect), never for a bot.
+        /// a GamePlayer only (GameLiving.CheckWeaponMagicalEffect), never for a bot. With <paramref name="bot"/> the type is
+        /// the one its swing really lands: a Death Knight's conjured weapon and Champion's Call change it.
         /// </summary>
-        public static bool WeaponForbidden(GameNPC npc, DbInventoryItem weapon) =>
-            weapon != null && npc != null &&
-            (MeleeDamageOf(weapon) is eDamageType type && ForbidsDamage(npc, type) || ForbidsSpellId(npc, weapon.PoisonSpellID));
+        public static bool WeaponForbidden(GameNPC npc, DbInventoryItem weapon, GameBot bot = null) =>
+            weapon != null && npc != null && (bot == null || HasForbids(npc)) &&
+            (MeleeDamageOf(weapon) is eDamageType type && ForbidsDamage(npc, bot?.attackComponent?.AttackDamageType(weapon, null) ?? type) ||
+             ForbidsSpellId(npc, weapon.PoisonSpellID));
 
         /// <summary>
         /// The bot's melee on <paramref name="target"/> would land a forbidden damage type (its active weapon, or in the standard
@@ -542,15 +544,16 @@ namespace DOL.GS
         public static bool MeleeForbidden(GameBot bot, GameLiving target)
         {
             if (bot == null || target is not GameNPC npc || bot.ActiveWeaponSlot == eActiveWeaponSlot.Distance || !HasForbids(npc)) return false;
-            return MeleeForbidden(npc, bot.ActiveWeaponSlot, bot.ActiveWeapon, bot.Inventory?.GetItem(eInventorySlot.LeftHandWeapon));
+            return MeleeForbidden(npc, bot.ActiveWeaponSlot, bot.ActiveWeapon, bot.Inventory?.GetItem(eInventorySlot.LeftHandWeapon), bot);
         }
 
         /// <summary>The melee of a weapon set lands a forbidden damage type on <paramref name="npc"/> (pure but for the rule
         /// lookup): the active weapon, and in the standard slot an off-hand weapon (never a shield, which only blocks).</summary>
-        public static bool MeleeForbidden(GameNPC npc, eActiveWeaponSlot slot, DbInventoryItem active, DbInventoryItem left) =>
+        public static bool MeleeForbidden(GameNPC npc, eActiveWeaponSlot slot, DbInventoryItem active, DbInventoryItem left,
+            GameBot bot = null) =>
             slot != eActiveWeaponSlot.Distance &&
-            (WeaponForbidden(npc, active) ||
-             slot == eActiveWeaponSlot.Standard && left != null && left.Object_Type != (int)eObjectType.Shield && WeaponForbidden(npc, left));
+            (WeaponForbidden(npc, active, bot) ||
+             slot == eActiveWeaponSlot.Standard && left != null && left.Object_Type != (int)eObjectType.Shield && WeaponForbidden(npc, left, bot));
 
         /// <summary>The bot's active distance weapon would shoot a forbidden damage type (its arrows' or bolts') at
         /// <paramref name="target"/>.</summary>
