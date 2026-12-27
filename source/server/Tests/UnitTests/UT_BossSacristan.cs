@@ -163,7 +163,7 @@ namespace DOL.UnitTests
             Assert.That(_sacristan.CurrentPathPoint, Is.Not.Null);
             _sacristan.ObjectState = GameObject.eObjectState.Inactive; // all a removal changes here
             try { _sacristan.AddToWorld(); }
-            catch (Exception) when (_sacristan.CurrentPathPoint == null) { } // the rest of a spawn needs a whole world
+            catch (NullReferenceException) { } // the rest of a spawn needs a whole world
             Assert.That(_sacristan.CurrentPathPoint, Is.Null, "or he would run his loop with nobody near");
         }
 
