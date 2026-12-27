@@ -51,5 +51,23 @@ namespace DOL.UnitTests
                 Assert.That(Read(respawned, Preparing), Is.False, "ready for the next one");
             });
         }
+
+        [TestCase(true, TestName = "The picked raider died before the teleport")]
+        [TestCase(false, TestName = "The picked raider left before the teleport")]
+        public void ALostRaiderDoesNotEndTheTeleports(bool died)
+        {
+            var brain = Spawn();
+            brain.Think();
+            Timer(brain, "PickTeleportPlayer");
+            Assert.That(Read(brain, "TeleportTarget"), Is.SameAs(_raider));
+            if (died) _raider.Dead = true;
+            else _raider.CurrentRegion = Glacier;
+
+            Timer(brain, "TeleportPlayer");
+            Assert.That(_raider.Moves, Is.Zero);
+            Assert.That(Read(brain, Preparing), Is.False);
+            brain.Think();
+            Assert.That(Read(brain, Preparing), Is.True, "she prepares the next one");
+        }
     }
 }

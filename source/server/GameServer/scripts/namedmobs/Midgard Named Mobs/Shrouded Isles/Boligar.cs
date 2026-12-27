@@ -149,7 +149,7 @@ namespace DOL.AI.Brain
 		}
 		public int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (TeleportTarget.IsAlive && TeleportTarget != null && HasAggro)
+			if (TeleportTarget != null && TeleportTarget.IsAlive && HasAggro)
 			{
 				switch (Util.Random(1, 4))
 				{
