@@ -89,7 +89,7 @@
   "source/server/GameServer/scripts/namedmobs/Fomor/Krackenschtein.cs": "420922506eab56e4b7dc709bfafb8914855d242a248caa9dbb926b578bf733ee",
   "source/server/GameServer/scripts/namedmobs/Fomor/Myrddraxis.cs": "df3145c5060f73afffd050bfcaf14c502d3e71cc0559d41e379d3bf3925d8250",
   "source/server/GameServer/scripts/namedmobs/Fomor/Nogoribando.cs": "597776894fc5a996015c46bf9db6e85e8f9465b8ae5057f0ef85e17ea825ea72",
-  "source/server/GameServer/scripts/namedmobs/Galladoria/Aroon.cs": "4310673ec541109f63077af908cd3d3806d33038a5bf9208eabca9d222ba554a",
+  "source/server/GameServer/scripts/namedmobs/Galladoria/Aroon.cs": "a042766b135bfbafbe486273fa58018189dba353ebd44600a6e849ef70558dfa",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Conservator.cs": "56073283937a6ce9d6f727a398ab152cc1d4f9c34c6aee10c156a34e11d64bce",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs": "613d6a95530cbbe29313172f08c62d05db92d1c1899c921f6c2dc29bd29c16ff",
   "source/server/GameServer/scripts/namedmobs/Galladoria/EyesWatchingYou.cs": "5cfdab86e93e3bba842fd8ffe901a4fad3b552e3014ac93a0412f012cef338a2",
@@ -216,7 +216,7 @@
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs": "ae5ba5263cc5c9db646b7700855fb2c9d3d876ef0a532edf8f8ffe91f407be0a",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/Issorden.cs": "2ad301dcb0436a6c473bafa27091241b21ad20c5ce7e6572f3296be509dd9e39",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/JailerVifil.cs": "d0404fc6d81c842ab5eeddcb3e4ce52e5232533d007a8253fdd66d13089579d6",
-  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs": "5fc3fb943a4d6fed2643892bae9a22f4007b8c145aac8ce34844b0eb043be2c9",
+  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs": "af93b5f8a90dc2835aecce8973afd395eefd3e559507c820b29873a93a7b01f0",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/Ozur.cs": "79b05c5cd0d0a976643381cb00c4f121d424a538bf470a481db3dad9f0b4e7ac",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs": "80a63ff863b8bbb492b62b535b3b9bb068177057ad161f1f948c6cd9fe9c0fee",
   "source/server/GameServer/scripts/namedmobs/Yar.cs": "ce5f059869322b882c5c8a0fb9ae1aec4551c3027e80a15638b8cf9f1d5057b7"
@@ -34156,8 +34156,8 @@
      "kind": "phase",
      "summary": "At 50% health (Think): Strength = 500",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 429,
-     "lineEnd": 432,
+     "line": 430,
+     "lineEnd": 433,
      "anchor": "if (!kingTuscarUp || Body.HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "QueenKulaBrain",
@@ -34167,14 +34167,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@429"
+     "key": "phase@430"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 370,
-     "lineEnd": 378,
+     "line": 371,
+     "lineEnd": 379,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "QueenKulaBrain",
@@ -34184,14 +34184,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@370"
+     "key": "reset@371"
     },
     {
      "kind": "reset",
      "summary": "Resets while drawn past its tether: aggro cleared, back to full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 381,
-     "lineEnd": 381,
+     "line": 382,
+     "lineEnd": 382,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "QueenKulaBrain",
@@ -34201,14 +34201,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@381"
+     "key": "reset@382"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 385,
-     "lineEnd": 385,
+     "line": 386,
+     "lineEnd": 386,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "QueenKulaBrain",
@@ -34218,14 +34218,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@385"
+     "key": "reset@386"
     },
     {
      "kind": "teleport",
      "summary": "Teleports RandomTarget to a fixed spot (MoveTo 160, 34128, 56095, 11898, 2124)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 294,
-     "lineEnd": 294,
+     "line": 295,
+     "lineEnd": 295,
      "anchor": "if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(RandomTarget, 160, 34128, 56095, 11898, 2124, DisplacementKind.Teleport, Body)",
      "confidence": "inferred",
      "sourceClass": "QueenKulaBrain",
@@ -34238,14 +34238,14 @@
      "tactic": "Drag to her throne: on since 1.2 for bots too (AllowBotDisplacement, AllowDisplacement for QueenKula). A moved bot lands in her frost circle, waits out the mesmerize or root there like a player (crowd control is no stall; at most 5 minutes) and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": true,
-     "key": "teleport@294"
+     "key": "teleport@295"
     },
     {
      "kind": "position_puzzle",
      "summary": "Switched by EpicEncounterMechanics.AllowPositionPuzzle in PlayerInCenter: see the code",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 307,
-     "lineEnd": 307,
+     "line": 308,
+     "lineEnd": 308,
      "anchor": "if (!EpicEncounterMechanics.AllowPositionPuzzleFor(Body)) return;",
      "confidence": "read",
      "sourceClass": "QueenKulaBrain",
@@ -34256,14 +34256,14 @@
      "tactic": "Frost circle: on since 1.2 (AllowPositionPuzzle for QueenKula). In the raid AI (EpicEncounterTactics.Tuscaran): no raider fights within 450 of 34128,56095; one that gets there steps out to 600. A raider she drags there is held by the circle until the crowd control ends, then walks out.",
      "difficulty": "easy for the current raid AI",
      "verified": true,
-     "key": "position_puzzle@307"
+     "key": "position_puzzle@308"
     },
     {
      "kind": "empowered",
      "summary": "Strength becomes 350 while if (Body.TargetObject != null && HasAggro) && if(Body.TargetObject != null) && if (kingTuscarUp)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 427,
-     "lineEnd": 427,
+     "line": 428,
+     "lineEnd": 428,
      "anchor": "Body.Strength = 350;//if king is up it will deal less dmg",
      "confidence": "inferred",
      "sourceClass": "QueenKulaBrain",
@@ -34273,14 +34273,14 @@
      "tactic": "Remove what empowers it first, or burn it fast; healers ready for bigger hits.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "empowered@427"
+     "key": "empowered@428"
     },
     {
      "kind": "empowered",
      "summary": "Strength becomes 500 while if (Body.TargetObject != null && HasAggro) && if(Body.TargetObject != null) && if (!kingTuscarUp || Body.HealthPercent <= 50)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 431,
-     "lineEnd": 431,
+     "line": 432,
+     "lineEnd": 432,
      "anchor": "Body.Strength = 500;//king is dead so more dmg",
      "confidence": "inferred",
      "sourceClass": "QueenKulaBrain",
@@ -34290,14 +34290,14 @@
      "tactic": "Remove what empowers it first, or burn it fast; healers ready for bigger hits.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "empowered@431"
+     "key": "empowered@432"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: KingTuscarBrain",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 359,
-     "lineEnd": 359,
+     "line": 360,
+     "lineEnd": 360,
      "anchor": "brain.AddToAggroList(target, 10);",
      "confidence": "inferred",
      "sourceClass": "QueenKulaBrain",
@@ -34306,7 +34306,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@359"
+     "key": "linked_pack@360"
     },
     {
      "kind": "heal",
@@ -34370,7 +34370,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 447,
+     "line": 448,
      "sourceClass": "QueenKulaBrain"
     },
     {
@@ -34384,7 +34384,7 @@
      "value": "99",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 476,
+     "line": 477,
      "sourceClass": "QueenKulaBrain"
     }
    ],
@@ -34421,8 +34421,8 @@
    "brain": "KingTuscarBrain",
    "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
    "lines": [
-    505,
-    833
+    506,
+    834
    ],
    "dungeon": "Tuscaran Glacier",
    "region": 160,
@@ -34441,8 +34441,8 @@
      "kind": "immune_while",
      "summary": "Takes no damage while it is drawn past its tether.",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 542,
-     "lineEnd": 543,
+     "line": 543,
+     "lineEnd": 544,
      "anchor": "{",
      "confidence": "read",
      "sourceClass": "KingTuscar",
@@ -34453,14 +34453,14 @@
      "tactic": "Fight inside the tether: stop hitting it once it is drawn out and lead it home (AutonomousTetherReset already does this).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "immune_while@542"
+     "key": "immune_while@543"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (OnAttackEnemy): casts Hammers_aoe; casts Thunder_aoe; casts Bleed",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 631,
-     "lineEnd": 645,
+     "line": 632,
+     "lineEnd": 646,
      "anchor": "if (!IsQueenKulaUp() || (HealthPercent <= 50 && Brain is KingTuscarBrain tuscarBrain && tuscarBrain.TuscarRage))",
      "confidence": "inferred",
      "sourceClass": "KingTuscar",
@@ -34470,14 +34470,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@631"
+     "key": "phase@632"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (Think): see the block",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 906,
-     "lineEnd": 910,
+     "line": 907,
+     "lineEnd": 911,
      "anchor": "if(Body.HealthPercent<=50 && TuscarRage==false)",
      "confidence": "inferred",
      "sourceClass": "KingTuscarBrain",
@@ -34487,14 +34487,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@906"
+     "key": "phase@907"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (Think): Strength = 500",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 919,
-     "lineEnd": 922,
+     "line": 920,
+     "lineEnd": 923,
      "anchor": "if (!queenKulaUp || Body.HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "KingTuscarBrain",
@@ -34504,14 +34504,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@919"
+     "key": "phase@920"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 880,
-     "lineEnd": 888,
+     "line": 881,
+     "lineEnd": 889,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "KingTuscarBrain",
@@ -34521,14 +34521,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@880"
+     "key": "reset@881"
     },
     {
      "kind": "reset",
      "summary": "Resets while drawn past its tether: aggro cleared, back to full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 891,
-     "lineEnd": 891,
+     "line": 892,
+     "lineEnd": 892,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "KingTuscarBrain",
@@ -34538,14 +34538,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@891"
+     "key": "reset@892"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 895,
-     "lineEnd": 895,
+     "line": 896,
+     "lineEnd": 896,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "KingTuscarBrain",
@@ -34555,14 +34555,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@895"
+     "key": "reset@896"
     },
     {
      "kind": "empowered",
      "summary": "Strength becomes 350 while if (Body.InCombat && HasAggro) && if (Body.TargetObject != null) && if(queenKulaUp)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 917,
-     "lineEnd": 917,
+     "line": 918,
+     "lineEnd": 918,
      "anchor": "Body.Strength = 350;",
      "confidence": "inferred",
      "sourceClass": "KingTuscarBrain",
@@ -34572,14 +34572,14 @@
      "tactic": "Remove what empowers it first, or burn it fast; healers ready for bigger hits.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "empowered@917"
+     "key": "empowered@918"
     },
     {
      "kind": "empowered",
      "summary": "Strength becomes 500 while if (Body.InCombat && HasAggro) && if (Body.TargetObject != null) && if (!queenKulaUp || Body.HealthPercent <= 50)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 921,
-     "lineEnd": 921,
+     "line": 922,
+     "lineEnd": 922,
      "anchor": "Body.Strength = 500;",
      "confidence": "inferred",
      "sourceClass": "KingTuscarBrain",
@@ -34589,14 +34589,14 @@
      "tactic": "Remove what empowers it first, or burn it fast; healers ready for bigger hits.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "empowered@921"
+     "key": "empowered@922"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: QueenKulaBrain",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 869,
-     "lineEnd": 869,
+     "line": 870,
+     "lineEnd": 870,
      "anchor": "brain.AddToAggroList(target, 10);",
      "confidence": "inferred",
      "sourceClass": "KingTuscarBrain",
@@ -34605,14 +34605,14 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@869"
+     "key": "linked_pack@870"
     },
     {
      "kind": "heal",
      "summary": "Heals: npc.Health += damageAmount + criticalAmount;",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 552,
-     "lineEnd": 552,
+     "line": 553,
+     "lineEnd": 553,
      "anchor": "npc.Health += damageAmount + criticalAmount;",
      "confidence": "inferred",
      "sourceClass": "KingTuscar",
@@ -34620,14 +34620,14 @@
      "tactic": "Twin heal (on since 1.2): in the raid AI (EpicEncounterTactics.Tuscaran and the catalog's after rule) the raid kills Queen Kula first and only the King's own target fights him, so almost nothing heals her; once she is dead nothing heals him.",
      "difficulty": "easy for the current raid AI",
      "verified": true,
-     "key": "heal@552"
+     "key": "heal@553"
     },
     {
      "kind": "offline_change",
      "summary": "Offline DAoC: no heal-on-hit for bot raids; the original (damage to one twin heals the other while it is below full health) is behind EpicEncounterMechanics.AllowTuscarTwinHeal. Keep real damage, armor/resists, tether.",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 538,
-     "lineEnd": 539,
+     "line": 539,
+     "lineEnd": 540,
      "anchor": "// Offline DAoC: no heal-on-hit for bot raids; the original (damage to one twin heals the other while it is below",
      "confidence": "read",
      "sourceClass": "KingTuscar",
@@ -34640,7 +34640,7 @@
      "tactic": "On: the original is back (AllowTuscarTwinHeal is true) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@538"
+     "key": "offline_change@539"
     }
    ],
    "spells": [
@@ -34655,7 +34655,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 690,
+     "line": 691,
      "sourceClass": "KingTuscar"
     },
     {
@@ -34669,7 +34669,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 719,
+     "line": 720,
      "sourceClass": "KingTuscar"
     },
     {
@@ -34683,7 +34683,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 748,
+     "line": 749,
      "sourceClass": "KingTuscar"
     },
     {
@@ -34697,7 +34697,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 777,
+     "line": 778,
      "sourceClass": "KingTuscar"
     },
     {
@@ -34711,7 +34711,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs",
-     "line": 806,
+     "line": 807,
      "sourceClass": "KingTuscar"
     }
    ],

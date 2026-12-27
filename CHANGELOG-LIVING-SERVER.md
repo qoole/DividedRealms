@@ -91,10 +91,11 @@ brokers at inns), True 1.65's escape actives (1.2's gamebots don't use them) and
 - **Bosses bring back exactly the helpers they lost**, and a fresh one no longer starts with the state of the last fight.
 - **Olcasgean's two bodies die together.** Killing one could leave the other stuck, with no loot and no respawn.
 - **Bosses don't lose an attack for the rest of the fight** when nobody can be picked for it or the picked raider dies first
-  (Birghir, Guthlac, Steinvor, Iarnvidiur, Sys'sro, Xanxicar, Boligar, the Spindler Broodmother), and Boligar no longer
-  vanishes when he resets in the middle of a throw.
+  (Birghir, Guthlac, Steinvor, Queen Kula, Iarnvidiur, Sys'sro, Xanxicar, Boligar, the Spindler Broodmother), and Boligar
+  no longer vanishes when he resets in the middle of a throw.
 - **A boss's teleport no longer brings back a raider who has left the dungeon** (Boligar, Mortufoghus, the Spindler
-  Broodmother, Iarnvidiur, Hurika, Sys'sro, Xanxicar, Orylle, Scurceol, Cunovinda).
+  Broodmother, Iarnvidiur, Hurika, Queen Kula, Sys'sro, Xanxicar, Orylle, Scurceol, Cunovinda).
+- **Aroon's last Scaith speaks when his turn comes**, not one Scaith too early.
   These boss changes pass automated tests; nobody has played them in game yet.
 
 ## 1.2 (in development)

@@ -267,11 +267,8 @@ it has been seen in the game.
 - `ElderCouncilBirghirAndGuthlac.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `SyssroTheRuthless.cs`, `Xanxicar.cs`: a timed attack stopped for the rest of the fight if nobody could be picked when its timer ran.
 - `ElderCouncilBirghirAndGuthlac.cs`: Guthlac's Ice Spike could appear after his death, and one with nobody near never went away.
 - `Boligar.cs`, `Mortufoghus.cs`, `SpindlerBroodmother.cs`, `Iarnvidiur.cs`, `TorstAndHurika.cs`, `SyssroTheRuthless.cs`, `Xanxicar.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `SummonerCunovinda.cs`: a teleport could bring back a raider who had left the region.
-
-Still there in both versions:
-
-- `KingTuscarAndQueenKula.cs`: Kula's throw list survives a reset, so she can pick a raider who died or left.
-- `Aroon.cs`: the last Scaith's message tests `Aroon_heat` instead of `Aroon_matter`.
+- `KingTuscarAndQueenKula.cs`: Kula's throw list kept raiders who had died, left or become her target since. Picking a dead one stopped her throws for the rest of the fight.
+- `Aroon.cs`: the last Scaith's message tested `Aroon_heat` instead of `Aroon_matter`, so he spoke one Scaith too early.
 
 ## Sending a fix to OpenDAoC-Core
 
