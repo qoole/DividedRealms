@@ -407,10 +407,17 @@ namespace DOL.GS
             }
             catch (Exception e) when (e is NullReferenceException or ConsoleNeedsCharacterException && ConsoleCommandClient.IsConsole(client))
             {
-                if (log.IsDebugEnabled)
-                    log.Debug($"{pars[0]} needs a character", e);
-
                 refusal = ConsoleRefusal(pars);
+
+                // The stand-in lacks a place and a saved character, but this may as well be a real fault.
+                if (e is NullReferenceException)
+                {
+                    if (log.IsErrorEnabled)
+                        log.Error($"{pars[0]} failed at the server console", e);
+
+                    refusal = $"{pars[0].TrimStart('&')} failed, probably because it needs a character in the game (details in the server log).";
+                }
+
                 return false;
             }
         }

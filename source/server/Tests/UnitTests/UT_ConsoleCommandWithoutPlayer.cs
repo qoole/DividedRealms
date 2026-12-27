@@ -47,7 +47,7 @@ public sealed class UT_ConsoleCommandWithoutPlayer : DutyLeaseFixture
         bool ran = ScriptMgr.RunCommandHandler(new ReadsThePlayer(), console, ["&stats"], out string refusal);
 
         Assert.That(ran, Is.False);
-        Assert.That(refusal, Does.StartWith("stats needs a character"));
+        Assert.That(refusal, Does.StartWith("stats failed, probably because it needs a character"));
     }
 
     [Test]

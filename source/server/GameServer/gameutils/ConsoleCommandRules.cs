@@ -25,13 +25,11 @@ namespace DOL.GS
             "&keepcomponent", "&keepguard", "&merchant", "&minorelic", "&mob", "&npc", "&object", "&path", "&siegeweapon",
             "&spammob", "&xmob", "&zonepoint",
             // Change or save the character itself, its items or its quests.
-            "&artifact", "&clearinventory", "&debug", "&epic", "&fly", "&genuniques", "&gmstealth", "&heal", "&item",
+            "&artifact", "&clearinventory", "&debug", "&epic", "&fly", "&genuniques", "&gmstealth", "&heal",
             "&lstest", "&mltrial", "&morph", "&mountgm", "&resetability", "&setsalvage", "&speclock", "&tempest",
-            // Move the character, or another player to it.
-            "&jump",
             // Need a target or the place the character is in.
             "&blink", "&cast", "&freeze", "&GMinfo", "&harm", "&removehouse", "&speed", "&stop", "&taxitest",
-            "&titlegm", "&walk", "&weather", "&zone", "&zonebonus",
+            "&titlegm", "&walk", "&weather", "&zone",
         };
 
         public static bool NeedsCharacter(uint level, string[] args)
@@ -47,6 +45,11 @@ namespace DOL.GS
                 // Without a target, the others change the character that types them.
                 "&player" => sub is not ("save" or "kick" or "allchars"),
                 "&reload" => sub is "mob" or "object",
+                // These look up templates or load them again. The others work on an item of the character.
+                "&item" => sub is not ("findid" or "findname" or "load" or "reloadall" or "loadpackage"),
+                // Only the forms that move a named player to jail, to coordinates or to another named player.
+                "&jump" => args.Length is not (4 or 6 or 7) || sub is "to" || args[2] is not "to" ||
+                    args[3].Equals("me", StringComparison.OrdinalIgnoreCase),
                 // "/plvl 1" with no name changes the account that types it.
                 "&plvl" => args.Length == 2 && uint.TryParse(sub, out _),
                 _ => StaffCommandsThatNeedACharacter.Contains(command),

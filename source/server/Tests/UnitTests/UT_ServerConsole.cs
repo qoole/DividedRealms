@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using DOL.Database;
+using DOL.Events;
 using DOL.GameServerConsole;
 using DOL.GS;
 using DOL.GS.Commands;
@@ -132,8 +133,6 @@ namespace DOL.UnitTests
         {
             Action<GameClient>[] needs =
             [
-                client => _ = client.Player.CurrentRegion.ID,
-                client => _ = client.Player.DBCharacter.Name,
                 client => client.Player.MoveTo(1, 1, 1, 1, 0),
                 client => client.Player.AddToWorld(),
                 client => client.Player.SaveIntoDatabase(),
@@ -144,6 +143,52 @@ namespace DOL.UnitTests
             {
                 _output.GetStringBuilder().Clear();
                 Assert.That(Type(new Handler(need), "&thing"), Is.EqualTo("thing needs a character in the game; the server console has none." + Environment.NewLine));
+            }
+        }
+
+        /// <summary>It can also be a real fault, so the line doesn't claim to know and points to the log.</summary>
+        [Test]
+        public void ACommandThatFindsSomethingMissingFailsInOneLine()
+        {
+            Action<GameClient>[] failures =
+            [
+                client => _ = client.Player.CurrentRegion.ID,
+                client => _ = client.Player.DBCharacter.Name,
+                _ => throw new NullReferenceException(),
+            ];
+
+            foreach (Action<GameClient> failure in failures)
+            {
+                _output.GetStringBuilder().Clear();
+                Assert.That(Type(new Handler(failure), "&thing"), Is.EqualTo(
+                    "thing failed, probably because it needs a character in the game (details in the server log)." + Environment.NewLine));
+            }
+        }
+
+        [Test]
+        public void NoListenerHearsOfACommandTypedAtTheConsole()
+        {
+            var commands = (Dictionary<string, ScriptMgr.GameCommand>)typeof(ScriptMgr).GetField("m_gameCommands", HiddenStatic).GetValue(null);
+            var before = new Dictionary<string, ScriptMgr.GameCommand>(commands);
+            GamePlayer player = _harness.NewPlayer(1, 50, name: "Aldric");
+            int heard = 0;
+            DOLEventHandler listener = (_, _, _) => heard++;
+            GameEventMgr.AddHandler(GamePlayerEvent.ExecuteCommand, listener);
+
+            try
+            {
+                commands.Clear();
+                commands["&who"] = new() { m_cmd = "&who", m_lvl = (uint)ePrivLevel.Player, Usage = [], m_cmdHandler = new Handler(_ => { }) };
+                Assert.That(ScriptMgr.HandleCommand(_console, "&who"), Is.True);
+                Assert.That(heard, Is.Zero);
+                Assert.That(ScriptMgr.HandleCommand(player.Client, "&who"), Is.True);
+                Assert.That(heard, Is.EqualTo(1), "a player's command is heard");
+            }
+            finally
+            {
+                GameEventMgr.RemoveHandler(GamePlayerEvent.ExecuteCommand, listener);
+                commands.Clear();
+                foreach (var (name, command) in before) commands[name] = command;
             }
         }
 
@@ -201,7 +246,22 @@ namespace DOL.UnitTests
         [TestCase(ePrivLevel.Admin, "&shutdown stop", false)]
         [TestCase(ePrivLevel.Admin, "&serverproperties refresh", false)]
         [TestCase(ePrivLevel.GM, "&item create", true)]
+        [TestCase(ePrivLevel.GM, "&item", true)]
+        [TestCase(ePrivLevel.GM, "&item save my_sword", true)]
+        [TestCase(ePrivLevel.GM, "&item load my_sword", false)]
+        [TestCase(ePrivLevel.GM, "&item findname sword", false)]
         [TestCase(ePrivLevel.GM, "&jump Aldric to me", true)]
+        [TestCase(ePrivLevel.GM, "&jump Aldric to ME", true)]
+        [TestCase(ePrivLevel.GM, "&jump to Aldric", true)]
+        [TestCase(ePrivLevel.GM, "&jump to region 1", true)]
+        [TestCase(ePrivLevel.GM, "&jump to 1 2 3", true)]
+        [TestCase(ePrivLevel.GM, "&jump rel 1 2 3", true)]
+        [TestCase(ePrivLevel.GM, "&jump to 1 2 3 4", true)]
+        [TestCase(ePrivLevel.GM, "&jump Aldric to jail", false)]
+        [TestCase(ePrivLevel.GM, "&jump Aldric to Berra", false)]
+        [TestCase(ePrivLevel.GM, "&jump Aldric to 1 2 3", false)]
+        [TestCase(ePrivLevel.GM, "&jump Aldric to 1 2 3 27", false)]
+        [TestCase(ePrivLevel.GM, "&zonebonus", false)]
         [TestCase(ePrivLevel.GM, "&player save all", false)]
         [TestCase(ePrivLevel.GM, "&player level 50", true)]
         [TestCase(ePrivLevel.Admin, "&Reload specs", false)]
