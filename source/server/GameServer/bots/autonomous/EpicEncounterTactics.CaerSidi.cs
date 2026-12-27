@@ -93,11 +93,11 @@ namespace DOL.GS
             },
             new(nameof(Silencer), [nameof(Silencer)], SilencerPlan)
             {
-                Summary = $"Each hit gives him a chance of (distinct attackers / 10)% to resist 99% for 20 s: at most " +
-                          $"{SilencerAttackerCap} raiders hit him (so the chance stays 0), no pets; the rest stand by; during his " +
-                          "99% only the party he fights stays on him.",
-                MustNotHit = SilencerMustNotHit,
-                NoPets = _ => true,
+                Summary = "He is immune to one damage type at a time and names the next one 3 s before he changes; a raider who " +
+                          "hits him with it is sent to the slime pool. A raider whose weapon or spells deal the named type or the " +
+                          "one he is immune to holds until he changes again; the others and every pet go on.",
+                ForbidsNow = SilencerForbids,
+                PetsIgnoreForbids = true,
             },
             new(nameof(DOL.GS.Scripts.BaneOfHope), [nameof(DOL.GS.Scripts.BaneOfHope)], BaneOfHopePlan)
             {
@@ -941,69 +941,33 @@ namespace DOL.GS
             return MeleeFromBehind(c, "dorinakka-behind");
         }
 
-        // ---- the Silencer: few attackers ---------------------------------------------------------------------------------
+        // ---- the Silencer: one damage type at a time -----------------------------------------------------------------------
 
-        /// <summary>At most this many raiders hit him at once: his chance to turn 99% resistant on a hit is (distinct attackers
-        /// / 10)% (integer division, Silencer.TakeDamage), so with 9 it is 0.</summary>
-        public const int SilencerAttackerCap = 9;
-        /// <summary>A raider who last asked this long ago loses its place among his attackers.</summary>
-        public const long SilencerSlotMilliseconds = 8_000;
-        /// <summary>The ones without a place stand this far off (his melee reach is 450).</summary>
-        public const int SilencerStandOff = 700;
-
-        /// <summary>His 99% window is on (Silencer.get_resist). Settable for tests.</summary>
-        public static Func<bool> SilencerResisting = () => Silencer.get_resist;
-
-        private static readonly Dictionary<GameNPC, Dictionary<GameLiving, long>> SilencerSlots = new();
-
-        /// <summary>Whether <paramref name="raider"/> has (or now takes) one of the <paramref name="cap"/> places among the
-        /// boss's attackers: places of raiders gone, dead or silent for <see cref="SilencerSlotMilliseconds"/> are freed first.</summary>
-        public static bool TakeAttackerSlot(GameNPC boss, GameLiving raider, int cap, long now, bool ask = true)
-        {
-            if (boss == null || raider == null) return false;
-            lock (SilencerSlots)
-            {
-                if (!SilencerSlots.TryGetValue(boss, out var slots))
-                {
-                    if (SilencerSlots.Count > 32) SilencerSlots.Clear();
-                    SilencerSlots[boss] = slots = new();
-                }
-                foreach (GameLiving gone in slots.Where(s => !s.Key.IsAlive || s.Key.CurrentRegionID != boss.CurrentRegionID ||
-                                                             now - s.Value > SilencerSlotMilliseconds).Select(s => s.Key).ToArray())
-                    slots.Remove(gone);
-                if (slots.ContainsKey(raider)) { if (ask) slots[raider] = now; return true; }
-                if (!ask || slots.Count >= cap) return false;
-                slots[raider] = now;
-                return true;
-            }
-        }
-
-        public static void ResetAttackerSlotsForTests() { lock (SilencerSlots) SilencerSlots.Clear(); }
+        /// <summary>He is immune to this type, or has just announced it (Silencer.Adaptation).</summary>
+        private static bool SilencerForbids(GameNPC npc, eDamageType type) =>
+            npc is Silencer { IsAlive: true } silencer && silencer.Adaptation?.WarnsOf(type, GameLoop.GameLoopTime) == true;
 
         /// <summary>
-        /// The Silencer (period: "adapts to damage types ... teleport the offender to a pit nearby", VN 2003; the script
-        /// differs: no pit, no damage-type rule). The script's mechanic is his attacker count: the party he fights always
-        /// fights him; besides it at most <see cref="SilencerAttackerCap"/> raiders hit him (the first to come keep their
-        /// place while they fight), the rest stand <see cref="SilencerStandOff"/> off. While he resists 99% only his target's
-        /// party stays on him.
+        /// The Silencer (period: "adapts to damage types ... teleport the offender to a pit nearby", VN 2003). A raider whose
+        /// current damage type he is immune to, or has announced, holds where it stands (the one he fights too) and goes on
+        /// after his next change; its pet stays on him. Every other raider fights on, and a healer heals. The bots' own
+        /// checks (<see cref="ForbidsSpell"/>, <see cref="MeleeForbidden"/>, <see cref="BowForbidden"/>) keep the companions
+        /// from hitting him with that type too.
         /// </summary>
         private static Advice? SilencerPlan(RuleContext c)
         {
-            if (c.Holds) return null;
-            if (SilencerResisting())
-                return new(BotAction.StandOff, c.Target, StandOffPoint(c, SilencerStandOff), "silencer-few: he resists 99% for 20 s; hold");
-            if (TakeAttackerSlot(c.Target, c.Raider, SilencerAttackerCap, c.Now)) return null;
-            return new(BotAction.StandOff, c.Target, StandOffPoint(c, SilencerStandOff),
-                $"silencer-few: {SilencerAttackerCap} raiders already hit him (more give him his 99%); stand by");
+            if (c.Raider is not GameBot bot || BotPartyRoles.IsHealingClass((eCharacterClass)c.ClassId) || !SilencerHolds(bot, c.Target))
+                return null;
+            return new(BotAction.Reposition, c.Target, c.At, "silencer-adapts: he is immune to its damage type; hold until he changes");
         }
 
-        /// <summary>A bot without a place among his attackers hits him with nothing, area spells included.</summary>
-        private static bool SilencerMustNotHit(GameBot bot, GameNPC silencer) =>
-            bot is { IsAutonomousWorldBot: true, IsPlayerLedGroup: false } && silencer is Silencer && !Holds(bot, silencer) &&
-            !TakeAttackerSlot(silencer, bot, SilencerAttackerCap, GameLoop.GameLoopTime, ask: false);
-
-        private static Vector3? StandOffPoint(RuleContext c, int distance) =>
-            Flat(c.At, At(c.Target)) < distance - 100 ? PointAway(c.At, At(c.Target), distance) : null;
+        private static bool SilencerHolds(GameBot bot, GameNPC silencer)
+        {
+            if (!BotSpellPower.IsOffensiveCaster(bot)) return MeleeForbidden(bot, silencer) || BowForbidden(bot, silencer);
+            // A caster with a clean spell left casts that one (BotBrain skips the forbidden ones).
+            Spell[] nukes = (bot.Spells ?? []).Where(s => s is { IsHarmful: true, Damage: > 0 }).ToArray();
+            return nukes.Length > 0 && nukes.All(s => ForbidsSpell(bot, silencer, s));
+        }
 
         // ---- the Bane of Hope and Fate's Chosen ---------------------------------------------------------------------------
 

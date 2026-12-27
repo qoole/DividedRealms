@@ -235,6 +235,10 @@ namespace DOL.GS
             Ship(nameof(AllowDisplacement), "BaneOfHope", true),
             Ship(nameof(AllowBotDisplacement), "BaneOfHope", true),
             Ship(nameof(AllowAddShield), "Morbus", true),
+            // The Silencer's slime pool: a raider who hits him with the type he is immune to climbs out and walks back; the
+            // bots stop hitting him with that type (EpicEncounterTactics.CaerSidi, UT_BossSilencer).
+            Ship(nameof(AllowDisplacement), "Silencer", true),
+            Ship(nameof(AllowBotDisplacement), "Silencer", true),
             // Krondon: Scurceol's four orbs throw, Krevo Ricik tosses up, Orylle throws into Orshom's Fire.
             Ship(nameof(AllowBotDisplacement), "LyftMihtOne", true),
             Ship(nameof(AllowBotDisplacement), "LyftMihtTwo", true),

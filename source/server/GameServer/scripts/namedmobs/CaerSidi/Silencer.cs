@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Numerics;
 using DOL.AI.Brain;
 using DOL.Events;
 using DOL.Database;
@@ -46,96 +46,137 @@ namespace DOL.GS
             return 0.20;
         }
 
-        public static HashSet<GameLiving> attackers = new HashSet<GameLiving>();
-        public static int attackers_count = 0;
+        /// <summary>The region the slime pool is in: Caer Sidi.</summary>
+        public const ushort POOL_REGION = 60;
+
+        /// <summary>
+        /// The bottom of the slime pool in the caverns, where he sends a raider who hits him with the type he is immune to.
+        /// Guides of the time say "the slime pool in the caverns" and tell the raider to climb the ladder and run back. The
+        /// client has one room in Caer Sidi with both water and a rope climb, and the navmesh has its one ladder there; this
+        /// is the flat floor at the foot of that ladder. Never checked in game.
+        /// </summary>
+        public static readonly Vector3 SlimePool = new(38990, 31850, 13855);
+
+        /// <summary>A floor further than this from the spot is not the pool.</summary>
+        private const int POOL_REACH = 256;
+
+        /// <summary>Long enough for the hit that sends the raider away to be finished.</summary>
+        private const int TELEPORT_DELAY = 100;
+
+        /// <summary>What he is immune to now, and who has hit him in this fight.</summary>
+        public SilencerAdaptation Adaptation { get; } = new();
+
+        public override void ModifyAttack(AttackData ad)
+        {
+            // Here, so that the attacker's combat message shows no damage either.
+            if (Adaptation.IsImmuneTo(ad.DamageType, GameLoop.GameLoopTime))
+                ad.Damage = ad.StyleDamage = ad.CriticalDamage = 0;
+
+            base.ModifyAttack(ad);
+        }
+
+        public override void TakeDamage(AttackData ad)
+        {
+            if (EpicEncounterActors.IsCombatant(ad.Attacker) && !IsAutomatic(ad))
+                AnswerHit(ad.Attacker, ad.DamageType);
+
+            base.TakeDamage(ad);
+        }
+
         public override void TakeDamage(GameObject source, eDamageType damageType, int damageAmount, int criticalAmount)
         {
-            if (EpicEncounterActors.IsCombatant(source))
-            {
-                attackers.Add((GameLiving)source);
-                attackers_count = attackers.Count / 10;
+            if (Adaptation.IsImmuneTo(damageType, GameLoop.GameLoopTime))
+                damageAmount = criticalAmount = 0;
 
-                if (Util.Chance(attackers_count))
-                {
-                    if (resist_timer == false)
-                    {
-                        BroadcastMessage(String.Format(this.Name + " becomes almost immune to any damage for short time!"));
-                        new ECSGameTimer(this, new ECSGameTimer.ECSTimerCallback(ResistTime), 2000);
-                        resist_timer = true;
-                    }
-                }
-            }
             base.TakeDamage(source, damageType, damageAmount, criticalAmount);
+        }
+
+        /// <summary>
+        /// Damage nobody chose to do at this moment: a damage add or damage shield, an item's proc, a later tick of a damage
+        /// over time spell. He takes none of the type he is immune to, but he does not answer it: a raider could not stop it.
+        /// </summary>
+        private static bool IsAutomatic(AttackData ad) => !ad.CausesCombat ||
+            ad.SpellHandler is Spells.AbstractDamageAddSpellHandler ||
+            ad.SpellHandler?.SpellLine?.KeyName == GlobalSpellsLines.Item_Effects;
+
+        private void AnswerHit(GameLiving attacker, eDamageType type)
+        {
+            if (!IsAlive)
+                return;
+
+            long now = GameLoop.GameLoopTime;
+
+            if (Adaptation.IsImmuneTo(type, now))
+            {
+                EpicEncounterRestores.TellImmune(attacker, $"{Name} is immune to {SilencerAdaptation.Describe(type)} attacks!");
+
+                if (EncounterTargets.IsRaider(attacker))
+                    SendToPool(attacker);
+            }
+
+            // A pet counts as its owner: a pet class is one attacker, however many pets it has.
+            GameLiving counted = attacker is not GameBot && attacker is GameNPC { Brain: IControlledBrain brain } ? brain.GetLivingOwner() ?? attacker : attacker;
+
+            if (!Adaptation.Provoke(counted, type, now, ServerProperties.Properties.EPIC_SILENCER_CHANGE_SECONDS))
+                return;
+
+            BroadcastMessage($"In response to {attacker.Name}'s attack, the Silencer's body mass changes subtly, adapting itself to further {SilencerAdaptation.Describe(type)} attacks");
+            new ECSGameTimer(this, _ => ShowChange(type), SilencerAdaptation.AnnounceMilliseconds);
+        }
+
+        private int ShowChange(eDamageType type)
+        {
+            // The fight may be over since the announcement.
+            if (IsAlive && Adaptation.IsImmuneTo(type, GameLoop.GameLoopTime))
+            {
+                foreach (GamePlayer player in GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
+                    player.Out.SendSpellEffectAnimation(this, this, 9103, 0, false, 0x01);
+            }
+
+            return 0;
+        }
+
+        protected virtual void SendToPool(GameLiving raider)
+        {
+            new ECSGameTimer(this, _ => MoveToPool(raider), TELEPORT_DELAY);
+        }
+
+        public int MoveToPool(GameLiving raider)
+        {
+            if (!EpicEncounterMechanics.AllowDisplacementFor(this))
+                return 0;
+
+            // IsRecovering: one of two blows landed together already sent him there.
+            if (!IsAlive || raider?.IsAlive != true || raider.CurrentRegionID != POOL_REGION || CurrentRegionID != POOL_REGION ||
+                EncounterDisplacement.IsRecovering(raider))
+                return 0;
+
+            // Without a floor at the pool nobody is sent anywhere: better no teleport than a raider under the world.
+            if (!EncounterDisplacement.TryLanding(PathfindingProvider.Instance, CurrentRegion.GetZone((int) SlimePool.X, (int) SlimePool.Y), SlimePool, out Vector3 floor) ||
+                Vector3.Distance(floor, SlimePool) > POOL_REACH)
+                return 0;
+
+            EncounterDisplacement.Move(raider, POOL_REGION, (int) floor.X, (int) floor.Y, (int) floor.Z, raider.Heading, DisplacementKind.Teleport, this);
+            return 0;
         }
 
         public override int GetResist(eDamageType damageType)
         {
-            if (get_resist)
+            switch (damageType)
             {
-                switch (damageType)
-                {
-                    case eDamageType.Slash:
-                    case eDamageType.Crush:
-                    case eDamageType.Thrust: return 99; //99% dmg reduction for melee dmg
-                    default: return 99; // 99% reduction for rest resists
-                }
-            }
-            else
-            {
-                switch (damageType)
-                {
-                    case eDamageType.Slash: return 30;
-                    case eDamageType.Crush: return 30;
-                    case eDamageType.Thrust: return 30; //30% dmg reduction for melee dmg
-                    default: return 50; // 50% reduction for rest resists
-                }
+                case eDamageType.Slash: return 30;
+                case eDamageType.Crush: return 30;
+                case eDamageType.Thrust: return 30; //30% dmg reduction for melee dmg
+                default: return 50; // 50% reduction for rest resists
             }
         }
 
-        public static bool get_resist = false; //set resists
-        public static bool resist_timer = false;
-        public static bool resist_timer_end = false;
-        public static bool spam1 = false;
-
-        public int ResistTime(ECSGameTimer timer)
-        {
-            get_resist = true;
-            spam1 = false;
-            if (resist_timer == true && resist_timer_end == false)
-            {
-                foreach (GamePlayer player in GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
-                {
-                    player.Out.SendSpellEffectAnimation(this, this, 9103, 0, false, 0x01);
-                }
-                new ECSGameTimer(this, new ECSGameTimer.ECSTimerCallback(ResistTimeEnd), 20000); //20s resist 99%
-                resist_timer_end = true;
-            }
-            return 0;
-        }
-        public int ResistTimeEnd(ECSGameTimer timer)
-        {
-            get_resist = false;
-            resist_timer = false;
-            resist_timer_end = false;
-            attackers.Clear();
-            attackers_count = 0;
-            if (spam1 == false)
-            {
-                BroadcastMessage(String.Format(this.Name + " resists fades away!"));
-                spam1 = true;
-            }
-            return 0;
-        }
         public override bool AddToWorld()
         {
             INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60166029);
             LoadTemplate(npcTemplate);
             LoadTemplate(npcTemplate);
-            attackers_count = 0;
-            get_resist = false;
-            resist_timer = false;
-            resist_timer_end = false;
-            spam1 = false;
+            Adaptation.Reset();
 
             RespawnInterval = ServerProperties.Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000; //1min is 60000 miliseconds
             SilencerBrain adds = new SilencerBrain();
@@ -162,7 +203,6 @@ namespace DOL.AI.Brain
             ThinkInterval = 5000;
             CanBaf = false;
         }
-        private bool ClearAttackers = false;
         public override void Think()
         {
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))
@@ -170,24 +210,14 @@ namespace DOL.AI.Brain
                 //set state to RETURN TO SPAWN
                 FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);
                 Body.Health = Body.MaxHealth;
-                Silencer.attackers_count = 0;
-                //Silencer silencer = new Silencer();
-                if (!ClearAttackers)
-                {
-                    if (Silencer.attackers.Count > 0)
-                    {
-                        Silencer.attackers.Clear();
-                        ClearAttackers = true;
-                    }
-                }
+                (Body as Silencer)?.Adaptation.Reset();
             }
-            if (HasAggro && Body.TargetObject != null)
-                ClearAttackers = false;
             if (Body.IsOutOfTetherRange)
             {
                 FSM.SetCurrentState(eFSMStateType.RETURN_TO_SPAWN);
                 Body.Health = Body.MaxHealth;
                 ClearAggroList();
+                (Body as Silencer)?.Adaptation.Reset();
             }
             else if (Body.InCombatInLast(30 * 1000) == false && this.Body.InCombatInLast(35 * 1000))
             {

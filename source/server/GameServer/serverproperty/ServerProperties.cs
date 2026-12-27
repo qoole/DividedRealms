@@ -1484,6 +1484,9 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("npc", "epic_sacristan_patrol", "Caer Sidi: the Skeletal Sacristan stands still until he is attacked, then runs his loop at a player's normal speed and never stops until the fight is over, with 70% magic resists (True, 1.2). The raid waits along his loop and hits him as he passes. False: 55% magic resists, and he walks his loop slowly and stands still while he is hit.", true)]
 		public static bool EPIC_SACRISTAN_PATROL = true;
 
+		[ServerProperty("npc", "epic_silencer_change_seconds", "Caer Sidi: the Silencer is immune to one damage type at a time and changes it when he is hit with another. How many seconds he needs after a change before he can change again (20). That is with up to 8 different attackers; it falls evenly to 30% of it with 40 or more.", 20)]
+		public static int EPIC_SILENCER_CHANGE_SECONDS = 20;
+
 		[ServerProperty("npc", "epic_soul_reckoner_full_shield", "Caer Sidi: Soul Reckoner takes no damage at all while a reckoned soul lives (True, 1.2; False: a quarter).", true)]
 		public static bool EPIC_SOUL_RECKONER_FULL_SHIELD = true;
 

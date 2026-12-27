@@ -27,7 +27,7 @@ namespace DOL.UnitTests
         private Region _region;
         private ushort _nextId = 3000;
         private EpicTestServerScope _server;
-        private Func<bool> _flying, _resisting;
+        private Func<bool> _flying;
         private Func<GameObject, Vector3, Vector3?> _snap;
 
         public class Mob : GameNPC
@@ -161,21 +161,16 @@ namespace DOL.UnitTests
             UseRegion(60);
             EpicEncounterMechanics.ResetPerEncounter();
             _flying = T.ApocalypseFlying;
-            _resisting = T.SilencerResisting;
             _snap = T.AlbionFloorSnap;
             T.ApocalypseFlying = () => false;
-            T.SilencerResisting = () => false;
             T.AlbionFloorSnap = (_, _) => null;
-            T.ResetAttackerSlotsForTests();
         }
 
         [TearDown]
         public void TearDown()
         {
             T.ApocalypseFlying = _flying;
-            T.SilencerResisting = _resisting;
             T.AlbionFloorSnap = _snap;
-            T.ResetAttackerSlotsForTests();
             T.ResetKeptSoulsForTests();
             EpicEncounterMechanics.ResetPerEncounter();
             _server.Dispose();
@@ -399,27 +394,17 @@ namespace DOL.UnitTests
         // ---- the Silencer --------------------------------------------------------------------------------------------
 
         [Test]
-        public void AtMostNineRaidersHitTheSilencer()
+        public void AnyNumberOfRaidersAndTheirPetsHitTheSilencer()
         {
             var silencer = Npc<TestSilencer>(31035, 36303, 15621);
             var tank = Npc<Raider>(31100, 36303, 15621);
             silencer.TargetObject = tank;
             var live = new List<GameNPC> { silencer, tank };
-            var raiders = Enumerable.Range(0, T.SilencerAttackerCap + 2).Select(i => Npc<Raider>(31200 + i * 10, 36400, 15621)).ToList();
+            var raiders = Enumerable.Range(0, 40).Select(i => Npc<Raider>(31200 + i * 10, 36400, 15621)).ToList();
             live.AddRange(raiders);
-            for (int i = 0; i < T.SilencerAttackerCap; i++)
-                Assert.That(Rule(raiders[i], silencer, live, false, Warrior), Is.Null, $"attacker {i + 1} fights");
-            var tenth = Rule(raiders[T.SilencerAttackerCap], silencer, live, false, Warrior);
-            Assert.That(tenth?.Action, Is.EqualTo(T.BotAction.StandOff), "a tenth makes his chance 1% a hit");
-            Assert.That(Flat(tenth.Value.StandAt.Value, At(silencer)), Is.EqualTo(T.SilencerStandOff).Within(1));
-            Assert.That(Rule(raiders[0], silencer, live, false, Warrior), Is.Null, "a raider keeps its place while it fights");
-            Assert.That(Rule(tank, silencer, live, false, Warrior), Is.Null, "the party he fights always does");
-            Assert.That(T.TakeAttackerSlot(silencer, raiders[0], T.SilencerAttackerCap, 1_000 + T.SilencerSlotMilliseconds + 1, ask: false),
-                Is.False, "a place nobody asked for in 8 s is freed");
-            T.SilencerResisting = () => true;
-            Assert.That(Rule(raiders[1], silencer, live, false, Warrior)?.Action, Is.EqualTo(T.BotAction.StandOff), "his 99%: hold");
-            Assert.That(Rule(tank, silencer, live, false, Warrior), Is.Null, "his target's party keeps him");
-            Assert.That(T.AllDungeonRules.Single(r => r.Encounter == nameof(Silencer)).NoPets(silencer), Is.True, "no pets on him");
+            foreach (Raider raider in raiders)
+                Assert.That(Rule(raider, silencer, live, false, Warrior), Is.Null, "a crowd only lets him change faster (UT_BossSilencer)");
+            Assert.That(T.AllDungeonRules.Single(r => r.Encounter == nameof(Silencer)).NoPets, Is.Null, "pets are never sent to the pool");
         }
 
         // ---- the Bane of Hope, Fate's Chosen, Lord Sanguis ------------------------------------------------------------------

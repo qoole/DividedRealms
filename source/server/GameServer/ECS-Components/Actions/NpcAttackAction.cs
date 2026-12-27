@@ -184,6 +184,13 @@ namespace DOL.GS
                         SwitchToMeleeAndTick();
                     return false;
                 }
+
+                // As in melee: no shot of a damage type the target's rule forbids.
+                if (EpicEncounterTactics.BowForbidden(bot, _target as GameLiving))
+                {
+                    _interval = TICK_INTERVAL_FOR_NON_ATTACK;
+                    return false;
+                }
                 bot.rangeAttackComponent.UpdateAmmo(_weapon);
             }
 

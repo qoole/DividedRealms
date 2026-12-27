@@ -51,6 +51,7 @@ namespace DOL.UnitTests
             new("BaneOfHope", "Bane of Hope", 60, 34496, 30879, 14551, "Teleport"),
             new("BaneOfHope", "Bane of Hope", 60, 37377, 30154, 13973, "Teleport"),
             new("BaneOfHope", "Bane of Hope", 60, 38292, 31794, 13940, "Teleport"),
+            new("Silencer", "Silencer", 60, 38990, 31850, 13855, "Teleport"),
             new("Boligar", "Boligar", 151, 409989, 378960, 7752, "Teleport"),
             new("Boligar", "Boligar", 151, 411003, 377902, 7704, "Teleport"),
             new("Boligar", "Boligar", 151, 409983, 376894, 7376, "Teleport"),

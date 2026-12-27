@@ -680,7 +680,7 @@
     "source/server/GameServer/scripts/namedmobs/CaerSidi/Silencer.cs": "e5060ec57836251496f991973dc069e54b13c0bc326e1637d99d183b3d373491"
    },
    "aiTactics": {
-    "summary": "Few attackers (1.2 big-boss plans, owner 2026-11-14; tests only): each hit gives him a (distinct attackers / 10)% chance to resist 99% for 20 s, so at most 9 raiders hit him (chance 0) besides the party he fights, pets never, and during his 99% only that party stays on him. Period (Salaris' Guide to Albion Epic Encounters, VN Boards, Wayback capture 2003-04-07): he adapts to damage types and teleports the offender to a pit; the script has neither. EpicEncounterTactics.CaerSidi.",
+    "summary": "One damage type at a time (tests only). As in the original (Salaris' Guide to Albion Epic Encounters, VN Boards, Wayback capture 2003-04-07: he adapts to damage types and teleports the offender to a pit), he is immune to one damage type; hit with another he names it and is immune to that one 3 s later. A raider whose weapon or spells deal the named type or the one he is immune to holds where it stands until he changes again; a caster with a spell of another type casts that; the others, the healers and every pet go on. There is no limit on the number of attackers any more; with more of them he only changes faster (20 s with up to 8, 6 s with 40 or more: epic_silencer_change_seconds). A bot in the slime pool walks back with the usual recovery after a teleport. EpicEncounterTactics.CaerSidi.",
     "since": "1.2"
    }
   },

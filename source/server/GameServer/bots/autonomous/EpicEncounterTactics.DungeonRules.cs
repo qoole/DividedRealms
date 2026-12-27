@@ -72,6 +72,11 @@ namespace DOL.GS
             /// its melee weapons (<see cref="MeleeForbidden"/>) and its armor's reactive procs (<see cref="ArmorProcForbidden"/>).</summary>
             public eDamageType[] Forbids { get; init; } = [];
             public Func<GameNPC, bool> ForbidsWhile { get; init; }
+            /// <summary>As <see cref="Forbids"/>, for a target whose damage types change during the fight (the Silencer): this
+            /// type is forbidden on it now.</summary>
+            public Func<GameNPC, eDamageType, bool> ForbidsNow { get; init; }
+            /// <summary>The rule's forbidden types are for the raiders only: their pets go on with any type (the Silencer).</summary>
+            public bool PetsIgnoreForbids { get; init; }
             /// <summary>Done for the bot on each of its tactic turns before the decision (face the boss, start a team's
             /// errand). Autonomous gamebots only, like the decision.</summary>
             public Action<GameBot, GameNPC, IReadOnlyList<GameNPC>> Act { get; init; }
@@ -381,7 +386,7 @@ namespace DOL.GS
             }
             // 1.2, Kvasir (owner's PC, build 1dc66b6, 2026-11-15: "aahhhh thank you spirit champion for healing me !" five
             // times in 30 s): a pet that deals a damage type the target's rule forbids stays off it like a NoPets target.
-            return HasForbids(npc) && PetDamageTypes(pet).Any(type => ForbidsDamage(npc, type));
+            return HasForbids(npc) && PetDamageTypes(pet).Any(type => ForbidsDamage(npc, type, forPet: true));
         }
 
         /// <summary>
@@ -467,13 +472,19 @@ namespace DOL.GS
 
         /// <summary>A dungeon rule of <paramref name="npc"/> forbids <paramref name="type"/> on it now (Kvasir: cold while
         /// <see cref="EpicEncounterMechanics.AllowKvasirColdHeal"/> is on).</summary>
-        public static bool ForbidsDamage(GameNPC npc, eDamageType type)
+        public static bool ForbidsDamage(GameNPC npc, eDamageType type) => ForbidsDamage(npc, type, forPet: false);
+
+        private static bool ForbidsDamage(GameNPC npc, eDamageType type, bool forPet)
         {
             if (npc == null) return false;
             foreach (DungeonRule rule in DungeonRulesFor(npc))
+            {
+                if (forPet && rule.PetsIgnoreForbids) continue;
                 if (rule.Forbids is { Length: > 0 } && Array.IndexOf(rule.Forbids, type) >= 0 &&
                     (rule.ForbidsWhile == null || rule.ForbidsWhile(npc)))
                     return true;
+                if (rule.ForbidsNow?.Invoke(npc, type) == true) return true;
+            }
             return false;
         }
 
@@ -541,6 +552,12 @@ namespace DOL.GS
             (WeaponForbidden(npc, active) ||
              slot == eActiveWeaponSlot.Standard && left != null && left.Object_Type != (int)eObjectType.Shield && WeaponForbidden(npc, left));
 
+        /// <summary>The bot's active distance weapon would shoot a forbidden damage type (its arrows' or bolts') at
+        /// <paramref name="target"/>.</summary>
+        public static bool BowForbidden(GameBot bot, GameLiving target) =>
+            bot != null && target is GameNPC npc && bot.ActiveWeaponSlot == eActiveWeaponSlot.Distance && HasForbids(npc) &&
+            bot.ActiveWeapon is { } bow && ForbidsDamage(npc, bot.attackComponent.AttackDamageType(bow, null));
+
         /// <summary>
         /// One of the bot's worn armor pieces (or its shield) carries a reactive proc that lands a forbidden damage type on the
         /// monster that hits it (GameLiving.CheckArmorMagicalEffect: Tuscaran loot such as the Tuscarian Monitor and
@@ -573,7 +590,7 @@ namespace DOL.GS
         private static bool HasForbids(GameNPC npc)
         {
             foreach (DungeonRule rule in DungeonRulesFor(npc))
-                if (rule.Forbids is { Length: > 0 } && (rule.ForbidsWhile == null || rule.ForbidsWhile(npc)))
+                if (rule.ForbidsNow != null || rule.Forbids is { Length: > 0 } && (rule.ForbidsWhile == null || rule.ForbidsWhile(npc)))
                     return true;
             return false;
         }
