@@ -214,6 +214,8 @@ namespace DOL.AI.Brain
 						}
 					}
 				}
+				// Who died or left since is no pick: a player would be pulled back here from another region.
+				Port_Enemys.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
 				if (Port_Enemys.Count > 0)
 				{
 					GameLiving Target = Port_Enemys[Util.Random(0, Port_Enemys.Count - 1)];
@@ -248,6 +250,7 @@ namespace DOL.AI.Brain
 						}
 					}
 				}
+				DD_Enemys.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
 				if (DD_Enemys.Count > 0)
 				{
 					GameLiving Target = DD_Enemys[Util.Random(0, DD_Enemys.Count - 1)];
@@ -258,8 +261,12 @@ namespace DOL.AI.Brain
 						// 1.2 (epic wave 2): the raid hears it too (EncounterSignals): off the glared raider, heals on him.
 						EncounterSignals.Raise(Body, EncounterSignals.Glare, RandomTarget2, XanxicarGlare.Radius, true, 5000);
 						new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(DoGlare), 5000);
+						return 0;
 					}
 				}
+				// Nobody to glare at now: try again later, or he would not glare for the rest of the fight.
+				RandomTarget2 = null;
+				IsTargetPicked2 = false;
 			}
 			return 0;
 		}
@@ -409,8 +416,8 @@ namespace DOL.AI.Brain
 				Add.Heading = Body.Heading;
 				Add.AddToWorld();
 				_champions.Add(Add);
-				CheckForSingleAdd = false;
 			}
+			CheckForSingleAdd = false;
 			return 0;
         }
         #endregion

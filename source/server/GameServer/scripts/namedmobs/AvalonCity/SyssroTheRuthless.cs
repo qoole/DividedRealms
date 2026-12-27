@@ -161,6 +161,8 @@ namespace DOL.AI.Brain
 						}
 					}
 				}
+				// Who died or left since is no pick: a player would be pulled back here from another region.
+				Port_Enemys.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
 				if (Port_Enemys.Count > 0)
 				{
 					GameLiving Target = Port_Enemys[Util.Random(0, Port_Enemys.Count - 1)];
@@ -169,10 +171,11 @@ namespace DOL.AI.Brain
 					{
 						EncounterDisplacement.Move(RandomTarget, 50, 41489, 40699, 8145, 2096, DisplacementKind.Throw, Body);
 						Port_Enemys.Remove(RandomTarget);
-						RandomTarget = null;//reset random target to null
-						IsTargetPicked = false;
 					}
 				}
+				// Also with nobody to throw, or he would throw nobody for the rest of the fight.
+				RandomTarget = null;//reset random target to null
+				IsTargetPicked = false;
 			}
 			return 0;
 		}

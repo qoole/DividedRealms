@@ -30,7 +30,7 @@
       "source": "source/server/GameServer/bots/autonomous/data/chat/lore_albion.lines"
     },
     {
-      "text": "Orylle's throw lands on the spot where Orshom's Fire burns (31406, 69599) and needs a living fire (OrshomFire); it picks only real players (GamePlayer, PrivLevel 1).",
+      "text": "Orylle's throw lands on the spot where Orshom's Fire burns (31406, 69599) and needs a living fire (OrshomFire); it picks real players, and bots only when bots can be displaced (EncounterTargets.DisplacesBots).",
       "provenance": "game",
       "source": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs"
     }

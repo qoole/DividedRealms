@@ -459,6 +459,48 @@ namespace DOL.UnitTests
             Assert.That(Illusions(), Has.Count.EqualTo(1), "a new one, and no other while it lives");
         }
 
+        // ---- nobody to pick ---------------------------------------------------------------------------------------------
+
+        [Test]
+        public void ThrowsAndGlaresGoOnAfterAMomentWithNobodyToPick()
+        {
+            UseRegion(62);
+            var xanxicar = Spawn<TestXanxicar>(32338, 32387, 16539);
+            var syssro = Spawn<TestSyssro>(41505, 39496, 8040);
+            foreach (var (boss, flag, timer) in new (GameNPC, string, string)[]
+                { (xanxicar, "IsTargetPicked2", "GlarePlayer"), (xanxicar, "CheckForSingleAdd", "SpawnMoreAdds"), (syssro, "IsTargetPicked", "ThrowPlayer") })
+            {
+                boss.Brain.GetType().GetField(flag, Any)!.SetValue(boss.Brain, true); // as Think does when it starts the timer
+                Call(boss.Brain, timer, new object[] { null });
+                Assert.That(Read<bool>(boss.Brain, flag), Is.False, $"{timer}: the next Think starts it again");
+            }
+        }
+
+        [Test]
+        public void ARaiderWhoLeftTheRegionIsNoLongerPicked()
+        {
+            UseRegion(61);
+            EncounterTargets.BotsCanBeDisplaced = true;
+            Region here = _region;
+            GameNPC[] bosses = [Spawn<TestXanxicar>(32338, 32387, 16539), Spawn<TestSyssro>(32500, 32387, 16539),
+                Spawn<TestOrylle>(32600, 32387, 16539), Spawn<TestCunovinda>(32700, 32387, 16539)];
+            Bot raider = Raider(60000, 60000, 16539);
+            UseRegion(62);
+            Region elsewhere = _region;
+            foreach (var (boss, list, pick) in new[] { (bosses[0], "Port_Enemys", "ThrowPlayer"), (bosses[0], "DD_Enemys", "GlarePlayer"),
+                (bosses[1], "Port_Enemys", "ThrowPlayer"), (bosses[2], "Port_Enemys", "ThrowPlayer"), (bosses[3], "Enemys_To_DD", "PickRandomTarget") })
+            {
+                raider.CurrentRegion = here;
+                var marked = Read<List<GameLiving>>(boss.Brain, list);
+                marked.Add(raider);
+                raider.CurrentRegion = elsewhere;
+                Call(boss.Brain, pick, pick == "PickRandomTarget" ? [] : new object[] { null });
+                Assert.That(marked, Does.Not.Contain(raider), $"{boss.Name} {pick}");
+                Assert.That(Read<GameLiving>(boss.Brain, "RandomTarget"), Is.Null);
+            }
+            raider.CurrentRegion = here;
+        }
+
         // ---- two copies share nothing -----------------------------------------------------------------------------------
 
         [Test]

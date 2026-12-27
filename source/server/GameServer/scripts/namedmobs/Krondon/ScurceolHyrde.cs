@@ -285,7 +285,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget != null && RandomTarget.IsAlive)
+			if (RandomTarget != null && RandomTarget.IsAlive && RandomTarget.CurrentRegion == Body.CurrentRegion)//not back here from another region
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -409,7 +409,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget != null && RandomTarget.IsAlive)
+			if (RandomTarget != null && RandomTarget.IsAlive && RandomTarget.CurrentRegion == Body.CurrentRegion)//not back here from another region
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -533,7 +533,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget != null && RandomTarget.IsAlive)
+			if (RandomTarget != null && RandomTarget.IsAlive && RandomTarget.CurrentRegion == Body.CurrentRegion)//not back here from another region
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -657,7 +657,7 @@ namespace DOL.AI.Brain
 		}
 		private protected int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (RandomTarget != null && RandomTarget.IsAlive)
+			if (RandomTarget != null && RandomTarget.IsAlive && RandomTarget.CurrentRegion == Body.CurrentRegion)//not back here from another region
 			{
 				switch (Util.Random(1, 4))
 				{

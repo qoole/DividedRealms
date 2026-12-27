@@ -164,7 +164,8 @@ namespace DOL.AI.Brain
 			if(ad.Damage > 0 && ad != null)
             {
 				if(Util.Chance(15))//here edit to change teleport chance to happen
-					PickRandomTarget();//start teleport here
+					lock (Enemys_To_DD) // several attackers can hit in the same moment
+						PickRandomTarget();//start teleport here
             }
             base.OnAttackedByEnemy(ad);
         }
@@ -209,6 +210,8 @@ namespace DOL.AI.Brain
 					}
 				}
 			}
+			// Who died or left since is no pick: a player would be pulled back here from another region.
+			Enemys_To_DD.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
 			if (Enemys_To_DD.Count > 0)
 			{
 				if (CanCast == false)

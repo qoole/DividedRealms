@@ -123,6 +123,8 @@ namespace DOL.AI.Brain
 						}
 					}
 				}
+				// Who died or left since is no pick: a player would be pulled back here from another region.
+				Port_Enemys.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
 				if (Port_Enemys.Count > 0)
 				{
 					GameLiving Target = Port_Enemys[Util.Random(0, Port_Enemys.Count - 1)];
