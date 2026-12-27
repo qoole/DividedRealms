@@ -53,7 +53,7 @@ change inside the merge and list it below. Git will not offer it again.
 
 | Core commit | What it does | Why not |
 |---|---|---|
-| `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Ours is the default. Core's way is a choice: `SharedSemaphoreTickExecutor.cs` is Core's `ParallelTickExecutor.cs`, kept close to its text, behind the server property `game_loop_shared_worker_semaphore`. Merge later Core changes to that file there. Our differences: an item's error is rethrown by the main thread after all workers are done, and nothing in it is interrupted, because an interrupted waiter can cost the next batch its wake-up. In a synthetic benchmark on 32 logical cores Core's way showed no clear gain, and its slowest batches with 32 threads were worse. Not compared in a running world |
+| `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Ours is the default. Core's way is a choice: `SharedSemaphoreTickExecutor.cs` is Core's `ParallelTickExecutor.cs`, kept close to its text, behind the server property `game_loop_shared_worker_semaphore`. Merge later Core changes to that file there. Our differences: an item's error is rethrown by the main thread after all workers are done, and nothing in it is interrupted, because an interrupted waiter can cost the next batch its wake-up. In a synthetic benchmark on 32 logical cores Core's way showed no clear gain, and its slowest batches with 32 threads were worse. In a running world (2026-12-27, copy of 0.1q, 600 new gamebots, no player, 32 logical cores, two runs of 7 minutes each) the median tick took 1.6 ms with ours and 5.7 ms with Core's way; p99 was 27 and 35 ms. `main` measured the same as ours. Keep ours |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
 | `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Taken (owner, 2026-12-27). Ours handed out a stand-in for a missing line. With Core's version most callers would fail, so `build_modern_test_package.py` refuses a world that lacks a line the code asks for by name (`world_spell_lines.py`). The world of 0.1q has them all |
 | `9a8ea3f82` | Items with a reuse timer are no longer saved every time | Our saving stays, because it writes the right time. The timer was lost at login in both versions: `LoadInventory` restores it on the database row and then builds a new item from it. Fixed here for the player, an account companion and the vaults (`UT_RecallStoneWait`). Only the Personal Bind Recall Stone uses this timer |
@@ -189,8 +189,9 @@ file check, merging of path points in the same place, the second line-of-sight t
 `DetourGroundedMove.cs` is our only file in Core's project. The native `Detour.dll` also stays ours: it searches 16,384 nodes
 instead of 4,096 and exports `MoveAlongSurfaceGrounded`.
 
-An install needs `Detour.Managed.dll` beside `GameServer.dll`. The release script copies it; check that the server starts
-the first time, because this has not been tried on an install.
+An install needs `Detour.Managed.dll` beside `GameServer.dll`. The release script copies it. The server started
+with it in a run folder outside the repository (2026-12-27), with `Detour.dll` built from `Pathing/Detour`; an install made by the
+release script has not been tried.
 
 ## Balance rules
 
