@@ -1,0 +1,7 @@
+[
+  {"note": "Goes with the OpenDAoC-Core merge (dee9ee086): the new monster damage formula with the old factors makes monsters hit too softly. Only for a world still on the old default; a value the host changed is left alone.",
+   "table": "ServerProperty", "where": {"Category": "atlas", "Key": "pve_mob_damage_f1", "Value": {"in": ["3.2", "3,2"]}},
+   "set": {"Value": "2.5", "DefaultValue": "2.5"}, "allow_none": true, "expect": {"max": 1}},
+  {"table": "ServerProperty", "where": {"Category": "atlas", "Key": "pve_mob_damage_f2", "Value": {"in": ["150", "150.0"]}},
+   "set": {"Value": "120", "DefaultValue": "120"}, "allow_none": true, "expect": {"max": 1}}
+]

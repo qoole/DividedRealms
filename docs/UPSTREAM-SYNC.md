@@ -238,6 +238,10 @@ A setting is stored in the world the first time a server starts, so a changed de
 | `pve_mob_damage_f1` | 3.2 | 2.5 | `dee9ee086`. With the old values monsters hit too softly |
 | `pve_mob_damage_f2` | 150 | 120 | Same |
 
+The edits file is `source/tools/world_editor/pending-fixes/mob-damage-factors-2026-12-27.edits.json`. It has not been planned against or
+applied to any world. It changes a value only while it is still the old default, so a host's own value stays. It belongs with the
+release that ships the merge: on an older server the new values make monsters hit harder than intended.
+
 ## Core bugs found while merging
 
 These were found by reading the code or by our own tests, are still on Core's master `3eca66d34`, and have not been reported or reproduced there.
