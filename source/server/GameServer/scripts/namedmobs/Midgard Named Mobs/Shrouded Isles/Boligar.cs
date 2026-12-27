@@ -115,6 +115,7 @@ namespace DOL.AI.Brain
 		{
 			if (Body.IsAlive && HasAggro)
 			{
+				Port_Enemys.Clear();//only who is here now: a raider who left the region would be brought back
 				foreach (GameLiving player in EncounterTargets.InRadius(Body, 1500, bots: EncounterTargets.DisplacesBots(Body)))
 				{
 					if (player != null)
@@ -149,7 +150,7 @@ namespace DOL.AI.Brain
 		}
 		public int TeleportPlayer(ECSGameTimer timer)
 		{
-			if (TeleportTarget != null && TeleportTarget.IsAlive && HasAggro)
+			if (TeleportTarget != null && TeleportTarget.IsAlive && TeleportTarget.CurrentRegionID == Body.CurrentRegionID && HasAggro)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -159,9 +160,10 @@ namespace DOL.AI.Brain
 					case 4: EncounterDisplacement.Move(TeleportTarget, 151, 408968, 377920, 7440, 3047, DisplacementKind.Teleport, Body); break;
 				}
 				Port_Enemys.Remove(TeleportTarget);
-				TeleportTarget = null;//reset random target to null
-				IsTargetTeleported = false;
 			}
+			// Also when the target died or left in the meantime, or he would teleport nobody for the rest of the fight.
+			TeleportTarget = null;//reset random target to null
+			IsTargetTeleported = false;
 			return 0;
 		}
 		#endregion

@@ -47,7 +47,8 @@ namespace DOL.UnitTests
         public sealed class Bot : GameBot
         {
             private Bot() : base((OfflineWorldBotRecord)null) { }
-            public override bool IsAlive => true;
+            public bool Dead;
+            public override bool IsAlive => !Dead;
             public override byte Level { get => 50; set { } }
             public override eRealm Realm { get => eRealm.Hibernia; set { } }
             public override ICharacterClass CharacterClass => new DOL.GS.PlayerClass.ClassWarrior();
@@ -240,6 +241,61 @@ namespace DOL.UnitTests
                     }
                 }
             });
+        }
+
+        // ---- the raider a boss picks to move --------------------------------------------------------------------------
+
+        private TBoss BossWithAFighter<TBoss>(out Bot other, int away = 300) where TBoss : GameNPC, new()
+        {
+            UseRegion(Galladoria); // one boss at a time
+            EpicEncounterMechanics.SetFor("AllowDisplacement", typeof(TBoss).Name, true);
+            EpicEncounterMechanics.SetFor("AllowBotDisplacement", typeof(TBoss).Name, true);
+            var boss = Spawn<TBoss>(20_000, 20_000, 10_000);
+            Bot tank = Raider(20_100, 20_000, 10_000);
+            other = Raider(20_000 + away, 20_000, 10_000);
+            ((StandardMobBrain)boss.Brain).AddToAggroList(tank, 100);
+            boss.TargetObject = tank;
+            return boss;
+        }
+
+        [Test]
+        public void ARaiderWhoLeftIsNotPickedForATeleport()
+        {
+            Assert.Multiple(() =>
+            {
+                NotPicked(BossWithAFighter<Boligar>(out Bot one, 20_000), "PickTeleportPlayer", one);
+                NotPicked(BossWithAFighter<SpindlerBroodmother>(out Bot two, 20_000), "PickTeleportPlayer", two);
+                NotPicked(BossWithAFighter<Mortufoghus>(out Bot three, 20_000), "ThrowPlayer", three);
+            });
+
+            void NotPicked(GameNPC boss, string pick, Bot left)
+            {
+                var picked = (List<GameLiving>)Get(boss.Brain, "Port_Enemys");
+                picked.Add(left); // from an earlier pick
+                Call(boss.Brain, pick);
+                Assert.That(picked, Does.Not.Contain(left), boss.Name);
+            }
+        }
+
+        [Test]
+        public void ATargetThatDiesBeforeTheTeleportDoesNotStopTheNextOne()
+        {
+            Assert.Multiple(() =>
+            {
+                StillTeleports(BossWithAFighter<Boligar>(out Bot one), one);
+                StillTeleports(BossWithAFighter<SpindlerBroodmother>(out Bot two), two);
+            });
+
+            void StillTeleports(GameNPC boss, Bot victim)
+            {
+                Set(boss.Brain, "IsTargetTeleported", true); // his turn started the timer
+                Call(boss.Brain, "PickTeleportPlayer");
+                Assert.That(Get(boss.Brain, "TeleportTarget"), Is.SameAs(victim), boss.Name);
+                victim.Dead = true;
+                Call(boss.Brain, "TeleportPlayer");
+                Assert.That(Get(boss.Brain, "IsTargetTeleported"), Is.False, boss.Name);
+                Assert.That(Get(boss.Brain, "TeleportTarget"), Is.Null, boss.Name);
+            }
         }
 
         // ---- Spindler Broodmother ------------------------------------------------------------------------------------
