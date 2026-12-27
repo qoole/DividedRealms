@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -214,6 +216,16 @@ namespace DOL.UnitTests
                 gate.Open();
                 Assert.That(ClosedAtFirstUse(player.SaveIntoDatabase), Is.True, "player");
                 Assert.That(ClosedAtFirstUse(() => BotDatabase.DeleteBot(bot)), Is.True, "bot");
+                player.InternalID = "owner";
+                typeof(GameBot).GetProperty(nameof(GameBot.Owner)).SetValue(bot, player);
+                Assert.That(ClosedAtFirstUse(() => BotDatabase.SaveBot(bot)), Is.True, "bot settings");
+                GamePlayerInventory inventory = new(player);
+                Assert.That(inventory.LoadInventory("owner", new List<DbInventoryItem>
+                {
+                    new() { OwnerID = "owner", SlotPosition = (int) eInventorySlot.FirstBackpack, Template = new DbItemTemplate(), Dirty = true, IsPersisted = true }
+                }), Is.True);
+                inventory.AllItems.Single().Dirty = true;
+                Assert.That(ClosedAtFirstUse(() => inventory.SaveIntoDatabase("owner")), Is.True, "player's items");
                 Assert.That(ClosedAtFirstUse(() => GameServer.Database.SelectAllObjects<DbAccount>()), Is.False, "a read on its own");
                 Assert.That(gate.IsClosed, Is.False);
             }

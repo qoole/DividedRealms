@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reflection;
+using DOL.GS.ServerProperties;
 using DOL.Logging;
 
 namespace DOL.GS
@@ -7,6 +8,15 @@ namespace DOL.GS
     public static class TickExecutorFactory
     {
         private static readonly Logger log = LoggerManager.Create(MethodBase.GetCurrentMethod().DeclaringType);
+
+        /// <summary>The executor the server's settings ask for.</summary>
+        public static TickExecutor Create(int degreeOfParallelism, string threadNamePrefix, TickExecutorInitParams initParams)
+        {
+            return degreeOfParallelism == 1
+                ? new SerialTickExecutor(initParams)
+                : CreateParallel(degreeOfParallelism, threadNamePrefix, initParams,
+                    Properties.GAME_LOOP_SHARED_WORKER_SEMAPHORE, Properties.GAME_LOOP_FREEZE_INTERRUPT_SECONDS);
+        }
 
         /// <param name="sharedSemaphore">OpenDAoC-Core's way of waking workers instead of ours.</param>
         /// <param name="freezeInterruptSeconds">0 = never interrupt a frozen tick. Always off with the shared semaphore.</param>

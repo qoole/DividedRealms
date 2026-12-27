@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using DOL.Database;
 using DOL.GS;
+using DOL.GS.ServerProperties;
 using DOL.Threading;
 using NUnit.Framework;
 
@@ -38,10 +39,11 @@ namespace DOL.UnitTests
 
             release.Set();
             frozen.FinishBatch();
-            frozen.Pass(1);
+            frozen.Pass(5);
+            Assert.That(frozen.Reports, Has.Count.EqualTo(12), "not said too early");
             frozen.Pass(100);
             Assert.That(frozen.Reports, Has.Count.EqualTo(13));
-            Assert.That(frozen.Reports[^1], Does.StartWith("SERVER_FROZEN ended"));
+            Assert.That(frozen.Reports[^1], Does.StartWith("SERVER_FROZEN ended").And.Match("seconds=69\\d:"));
             Assert.That(frozen.Done, Is.EqualTo(100));
             Assert.That(frozen.Interrupted, Is.Zero);
         }
@@ -209,6 +211,7 @@ namespace DOL.UnitTests
             frozen.WaitUntilWaiting(1, busy: 1);
             frozen.Pass(600);
             Assert.That(frozen.Reports[^1], Does.Contain("busy").And.Contains("endless loop").And.Contains("restart the server"));
+            Assert.That(frozen.Reports, Has.None.Contains("interrupt:"));
             Volatile.Write(ref loop, false);
             release.Set();
             frozen.FinishBatch();
@@ -254,7 +257,183 @@ namespace DOL.UnitTests
                 release.Set();
                 frozen.FinishBatch();
                 Assert.That(frozen.Done, Is.EqualTo(10));
-                frozen.Pass(1);
+                frozen.Pass(11);
+            }
+        }
+
+        // The lock that caused it is never released: every freed thread runs into it again.
+        [Test]
+        public void TheNextItemBehindTheSameLock_IsTheSameFreeze()
+        {
+            using Frozen frozen = new(false, 120, degreeOfParallelism: 1); // A second stuck thread would keep the freeze open.
+            using ManualResetEventSlim release = new(false);
+            frozen.StartBatch(1000, index => { if (index >= 990) release.Wait(); });
+            AssertOneInterrupt(frozen);
+            release.Set();
+            frozen.FinishBatch();
+            Assert.That(frozen.Done, Is.EqualTo(999));
+        }
+
+        [Test]
+        public void TheNextStageBehindTheSameLock_IsTheSameFreeze()
+        {
+            using Frozen frozen = new(false, 120);
+            using ManualResetEventSlim release = new(false);
+            frozen.StartBatch(10, index => { if (index == 5) release.Wait(); });
+            frozen.WaitUntilWaiting(1);
+            frozen.Pass(120);
+            frozen.FinishBatch();
+            frozen.Pass(2);
+            frozen.StartBatch(10, index => { if (index == 5) release.Wait(); });
+            AssertOneInterrupt(frozen);
+            release.Set();
+            frozen.FinishBatch();
+            Assert.That(frozen.Interrupted, Is.EqualTo(1));
+        }
+
+        private static void AssertOneInterrupt(Frozen frozen)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                frozen.WaitUntilStuck();
+                frozen.Pass(200);
+            }
+
+            Assert.That(frozen.Interrupted, Is.EqualTo(1));
+            Assert.That(frozen.Reports.Count(static x => x.Contains("interrupt:")), Is.EqualTo(1));
+            Assert.That(frozen.Reports, Has.None.Contains("ended"));
+            Assert.That(frozen.Reports[^1], Does.Contain("did not end it"));
+        }
+
+        [Test]
+        public void WhileOneThreadMoves_NobodyIsInterrupted()
+        {
+            using Frozen frozen = new(false, 120, degreeOfParallelism: 2);
+            using ManualResetEventSlim release = new(false);
+            using SemaphoreSlim next = new(0);
+            frozen.StartBatch(40, index => { if (index == 0) release.Wait(); else next.Wait(); });
+
+            for (int i = 1; i <= 20; i++)
+            {
+                frozen.WaitUntilWaiting(2);
+                frozen.Pass(25);
+                next.Release();
+                Assert.That(SpinWait.SpinUntil(() => frozen.Done == i, 5000), Is.True);
+            }
+
+            Assert.That(frozen.Reports, Is.Not.Empty.And.None.Contains("interrupt:").And.None.Contains("ended"));
+            next.Release(100);
+            release.Set();
+            frozen.FinishBatch();
+            Assert.That(frozen.Interrupted, Is.Zero);
+        }
+
+        // The item catches the interrupt itself, as the game services do. The next one in the same batch fails for real.
+        [Test]
+        public void ErrorInTheSameBatch_AfterAnInterruptTheItemCaught_StillReachesTheGameLoop()
+        {
+            using Frozen frozen = new(false, 120, degreeOfParallelism: 1);
+            using ManualResetEventSlim never = new(false);
+            frozen.StartBatch(2, index =>
+            {
+                if (index == 1)
+                    throw new InvalidOperationException("real");
+
+                try { never.Wait(); }
+                catch (ThreadInterruptedException) { }
+            });
+            frozen.WaitUntilWaiting(1);
+            frozen.Pass(120);
+            Assert.Throws<InvalidOperationException>(frozen.FinishBatch);
+        }
+
+        // The monitor alone: its own thread looks, and a thread that moves on at the last moment is left alone.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ItsOwnThreadLooks_AndSparesAThreadThatJustMovedOn(bool movesOn)
+        {
+            using ManualResetEventSlim never = new(false);
+            using ManualResetEventSlim interrupted = new(false);
+            using ManualResetEventSlim interruptSent = new(false);
+            using ManualResetEventSlim asked = new(false);
+            TickThreadProgress progress = new();
+            Thread thread = new(() =>
+            {
+                progress.Begin();
+                progress.Item = 0;
+
+                try { never.Wait(); }
+                catch (ThreadInterruptedException) { interrupted.Set(); }
+            }) { IsBackground = true, Name = "Alone" };
+            thread.Start();
+            Assert.That(SpinWait.SpinUntil(() => progress.Item == 0 && (thread.ThreadState & ThreadState.WaitSleepJoin) != 0, 5000), Is.True);
+
+            TickFreezeMonitor monitor = new([progress], index =>
+            {
+                // Reading the item's name is the last thing before the interrupt.
+                if (movesOn)
+                    Volatile.Write(ref progress.Item, index + 1);
+
+                asked.Set();
+                return "thing";
+            }, 1, text => { if (text.Contains("interrupt:")) interruptSent.Set(); }, pollMs: 1, reportAfterMs: 5);
+            typeof(TickFreezeMonitor).GetField("_interruptAfterMs", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(monitor, 10L);
+            monitor.Start();
+
+            try
+            {
+                Assert.That(asked.Wait(5000), Is.True, "nobody looked");
+                Assert.That(interrupted.Wait(movesOn ? 300 : 5000), Is.EqualTo(!movesOn));
+                Assert.That(interruptSent.Wait(movesOn ? 0 : 5000), Is.EqualTo(!movesOn));
+            }
+            finally
+            {
+                monitor.Stop();
+                never.Set();
+                thread.Join();
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheReportNamesTheItemThatIsStuck(bool sharedSemaphore)
+        {
+            using Frozen frozen = new(sharedSemaphore, 0);
+            using ManualResetEventSlim release = new(false);
+            frozen.StartBatch(100, index => { if (index == 37) release.Wait(); }, special: 37);
+            frozen.WaitUntilWaiting(1);
+            frozen.Pass(30);
+            Assert.That(frozen.Reports[0], Does.Contain(nameof(SpecialItem)));
+            release.Set();
+            frozen.FinishBatch();
+        }
+
+        [TestCase(false, 0, 0)]
+        [TestCase(false, 120, 120_000)]
+        [TestCase(true, 0, 0)]
+        [TestCase(true, 120, 0)]
+        public void TheServerSettingsChooseTheExecutor(bool sharedSemaphore, int interruptSeconds, long interruptAfterMs)
+        {
+            bool oldShared = Properties.GAME_LOOP_SHARED_WORKER_SEMAPHORE;
+            int oldInterrupt = Properties.GAME_LOOP_FREEZE_INTERRUPT_SECONDS;
+
+            try
+            {
+                Properties.GAME_LOOP_SHARED_WORKER_SEMAPHORE = sharedSemaphore;
+                Properties.GAME_LOOP_FREEZE_INTERRUPT_SECONDS = interruptSeconds;
+                TickExecutorInitParams parameters = new(static _ => { }, static () => 0);
+                Assert.That(TickExecutorFactory.Create(1, "SettingsTest", parameters), Is.TypeOf<SerialTickExecutor>());
+
+                TickExecutor executor = TickExecutorFactory.Create(2, "SettingsTest", parameters);
+                Assert.That(executor, Is.TypeOf(sharedSemaphore ? typeof(SharedSemaphoreTickExecutor) : typeof(ParallelTickExecutor)));
+                object monitor = executor.GetType().GetField("_freezeMonitor", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(executor);
+                Assert.That(typeof(TickFreezeMonitor).GetField("_interruptAfterMs", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(monitor),
+                    Is.EqualTo(interruptAfterMs));
+            }
+            finally
+            {
+                Properties.GAME_LOOP_SHARED_WORKER_SEMAPHORE = oldShared;
+                Properties.GAME_LOOP_FREEZE_INTERRUPT_SECONDS = oldInterrupt;
             }
         }
 
@@ -340,7 +519,8 @@ namespace DOL.UnitTests
             Assert.That(TickItemDescription.Of(new Item(1)), Is.EqualTo(nameof(Item)));
         }
 
-        private sealed record Item(int Index);
+        private record Item(int Index);
+        private sealed record SpecialItem(int Index) : Item(Index);
 
         // An executor with a batch running on its own caller thread, and a monitor whose time the test decides.
         private sealed class Frozen : IDisposable
@@ -393,9 +573,9 @@ namespace DOL.UnitTests
                 started.Wait();
             }
 
-            public void StartBatch(int count, Action<int> action)
+            public void StartBatch(int count, Action<int> action, int special = -1)
             {
-                List<Item> items = Enumerable.Range(0, count).Select(static x => new Item(x)).ToList();
+                List<Item> items = Enumerable.Range(0, count).Select(x => x == special ? new SpecialItem(x) : new Item(x)).ToList();
                 _done = 0;
                 _error = null;
                 _ended.Reset();
@@ -425,6 +605,16 @@ namespace DOL.UnitTests
                 {
                     TickThreadProgress[] active = _progress.Where(static x => Volatile.Read(ref x.Batch) != TickThreadProgress.IDLE).ToArray();
                     return active.Length == threads + busy && active.Count(static x => (x.Thread.ThreadState & ThreadState.WaitSleepJoin) != 0) == threads;
+                }, 10000), Is.True, "They never got stuck.");
+            }
+
+            // Until every thread still in the batch, one at least, waits.
+            public void WaitUntilStuck()
+            {
+                Assert.That(SpinWait.SpinUntil(() =>
+                {
+                    TickThreadProgress[] active = _progress.Where(static x => Volatile.Read(ref x.Batch) != TickThreadProgress.IDLE).ToArray();
+                    return active.Length > 0 && active.All(static x => (x.Thread.ThreadState & ThreadState.WaitSleepJoin) != 0);
                 }, 10000), Is.True, "They never got stuck.");
             }
 

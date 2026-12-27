@@ -19,6 +19,8 @@ namespace DOL.GS
 
         public const int REPORT_AFTER_MS = 30_000;
         public const int REPEAT_AFTER_MS = 60_000;
+        private const int STILL_MS = 5_000;         // The world only moves again once no thread stands still this long,
+        private const int MOVING_FOR_MS = 10_000;   // and that for this long: a freed thread may run into the same lock again.
         private const int POLL_MS = 1_000;
         private const int MAX_STEP_MS = 5_000;      // A PC that slept for an hour is not an hour of freeze.
         private const int MAX_THREADS_SHOWN = 12;
@@ -27,13 +29,16 @@ namespace DOL.GS
         private readonly Func<int, object> _getItem;
         private readonly long _interruptAfterMs;    // 0 = never.
         private readonly Action<string> _report;
+        private readonly int _pollMs;
+        private readonly int _reportAfterMs;
 
         private readonly Lock _checkLock = new();
         private readonly Observation[] _observations;
         private bool _reporting;
         private bool _interruptUsed;
         private long _sinceReportMs;
-        private long _longestMs;
+        private long _movingMs;
+        private long _frozenMs;                     // From the start of the freeze.
         private string _stage;
 
         private readonly ManualResetEvent _stop = new(false);
@@ -47,14 +52,17 @@ namespace DOL.GS
         }
 
         /// <param name="getItem">Gives the item at a position of the current batch.</param>
-        /// <param name="report">For tests. The log when left out.</param>
-        public TickFreezeMonitor(TickThreadProgress[] threads, Func<int, object> getItem, int interruptAfterSeconds, Action<string> report = null)
+        /// <param name="report">For tests, as the ones after it. The log when left out.</param>
+        public TickFreezeMonitor(TickThreadProgress[] threads, Func<int, object> getItem, int interruptAfterSeconds, Action<string> report = null,
+            int pollMs = POLL_MS, int reportAfterMs = REPORT_AFTER_MS)
         {
             _threads = threads;
             _getItem = getItem;
             _interruptAfterMs = interruptAfterSeconds <= 0 ? 0 : Math.Max(interruptAfterSeconds * 1000L, REPORT_AFTER_MS);
             _report = report ?? LogReport;
             _observations = new Observation[threads.Length];
+            _pollMs = pollMs;
+            _reportAfterMs = reportAfterMs;
         }
 
         public void Start()
@@ -78,7 +86,7 @@ namespace DOL.GS
         {
             long lastCheck = Environment.TickCount64;
 
-            while (!_stop.WaitOne(POLL_MS))
+            while (!_stop.WaitOne(_pollMs))
             {
                 long now = Environment.TickCount64;
 
@@ -102,6 +110,7 @@ namespace DOL.GS
             lock (_checkLock)
             {
                 int active = 0;
+                long longestMs = 0;
                 List<int> frozen = null;
 
                 for (int i = 0; i < _threads.Length; i++)
@@ -120,20 +129,27 @@ namespace DOL.GS
                     }
 
                     seen.StalledMs += elapsedMs;
+                    longestMs = Math.Max(longestMs, seen.StalledMs);
 
-                    if (seen.StalledMs >= REPORT_AFTER_MS)
+                    if (seen.StalledMs >= _reportAfterMs)
                         (frozen ??= new()).Add(i);
                 }
 
+                _frozenMs = _reporting ? _frozenMs + elapsedMs : longestMs;
+                _sinceReportMs += elapsedMs;
+
                 if (frozen == null)
                 {
-                    ReportEnd();
+                    _movingMs = longestMs < STILL_MS ? _movingMs + elapsedMs : 0;
+
+                    if (_reporting && _movingMs >= MOVING_FOR_MS)
+                        ReportEnd();
+
                     return;
                 }
 
+                _movingMs = 0;
                 frozen.Sort((a, b) => _observations[b].StalledMs.CompareTo(_observations[a].StalledMs));
-                _longestMs = Math.Max(_longestMs, _observations[frozen[0]].StalledMs);
-                _sinceReportMs += elapsedMs;
 
                 if (!_reporting || _sinceReportMs >= REPEAT_AFTER_MS)
                 {
@@ -151,7 +167,7 @@ namespace DOL.GS
         private void ReportFreeze(List<int> frozen)
         {
             _stage = GameLoop.ActiveService?.ServiceName ?? "unknown stage";
-            StringBuilder text = new($"SERVER_FROZEN stage={_stage} seconds={_observations[frozen[0]].StalledMs / 1000} threads={frozen.Count}:");
+            StringBuilder text = new($"SERVER_FROZEN stage={_stage} seconds={_frozenMs / 1000} threads={frozen.Count}:");
 
             foreach (int i in frozen.Take(MAX_THREADS_SHOWN))
                 text.Append($" [{Describe(i)}]");
@@ -173,13 +189,9 @@ namespace DOL.GS
 
         private void ReportEnd()
         {
-            if (_reporting)
-                _report($"SERVER_FROZEN ended stage={_stage} seconds={_longestMs / 1000}: the world goes on.");
-
+            _report($"SERVER_FROZEN ended stage={_stage} seconds={(_frozenMs - _movingMs) / 1000}: the world goes on.");
             _reporting = false;
             _interruptUsed = false;
-            _sinceReportMs = 0;
-            _longestMs = 0;
         }
 
         private void TryInterruptOne(List<int> frozen)

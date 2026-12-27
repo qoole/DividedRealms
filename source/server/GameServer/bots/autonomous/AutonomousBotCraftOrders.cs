@@ -383,7 +383,7 @@ public static class AutonomousBotCraftOrders
     /// <summary>Moves the real item between the two bags, as the Realm Exchange moves a sold item; nothing is copied.</summary>
     private static bool Hand(GameBot crafter, GameBot buyer, DbInventoryItem piece)
     {
-        lock (AutonomousBotStatusPersistence.DatabaseWriteLock)
+        using (AiProfile.Lock(AutonomousBotStatusPersistence.DatabaseWriteLock, AiSystem.LockDatabaseWrite))
         {
             eInventorySlot slot = buyer.Inventory.FindFirstEmptySlot(eInventorySlot.FirstBackpack, eInventorySlot.LastBackpack);
             int originalSlot = piece.SlotPosition;
