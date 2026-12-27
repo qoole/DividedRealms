@@ -162,11 +162,14 @@ public sealed class UT_BonedancerSupportCastLifecycle
         _region = new Region(new RegionData { Id = 100, Name = "Bone test", Description = "Bone test", Mobs = [] });
         SetTime(100_000);
         ScriptMgr.ClearSpellHandlerCache();
+        // The servants cast from this line; every world has it, a test has no world.
+        SkillBase.RegisterSpellLine(new SpellLine(GlobalSpellsLines.Mob_Spells, GlobalSpellsLines.Mob_Spells, "", true));
     }
 
     [TearDown]
     public void TearDown()
     {
+        SkillBase.UnRegisterSpellLine(GlobalSpellsLines.Mob_Spells);
         foreach (GameLiving actor in _actors)
         {
             actor.castingComponent.ServiceObjectId.Unregister();
