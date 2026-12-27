@@ -101,6 +101,12 @@ namespace DOL.GS
                             // a natural way, i.e. through inheritance.
                             GameInventoryItem playerItem = GameInventoryItem.Create(item);
 
+                            // Create doesn't copy a running reuse timer.
+                            int cooldown = item.CanUseAgainIn;
+
+                            if (cooldown > 0)
+                                playerItem.CanUseAgainIn = cooldown;
+
                             // Since the `DbInventoryItem` has just been loaded and we had to recreate one because of poo poo design, we need to take a new snapshot.
                             // The snapshot is used to ensure we're not saving every column on the next save.
                             playerItem.Dirty = false;
