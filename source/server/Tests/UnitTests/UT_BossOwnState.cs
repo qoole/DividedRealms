@@ -103,6 +103,21 @@ namespace DOL.UnitTests
             Assert.That(Read(second, running), Is.True, "and starts its own");
         }
 
+        /// <summary>The raider in front of him is all there is, or nobody can be seen: the boss must try again, not wait for a pick
+        /// that never came until the fight is over.</summary>
+        [TestCase(typeof(BirghirBrain), "PickPlayer", "IsTargetPicked")]
+        [TestCase(typeof(IarnvidiurBrain), "PickPlayerToDD", "IsTargetPicked")]
+        [TestCase(typeof(SteinvorBrain), "PickPlayer", "PickedTarget")]
+        [TestCase(typeof(GuthlacBrain), "PickRandomTarget", "StartCastRoot")]
+        public void APickThatFindsNobodyIsTriedAgain(Type brainType, string pick, string waiting)
+        {
+            StandardMobBrain brain = Give(Put<Boss>(Glacier, 20_000, 20_000, 1_000), (StandardMobBrain)Activator.CreateInstance(brainType)!);
+            if (brainType == typeof(GuthlacBrain)) Fight(brain, Raider(Glacier, 20_200, 20_000, 1_000));
+            Write(brain, waiting, true);
+            Timer(brain, pick);
+            Assert.That(Read(brain, waiting), Is.False);
+        }
+
         [Test]
         public void NosdodenForgetsTheSpiritAndTheRaiderOfAnEarlierFight()
         {

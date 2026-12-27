@@ -154,11 +154,11 @@ namespace DOL.AI.Brain
                             RandomTarget = null; //reset random target to null
                             if (oldTarget != null) Body.TargetObject = oldTarget; //return to old target
                             Body.StartAttack(oldTarget); //start attack old target
-                            IsTargetPicked = false;
                         }
                     }
                 }
             }
+            IsTargetPicked = false; // also when nobody could be picked, or he would cast no more in this fight
             return 0;
         }
         public bool IsTargetPicked = false;
@@ -496,6 +496,8 @@ namespace DOL.AI.Brain
                     }
                 }
             }
+            if (CanCast == false)
+                StartCastRoot = false; // nobody near but his target: he looks again later
             return 0;
         }
         public int CastRoot(ECSGameTimer timer)
@@ -559,6 +561,7 @@ namespace DOL.AI.Brain
                 StartCastRoot = false;
                 CanCast = false;
                 RandomTarget2 = null;
+                PlayersToDD.Clear();
                 if (!RemoveAdds)
                 {
                     foreach (GameNPC npc in Body.GetNPCsInRadius(5000))
@@ -629,7 +632,8 @@ namespace DOL.AI.Brain
         }
         public int SpawnBombTimer(ECSGameTimer timer)
         {
-            if (!IsFrozenBombUp())
+            // Not after his death or the end of the fight: that spike would hit the winners, or stand here until the next raid.
+            if (Body.IsAlive && HasAggro && !IsFrozenBombUp())
                 SpawnFrozenBomb();
 
             new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(ResetBomb), 5000);
@@ -806,7 +810,10 @@ namespace DOL.GS
 
         protected int Explode(ECSGameTimer timer)
         {
-            if (IsAlive && TargetObject != null)
+            // With nobody near it only goes away: one that stood on would keep Guthlac from making another.
+            if (TargetObject == null)
+                return KillBomb(timer);
+            if (IsAlive)
             {
                 //SetGroundTarget(X, Y, Z);
                 CastSpell(GuthlacIceSpike_aoe, SkillBase.GetSpellLine(GlobalSpellsLines.Mob_Spells),false);

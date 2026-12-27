@@ -136,7 +136,7 @@ namespace DOL.AI.Brain
 		public int TeleportPlayer(ECSGameTimer timer)
         {
 			GameLiving oldTarget = Body.TargetObject as GameLiving; //old target (a bot target made the old cast throw)
-			if (TeleportTarget != null && TeleportTarget.IsAlive && TeleportTarget.CurrentRegionID == Body.CurrentRegionID)
+			if (Body.IsAlive && TeleportTarget != null && TeleportTarget.IsAlive && TeleportTarget.CurrentRegionID == Body.CurrentRegionID)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -220,6 +220,8 @@ namespace DOL.AI.Brain
 					}
 				}
 			}
+			if (RandomTarget == null)
+				IsTargetPicked = false; // nobody could be picked: she tries again, or she would cast no more in this fight
 			return 0;
 		}
 		public int ResetDD(ECSGameTimer timer)

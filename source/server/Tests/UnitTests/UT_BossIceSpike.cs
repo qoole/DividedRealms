@@ -51,6 +51,38 @@ namespace DOL.UnitTests
             Assert.That(Spikes(Glacier), Is.EqualTo(1));
         }
 
+        [TestCase(true, TestName = "No spike from a dead Guthlac")]
+        [TestCase(false, TestName = "No spike once the fight is over")]
+        public void NoSpikeAfterTheFight(bool died)
+        {
+            var brain = Guthlac(Glacier);
+            if (died) ((Boss)brain.Body).Dead = true;
+            else brain.ClearAggroList();
+            Timer(brain, "SpawnBombTimer");
+            Assert.That(Spikes(Glacier), Is.Zero);
+        }
+
+        public sealed class Spike : FrozenBomb
+        {
+            public int Casts, Deaths;
+            public override bool IsAlive => Deaths == 0;
+            public override bool CastSpell(Spell spell, SpellLine line, bool checkLos) => ++Casts > 0;
+            public override void Die(GameObject killer) => Deaths++;
+        }
+
+        [Test]
+        public void ASpikeWithNobodyNearGoesAwayWithoutABlast()
+        {
+            var spike = Put<Spike>(Glacier, 20_000, 20_000, 1_000);
+            Timer(spike, "Explode");
+            Assert.That((spike.Casts, spike.Deaths), Is.EqualTo((0, 1)));
+
+            var other = Put<Spike>(Glacier, 21_000, 20_000, 1_000);
+            other.TargetObject = Raider(Glacier, 21_100, 20_000, 1_000);
+            Timer(other, "Explode");
+            Assert.That((other.Casts, other.Deaths), Is.EqualTo((1, 0)), "the blast, and a second later its end");
+        }
+
         [Test]
         public void ARaiderInAnotherRegionGetsNoSpikeAtHisPlaceHere()
         {

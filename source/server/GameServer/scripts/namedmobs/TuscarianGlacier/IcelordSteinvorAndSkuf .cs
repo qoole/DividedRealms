@@ -262,6 +262,8 @@ namespace DOL.AI.Brain
                     }
                 }
             }
+            if (RandomTarget == null)
+                PickedTarget = false; // nobody could be picked: he tries again, or there would be no more pillars in this fight
             return 0;
         }
 

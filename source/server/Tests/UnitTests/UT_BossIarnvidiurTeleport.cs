@@ -52,6 +52,17 @@ namespace DOL.UnitTests
             });
         }
 
+        [Test]
+        public void KilledJustBeforeTheTeleportSheMovesNobody()
+        {
+            var brain = Spawn();
+            brain.Think();
+            Timer(brain, "PickTeleportPlayer");
+            _body.Dead = true;
+            Timer(brain, "TeleportPlayer");
+            Assert.That(_raider.Moves, Is.Zero);
+        }
+
         [TestCase(true, TestName = "The picked raider died before the teleport")]
         [TestCase(false, TestName = "The picked raider left before the teleport")]
         public void ALostRaiderDoesNotEndTheTeleports(bool died)
