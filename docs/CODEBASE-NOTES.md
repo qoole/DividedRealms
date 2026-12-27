@@ -364,6 +364,13 @@ SqliteObjectDatabase serializes every insert, update and non-query behind a priv
 
 Refs: source/server/CoreDatabase/Handlers/SqliteObjectDatabase.cs:570-595; GS/bots/autonomous/AutonomousBotStatusPersistence.cs:17-21; source/server/CoreDatabase/SqlObjectDatabase.cs:43-54; GS/bots/GameBot.cs:4152-4180
 
+### A save made of several writes needs InterruptGate.Protect around all of them
+`interrupt-gate-saves` (rule)
+
+With the server property `game_loop_freeze_interrupt_seconds` on, `TickFreezeMonitor` may interrupt one waiting tick worker. A single database write is protected, and so is everything under `AiProfile.Lock(DatabaseWriteLock, AiSystem.LockDatabaseWrite)`; a plain `lock` on it is not. Any other save made of several writes that can run in a game loop turn needs `using InterruptGate.Protection notInterrupted = InterruptGate.Protect();` around all of them. Quests, guilds, housing and character creation are protected write by write only.
+
+Refs: source/server/CoreBase/Threading/InterruptGate.cs; GS/Managers/TickExecution/TickFreezeMonitor.cs; GS/Managers/GameLoop/AiProfile.cs; source/server/Tests/UnitTests/UT_InterruptGate.cs
+
 ### Recipe: add a server property or change its default so existing worlds get it
 `server-property-defaults` (recipe)
 

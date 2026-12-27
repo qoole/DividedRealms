@@ -98,7 +98,20 @@ brokers at inns), True 1.65's escape actives (1.2's gamebots don't use them) and
 - **Aroon's last Scaith speaks when his turn comes**, not one Scaith too early.
 - **Seeing stealthed enemies follows OpenDAoC again.** See Hidden reaches 900 units against a maxed stealther at every level, and the
   1,900 unit limit is gone: an enemy with little stealth is seen from farther away. Players and gamebots hide by the same rule.
-  These boss changes pass automated tests; nobody has played them in game yet.
+- **A Necromancer gets the power back when the servant doesn't cast.** The order is dropped, and one message says why: no line
+  of sight, too far away, silenced, interrupted and so on. Before, the power was lost, and an order that could not start could
+  block the next ones or be cast twice. An order that only waits for the servant's swing or current spell stays queued. The
+  reuse timer is not given back. Necromancer bots and companions get their power back too.
+- **Gamebots respect your PvP immunity** after login, death or a region change, as enemy players must. While it lasts, you, your
+  pets and your companions can't attack gamebots either. Monsters and guards are not affected.
+- **The Personal Bind Recall Stone keeps its wait** through a relog, a trip into a vault and a save by an account companion.
+- **Commands work in the server window.** `/who` answers, and `/shutdown stop` tells the players and reopens the server. A
+  command that needs your own character or a place in the world is refused with one line.
+- **A frozen world says what it is stuck on.** After 30 seconds the server log names the stage and the monster, bot or player each
+  stuck thread is working on (`SERVER_FROZEN`), and repeats it every minute. Two new server properties, both off and read at
+  server start: `game_loop_freeze_interrupt_seconds` gives up one stuck monster, bot or player per freeze as a last resort, never
+  in the middle of a save, and `game_loop_shared_worker_semaphore` wakes the worker threads the way OpenDAoC does.
+  All of these pass automated tests; nobody has played them in game yet.
 
 ## 1.2 (in development)
 
