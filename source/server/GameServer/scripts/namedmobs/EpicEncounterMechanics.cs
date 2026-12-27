@@ -82,8 +82,9 @@ namespace DOL.GS
         /// listed weapon; any other attacker (pets included) heals him to full. Off by default; when on, only those raiders fight him,
         /// everyone else stands clear and never puts an area spell on him (EpicEncounterTactics.CaerSidi).</summary>
         public static bool AllowFunusWeaponPuzzle { get => ServerProperties.Properties.EPIC_FUNUS_WEAPON_PUZZLE; set => ServerProperties.Properties.EPIC_FUNUS_WEAPON_PUZZLE = value; }
-        /// <summary>Skeletal Sacristan walks his loop at 195-250 without stopping, with 70% magic resists. On since 1.2: the raid's
-        /// parties wait at stations along his loop and hit him as he passes (EpicEncounterTactics.CaerSidi).</summary>
+        /// <summary>Skeletal Sacristan stands at his spawn until he is attacked, then runs his loop at a player's speed (191)
+        /// without stopping until the fight is over, with 70% magic resists. On since 1.2: the raid's parties wait at stations
+        /// along his loop and hit him as he passes (EpicEncounterTactics.CaerSidi).</summary>
         public static bool AllowSacristanPatrol { get => ServerProperties.Properties.EPIC_SACRISTAN_PATROL; set => ServerProperties.Properties.EPIC_SACRISTAN_PATROL = value; }
         /// <summary>Soul Reckoner takes no damage at all while a reckoned soul lives (not a quarter). On since 1.2: the souls
         /// are his required adds in the catalog.</summary>

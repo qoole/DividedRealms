@@ -57,7 +57,12 @@ namespace DOL.UnitTests
         }
 
         public sealed class TestFunus : Funus { public override bool IsAlive => true; }
-        public sealed class TestSacristan : DOL.GS.Scripts.SkeletalSacristan { public override bool IsAlive => true; }
+        public sealed class TestSacristan : DOL.GS.Scripts.SkeletalSacristan
+        {
+            public bool Untouched;
+            public override bool IsAlive => true;
+            public override bool InCombatInLast(int milliseconds) => !Untouched;
+        }
         public sealed class TestReckoner : SoulReckoner { public override bool IsAlive => true; }
         public sealed class TestCryptLord : CryptLord { public bool Dead; public override bool IsAlive => !Dead; }
         public sealed class TestMorbus : Morbus { public override bool IsAlive => true; }
@@ -277,14 +282,14 @@ namespace DOL.UnitTests
                 Is.EqualTo(points.Select(p => ((float)p.X, (float)p.Y, (float)p.Z))), "the stations follow his own path");
             Assert.That(EpicEncounterTactics.SacristanStations, Has.Length.EqualTo(11));
 
-            // Walk him round his loop at 220 a second and ask 16 parties (a raid of 125) every second.
+            // Run him round his loop at 191 a second and ask 16 parties (a raid of 125) every second.
             var sacristan = Npc<TestSacristan>(31826, 32256, 16750);
             Vector3[] loop = EpicEncounterTactics.SacristanPatrol;
             int seconds = 0, rangedCovered = 0, meleeCovered = 0;
             for (int leg = 0; leg < loop.Length; leg++)
             {
                 Vector3 a = loop[leg], b = loop[(leg + 1) % loop.Length];
-                int steps = (int)Math.Ceiling(Flat(a, b) / 220);
+                int steps = (int)Math.Ceiling(Flat(a, b) / DOL.GS.Scripts.SkeletalSacristan.PATROL_SPEED);
                 for (int s = 0; s < steps; s++, seconds++)
                 {
                     Vector3 p = Vector3.Lerp(a, b, s / (float)steps);
@@ -301,15 +306,22 @@ namespace DOL.UnitTests
                     if (melee > 0) meleeCovered++;
                 }
             }
-            Assert.That(seconds, Is.InRange(70, 90), "about 80 s a round");
+            Assert.That(seconds, Is.InRange(85, 100), "about 90 s a round");
             Assert.That(rangedCovered, Is.EqualTo(seconds), "casters and archers of some party reach him every second of his loop");
             Assert.That(meleeCovered / (double)seconds, Is.GreaterThan(0.3), "melee catch him at the stations");
             // Out of reach: wait at the station, keeping him as the target.
             Move(sacristan, 33112, 35808, 16750);
             var far = EpicEncounterTactics.SacristanAdvice(EpicEncounterTactics.SacristanStations[0], sacristan, 0, false);
             Assert.That((far.Action, far.StandAt), Is.EqualTo((EpicEncounterTactics.BotAction.Reposition, (Vector3?)EpicEncounterTactics.SacristanStations[0])));
-            EpicEncounterMechanics.AllowSacristanPatrol = false;
+            // Nobody has attacked him yet: he stands at his spawn, so the raid goes to him and pulls him.
             var bot = Npc<Bot>(31826, 32256, 16750);
+            sacristan.Untouched = true;
+            Assert.That(EpicEncounterTactics.Decide(bot, sacristan, [sacristan], 0, false, 1_000).Action,
+                Is.EqualTo(EpicEncounterTactics.BotAction.None), "before the pull they fight him where he stands");
+            sacristan.Untouched = false;
+            Assert.That(EpicEncounterTactics.Decide(bot, sacristan, [sacristan], 0, false, 1_000).Action,
+                Is.EqualTo(EpicEncounterTactics.BotAction.Reposition), "once he runs they wait at their station");
+            EpicEncounterMechanics.AllowSacristanPatrol = false;
             Assert.That(EpicEncounterTactics.Decide(bot, sacristan, [sacristan], 0, false, 1_000).Action,
                 Is.EqualTo(EpicEncounterTactics.BotAction.None), "patrol off: he stands when hit, the raid fights him as in 1.1");
         }

@@ -1481,7 +1481,7 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("npc", "epic_funus_bot_shield_guard", "Caer Sidi: while Funus's weapon puzzle is on, the sting of a damage shield on a bot he hits neither heals nor hurts him (True, 1.2): a bot can't take a shield off, and its sting would heal him to full. False: as the original, the sting of a bot of a class he doesn't take damage from heals him to full. Real players keep the original either way.", true)]
 		public static bool EPIC_FUNUS_BOT_SHIELD_GUARD = true;
 
-		[ServerProperty("npc", "epic_sacristan_patrol", "Caer Sidi: the Skeletal Sacristan walks his loop at full speed and never stops, with 70% magic resists (True, 1.2). The raid waits along his loop and hits him as he passes.", true)]
+		[ServerProperty("npc", "epic_sacristan_patrol", "Caer Sidi: the Skeletal Sacristan stands still until he is attacked, then runs his loop at a player's normal speed and never stops until the fight is over, with 70% magic resists (True, 1.2). The raid waits along his loop and hits him as he passes. False: 55% magic resists, and he walks his loop slowly and stands still while he is hit.", true)]
 		public static bool EPIC_SACRISTAN_PATROL = true;
 
 		[ServerProperty("npc", "epic_soul_reckoner_full_shield", "Caer Sidi: Soul Reckoner takes no damage at all while a reckoned soul lives (True, 1.2; False: a quarter).", true)]

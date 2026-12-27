@@ -4,11 +4,34 @@ using DOL.AI.Brain;
 using DOL.Database;
 using DOL.Events;
 using DOL.GS;
+using DOL.GS.Movement;
+using DOL.GS.Scripts;
 
 namespace DOL.GS.Scripts
 {
     public class SkeletalSacristan : GameEpicBoss
     {
+        /// <summary>A player's normal run speed: he can be kept up with, but only just.</summary>
+        public const short PATROL_SPEED = 191;
+
+        /// <summary>He runs until he has not been hit for this long, then the fight is over.</summary>
+        public const int FIGHT_MILLISECONDS = 60 * 1000;
+
+        /// <summary>His loop round the corridor. His spawn lies on the way to the sixth point.</summary>
+        public static readonly (int X, int Y, int Z)[] PatrolPoints =
+        [
+            (31826, 32256, 16750),
+            (32846, 32250, 16750),
+            (35357, 32243, 16494),
+            (35408, 35788, 16494),
+            (33112, 35808, 16750),
+            (30259, 35800, 16750),
+            (30238, 32269, 16750)
+        ];
+
+        /// <summary>The point he runs to first when he is attacked at his spawn (an index of PatrolPoints).</summary>
+        public const int FIRST_PATROL_POINT = 5;
+
         public override int GetResist(eDamageType damageType)
         {
             switch (damageType)
@@ -75,7 +98,8 @@ namespace DOL.GS.Scripts
 
         public override void ReturnToSpawnPoint(short speed)
         {
-            if (IsAlive)
+            // With the original patrol he goes home once the fight is over, and waits there.
+            if (IsAlive && (!EpicEncounterMechanics.AllowSacristanPatrol || InCombatInLast(FIGHT_MILLISECONDS)))
                 return;
             base.ReturnToSpawnPoint(speed);
         }
@@ -92,20 +116,84 @@ namespace DOL.AI.Brain
 	{
         public SkeletalSacristanBrain()
         {
-            _roamingPathPoints.Add(new Point3D(31826, 32256, 16750));
-            _roamingPathPoints.Add(new Point3D(32846, 32250, 16750));
-            _roamingPathPoints.Add(new Point3D(35357, 32243, 16494));
-            _roamingPathPoints.Add(new Point3D(35408, 35788, 16494));
-            _roamingPathPoints.Add(new Point3D(33112, 35808, 16750));
-            _roamingPathPoints.Add(new Point3D(30259, 35800, 16750));
-            _roamingPathPoints.Add(new Point3D(30238, 32269, 16750));
+            foreach ((int x, int y, int z) in SkeletalSacristan.PatrolPoints)
+                _roamingPathPoints.Add(new Point3D(x, y, z));
         }
 
         private List<Point3D> _roamingPathPoints = new List<Point3D>();
         private int _lastRoamIndex = 0;
+        private bool _running;
+
+        /// <summary>
+        /// The original fight: he stands at his spawn until somebody attacks him, then runs his loop at a steady speed, with
+        /// no stop at the corners, until the fight is over.
+        /// </summary>
+        private void ThinkOriginal()
+        {
+            if (Body.IsAlive && Body.InCombatInLast(SkeletalSacristan.FIGHT_MILLISECONDS))
+            {
+                // Only the aggro state may think while he runs: the idle state stops him and the patrol state turns him back
+                // to the last corner.
+                if (HasAggro)
+                {
+                    if (FSM.GetCurrentState() != FSM.GetState(eFSMStateType.AGGRO))
+                        FSM.SetCurrentState(eFSMStateType.AGGRO);
+
+                    base.Think();
+                }
+
+                if (!_running || !Body.IsMovingOnPath)
+                    RunLoopFrom(_running ? PointAhead() : SkeletalSacristan.FIRST_PATROL_POINT);
+
+                _running = true;
+                return;
+            }
+
+            if (_running)
+            {
+                StopRunning();
+                ClearAggroList();
+                Body.Health = Body.MaxHealth;
+            }
+
+            base.Think();
+        }
+
+        /// <summary>Starts the loop at one of its points (an index of PatrolPoints).</summary>
+        private void RunLoopFrom(int point)
+        {
+            var points = SkeletalSacristan.PatrolPoints;
+            Body.MaxSpeedBase = SkeletalSacristan.PATROL_SPEED; // the first leg is run at this, whatever the path says
+            Body.CurrentPathPoint = MovementMgr.CreatePath(EPathType.Loop, SkeletalSacristan.PATROL_SPEED, [.. points[point..], .. points[..point]]);
+            Body.MoveOnPath(SkeletalSacristan.PATROL_SPEED);
+        }
+
+        /// <summary>The point he was running to when something stopped him, so that he never turns back.</summary>
+        private int PointAhead()
+        {
+            PathPoint ahead = Body.CurrentPathPoint;
+            int index = ahead == null ? -1 : Array.IndexOf(SkeletalSacristan.PatrolPoints, (ahead.X, ahead.Y, ahead.Z));
+            return index < 0 ? SkeletalSacristan.FIRST_PATROL_POINT : index;
+        }
+
+        private void StopRunning()
+        {
+            _running = false;
+            Body.StopMoving();
+            Body.CurrentPathPoint = null; // with a path he would patrol it on his own
+        }
 
         public override void Think()
 		{
+            if (EpicEncounterMechanics.AllowSacristanPatrol)
+            {
+                ThinkOriginal();
+                return;
+            }
+
+            if (_running)
+                StopRunning();
+
             if (Body.IsAlive)
             {
                 if (Body.IsWithinRadius(_roamingPathPoints[_lastRoamIndex], 100))
@@ -118,7 +206,7 @@ namespace DOL.AI.Brain
                     _lastRoamIndex = 0;
                     Body.ReturnToSpawnPoint(NpcMovementComponent.DEFAULT_WALK_SPEED);
                 }
-                else if (Body.InCombatInLast(10 * 1000) && !EpicEncounterMechanics.AllowSacristanPatrol)
+                else if (Body.InCombatInLast(10 * 1000))
                 {
                     // Run 18 (2026-10-17, owner: change mechanics to suit bots): the raid chased him round his loop for
                     // 40 minutes without killing him; a 300-bot raid cannot keep up with a target that never stops. He
@@ -129,9 +217,8 @@ namespace DOL.AI.Brain
                     // Goal 3 (owner permission to tune epic bosses, 2026-10-07): he walked his loop at 195-250, faster than
                     // a raid runs (~191), so most of a 300-bot raid could never keep up (Caer Sidi run: 86% -> 60% in 15
                     // minutes with 80+ bots idle and re-called). A walk the raid can follow keeps the chase. The original loop
-                    // (195-250, never stopping) is behind EpicEncounterMechanics.AllowSacristanPatrol.
-                    Body.WalkTo(_roamingPathPoints[_lastRoamIndex], EpicEncounterMechanics.AllowSacristanPatrol
-                        ? (short)Util.Random(195, 250) : (short)Util.Random(130, 160));
+                    // (never stopping) is behind EpicEncounterMechanics.AllowSacristanPatrol.
+                    Body.WalkTo(_roamingPathPoints[_lastRoamIndex], (short)Util.Random(130, 160));
             }
 
             if (Body.InCombatInLast(60 * 1000) == false && Body.InCombatInLast(65 * 1000))

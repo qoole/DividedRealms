@@ -6,7 +6,7 @@
   "realm": "Albion",
   "facts": [
     {
-      "text": "Level 77, 100,000 health. He walks a fixed round of the high walk; Offline DAoC makes him stand while he is fought, because a raid could not keep up with his round.",
+      "text": "Level 77, 100,000 health. He stands on the high walk until somebody attacks him, then runs a fixed round of it at a player's normal speed and does not stop until the fight is over.",
       "provenance": "game",
       "source": "source/server/GameServer/scripts/namedmobs/CaerSidi/SkeletalSacristan.cs"
     },
@@ -16,7 +16,7 @@
       "source": "common usage"
     },
     {
-      "text": "Skeletal Sacristan: level 77, 100,000 health, GetResist 40 melee / 55 other (70 only with AllowSacristanPatrol, off); stops his round while in combat; 60 s without combat heals him to full.",
+      "text": "Skeletal Sacristan: level 77, 100,000 health, GetResist 40 melee / 70 other; stands at his spawn until attacked, then runs his loop at 191 without a stop; 60 s without a hit heals him to full and he goes back to his spawn. With the server property epic_sacristan_patrol off: 55 other, walks his round and stands while he is hit.",
       "provenance": "game",
       "source": "source/server/GameServer/scripts/namedmobs/CaerSidi/SkeletalSacristan.cs"
     },
@@ -26,8 +26,8 @@
       "source": "LORE"
     }
   ],
-  "story": "The Skeletal Sacristan kept the vessels of the chapel of Caer Sidi on its high walk: the cups, the lamps, the vestments and the rim of the cauldron that nine maidens kept warm, lent by Arawn to feed his prisoners. The Inconnu say he was a keeper of the treasury of a great church of the old province who came to Annwn with his keys on his belt. His work was a round from the sacristy to the chapel and back, checking each vessel against his list, fast and never stopping; the prisoners in the yard set their hours by him. When the gaol rose the vessels were broken or carried off and the rim went down to the larders, and he went on with his round, checking for things that are no longer there.\n\nIn the first seasons Albion's companies chased him round the walk for an hour and came down too tired to climb, while the yard laughed; the galleries' sorcerers had long known their spells did little to him. Something went out of his round when the end of the world first fell. Now, struck, he stops and stands as a sacristan stands when someone reaches for the plate, and if the trouble leaves him alone long enough he goes back to his round untouched, because a sacristan does not leave a list half checked.\n\nDame Ysolde did not chase him. She set her shields across the narrow stretch of the walk past the chapel door and let him come to her; her company's swords did the work, because his bones turned spells as a good lock turns a wrong key. When he fell, his keys fitted nothing on the walk. Brother Cadoc kept one; it hangs in the sacristy at Caer Gothwaite and fits no lock there.\n\nThe Church calls him the one honest worker in Caer Sidi; the Inconnu, the last keeper who keeps his task exactly. His list grows with what companies leave on his walk. Caer Gothwaite's companies leave an unfired clay cup on his shelf.",
-  "legend": "The Skeletal Sacristan is level 77 with 100,000 health and walks a fixed loop of the high walk. In the original he never stopped and outran whole raids; here he stops and fights as soon as he is hit, and stays put while the fight keeps going. Melee kill: 40% less from slash, crush and thrust, 55% less from everything else. Set the tanks across the narrow stretch of the walk past the chapel door, let him walk into you, and burn him with steel. Commit when you engage: if the fight goes quiet for a minute he heals to full and goes back to his round. No adds of his own. The old raids that ran after him for an hour still talk about it, and none of them fondly. Caer Gothwaite raids leave a clay cup on his shelf after.",
+  "story": "The Skeletal Sacristan kept the vessels of the chapel of Caer Sidi on its high walk: the cups, the lamps, the vestments and the rim of the cauldron that nine maidens kept warm, lent by Arawn to feed his prisoners. The Inconnu say he was a keeper of the treasury of a great church of the old province who came to Annwn with his keys on his belt. His work was a round from the sacristy to the chapel and back, checking each vessel against his list, fast and never stopping; the prisoners in the yard set their hours by him. When the gaol rose the vessels were broken or carried off and the rim went down to the larders, and he went on with his round, checking for things that are no longer there.\n\nIn the first seasons Albion's companies chased him round the walk for an hour and came down too tired to climb, while the yard laughed; the galleries' sorcerers had long known their spells did little to him. Something went out of his round when the end of the world first fell. Now he stands on the walk with his list, as if he had lost his place in it, until somebody strikes him; then he remembers, and runs the whole round again without a stop, and if the trouble leaves him alone long enough he goes back to his place untouched, because a sacristan does not leave a list half checked.\n\nDame Ysolde did not chase him. She set her shields across the narrow stretch of the walk past the chapel door and let him come to her; her company's swords did the work, because his bones turned spells as a good lock turns a wrong key. When he fell, his keys fitted nothing on the walk. Brother Cadoc kept one; it hangs in the sacristy at Caer Gothwaite and fits no lock there.\n\nThe Church calls him the one honest worker in Caer Sidi; the Inconnu, the last keeper who keeps his task exactly. His list grows with what companies leave on his walk. Caer Gothwaite's companies leave an unfired clay cup on his shelf.",
+  "legend": "The Skeletal Sacristan is level 77 with 100,000 health and stands still on the high walk until somebody hits him. Then he runs a fixed loop of it at a player's normal speed and never stops, so you only keep up with him if you are faster than that. He never hits back. Melee kill: 40% less from slash, crush and thrust, 70% less from everything else. Do not chase him all together: spread the groups along his loop, hit him as he runs past, and wait for his next round, about a minute and a half. If nobody hits him for a minute he heals to full and goes back to where he stood. No adds of his own. The old raids that ran after him for an hour still talk about it, and none of them fondly. Caer Gothwaite raids leave a clay cup on his shelf after.",
   "yells": {
     "aggro": [
       "The vessels. Where are the vessels?",
@@ -60,26 +60,26 @@
   },
   "botLines": {
     "briefing": [
-      "sacristan walks a loop, he stops once hit. dont chase him, let him walk into us",
-      "tanks across the narrow bit past the chapel door",
-      "melee kill, spells do about half",
-      "a minute quiet and he heals full and walks off, commit"
+      "sacristan stands till hit, then runs his loop and never stops. dont chase him",
+      "spread out along the loop, hit him every time he runs past",
+      "melee kill, spells do a third",
+      "a minute without a hit and he heals full, so someone always hits him"
     ],
     "aftermathWin": [
       "sacristan down. his round is over",
-      "he stood still for once",
+      "he ran right into us, every round",
       "caught him first try",
       "the walk is quiet"
     ],
     "aftermathLoss": [
-      "nobody blocked his path",
+      "everyone chased him and nobody caught him",
       "pulled him and then everyone stopped",
       "his magic resist ate our casters, should have been steel",
-      "nobody stood in his way and he walked off before anyone had him"
+      "a minute without a hit and he was full again"
     ],
     "rumour": [
       "heard the sacristan still checks for vessels that are long gone",
-      "[someone said|heard] the sacristan used to outrun whole raids",
+      "[someone said|heard] the sacristan outruns whole raids",
       "heard the cauldron's rim is still down in the larders",
       "the inconnu say the cauldron was kept warm by nine maidens",
       "heard caer gothwaite groups leave a clay cup on the sacristan's shelf",
@@ -88,7 +88,7 @@
   },
   "loremasterTopic": {
     "keyword": "sacristan",
-    "text": "The keeper of the chapel's vessels in [Caer Sidi], who still walks his round of the high walk checking for cups that are gone. Once he never stopped; now, struck, he stands. [Dame Ysolde] waited for him on the narrow walk. See [Spectral Provisioner]."
+    "text": "The keeper of the chapel's vessels in [Caer Sidi], who still checks the high walk for cups that are gone. He stands until he is struck; then he runs his round and does not stop. [Dame Ysolde] waited for him on the narrow walk. See [Spectral Provisioner]."
   },
   "bookPage": "On the high walk we heard footsteps going round and round, always the same pace, always the same round, and Ennyn, our guide, said that the companies before ours had chased the Sacristan for an hour and never caught him. So we did not chase him. We stood across the walk in a wall and waited, and he came round to us, still looking for the vessels that are not there, and found us in his way instead. He seemed more puzzled than angry. When he fell he asked who would keep the vessels now. Nobody had an answer that would have comforted him.",
   "chronicle": {
@@ -113,7 +113,7 @@
     },
     {
       "title": "The Hour-Long Chase",
-      "text": "In the first seasons after the rising, the companies of Albion chased the sacristan round his walk, and the realm has never let them forget it.\n\nHe did not stop for them then. He did not stop for anything. A company that came up onto the high walk and struck him found him already gone past, walking his round at a pace no armoured knight could match for long, and it had to run after him, and strike him again, and run again, the length of the walk and back, while he checked his empty shelves. The galleries' sorcerers above him had worked out long before that their spells did little to him, which made the chase longer. Brother Cadoc of Caer Gothwaite wrote that Ennyn of the Inconnu told him of companies before Ysolde's that had chased the sacristan for an hour and come down the stair too tired to climb any further, and that the prisoners in the yard below had laughed.\n\nThat is no longer so. The Inconnu say that something went out of the sacristan's round when the end of the world first fell, as something went out of all Arawn's old keepers. He walks his round still, but when he is struck now, he stops. He turns and stands, as a sacristan stands when someone reaches for the plate, and he does not go on until the trouble is over. If the trouble lets him alone long enough, the Inconnu add, he goes back to his round untouched, as if he had never been interrupted, because a sacristan does not leave a list half checked.\n\nThe prisoners in the yard no longer set their hours by him. They say the gaol's clock has been wrong since the sacristan learned to stand still."
+      "text": "In the first seasons after the rising, the companies of Albion chased the sacristan round his walk, and the realm has never let them forget it.\n\nHe did not stop for them then. He did not stop for anything. A company that came up onto the high walk and struck him found him already gone past, walking his round at a pace no armoured knight could match for long, and it had to run after him, and strike him again, and run again, the length of the walk and back, while he checked his empty shelves. The galleries' sorcerers above him had worked out long before that their spells did little to him, which made the chase longer. Brother Cadoc of Caer Gothwaite wrote that Ennyn of the Inconnu told him of companies before Ysolde's that had chased the sacristan for an hour and come down the stair too tired to climb any further, and that the prisoners in the yard below had laughed.\n\nThat is no longer so. The Inconnu say that something went out of the sacristan's round when the end of the world first fell, as something went out of all Arawn's old keepers. He stands on the walk now with his list, as if he had lost his place in it, and he does not stir for footsteps. But when he is struck he remembers. He runs the whole round then, every corner of it, and does not stop until the trouble is over. If the trouble lets him alone long enough, the Inconnu add, he goes back to his place untouched, as if he had never been interrupted, because a sacristan does not leave a list half checked.\n\nThe prisoners in the yard no longer set their hours by him. They say the gaol's clock has been wrong since the sacristan learned to stand still."
     },
     {
       "title": "Ysolde on the High Walk",

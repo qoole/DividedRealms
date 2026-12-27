@@ -124,8 +124,8 @@
      "caer-sidi/skeletalsacristan"
     ],
     "places": 2,
-    "original": "He walks his loop without stopping (195-250 in this fork's base; upstream now a 220 path) with 70% magic resists.",
-    "ours": "The original: on by default since 1.2. Off, as in 1.1: he walks at 130-160, stands still while hit, 55% magic resists.",
+    "original": "He stands at his spawn until he is attacked, then runs his loop at a player's normal speed (191) without stopping for the rest of the fight, with 70% magic resists.",
+    "ours": "The original: on by default. Off: he walks his loop at 130-160 also without a fight, stands still while hit and for 10 s after, 55% magic resists.",
     "switch": "AllowSacristanPatrol"
    },
    {
@@ -690,7 +690,7 @@
     "source/server/GameServer/scripts/namedmobs/CaerSidi/SkeletalSacristan.cs": "1952d864db5b1b094cb8ad3ab8552d16d49034b7a37c8805f74684699889a2de"
    },
    "aiTactics": {
-    "summary": "Ambush stations (1.2, with his original patrol on: 195-250 without stopping, 70% magic resists; he never attacks): each party waits at one of 11 stations along his loop (its seven corners and the middle of every leg over 2,400) and hits him while he passes (melee within 450 of the station, casters, archers and healers within 1,400), then waits for his next round (EpicEncounterTactics.CaerSidi).",
+    "summary": "Ambush stations (with his original patrol on: he stands until attacked, then runs at 191 without stopping, 70% magic resists; he never attacks): the raid pulls him where he stands; once he runs, each party waits at one of 11 stations along his loop (its seven corners and the middle of every leg over 2,400) and hits him while he passes (melee within 450 of the station, casters, archers and healers within 1,400), then waits for his next round (EpicEncounterTactics.CaerSidi).",
     "since": "1.2"
    }
   },

@@ -29,7 +29,7 @@ namespace DOL.GS
             },
             new(nameof(DOL.GS.Scripts.SkeletalSacristan), [nameof(DOL.GS.Scripts.SkeletalSacristan)], SacristanAmbush)
             {
-                Summary = "Parties wait at stations along his patrol and hit him as he walks past.",
+                Summary = "He is pulled where he stands; once he runs, parties wait at stations along his loop and hit him as he passes.",
             },
             new(nameof(SoulReckoner), [nameof(SoulReckoner), nameof(ReckonedSoul)], SoulReckonerInRoom)
             {
@@ -237,14 +237,11 @@ namespace DOL.GS
             bot.SwitchWeapon(eActiveWeaponSlot.Distance);
         }
 
-        // ---- Skeletal Sacristan: his patrol at 220, never stopping -------------------------------------------------------
+        // ---- Skeletal Sacristan: his loop at 191, never stopping ---------------------------------------------------------
 
-        /// <summary>His loop (SkeletalSacristanBrain's points, in order) and a stop half way along each long leg.</summary>
+        /// <summary>His loop (SkeletalSacristan.PatrolPoints, in order).</summary>
         public static readonly Vector3[] SacristanPatrol =
-        [
-            new(31826, 32256, 16750), new(32846, 32250, 16750), new(35357, 32243, 16494), new(35408, 35788, 16494),
-            new(33112, 35808, 16750), new(30259, 35800, 16750), new(30238, 32269, 16750),
-        ];
+            DOL.GS.Scripts.SkeletalSacristan.PatrolPoints.Select(p => new Vector3(p.X, p.Y, p.Z)).ToArray();
 
         /// <summary>Where the raid's parties wait for him: every point of his loop, and the middle of each leg over 2,400.</summary>
         public static readonly Vector3[] SacristanStations = Stations(SacristanPatrol, 2_400);
@@ -268,15 +265,17 @@ namespace DOL.GS
         public static Vector3 SacristanStation(int partyIndex) => SacristanStations[AssignedIndex(partyIndex, SacristanStations.Length)];
 
         /// <summary>
-        /// With his original patrol on (<see cref="EpicEncounterMechanics.AllowSacristanPatrol"/>: he walks his loop at 220
-        /// and never stops; he never attacks) a raid that chases him falls behind (bots run about 190). So the raid ambushes
-        /// him instead: each party waits at its station along the loop and hits him while he walks past (melee within 450 of
-        /// the station, casters, archers and healers within 1,400), then lets him go and waits for his next round (a loop is
-        /// about 80 s). Stations cover the whole loop, so someone is always on him and his 60-second rest never comes.
+        /// With his original patrol on (<see cref="EpicEncounterMechanics.AllowSacristanPatrol"/>: he stands at his spawn until
+        /// he is attacked, then runs his loop at a player's speed and never stops; he never attacks) a raid that chases him
+        /// can't catch him (bots run about 190). So the raid pulls him where he stands and then ambushes him: each party waits
+        /// at its station along the loop and hits him while he runs past (melee within 450 of the station, casters, archers
+        /// and healers within 1,400), then lets him go and waits for his next round (a loop is about 90 s). Stations cover
+        /// the whole loop, so someone is always on him and his 60-second rest never comes.
         /// </summary>
         private static Advice? SacristanAmbush(RuleContext c)
         {
-            if (!EpicEncounterMechanics.AllowSacristanPatrol) return null;
+            if (!EpicEncounterMechanics.AllowSacristanPatrol ||
+                !c.Target.InCombatInLast(DOL.GS.Scripts.SkeletalSacristan.FIGHT_MILLISECONDS)) return null;
             bool atRange = c.CanShootFlyers || c.ClassId > 0 && BotPartyRoles.IsHealingClass((eCharacterClass)c.ClassId);
             return SacristanAdvice(At(c.Raider), c.Target, c.PartyIndex, atRange);
         }
