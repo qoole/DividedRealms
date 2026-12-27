@@ -346,16 +346,12 @@ namespace DOL.GS.ServerRules
             if (defender is DOL.GS.Trials.TrialMob { Run: not null } trialMob && !trialMob.Run.MayHurt(attacker))
                 return false;
 
-            GamePlayer playerAttacker = attacker as GamePlayer;
             GamePlayer playerDefender = defender as GamePlayer;
             GameNPC npcAttacker = attacker as GameNPC;
             GameNPC npcDefender = defender as GameNPC;
 
             if (npcDefender != null && npcDefender.Brain is IControlledBrain defenderBrain)
                 playerDefender = defenderBrain.GetPlayerOwner();
-
-            if (npcAttacker != null && npcAttacker.Brain is IControlledBrain attackerBrain)
-                playerAttacker = attackerBrain.GetPlayerOwner();
 
             // Loading screen protection. Invulnerable to everything.
             if (playerDefender != null && playerDefender.Client?.ClientState is GameClient.eClientState.WorldEnter)
@@ -366,10 +362,14 @@ namespace DOL.GS.ServerRules
                 return false;
             }
 
-            // PvP timer protection.
-            if (playerAttacker != null && playerDefender != null)
+            // PvP timer protection. A gamebot counts as a player here, not as a monster: it may not attack an immune
+            // player, nor be attacked by one. Pets, companions and siege engines count as their owner.
+            GameLiving attackerSide = HybridCoopRules.Controller(attacker);
+            GameLiving defenderSide = HybridCoopRules.Controller(defender);
+
+            if (HybridCoopRules.IsCombatant(attackerSide) && HybridCoopRules.IsCombatant(defenderSide))
             {
-                if (playerAttacker.IsInvulnerableToAttack)
+                if (attackerSide is GamePlayer { IsInvulnerableToAttack: true })
                 {
                     if (!quiet)
                         MessageToLiving(attacker, "You can't attack players until your PvP invulnerability timer wears off!");
@@ -377,7 +377,7 @@ namespace DOL.GS.ServerRules
                     return false;
                 }
 
-                if (playerDefender.IsInvulnerableToAttack)
+                if (defenderSide is GamePlayer { IsInvulnerableToAttack: true })
                 {
                     if (!quiet)
                         MessageToLiving(attacker, $"{defender.Name} is temporarily immune to PvP attacks!");

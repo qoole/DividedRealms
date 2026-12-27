@@ -112,10 +112,15 @@ namespace DOL.GS
                 scan.Until = now + 1000;
                 return scan.Found = bot.GetPlayersInRadius(FreeEnemyRadius).Cast<GameLiving>()
                     .Concat(bot.GetNPCsInRadius(FreeEnemyRadius).Where(PlayerLike))
-                    .Any(t => t.IsAlive && t.ObjectState == GameObject.eObjectState.Active &&
-                        !t.IsMezzed && !t.IsStealthed && t.Realm != eRealm.None && t.Realm != bot.Realm);
+                    .Any(t => IsFreeEnemy(bot, t));
             }
         }
+
+        public static bool IsFreeEnemy(GameBot bot, GameLiving t) =>
+            t.IsAlive && t.ObjectState == GameObject.eObjectState.Active &&
+            !t.IsMezzed && !t.IsStealthed && t.Realm != eRealm.None && t.Realm != bot.Realm &&
+            // A player with PvP immunity, his pets and his companions can't be fought.
+            ServerRules.HybridCoopRules.Controller(t) is not GamePlayer { IsInvulnerableToAttack: true };
 
         public static bool Reserve(GameBot caster, GameLiving target, int duration) =>
             Reserve(caster, target, duration, 0, BotCasterSurvival.ControlKind.None);

@@ -53,6 +53,9 @@ namespace DOL.GS
         /// <summary>The event goes on while someone defends the spot, or a wave is still to come with nobody hurt yet. Pure.</summary>
         public static bool Overrun(int defendersStanding, int defendersDead) => defendersStanding == 0 && defendersDead > 0;
 
+        /// <summary>PvP immunity runs out by itself, so while it lasts it says nothing about the place.</summary>
+        public static bool PlaceCanBeJudged(GameBot attacker, GamePlayer starter) => attacker != null && !starter.IsInvulnerableToAttack;
+
         public static WaveSurvivalEvent Create(GamePlayer player, int waves, eRealm only)
         {
             eRealm[] enemies = only != eRealm.None ? [only] : PlayerEventArmy.EnemiesOf(player.Realm);
@@ -98,7 +101,7 @@ namespace DOL.GS
             {
                 GameBot first;
                 lock (Sync) first = Bots.FirstOrDefault(b => b.IsAlive && b.ObjectState == GameObject.eObjectState.Active);
-                if (first != null)
+                if (PlaceCanBeJudged(first, Starter))
                 {
                     _attackChecked = true;
                     if (!GameServer.ServerRules.IsAllowedToAttack(first, Starter, true))
