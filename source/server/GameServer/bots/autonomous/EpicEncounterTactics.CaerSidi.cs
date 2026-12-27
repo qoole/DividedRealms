@@ -472,9 +472,9 @@ namespace DOL.GS
 
         // ---- the Host: eight copies, one real, a patrol over three floors ------------------------------------------------
 
-        /// <summary>The real Host's PackageID (HostInitializator.PickHost marks one of the eight copies; its death kills the rest).</summary>
+        /// <summary>The real Host's PackageID (HostInitializator.SpawnHostCopy picks one of the eight; its death kills the rest).</summary>
         public const string HostRealPackage = "HostReal";
-        /// <summary>His linked monsters (every one in the region joins once a Host fights: HostBrain.Think, BafMobs).</summary>
+        /// <summary>His linked monsters (every one in the region joins once a Host fights: HostBrain.PullRegionFriends).</summary>
         public const string HostLinkedPackage = "HostBaf";
         /// <summary>A Host walking his patrol aggroes every raider within this (HostBrain.Think: IsMoving, AggroRange 400).</summary>
         public const int HostPatrolAggro = 400;

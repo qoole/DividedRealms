@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Threading;
 using DOL.AI.Brain;
 using DOL.Events;
 using DOL.GS;
@@ -11,6 +9,7 @@ using DOL.GS.ServerProperties;
 //Mob with packageid="HostBaf" in same region as bosss will come if he is pulled/aggroed
 //Make sure to add that packageid to Host rooms, unless it will not bring a friends!
 //DO NOT REMOVE Host Initializator from ingame or encounter will  not work!
+//Eight copies patrol the tower and a random one is the real Host: his death kills the other seven.
 namespace DOL.GS
 {
     public class HostInitializator : GameNPC
@@ -36,43 +35,37 @@ namespace DOL.GS
             return 10000;
         }
 
-        public static bool Spawnhost = false;
-        public static bool DoRespawnTimer = false;
+        public const int HOST_COUNT = 8;
+
+        private Host[] _hosts = [];
+        private long _nextSpawnTime;
 
         public void DoStuff()
         {
-            if (Host.HostCount == 0)
+            if (_hosts.Length > 0)
             {
-                pickhostcheck = false;
-                set_realhost = false;
-                if (ChooseHost.Count > 0)
+                // Ask the Hosts themselves: a count goes wrong when one leaves the world without dying.
+                foreach (Host host in _hosts)
                 {
-                    ChooseHost.Clear();
+                    if (host.IsAlive)
+                        return;
                 }
+
+                _hosts = [];
+                _nextSpawnTime = GameLoop.GameLoopTime + Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000L; //1min is 60000miliseconds
+                return;
             }
 
-            if (Spawnhost == false && Host.HostCount == 0)
-            {
+            if (GameServiceUtils.ShouldTick(_nextSpawnTime))
                 SpawnHostCopy();
-                Spawnhost = true;
-            }
-
-            if (pickhostcheck == false && Host.HostCount > 0)
-            {
-                pickhostcheck = PickHost();
-            }
-
-            if (Host.HostCount == 0 && DoRespawnTimer == false)
-            {
-                RespawnChecker();
-                DoRespawnTimer = true;
-            }
         }
 
         public void SpawnHostCopy()
         {
-            DoRespawnTimer = false;
-            for (Host.HostCount = 0; Host.HostCount < 8; Host.HostCount++)
+            Host[] hosts = new Host[HOST_COUNT];
+            int realHost = Util.Random(HOST_COUNT - 1);
+
+            for (int i = 0; i < hosts.Length; i++)
             {
                 Host Add = new Host();
                 Add.X = this.X;
@@ -80,63 +73,17 @@ namespace DOL.GS
                 Add.Z = this.Z;
                 Add.CurrentRegion = this.CurrentRegion;
                 Add.Heading = this.Heading;
-                Add.AddToWorld();
-                Add.PackageID = "HostCopy" + Host.HostCount;
+                Add.IsRealHost = i == realHost;
+                hosts[i] = Add;
             }
-        }
 
-        #endregion
-
-        #region Pick real Host
-
-        List<GameNPC> ChooseHost = new List<GameNPC>();
-        public static bool set_realhost = false;
-        public static bool pickhostcheck = false;
-
-        public bool PickHost()
-        {
-            foreach (GameNPC host in GetNPCsInRadius(8000))
+            foreach (Host host in hosts)
             {
-                if (host != null)
-                {
-                    if (host.Brain is HostBrain)
-                    {
-                        if (!ChooseHost.Contains(host))
-                        {
-                            ChooseHost.Add(host);
-                        }
-                    }
-                }
+                host.Siblings = hosts;
+                host.AddToWorld();
             }
 
-            if (ChooseHost.Count > 0)
-            {
-                if (set_realhost == false)
-                {
-                    GameNPC RealHost = ChooseHost[Util.Random(0, ChooseHost.Count - 1)];
-                    RealHost.PackageID = "HostReal";
-                    set_realhost = true;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        #endregion
-
-        #region Respawn Timer and method
-
-        public int RespawnTime(ECSGameTimer timer)
-        {
-            Spawnhost = false;
-            return 0;
-        }
-
-        public void RespawnChecker()
-        {
-            int time = Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000; //1min is 60000miliseconds        
-            new ECSGameTimer(this, new ECSGameTimer.ECSTimerCallback(RespawnTime), time);
+            _hosts = hosts;
         }
 
         #endregion
@@ -252,27 +199,15 @@ namespace DOL.GS
 
         public override void ProcessDeath(GameObject killer)
         {
-            if (PackageID == "HostReal")
+            if (IsRealHost)
             {
-                foreach (GameNPC boss in WorldMgr.GetNPCsByNameFromRegion("Host", this.CurrentRegionID, 0))
+                foreach (Host sibling in Siblings)
                 {
-                    if (boss != null)
-                    {
-                        if (boss.IsAlive)
-                        {
-                            if (boss.Brain is HostBrain)
-                            {
-                                if (boss.PackageID != "HostReal")
-                                {
-                                    boss.Die(killer); //kill rest of copies if real one dies
-                                }
-                            }
-                        }
-                    }
+                    if (sibling != this && sibling.IsAlive)
+                        sibling.Die(killer); //kill rest of copies if real one dies
                 }
             }
 
-            Interlocked.Decrement(ref HostCount);
             base.ProcessDeath(killer);
         }
 
@@ -280,7 +215,10 @@ namespace DOL.GS
         {
             return;
         }
-        public static int HostCount = 0;
+        /// <summary>He is the one whose death kills the others.</summary>
+        public bool IsRealHost { get; set; }
+        /// <summary>All the Hosts he came with, himself included.</summary>
+        public Host[] Siblings { get; set; } = [];
 
         /// <summary>He walks his patrol at this speed.</summary>
         public const short PATROL_SPEED = 100;
@@ -351,7 +289,7 @@ namespace DOL.GS
             Model = 26;
             MeleeDamageType = eDamageType.Crush;
             Name = "Host";
-            PackageID = "HostCopy";
+            PackageID = IsRealHost ? "HostReal" : "HostCopy";
             RespawnInterval = -1;
             TetherRange = 0;
             Size = 60;
@@ -394,60 +332,13 @@ namespace DOL.AI.Brain
             AggroRange = 400;
             ThinkInterval = 2500;
         }
-        public static bool BafHost = false;
-        public static bool BafMobs = false;
-
-        #region Set Baf Mob stats
-        public void SetMobstats()
-        {
-            if (Body.TargetObject != null && (Body.InCombat || HasAggro || Body.attackComponent.AttackState == true)) //if in combat
-            {
-                foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
-                {
-                    if (npc != null)
-                    {
-                        if (npc.IsAlive && npc.PackageID == "HostBaf" && npc.NPCTemplate != null)
-                        {
-                            if (BafMobs == true && npc.TargetObject == Body.TargetObject)
-                            {
-                                npc.TetherRange = 0; //set tether to not return to home
-                                if (!npc.IsWithinRadius(Body.TargetObject, 100))
-                                {
-                                    npc.MaxSpeedBase = 300; //speed is is not near to reach target faster
-                                }
-                                else
-                                    npc.MaxSpeedBase = npc.NPCTemplate.MaxSpeed; //return speed to normal
-                            }
-                        }
-                    }
-                }
-            }
-            else //if not in combat
-            {
-                foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
-                {
-                    if (npc != null)
-                    {
-                        if (npc.IsAlive && npc.PackageID == "HostBaf" && npc.NPCTemplate != null)
-                        {
-                            if (BafMobs == false)
-                            {
-                                npc.TetherRange = npc.NPCTemplate.TetherRange; //return tether to normal
-                                npc.MaxSpeedBase = npc.NPCTemplate.MaxSpeed; //return speed to normal
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        #endregion
+        private bool _pulledFriends;
 
         public override void Think()
         {
             if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))
             {
-                BafHost = false;
-                BafMobs = false;
+                _pulledFriends = false;
                 Body.Health = Body.MaxHealth;
             }
             if (Body.IsMoving)
@@ -461,46 +352,28 @@ namespace DOL.AI.Brain
                     }
                 }
             }
-            if (HasAggro && Body.TargetObject != null)
+            if (HasAggro && Body.TargetObject != null && !_pulledFriends)
             {
-                if (BafHost == false)//baf all copies to pulled host
-                {
-                    foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
-                    {
-                        if (npc != null)
-                        {
-                            if (npc.IsAlive && npc.Brain is HostBrain && Body.PackageID != npc.PackageID)
-                            {
-                                GameLiving target = Body.TargetObject as GameLiving;
-                                HostBrain brain = (HostBrain)npc.Brain;
-                                if (target != null)
-                                {
-                                    brain.AddToAggroList(target);
-                                    npc.StartAttack(target);
-                                }
-                                BafHost = true;
-                            }
-                        }
-                    }
-                }
-                if (BafMobs == false)//baf linked mobs to boss
-                {
-                    foreach (GameNPC npc2 in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
-                    {
-                        if (npc2 != null)
-                        {
-                            if (npc2.IsAlive && npc2.PackageID == "HostBaf")
-                            {
-                                AddAggroListTo(npc2.Brain as StandardMobBrain);
-                                BafMobs = true;
-                            }
-                        }
-                    }
-                }
+                _pulledFriends = true;
+                PullRegionFriends();
             }
             // Out of a fight each copy walks his loop (Host.PatrolPoints): the brain's patrol state, not a chain of WalkTo
             // stages (OpenDAoC-Core cadc7b8c0).
             base.Think();
+        }
+
+        /// <summary>The other Hosts and the mobs linked to them can be on any floor, so they are called from the whole region.
+        /// Each gets everyone this Host fights, also one that already fights somebody.</summary>
+        private void PullRegionFriends()
+        {
+            foreach (GameNPC npc in WorldMgr.GetNPCsFromRegion(Body.CurrentRegionID))
+            {
+                if (npc == null || npc == Body || !npc.IsAlive || npc.Brain is not StandardMobBrain friend)
+                    continue;
+
+                if (friend is HostBrain || npc.PackageID == "HostBaf")
+                    AddAggroListTo(friend);
+            }
         }
     }
 }
