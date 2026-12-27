@@ -51,14 +51,14 @@ change inside the merge and list it below. Git will not offer it again.
 
 | Core commit | What it does | Why not |
 |---|---|---|
-| `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. `SemaphoreSlim` appears to lose a wake-up when a waiting thread is interrupted |
+| `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Our test for an interrupted worker failed in the full run (and passed three times alone): the batch was never picked up. By Microsoft's source, `SemaphoreSlim` can lose a wake-up: a waiter that was signalled and then interrupted is still counted as woken. Not reproduced outside that test |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
-| `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Core's callers would fail on a world that lacks a line, and we have not checked that ours has them all. Realm abilities also set the level on the line they get, which would then be shared by every player |
-| `9a8ea3f82` | Items with a reuse timer are no longer saved every time | The remaining time would not be written, so a logout would restore more of the timer than was left |
+| `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Core's callers would fail on a world that lacks a line, and we have not checked that ours has them all. Ours hands out a stand-in, so the spell still works |
+| `9a8ea3f82` | Items with a reuse timer are no longer saved every time | Undecided. The timer is lost at login in both versions: `LoadInventory` restores it on the database row and then builds a new item from it. If that is fixed, our saving is the one that writes the right time. Only the Personal Bind Recall Stone uses this timer |
 | `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
-| `e679aa32e` | Moves every project and package to .NET 11 | Players' installs and our build use .NET 10. The rest of the merge builds on .NET 10. A pull request to Core needs the .NET 11 SDK |
-| `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half. Core's tests for this were changed to match |
+| `e679aa32e` | Moves every project and package to .NET 11 | Our build and the .NET that the release package carries are version 10, supported as long as .NET 11 (until 14 November 2028). The rest of the merge builds on .NET 10. A pull request to Core needs the .NET 11 SDK |
+| `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half, and the services catch it first and kick the player or remove the monster or bot they were handling. Ours does not recover from a real deadlock. Core's tests for this were changed to match |
 | `31f930e88` | Keeps the part of a path that fits when the buffer is too small | Part of the pathfinding files. It can't happen in ours: a path has at most 256 points and the buffer holds 512 |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
 | part of `ab90dbf12`, `9c161ae20` | Evade and parry against several attackers | Core's plain NPC rules are in for monsters. Players and gamebots keep our rules, with Core's evade formula: see [Balance rules](#balance-rules) |
@@ -69,7 +69,7 @@ Files still on our version, to be merged by hand:
 |---|---|---|
 | `world/Pathfinding/Pathfinder.cs` | Rewrote how paths are searched | Our door, raid and Darkness Falls handling for bots is written against the old code. Core's fixes were ported onto ours one by one: see [Pathfinding](#pathfinding) |
 | Defensive spell targets in `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours covers the companions' group and the Bonedancer's whole pet tree, and Stormforged pets have their own rules. Other pets use Core's list: see [Balance rules](#balance-rules) |
-| `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
+| `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Core's stand-in character lets commands such as `/who` work. Ours has no character and refuses them with a clear line (DR-042) |
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -259,7 +259,7 @@ These were found by reading the code or by our own tests, are still on Core's ma
 - `GameLoopTickPacer.Stop` returns when the pacer was running, because its check is inverted, so its thread is never stopped.
   Fixed here.
 - Since `c874f75da`, `SpellLineAbstractAbility.SpellLine` sets `Level` on the shared spell line, so two players with
-  different levels of the same ability change each other's.
+  different levels of the same ability change each other's. We found nothing that reads that level, so there may be no effect in play.
 
 ### In the boss scripts
 
