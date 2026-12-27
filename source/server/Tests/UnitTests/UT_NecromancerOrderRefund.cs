@@ -37,6 +37,7 @@ public sealed class UT_NecromancerOrderRefund
 
     private readonly List<GameLiving> _actors = [];
     private readonly List<int> _spellIds = [];
+    private static readonly Dictionary<int, int> ReuseTimers = [];
     private GameServer _oldServer;
     private long _oldTime;
     private int _oldLosTimeout;
@@ -59,6 +60,7 @@ public sealed class UT_NecromancerOrderRefund
     private sealed class SpellIndex : SkillBase
     {
         public static Dictionary<int, Spell> Index => m_spellIndex;
+        public static Dictionary<string, List<Spell>> Lines => m_lineSpells;
     }
 
     private sealed class TestRegion : Region
@@ -117,6 +119,7 @@ public sealed class UT_NecromancerOrderRefund
         public override int Health { get; set; }
         public override int Mana { get; set; }
         public override byte ManaPercent => (byte) Mana;
+        public override void DisableSkill(Skill skill, int duration) => ReuseTimers[skill.ID] = duration;
         public override ICharacterClass CharacterClass => new ClassNecromancer();
         public override int GetModified(eProperty property) => 0;
         public override int GetModifiedSpecLevel(string spec) => 1;
@@ -144,6 +147,7 @@ public sealed class UT_NecromancerOrderRefund
         public int OrdersGiven;
         public override ICharacterClass CharacterClass => new ClassNecromancer();
         public override bool IsCasting => false;
+        public override void DisableSkill(Skill skill, int duration) => ReuseTimers[skill.ID] = duration;
         public override GameObject TargetObject { get; set; }
         public override bool CastSpell(Spell spell, SpellLine line, bool checkLos) { OrdersGiven++; return true; }
         public override int ChangeMana(GameObject source, eManaChangeType type, int amount)
@@ -244,6 +248,8 @@ public sealed class UT_NecromancerOrderRefund
             SpellIndex.Index.Remove(id);
 
         _spellIds.Clear();
+        ReuseTimers.Clear();
+        SpellIndex.Lines.Remove(Line.KeyName);
         CountingHandler.OnFire = null;
         ScriptMgr.ClearSpellHandlerCache();
         Properties.LOS_CHECK_TIMEOUT = _oldLosTimeout;
@@ -532,10 +538,52 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
     }
 
+    /// <summary>Order 1 and 2 share a reuse timer, 3 has none.</summary>
+    private void GiveReuseTimers()
+    {
+        SpellIndex.Lines[Line.KeyName] = [Wrapper(1, SpellPower, 30), Wrapper(2, SpellPower, 30), Wrapper(3, SpellPower)];
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ALostOrderGivesTheReuseTimerBack(bool atOnce)
+    {
+        GiveReuseTimers();
+
+        if (atOnce)
+            _enemy.Dead = true;
+
+        Order(1, reuse: 30);
+
+        if (!atOnce)
+        {
+            Assert.That(ReuseTimers, Is.EqualTo(new Dictionary<int, int> { [WrapperId + 1] = 30_000, [WrapperId + 2] = 30_000 }));
+            AnswerLos(LosCheckResponse.False);
+        }
+
+        ExpectRefund();
+        Assert.That(ReuseTimers, Is.EqualTo(new Dictionary<int, int> { [WrapperId + 1] = 0, [WrapperId + 2] = 0 }));
+        Assert.That(Refunds[0], Does.EndWith("It is ready again."));
+    }
+
+    [Test]
+    public void ASpellThatGoesOffKeepsItsReuseTimer()
+    {
+        GiveReuseTimers();
+        Client.Mode = ClientPackets.Answer.Yes;
+        Order(1, reuse: 30);
+        Cast();
+        Think(3);
+        Assert.That(CountingHandler.Fired, Is.EqualTo(new[] { PayloadId + 1 }));
+        Assert.That(ReuseTimers.Values, Is.EqualTo(new[] { 30_000, 30_000 }));
+    }
+
     [Test]
     public void AMissingServantSpellCostsNothing()
     {
-        Order(1, payload: false);
+        GiveReuseTimers();
+        Order(1, payload: false, reuse: 30);
+        Assert.That(ReuseTimers, Is.Empty);
         Assert.That(_owner.Mana, Is.EqualTo(FullPower));
     }
 
@@ -648,14 +696,14 @@ public sealed class UT_NecromancerOrderRefund
         Range = 1500, CastTime = castTime, Damage = 1
     }, 1);
 
-    private static Spell Wrapper(int number, int power) => new(new DbSpell
+    private static Spell Wrapper(int number, int power, int reuse = 0) => new(new DbSpell
     {
         SpellID = WrapperId + number, Name = $"Order {number}", Type = "PetSpell", Target = "Enemy",
-        Range = 1500, Power = power, SubSpellID = PayloadId + number
+        Range = 1500, Power = power, SubSpellID = PayloadId + number, RecastDelay = reuse
     }, 1);
 
     /// <summary>The shade finishes its own cast, as in play: it pays and orders the servant.</summary>
-    private void Order(int number, double castTime = 3, int power = SpellPower, bool payload = true)
+    private void Order(int number, double castTime = 3, int power = SpellPower, bool payload = true, int reuse = 0)
     {
         if (payload)
         {
@@ -664,7 +712,7 @@ public sealed class UT_NecromancerOrderRefund
         }
 
         var handler = (SpellHandler) Activator.CreateInstance(
-            typeof(SpellHandler).Assembly.GetType("DOL.GS.Spells.PetSpellHandler"), _owner, Wrapper(number, power), Line);
+            typeof(SpellHandler).Assembly.GetType("DOL.GS.Spells.PetSpellHandler"), _owner, Wrapper(number, power, reuse), Line);
         handler.FinishSpellCast(_enemy);
     }
 

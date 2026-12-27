@@ -196,9 +196,9 @@ namespace DOL.AI.Brain
 
         #region Events
 
-        public void OnOwnerFinishPetSpellCast(Spell spell, SpellLine spellLine, GameLiving target, int powerPaid = 0)
+        public void OnOwnerFinishPetSpellCast(Spell spell, SpellLine spellLine, GameLiving target, int powerPaid = 0, List<Spell> disabledSpells = null)
         {
-            _openOrders[spell] = new(target, powerPaid);
+            _openOrders[spell] = new(target, powerPaid, disabledSpells ?? []);
 
             if (Body.IsCasting)
                 MessageToHumanOwner("AI.Brain.Necromancer.CastSpellAfterAction", eChatType.CT_System, Body.Name);
@@ -267,7 +267,7 @@ namespace DOL.AI.Brain
         private const string TARGET_DEAD = "its target is dead or gone";
         private const int BOT_PAUSE_AFTER_LOST_ORDER = 2000;
 
-        private readonly record struct OpenOrder(GameLiving Target, int PowerPaid);
+        private readonly record struct OpenOrder(GameLiving Target, int PowerPaid, List<Spell> DisabledSpells);
 
         /// <summary>A bot gives no attack order before this time: it would repeat a lost one, now free, without end.</summary>
         public long NextBotOrderTick { get; private set; }
@@ -279,7 +279,7 @@ namespace DOL.AI.Brain
         }
 
         /// <summary>
-        /// Closes an order the servant will not cast: the owner gets the power back and is told why.
+        /// Closes an order the servant will not cast: the owner gets the power and the reuse timer back and is told why.
         /// Only call it for a spell that can no longer go off. False if the spell is no open order.
         /// </summary>
         public bool ReturnOrder(Spell spell, string reason)
@@ -288,6 +288,9 @@ namespace DOL.AI.Brain
                 return false;
 
             NextBotOrderTick = GameLoop.GameLoopTime + BOT_PAUSE_AFTER_LOST_ORDER;
+
+            foreach (Spell disabledSpell in order.DisabledSpells)
+                Owner.DisableSkill(disabledSpell, 0);
 
             if (!Owner.IsAlive)
                 return true;
@@ -300,6 +303,9 @@ namespace DOL.AI.Brain
 
                 if (returned > 0)
                     message += $" You regain {returned} power.";
+
+                if (order.DisabledSpells.Count > 0)
+                    message += " It is ready again.";
 
                 MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
             }

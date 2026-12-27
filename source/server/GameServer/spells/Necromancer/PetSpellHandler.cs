@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DOL.AI.Brain;
 using DOL.GS.PacketHandler;
 using DOL.Language;
@@ -46,28 +47,35 @@ namespace DOL.GS.Spells
             if (Caster is not (GamePlayer or IGamePlayer) || Caster.ControlledBrain == null)
                 return;
 
-            if (Caster.ControlledBrain is NecromancerPetBrain petBrain && Spell.SubSpellID > 0)
-            {
-                Spell spell = SkillBase.GetSpellByID(Spell.SubSpellID);
+            NecromancerPetBrain petBrain = Spell.SubSpellID > 0 ? Caster.ControlledBrain as NecromancerPetBrain : null;
+            Spell servantSpell = petBrain == null ? null : SkillBase.GetSpellByID(Spell.SubSpellID);
 
-                // Nothing is paid without a spell to order.
-                if (spell != null && spell.SubSpellID == 0)
-                {
-                    int powerCost = PowerCost(Caster);
-                    int powerPaid = powerCost > 0 ? -Caster.ChangeMana(Caster, eManaChangeType.Spell, -powerCost) : 0;
-                    spell.Level = Spell.Level;
-                    petBrain.OnOwnerFinishPetSpellCast(spell, SpellLine, target, powerPaid);
-                }
-            }
+            // Nothing is paid without a spell to order, and no reuse timer starts.
+            if (petBrain != null && servantSpell is not { SubSpellID: 0 })
+                return;
+
+            List<Spell> disabledSpells = [];
 
             if (Spell.RecastDelay > 0 && m_startReuseTimer)
             {
                 foreach (Spell spell in SkillBase.GetSpellList(SpellLine.KeyName))
                 {
                     if (spell.SpellType == Spell.SpellType && spell.RecastDelay == Spell.RecastDelay && spell.Group == Spell.Group)
+                    {
                         Caster.DisableSkill(spell, spell.RecastDelay);
+                        disabledSpells.Add(spell);
+                    }
                 }
             }
+
+            if (petBrain == null)
+                return;
+
+            // Last, because the servant may give the order back at once, with the power and the reuse timer.
+            int powerCost = PowerCost(Caster);
+            int powerPaid = powerCost > 0 ? -Caster.ChangeMana(Caster, eManaChangeType.Spell, -powerCost) : 0;
+            servantSpell.Level = Spell.Level;
+            petBrain.OnOwnerFinishPetSpellCast(servantSpell, SpellLine, target, powerPaid, disabledSpells);
         }
     }
 }
