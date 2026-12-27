@@ -10,6 +10,7 @@ using DOL.Database.Attributes;
 using DOL.Database.Connection;
 using DOL.Database.Handlers;
 using DOL.Logging;
+using DOL.Threading;
 
 namespace DOL.Database
 {
@@ -92,6 +93,7 @@ namespace DOL.Database
 		/// <returns>True if All DataObjects were added.</returns>
 		public bool AddObject(IEnumerable<DataObject> dataObjects)
 		{
+			using InterruptGate.Protection notInterrupted = InterruptGate.Protect();
 			var success = true;
 			foreach (var grp in dataObjects.GroupBy(obj => obj.GetType()))
 			{
@@ -177,6 +179,7 @@ namespace DOL.Database
 		/// <returns>True if All DataObjects were saved.</returns>
 		public bool SaveObject(IEnumerable<DataObject> dataObjects)
 		{
+			using InterruptGate.Protection notInterrupted = InterruptGate.Protect();
 			var success = true;
 			foreach (var grp in dataObjects.GroupBy(obj => obj.GetType()))
 			{
@@ -245,6 +248,7 @@ namespace DOL.Database
 		/// <returns>True if All DataObjects were deleted.</returns>
 		public bool DeleteObject(IEnumerable<DataObject> dataObjects)
 		{
+			using InterruptGate.Protection notInterrupted = InterruptGate.Protect();
 			var success = true;
 			foreach (var grp in dataObjects.GroupBy(obj => obj.GetType()))
 			{

@@ -23,6 +23,8 @@ namespace DOL.GS
         {
             if (bot == null) return false;
 
+            using DOL.Threading.InterruptGate.Protection notInterrupted = DOL.Threading.InterruptGate.Protect();
+
             try
             {
                 var profile = new BotProfile
@@ -144,6 +146,8 @@ namespace DOL.GS
         public static bool DeleteBot(GameBot bot)
         {
             if (bot == null || bot.DatabaseID == 0) return false;
+
+            using DOL.Threading.InterruptGate.Protection notInterrupted = DOL.Threading.InterruptGate.Protect();
 
             try
             {

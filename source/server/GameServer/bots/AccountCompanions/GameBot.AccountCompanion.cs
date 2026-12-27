@@ -635,6 +635,7 @@ namespace DOL.GS
                 bool saved;
                 lock (AutonomousBotStatusPersistence.DatabaseWriteLock)
                 {
+                    using DOL.Threading.InterruptGate.Protection notInterrupted = DOL.Threading.InterruptGate.Protect();
                     saved = GameServer.Database.SaveObject(cached ?? CompanionCharacter);
                     if (Inventory is BotInventory inventory)
                         saved &= inventory.SaveIntoDatabase(CompanionCharacter.ObjectId);

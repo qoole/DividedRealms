@@ -7,6 +7,7 @@ using System.Threading;
 using DOL.AI;
 using DOL.AI.Brain;
 using DOL.Logging;
+using DOL.Threading;
 
 namespace DOL.GS
 {
@@ -205,10 +206,17 @@ namespace DOL.GS
         public readonly ref struct HeldLock
         {
             private readonly object _gate;
-            internal HeldLock(object gate) => _gate = gate;
+            private readonly InterruptGate.Protection _save;
+
+            internal HeldLock(object gate, InterruptGate.Protection save)
+            {
+                _gate = gate;
+                _save = save;
+            }
 
             public void Dispose()
             {
+                _save.Dispose();
                 if (_gate != null)
                     Monitor.Exit(_gate);
             }
@@ -243,7 +251,8 @@ namespace DOL.GS
                 else
                     Monitor.Enter(gate);
             }
-            return new HeldLock(gate);
+            // Every holder of the database write lock is saving, often in several writes that belong together.
+            return new HeldLock(gate, waitSystem is AiSystem.LockDatabaseWrite ? InterruptGate.Protect() : default);
         }
 
         // ---- The tick (game-loop thread only) --------------------------------------------------------------------------
