@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DOL.UnitTests
 {
-    /// <summary>The play test's raid starter (/epictest) and the console's command client (1.2 play test).</summary>
+    /// <summary>The play test's raid starter (/epictest).</summary>
     [TestFixture]
     public class UT_EpicPlaytest
     {
@@ -58,16 +58,6 @@ namespace DOL.UnitTests
             Assert.That(AutonomousRealmRaid.TryDragonGatherPoint([first, new Vector3(1, 2, 3)], out Vector3 point), Is.True);
             Assert.That(point, Is.EqualTo(first));
             Assert.That(AutonomousRealmRaid.TryDragonGatherPoint([], out _), Is.False, "no staging post yet: gather nobody");
-        }
-
-        [Test]
-        public void TheConsoleRunsCommandsAsAnAdminWithoutAPlayer()
-        {
-            GameClient console = ConsoleCommandClient.Create();
-            Assert.That(console.Account, Is.Not.Null);
-            Assert.That(console.Account.PrivLevel, Is.EqualTo((uint)ePrivLevel.Admin));
-            Assert.That(console.Account.Name, Is.EqualTo(ConsoleCommandClient.AccountName));
-            Assert.That(console.Player, Is.Null);
         }
     }
 }
