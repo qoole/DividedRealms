@@ -7,7 +7,7 @@ Git remembers what is already in, and our changes stay as ordinary commits: ther
 | | Core commit | Date |
 |---|---|---|
 | Recorded base | `6970e04e44` | 2026-03-11 |
-| Last merged | `3eca66d34` | 2026-12-25 |
+| Last merged | `a416317c5` | 2026-12-27 |
 
 ## Setup, once per clone
 
@@ -160,6 +160,7 @@ Taken, but these change how the game plays and nobody has seen them in the game 
 | `99c97fbd9` | Guards ignore stealthed and mounted players when looking for a target |
 | `5372dff9c` | The "DOL respec" credit is gone. Nothing gave it out |
 | `22c7e9de8` | Spell descriptions show how often and how long an effect works |
+| `0f828e193`, `a416317c5` | Seeing stealthed enemies: no 1,900 limit any more, and See Hidden goes by the level difference, so it reaches 900 units against a maxed stealther at every level (it was 1,440 at level 35). The same for stealthed gamebots, which have their own method (`CanDetectStealthedBot`). Stealth above 50 counts too, which only matters to a viewer above level 50. Ours still hides a player under Vanish and applies the Stormforged veil |
 
 Kept inside `43b1274a0`: Selective Blindness still hides its caster, a second swing stops when the first one killed the
 target, and a Reflex Attack counter still needs a living enemy in range. Core dropped all three.

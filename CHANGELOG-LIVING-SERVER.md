@@ -96,6 +96,8 @@ brokers at inns), True 1.65's escape actives (1.2's gamebots don't use them) and
 - **A boss's teleport no longer brings back a raider who has left the dungeon** (Boligar, Mortufoghus, the Spindler
   Broodmother, Iarnvidiur, Hurika, Queen Kula, Sys'sro, Xanxicar, Orylle, Scurceol, Cunovinda).
 - **Aroon's last Scaith speaks when his turn comes**, not one Scaith too early.
+- **Seeing stealthed enemies follows OpenDAoC again.** See Hidden reaches 900 units against a maxed stealther at every level, and the
+  1,900 unit limit is gone: an enemy with little stealth is seen from farther away. Players and gamebots hide by the same rule.
   These boss changes pass automated tests; nobody has played them in game yet.
 
 ## 1.2 (in development)

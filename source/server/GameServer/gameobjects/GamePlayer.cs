@@ -11248,8 +11248,7 @@ namespace DOL.GS
                 return true;
             if (effectListComponent.ContainsEffectForEffectType(eEffect.TrueSight))
                 return true;
-            int stealthLevel = Math.Min(50, bot.GetModifiedSpecLevel(Specs.Stealth));
-            int levelDiff = Math.Max(0, Level - stealthLevel);
+            int levelDiff = Math.Max(0, Level - bot.GetModifiedSpecLevel(Specs.Stealth));
             bool camouflage = bot.effectListComponent.ContainsEffectForEffectType(eEffect.Camouflage);
             bool vanish = bot.effectListComponent.ContainsEffectForEffectType(eEffect.Vanish);
             if (vanish)
@@ -11258,10 +11257,10 @@ namespace DOL.GS
                 ? levelDiff * 50 + 250
                 : levelDiff * 20 + 125;
             if (GetAbility<AtlasOF_SeeHidden>() != null && bot.CharacterClass?.IsAssassin != true && !camouflage)
-                range = Math.Max(range, 2700 - 36 * stealthLevel);
+                range = Math.Max(range, levelDiff * 36 + 900);
             range += BaseBuffBonusCategory[eProperty.Skill_Stealth];
             range += ModernMasteryOfStealth.DetectionBonus(this, bot);
-            return IsWithinRadius(bot, Math.Min(range, 1900));
+            return IsWithinRadius(bot, range);
         }
 
         public virtual bool CanDetect(GameObject enemy)
@@ -11287,7 +11286,6 @@ namespace DOL.GS
                         enemyPlayer.effectListComponent.ContainsEffectForEffectType(eEffect.Vanish))
                         return false;
 
-                    // This ignores the hard cap.
                     if (effectListComponent.ContainsEffectForEffectType(eEffect.TrueSight))
                         return true;
 
@@ -11300,9 +11298,8 @@ namespace DOL.GS
                      * -See Hidden range = 2700 - (38 * your stealth spec)
                      */
 
-                    int enemyStealthLevel = Math.Min(50, enemyPlayer.GetModifiedSpecLevel(Specs.Stealth));
-                    int levelDiff = Math.Max(0, Level - enemyStealthLevel);
-                    int range = 0;
+                    int levelDiff = Math.Max(0, Level - enemyPlayer.GetModifiedSpecLevel(Specs.Stealth));
+                    int range;
 
                     // Detect Hidden works only if the enemy doesn't have it or camouflage or vanish.
                     // According to https://disorder.dk/daoc/stealth/, it's possible that the range per level difference is supposed to be 50 even when Detect Hidden is cancelled out.
@@ -11322,7 +11319,8 @@ namespace DOL.GS
                         !enemyPlayer.effectListComponent.ContainsEffectForEffectType(eEffect.Camouflage))
                     {
                         // https://forums.freddyshouse.com/threads/scouts-and-stealth.139740/
-                        range = Math.Max(range, 2700 - 36 * enemyStealthLevel);
+                        // Scaled by level difference so it behaves consistently at all levels (equivalent to 2700 - 36 * enemyStealthLevel at level 50).
+                        range = Math.Max(range, levelDiff * 36 + 900);
                     }
 
                     // Mastery of Stealth
@@ -11380,10 +11378,8 @@ namespace DOL.GS
 
                     if (DOL.GS.Spells.StormSovereignAbilities.HasVeil(enemyPlayer))
                         range = Math.Max(75, range * 3 / 4);
-                    // Hard cap.
-                    if (range > 1900)
-                        range = 1900;
 
+                    // No hard cap in 1.65 (1900 in 1.70).
                     return IsWithinRadius(enemy, range);
                 }
                 case eGameObjectType.NPC:
