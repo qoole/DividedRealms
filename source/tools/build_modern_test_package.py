@@ -46,6 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import build_release_037 as release
+import world_spell_lines
 import make_client_patch
 import modern_world_updates
 import remove_sluaghbinder
@@ -326,6 +327,9 @@ def build(install: Path, pristine: Path, classic: Path, repo: Path, out: Path, l
         if unknown:
             raise SystemExit('Items name private models the client patch does not add (map them in PRIVATE_MODELS or add the '
                              f'art to make_client_patch.py): {unknown[:20]}')
+        lost = world_spell_lines.missing(con)
+        if lost:
+            raise SystemExit(f'The world lacks spell lines the server code asks for by name: {lost}')
         con.commit()
         world = release.verify_clean(con, policy, defaults)
     con.close()     # the world file is renamed below

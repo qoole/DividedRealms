@@ -428,7 +428,7 @@ namespace DOL.GS.Commands
 						}
 
 						SpellLine line = SkillBase.GetSpellLine(args[2]);
-						List<Spell> spells = SkillBase.GetSpellList(line.KeyName);
+						List<Spell> spells = line == null ? [] : SkillBase.GetSpellList(line.KeyName);
 						if (spells.Count <= 0)
 						{
 							client.Out.SendMessage("No spells found in line " + args[2] + "!", eChatType.CT_System, eChatLoc.CL_SystemWindow);

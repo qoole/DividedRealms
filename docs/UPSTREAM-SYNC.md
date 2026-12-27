@@ -53,7 +53,7 @@ change inside the merge and list it below. Git will not offer it again.
 |---|---|---|
 | `276df9bf0`, `8fa721ada`, `a82613f2c` | One semaphore wakes the game loop's worker threads instead of one event each, and the calling thread finishes what an interrupted worker left. `ParallelTickExecutor.cs` is our old thread pool under Core's new name | Ours is the default. Core's way is a choice: `SharedSemaphoreTickExecutor.cs` is Core's `ParallelTickExecutor.cs`, kept close to its text, behind the server property `game_loop_shared_worker_semaphore`. Merge later Core changes to that file there. Our differences: an item's error is rethrown by the main thread after all workers are done, and nothing in it is interrupted, because an interrupted waiter can cost the next batch its wake-up. In a synthetic benchmark on 32 logical cores Core's way showed no clear gain, and its slowest batches with 32 threads were worse. Not compared in a running world |
 | `eb06c09aa` | Stealthed group members are no longer always visible | Core drops it because it came in 1.93; this server runs 1.130 |
-| `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Not decided. The world of 0.1q has every line that working code asks for, so Core's version would be safe today. Ours hands out a stand-in for a missing line, so the spell still works; with Core's most callers would fail. A copy costs about 30 ns and 64 bytes |
+| `c874f75da` | `SkillBase.GetSpellLine` returns the shared spell line, or nothing when the line is unknown | Taken (owner, 2026-12-27). Ours handed out a stand-in for a missing line. With Core's version most callers would fail, so `build_modern_test_package.py` refuses a world that lacks a line the code asks for by name (`world_spell_lines.py`). The world of 0.1q has them all |
 | `9a8ea3f82` | Items with a reuse timer are no longer saved every time | Our saving stays, because it writes the right time. The timer was lost at login in both versions: `LoadInventory` restores it on the database row and then builds a new item from it. Fixed here for the player, an account companion and the vaults (`UT_RecallStoneWait`). Only the Personal Bind Recall Stone uses this timer |
 | `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | Taken in our own form, for the instant spell queue too, which Core still only peeks. An order that can't be cast is dropped, its power is given back and the player reads why (`UT_NecromancerOrderRefund`). A bot doesn't think its servant idle during the check: `HasPendingBotCommand` counts open line of sight checks |
@@ -259,7 +259,7 @@ These were found by reading the code or by our own tests, are still on Core's ma
 - `GameLoopTickPacer.Stop` returns when the pacer was running, because its check is inverted, so its thread is never stopped.
   Fixed here.
 - Since `c874f75da`, `SpellLineAbstractAbility.SpellLine` sets `Level` on the shared spell line, so two players with
-  different levels of the same ability change each other's. No ability in our world uses that class, so it has no effect in play.
+  different levels of the same ability change each other's. The same now holds here. No ability in our world uses that class, so it has no effect in play.
 
 ### In the boss scripts
 
