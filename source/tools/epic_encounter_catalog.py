@@ -681,6 +681,10 @@ def classify_immunity(world: World, cond: str, cls: CsClass) -> tuple[str, str]:
         return "attacker_position", "unless the attacker stands near its spawn (" + cond + ")"
     if near:
         return "attacker_position", f"from attackers further than {near.group(2)} from {near.group(1)}"
+    # A property that looks at the living adds themselves: OrbsAlive.
+    living = re.search(r"\b([A-Z]\w*s)Alive\b(?!\s*\()", cond)
+    if living:
+        return "adds_alive", f"while any of its {living.group(1).lower()} lives"
     if alive:
         return "adds_alive", "while " + ", ".join(sorted(set(alive))) + " is alive"
     neg = re.fullmatch(r"else \(not \((.*)\)\)", cond.strip())

@@ -70,9 +70,6 @@ Files still on our version, to be merged by hand:
 | `world/Pathfinding/Pathfinder.cs` | Rewrote how paths are searched | Our door, raid and Darkness Falls handling for bots is written against the old code. Core's fixes were ported onto ours one by one: see [Pathfinding](#pathfinding) |
 | Defensive spell targets in `BdBufferBrain.cs`, `BdHealerBrain.cs` | One shared list of targets by priority (`cc0595ec6`) | Ours covers the companions' group and the Bonedancer's whole pet tree, and Stormforged pets have their own rules. Other pets use Core's list: see [Balance rules](#balance-rules) |
 | `CoreServer/ConsolePacketLib.cs`, `CoreServer/Actions/ConsoleStart.cs` | Console commands run as a mock player | Ours prints the replies (DR-042) |
-| Boss scripts, 44 files (list below) | Cleaned up and shortened, counters moved from static fields to the boss itself, shared encounter code and patrol paths (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`, `fca5900d7`, `66dbe4220`) | Ours are changed for bot raids; each needs reading side by side |
-
-Boss scripts on our version: `AidonTheArchwizard.cs`, `ApocalypseAnd4Horsemans .cs`, `Aroon.cs`, `Balor.cs`, `Boligar.cs`, `Easmarach.cs`, `ElderCouncilBirghirAndGuthlac.cs`, `ElderIcelordHjalmarAndSuttung.cs`, `EyesWatchingYou.cs`, `GlacierGiant.cs`, `GrandSummonerGovannon.cs`, `Host.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `Issorden.cs`, `JailerVifil.cs`, `KingTuscarAndQueenKula.cs`, `Krackenschtein.cs`, `Legion.cs`, `LordSanguis.cs`, `MinstressofRunes.cs`, `MorganaBechardSilcharde.cs`, `MorgusUrgalorg .cs`, `Mortufoghus.cs`, `Myrddraxis.cs`, `Nosdoden.cs`, `OFGreenKnight.cs`, `Olcasar Geomancer.cs`, `OlcasgeanAndPrimals.cs`, `Organic-EnergyMechanism.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `Silencer.cs`, `SkeletalSacristan.cs`, `SoulReckoner.cs`, `SpindlerBroodmother.cs`, `SpiritmasterAros.cs`, `SummonerCunovinda.cs`, `SummonerLossren.cs`, `SummonerRoesia.cs`, `SyssroTheRuthless.cs`, `TorstAndHurika.cs`, `Xaga.cs`, `Xanxicar.cs`.
 
 Taken, but these change how the game plays and nobody has seen them in the game yet:
 
@@ -203,6 +200,34 @@ Decided on 2026-12-26. Tests only: none of it has been seen in the game.
 | Rewards for a monster | `ff0b76e76`, `6ac049c6e` | Core's `NpcKillRewardProcessor`, with our mithril, lord points and outpost bonus. Bots are still paid in `AbstractServerRules`, but share the group rule |
 | Whom a pet buffs, cures and heals | `cc0595ec6` | Core's order, plus bots in the group. Heals go to the lowest health |
 
+## Boss scripts
+
+Decided on 2026-12-26 after comparing each script side by side and reading up on the
+[original fights](research/original-fights/README.md). Tests only: none of it has been seen in the game.
+
+Core cleaned up 44 boss scripts (`0537768ea`, `cadc7b8c0`, `9b86b7401`, `dfad601d2`, `fca5900d7`, `66dbe4220`). Ours are
+changed for bot raids, so the files stay ours and Core's fixes were written into them. A later merge will conflict in
+these files again: keep ours and port what is new.
+
+| Boss | What ours does now | Follows |
+|---|---|---|
+| All bosses changed below | Their fight state belongs to the boss or its brain, not to static fields, and they look at the adds that really live instead of counting | Core |
+| Host | Each Host remembers its own pull and brings the others on every attacker | Core |
+| Silencer | Immune to one damage type at a time. Whoever uses it is teleported to the slime pool. He changes every `epic_silencer_change_seconds` (20), faster in a big raid | The original |
+| Skeletal Sacristan | Stands until he is attacked, then runs his loop at 191 without stopping | The original |
+| Apocalypse, Morbus | One Rain of Fire after a reset; Morbus's shield follows his own living swarm | Core |
+| Soul Reckoner | Heals a fifth of his health for each kill (was a twentieth since 2026-10-15) | Core |
+| Olcasgean's primals | Air and Fire walk a smooth loop, the Earth primal's root is one of its spells, the Earthmenders heal within 1,000 | Core |
+| Water primal | At 10% health it prepares to flee for 5 seconds. A stun stops that for the fight; otherwise it heals 5% every 2 seconds in the waterfall until someone hits it | The original |
+| Easmarach | From 30% health he circles his lake for about 15 seconds, fights for 15, and panics again. He no longer heals on the falls | The original |
+| Xaga | Owns her two fairies, who fly a looped path at our lower height | Core, our height |
+| Spindler Broodmother, Balor, Aidon | Core's state handling with our mesmerize pick, our targeting and our clean-up of illusions at every reset | Mixed |
+| Myrddraxis, Orylle, Scurceol, Sys'sro, Guthlac, Iarnvidiur | Bring back exactly the heads, helpers or attacks that are missing | Core |
+| Torst and Hurika | Torst's eddies go round obstacles. Core's smooth flight is behind `AllowGlacierGriffonPatrol`, which stays off | Mixed |
+| Grand Summoner Govannon, the Fire primal's patches, Issorden's bolts | Unchanged | Ours |
+
+The files: `AidonTheArchwizard.cs`, `ApocalypseAnd4Horsemans .cs`, `Aroon.cs`, `Balor.cs`, `Boligar.cs`, `Easmarach.cs`, `ElderCouncilBirghirAndGuthlac.cs`, `ElderIcelordHjalmarAndSuttung.cs`, `EyesWatchingYou.cs`, `GlacierGiant.cs`, `GrandSummonerGovannon.cs`, `Host.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `Issorden.cs`, `JailerVifil.cs`, `KingTuscarAndQueenKula.cs`, `Krackenschtein.cs`, `Legion.cs`, `LordSanguis.cs`, `MinstressofRunes.cs`, `MorganaBechardSilcharde.cs`, `MorgusUrgalorg .cs`, `Mortufoghus.cs`, `Myrddraxis.cs`, `Nosdoden.cs`, `OFGreenKnight.cs`, `Olcasar Geomancer.cs`, `OlcasgeanAndPrimals.cs`, `Organic-EnergyMechanism.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `Silencer.cs`, `SkeletalSacristan.cs`, `SoulReckoner.cs`, `SpindlerBroodmother.cs`, `SpiritmasterAros.cs`, `SummonerCunovinda.cs`, `SummonerLossren.cs`, `SummonerRoesia.cs`, `SyssroTheRuthless.cs`, `TorstAndHurika.cs`, `Xaga.cs`, `Xanxicar.cs`.
+
 ## World data to change with the merge
 
 A setting is stored in the world the first time a server starts, so a changed default does not reach an existing world.
@@ -233,7 +258,8 @@ These were found by reading the code or by our own tests, are still on Core's ma
 
 ### In the boss scripts
 
-Found by reading the code, present in both versions and left alone for now (Qoole, 2026-12-26). Only the first two were checked line by line:
+Found by reading the code, present in both versions and left alone for now (Qoole, 2026-12-26). Only the first two were checked line by line.
+The port of the boss scripts did not change them:
 
 - `OlcasgeanAndPrimals.cs`: `TakeDamage` copies the killing blow's 0 health to the other body, so `ProcessDeath` skips it (`IsAlive` is false). Killing the second body leaves the main one stuck with no loot and no respawn; killing the main body leaves a dead second one.
 - `Boligar.cs`: `TeleportPlayer` reads `TeleportTarget.IsAlive` before its null check, so a reset within 3 seconds of a teleport removes him from the world.

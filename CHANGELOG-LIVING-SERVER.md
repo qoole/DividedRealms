@@ -83,6 +83,14 @@ stall 1.2's pull code doesn't have), level-1 blue-only targeting, the full-backp
 brokers at inns), True 1.65's escape actives (1.2's gamebots don't use them) and its keep-guard restore (not needed in
 1.2's world).
 
+- **Four raid bosses fight more like the original.** The Silencer is immune to one damage type at a time and sends whoever
+  uses it to the slime pool; `epic_silencer_change_seconds` (20) sets how often he changes. The Skeletal Sacristan stands
+  until he is attacked. Olcasgean's Water primal flees at 10% health unless a stun stops it. Easmarach circles his lake from
+  30% health and no longer heals on the falls, so the setting `epic_easmarach_endless_falls_heal` is gone.
+- **The Soul Reckoner heals a fifth of his health for each kill again**, instead of a twentieth.
+- **Bosses bring back exactly the helpers they lost**, and a fresh one no longer starts with the state of the last fight.
+  These boss changes pass automated tests; nobody has played them in game yet.
+
 ## 1.2 (in development)
 
 - **The battlegrounds' lore** (tests only; owner 2026-11-15, "We need full lore for the battlegrounds written"): one

@@ -8,6 +8,9 @@ compares with both scripts. The facts come from guides, raid reports, player com
 A second reader checked every file against the saved pages and corrected it. The scripts were read, not run: nothing
 here has been seen in the game.
 
+The "Ours" columns describe our scripts as they were on that day. What was chosen, and what the scripts do now, is in
+[UPSTREAM-SYNC.md](../../UPSTREAM-SYNC.md#boss-scripts).
+
 ## Fights
 
 | Dungeon | Files |

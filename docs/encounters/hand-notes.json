@@ -600,7 +600,7 @@
    },
    "notes": "1.2 (wave 2): the class and weapon puzzle is back behind AllowFunusWeaponPuzzle, off by default since 2026-11-08 (server property epic_funus_weapon_puzzle; owner: off until the bots clear it with no heals), so everyone hurts him as in 1.1; see aiTactics for the raid's rules with it on. 1.2 (wave 3): the archer classes switch to their listed weapon. 1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed. The horsemen's and Apocalypse's scripted walk to their spot uses PathTo (navmesh-routed, a straight walk without a navmesh) instead of WalkTo (OpenDAoC-Core 12872751a); same spot, same speed.",
    "rules": {
-    "immune_while@1931": {
+    "immune_while@1994": {
      "summary": "With AllowFunusWeaponPuzzle on (off by default since 2026-11-08): only clerics, and mercenaries with a short bow, armsmen and infiltrators with a crossbow, scouts with a longbow damage him; any other hit, pets included, does no damage and heals him to full.",
      "tactic": "Off today (AllowFunusWeaponPuzzle is false: everyone hurts him). With it on, the raid's weapon rules play it (see Encounters with raid tactics).",
      "difficulty": "off today"
@@ -1401,7 +1401,7 @@
   "galladoria/easmarach": {
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs": "36aede584bf433594370d3fcd3171562815cc6d588c1a6897e33c51d8ec63bc9"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs": "613d6a95530cbbe29313172f08c62d05db92d1c1899c921f6c2dc29bd29c16ff"
    },
    "aiTactics": {
     "since": "1.2",
@@ -1413,7 +1413,7 @@
      "tactic": "Casters and archers keep hitting him from the ground they stand on; melee wait at his spawn, where every lap ends.",
      "difficulty": "needs new raid AI"
     },
-    "teleport@255": {
+    "teleport@256": {
      "tactic": "On since 1.2 wave 3 (AllowDisplacement and AllowBotDisplacement for Easmarach): the route kills him before Galladoria's last room, so the raid doesn't walk into the falls (no target, muster or staging behind them while he lives); a pushed bot stays where it lands and waits there while its way back goes into the falls (a barrier: no walk back into it). Off with epic_encounter_switches \"AllowDisplacement@Easmarach=False\".",
      "difficulty": "needs new raid AI"
     }
@@ -3161,14 +3161,6 @@
     "position_puzzle@470": {
      "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
      "difficulty": "needs new raid AI"
-    },
-    "position_puzzle@506": {
-     "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
-     "difficulty": "needs new raid AI"
-    },
-    "position_puzzle@616": {
-     "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
-     "difficulty": "needs new raid AI"
     }
    },
    "aiTactics": {
@@ -3369,14 +3361,6 @@
      "difficulty": "needs new raid AI"
     },
     "position_puzzle@70": {
-     "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
-     "difficulty": "needs new raid AI"
-    },
-    "position_puzzle@155": {
-     "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
-     "difficulty": "needs new raid AI"
-    },
-    "position_puzzle@284": {
      "tactic": "Off as shipped (AllowGlacierGriffonPatrol). The pull exists since 1.2 wave 3 (EpicEncounterTactics.Griffons): while the griffon flies, each party waits under its own point of the loop, its casters and archers shoot it from within 1,350 as it passes (it comes down at the shooter and lands), melee fight it where it lands. Not played and the floor under the loop was never checked; the owner turns it on with epic_encounter_switches \"AllowGlacierGriffonPatrol@Torst=True; AllowGlacierGriffonPatrol@Hurika=True\".",
      "difficulty": "needs new raid AI"
     }
