@@ -29,6 +29,8 @@ namespace DOL.GS
         private long[] _workerCycle;                    // Worker cycle phase, used to detect stuck threads.
         private readonly string _threadNamePrefix;
         private TickWorkerWatchdog _watchdog;           // Monitors worker health; restarts if needed.
+        private readonly TickThreadProgress[] _progress; // What each thread is working on. The last one is the caller's.
+        private readonly TickFreezeMonitor _freezeMonitor;
         private CancellationTokenSource _shutdownToken;
 
         // Work coordination.
@@ -49,13 +51,19 @@ namespace DOL.GS
             [FieldOffset(128)] public int CompletedWorkerCount;  // Count of workers finished for current iteration.
         }
 
-        public ParallelTickExecutor(int degreeOfParallelism, string threadNamePrefix, TickExecutorInitParams initParams)
+        public ParallelTickExecutor(int degreeOfParallelism, string threadNamePrefix, TickExecutorInitParams initParams, int freezeInterruptSeconds = 0)
             : base(initParams)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(degreeOfParallelism, 1);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(degreeOfParallelism, MAX_DEGREE_OF_PARALLELISM);
             _degreeOfParallelism = degreeOfParallelism;
             _threadNamePrefix = threadNamePrefix ?? nameof(ParallelTickExecutor);
+            _progress = new TickThreadProgress[degreeOfParallelism];
+
+            for (int i = 0; i < _progress.Length; i++)
+                _progress[i] = new();
+
+            _freezeMonitor = new(_progress, index => _workProcessor.GetItem(index), freezeInterruptSeconds);
         }
 
         public override bool Start()
@@ -67,6 +75,7 @@ namespace DOL.GS
             BuildChunkDivisorTable();
             StartWorkers();
             StartWatchdog();
+            _freezeMonitor.Start();
             return true;
 
             void Configure()
@@ -129,8 +138,8 @@ namespace DOL.GS
                 // to process that one actor. The caller already owns context.
                 if (count == 1)
                 {
-                    CheckResetTick();
-                    action(items[0]);
+                    _workProcessor = WorkProcessorCache<T>.Instance.Set(items, action);
+                    ExecuteSingle();
                     return;
                 }
 
@@ -162,15 +171,8 @@ namespace DOL.GS
 
                 if (totalCount == 1)
                 {
-                    CheckResetTick();
-
-                    // Empty shards share their start index with the next one, so the last shard starting at 0 holds the item.
-                    int shard = shardStartIndices.Length - 1;
-
-                    while (shard > 0 && shardStartIndices[shard] > 0)
-                        shard--;
-
-                    action(shards[shard][0]);
+                    _workProcessor = ShardedWorkProcessorCache<T>.Instance.Set(shards, shardStartIndices, totalCount, action);
+                    ExecuteSingle();
                     return;
                 }
 
@@ -191,6 +193,20 @@ namespace DOL.GS
             }
         }
 
+        private void ExecuteSingle()
+        {
+            CheckResetTick();
+            _workException = null;
+            TickThreadProgress progress = _progress[^1];
+            progress.Begin();
+
+            try { _workProcessor.Process(0, 1, progress, ref _workException); }
+            finally { progress.End(); }
+
+            if (_workException != null)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_workException).Throw();
+        }
+
         private void ExecuteForEachInternal(int count)
         {
             _callerContext = SynchronizationContext.Current;
@@ -206,10 +222,14 @@ namespace DOL.GS
             for (int i = 0; i < workersToStart; i++)
                 _workReady[i].Set();
 
-            try { ProcessWorkActions(); }
+            TickThreadProgress progress = _progress[^1];
+            progress.Begin();
+
+            try { ProcessWorkActions(progress); }
             catch (Exception exception) { Interlocked.CompareExchange(ref _workException, exception, null); }
             finally
             {
+                progress.End();
                 Interlocked.Increment(ref _workState.CompletedWorkerCount);
                 _workCompleted.Signal();
             }
@@ -229,6 +249,7 @@ namespace DOL.GS
             if (!disposing)
                 return;
 
+            _freezeMonitor.Stop();
             _watchdog.Stop();
             _workerStartLatch.Wait(); // Make sure any worker being (re)started has finished.
             _shutdownToken.Cancel();
@@ -278,6 +299,7 @@ namespace DOL.GS
         private void RunWorkerLoop(int id, CancellationToken cancellationToken)
         {
             ManualResetEventSlim workReady = _workReady[id];
+            TickThreadProgress progress = _progress[id];
             ref long workerCycle = ref _workerCycle[id];
             long cycle = TickWorkerWatchdog.IDLE_CYCLE;
 
@@ -289,7 +311,8 @@ namespace DOL.GS
                     workReady.Wait(cancellationToken);
                     participating = true;
                     workerCycle = ++cycle;
-                    ProcessWorkActions();
+                    progress.Begin();
+                    ProcessWorkActions(progress);
                 }
                 catch (OperationCanceledException)
                 {
@@ -316,6 +339,7 @@ namespace DOL.GS
                     workerCycle = TickWorkerWatchdog.IDLE_CYCLE;
                     if (participating)
                     {
+                        progress.End();
                         workReady.Reset();
                         Interlocked.Increment(ref _workState.CompletedWorkerCount);
                         _workCompleted.Signal();
@@ -327,7 +351,7 @@ namespace DOL.GS
                 log.Info($"Thread \"{Thread.CurrentThread.Name}\" is stopping");
         }
 
-        private void ProcessWorkActions()
+        private void ProcessWorkActions(TickThreadProgress progress)
         {
             SynchronizationContext previousContext = SynchronizationContext.Current;
             SynchronizationContext.SetSynchronizationContext(_callerContext);
@@ -359,7 +383,7 @@ namespace DOL.GS
                         start = 0;
 
                     // Processors record an item's exception and carry on with the next one.
-                    _workProcessor.Process(start, end, ref _workException);
+                    _workProcessor.Process(start, end, progress, ref _workException);
 
                     // start is the number of unclaimed items, not an inclusive
                     // item index. Subtracting one can strand item zero when only
@@ -397,10 +421,15 @@ namespace DOL.GS
                 return this;
             }
 
-            public override void Process(int start, int end, ref Exception firstException)
+            public override void Process(int start, int end, TickThreadProgress progress, ref Exception firstException)
             {
                 for (int i = start; i < end; i++)
-                    Invoke(_action, _items[i], ref firstException);
+                    Invoke(_action, _items[i], i, progress, ref firstException);
+            }
+
+            public override object GetItem(int index)
+            {
+                return _items[index];
             }
 
             public override void Clear()
@@ -430,7 +459,7 @@ namespace DOL.GS
                 return this;
             }
 
-            public override void Process(int start, int end, ref Exception firstException)
+            public override void Process(int start, int end, TickThreadProgress progress, ref Exception firstException)
             {
                 int currentShardIdx = _shardStartIndices.Length - 1;
 
@@ -463,12 +492,22 @@ namespace DOL.GS
                     List<T> currentShard = _shards[currentShardIdx];
 
                     for (int i = 0; i < itemsToProcess; i++)
-                        Invoke(_action, currentShard[localIdx + i], ref firstException);
+                        Invoke(_action, currentShard[localIdx + i], end - itemsLeft + i, progress, ref firstException);
 
                     itemsLeft -= itemsToProcess;
                     currentShardIdx++;
                     localIdx = 0;
                 }
+            }
+
+            public override object GetItem(int index)
+            {
+                int shard = _shardStartIndices.Length - 1;
+
+                while (shard > 0 && index < _shardStartIndices[shard])
+                    shard--;
+
+                return _shards[shard][index - _shardStartIndices[shard]];
             }
 
             public override void Clear()
@@ -481,21 +520,37 @@ namespace DOL.GS
 
         private abstract class WorkProcessor
         {
-            public abstract void Process(int start, int end, ref Exception firstException);
+            public abstract void Process(int start, int end, TickThreadProgress progress, ref Exception firstException);
+            public abstract object GetItem(int index); // For the freeze monitor, from its own thread.
             public abstract void Clear();
 
-            protected static void Invoke<T>(Action<T> action, T item, ref Exception firstException)
+            protected static void Invoke<T>(Action<T> action, T item, int index, TickThreadProgress progress, ref Exception firstException)
             {
+                progress.Item = index;
+
                 try
                 {
                     action(item);
                 }
                 catch (Exception exception)
                 {
+                    // Given up by the freeze monitor. Only this item is lost: an error here would stop the server.
+                    if (progress.Gate.Settle())
+                    {
+                        if (log.IsErrorEnabled)
+                            log.Error($"Item {index} was interrupted and given up", exception);
+
+                        return;
+                    }
+
                     // Finish the batch barrier, then propagate on its
                     // owner. Never replay a partially executed action.
                     Interlocked.CompareExchange(ref firstException, exception, null);
                 }
+
+                // The item caught the interrupt itself, or ended before it landed. Don't let it reach the next item.
+                if (progress.Gate.WasInterrupted)
+                    progress.Gate.Settle();
             }
         }
     }

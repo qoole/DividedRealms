@@ -9,6 +9,7 @@ using System.Threading;
 using DOL.Database.Attributes;
 using DOL.Database.Connection;
 using DOL.Database.UniqueID;
+using DOL.Threading;
 using DOL.Timing;
 
 namespace DOL.Database
@@ -50,6 +51,7 @@ namespace DOL.Database
             if (rows == null || rows.Length == 0 || rows.Any(row => row == null || !row.IsPersisted))
                 return false;
 
+            using InterruptGate.Protection notInterrupted = InterruptGate.Protect();
             return SaveObjectsAtomicallyCore(rows);
         }
 
@@ -887,6 +889,8 @@ namespace DOL.Database
         /// <returns>True if the Command succeeded</returns>
         public override bool ExecuteNonQuery(string rawQuery)
         {
+            using InterruptGate.Protection notInterrupted = InterruptGate.Protect();
+
             try
             {
                 return ExecuteNonQueryImpl(rawQuery) > 0;

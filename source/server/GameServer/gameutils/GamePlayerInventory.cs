@@ -153,6 +153,7 @@ namespace DOL.GS
 
         public override bool SaveIntoDatabase(string inventoryID)
         {
+            using DOL.Threading.InterruptGate.Protection notInterrupted = DOL.Threading.InterruptGate.Protect();
             List<DbInventoryItem> itemsToDelete = new();
             List<DbInventoryItem> itemsToUpdate = new();
             List<DbInventoryItem> itemsToAdd = new();

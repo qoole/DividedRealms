@@ -45,11 +45,7 @@ namespace DOL.GS
                 static _ => GameServer.Instance.Stop(),
                 static () => GameLoopTime);
 
-            if (DegreeOfParallelism == 1)
-                _tickExecutor = new SerialTickExecutor(initParams);
-            else
-                _tickExecutor = new ParallelTickExecutor(DegreeOfParallelism, THREAD_NAME, initParams);
-
+            _tickExecutor = TickExecutorFactory.Create(DegreeOfParallelism, THREAD_NAME, initParams);
             BuildTickSequence();
             return true;
         }

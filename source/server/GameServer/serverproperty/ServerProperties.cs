@@ -378,6 +378,12 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("system", "game_loop_max_tick_advance", "The most game time (ms) one tick may add to the game clock when the game loop falls behind. Time lost to slow ticks up to this much is kept, so casts, swings and durations keep real length on a busy server. 0 (or anything up to one tick length) gives the old behaviour: the game runs in slow motion whenever ticks overrun.", 500)]
 		public static int GAME_LOOP_MAX_TICK_ADVANCE;
 
+		[ServerProperty("system", "game_loop_freeze_interrupt_seconds", "Last resort when the world is frozen: after this many seconds without any progress, one waiting thread of the game loop is interrupted, once per freeze. The monster, bot or player it was working on may be removed or sent to character selection. A thread that is saving is never interrupted, and an endless loop can't be helped. Values below 30 act as 30. 120 is a sensible value. 0 = off: a freeze is only reported in the log. Read at server start.", 0)]
+		public static int GAME_LOOP_FREEZE_INTERRUPT_SECONDS;
+
+		[ServerProperty("system", "game_loop_shared_worker_semaphore", "How the game loop wakes its worker threads. False: every worker has its own signal and the main thread rests while it waits for them. True: OpenDAoC-Core's way, one semaphore for all workers and a main thread that keeps a processor core busy while it waits; nothing is ever interrupted then, so game_loop_freeze_interrupt_seconds has no effect. Read at server start.", false)]
+		public static bool GAME_LOOP_SHARED_WORKER_SEMAPHORE;
+
 		#endregion
 
 		#region LOGGING

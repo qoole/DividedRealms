@@ -10815,6 +10815,9 @@ namespace DOL.GS
         /// </summary>
         public override void SaveIntoDatabase()
         {
+            // All of its writes, or none: an interrupt between two of them would save the money and not the bags.
+            using DOL.Threading.InterruptGate.Protection notInterrupted = DOL.Threading.InterruptGate.Protect();
+
             try
             {
                 DbAccountXMoney MoneyForRealm = DOLDB<DbAccountXMoney>.SelectObject(DB.Column("AccountID").IsEqualTo(this.Client.Account.ObjectId).And(DB.Column("Realm").IsEqualTo(this.Realm)));
