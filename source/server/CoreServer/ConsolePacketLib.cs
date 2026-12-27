@@ -39,21 +39,13 @@ namespace DOL.GameServerConsole
 			SendMessage(msg, type, loc);
 		}
 
+		/// <summary>Prints the text. A question is answered yes: nobody can click it here.</summary>
 		public void SendCustomDialog(string msg, CustomDialogResponse callback)
 		{
-			if (msg == null)
-				msg = "(null)";
-			if (callback == null)
-			{
-				if (log.IsDebugEnabled)
-					log.Debug(string.Format("(info dialog): {0}", msg));
-			}
-			else
-			{
-				if (log.IsDebugEnabled)
-					log.Debug(string.Format("Accepting dialog: {0} {1}\n\"{2}\"", callback.Target, callback.Method, msg));
-				callback(null, 1);
-			}
+			if (!string.IsNullOrEmpty(msg))
+				Console.WriteLine(msg);
+
+			callback?.Invoke(null, 1);
 		}
 
 		public byte GetPacketCode(eServerPackets packetCode) { return 0; }
@@ -103,7 +95,12 @@ namespace DOL.GameServerConsole
 		public void SendSpellEffectAnimation(GameObject spellCaster, GameObject spellTarget, ushort spellid, ushort boltTime, bool noSound, byte success) { }
 		public void SendRiding(GameObject rider, GameObject steed, bool dismount) { }
 		public void SendFindGroupWindowUpdate(GamePlayer[] list) { }
-		public void SendDialogBox(eDialogCode code, ushort data1, ushort data2, ushort data3, ushort data4, eDialogType type, bool autoWarpText, string message) { }
+		public void SendDialogBox(eDialogCode code, ushort data1, ushort data2, ushort data3, ushort data4, eDialogType type, bool autoWarpText, string message)
+		{
+			if (!string.IsNullOrEmpty(message))
+				Console.WriteLine(message);
+		}
+
 		public void SendGroupInviteCommand(GamePlayer invitingPlayer, string inviteMessage) { }
 		public void SendGuildLeaveCommand(GamePlayer invitingPlayer, string inviteMessage) { }
 		public void SendGuildInviteCommand(GamePlayer invitingPlayer, string inviteMessage) { }

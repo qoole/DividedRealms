@@ -170,7 +170,7 @@ public sealed class EpicPlaytestCommandHandler : AbstractCommandHandler, IComman
             case "start":
                 string word = args.Skip(3).FirstOrDefault(a => !a.Equals("guest", StringComparison.OrdinalIgnoreCase)) ?? "all";
                 bool guest = args.Skip(3).Any(a => a.Equals("guest", StringComparison.OrdinalIgnoreCase));
-                if (guest && client?.Player == null) { Say(client, "A guest is the GM who starts the sweep in game; from the console it runs bots only."); return; }
+                if (guest && (client?.Player == null || ConsoleCommandClient.IsConsole(client))) { Say(client, "A guest is the GM who starts the sweep in game; from the console it runs bots only."); return; }
                 Say(client, EpicPlaytestSweep.Start(word, guest ? client.Player : null));
                 return;
             case "stop":

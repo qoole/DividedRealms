@@ -274,6 +274,12 @@ namespace DOL.GS
             {
                 if (log.IsErrorEnabled)
                     log.Error("HandleCommand", e);
+
+                if (ConsoleCommandClient.IsConsole(client))
+                {
+                    client.Out.SendMessage($"{cmdLine.Split(' ')[0].TrimStart('&')} failed: {e.Message} (details in the server log)",
+                        eChatType.CT_System, eChatLoc.CL_SystemWindow);
+                }
             }
             return true;
         }
@@ -377,14 +383,18 @@ namespace DOL.GS
                 client.Player.Notify(DOL.Events.GamePlayerEvent.ExecuteCommand, new ExecuteCommandEventArgs(client.Player, myCommand, pars));
             }
 
-            if (!RunCommandHandler(myCommand.m_cmdHandler, client, pars, out string refusal))
+            string refusal = ConsoleCommandClient.IsConsole(client) && ConsoleCommandRules.NeedsCharacter(myCommand.m_lvl, pars)
+                ? ConsoleRefusal(pars)
+                : null;
+
+            if (refusal != null || !RunCommandHandler(myCommand.m_cmdHandler, client, pars, out refusal))
                 client.Out?.SendMessage(refusal, eChatType.CT_System, eChatLoc.CL_SystemWindow);
         }
 
         /// <summary>
-        /// Runs a command handler. A command typed at the server console has no player, and the many handlers that read
-        /// client.Player threw a NullReferenceException that HandleCommand logged as an error (DR-042, e.g. /stats);
-        /// that case now answers with <paramref name="refusal"/> instead. Any other exception still propagates.
+        /// Runs a command handler. The server console's stand-in character has no saved character and no place in the
+        /// world: a command that needs one (<see cref="ConsoleCommandRules"/>), or that fails because of it (DR-042, e.g.
+        /// /stats), answers with <paramref name="refusal"/> instead. Any other exception still propagates.
         /// </summary>
         public static bool RunCommandHandler(ICommandHandler handler, GameClient client, string[] pars, out string refusal)
         {
@@ -395,12 +405,25 @@ namespace DOL.GS
                 handler.OnCommand(client, pars);
                 return true;
             }
-            catch (NullReferenceException) when (client.Player == null)
+            catch (Exception e) when (e is NullReferenceException or ConsoleNeedsCharacterException && ConsoleCommandClient.IsConsole(client))
             {
-                refusal = $"{pars[0].TrimStart('&')} needs a character in the game; the server console has none.";
+                refusal = ConsoleRefusal(pars);
+
+                // The stand-in lacks a place and a saved character, but this may as well be a real fault.
+                if (e is NullReferenceException)
+                {
+                    if (log.IsErrorEnabled)
+                        log.Error($"{pars[0]} failed at the server console", e);
+
+                    refusal = $"{pars[0].TrimStart('&')} failed, probably because it needs a character in the game (details in the server log).";
+                }
+
                 return false;
             }
         }
+
+        private static string ConsoleRefusal(string[] pars) =>
+            $"{pars[0].TrimStart('&')} needs a character in the game; the server console has none.";
 
         /// <summary>
         /// Compiles the scripts into an assembly

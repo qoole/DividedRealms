@@ -38,6 +38,7 @@ namespace DOL.DOLServer.Actions
         }
 
         private bool crashOnFail = false;
+        private GameClient consoleClient;
 
 
         private static bool StartServer()
@@ -122,12 +123,12 @@ namespace DOL.DOLServer.Actions
                         if (line[0] != '/')
                             line = $"/{line}";
 
-                        GameClient client = ConsoleCommandClient.Create();
-                        client.Out = new ConsolePacketLib();
-
                         try
                         {
-                            if (!ScriptMgr.HandleCommand(client, $"&{line[1..]}"))
+                            // Kept for the next command: some work in steps, such as "/mobfaction select 5", then "addfriend 7".
+                            consoleClient ??= ConsoleCommandClient.Create(new ConsolePacketLib());
+
+                            if (!ScriptMgr.HandleCommand(consoleClient, $"&{line[1..]}"))
                                 Console.WriteLine($"Unknown command: {line}");
                         }
                         catch (Exception e)
