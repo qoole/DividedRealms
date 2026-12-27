@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 using DOL.AI.Brain;
 using DOL.GS.Keeps;
@@ -10,6 +11,8 @@ namespace DOL.GS
 {
     public class NpcCastingComponent : CastingComponent, ILosCheckListener
     {
+        private const int LOS_ANSWER_MARGIN = 1000;
+
         private readonly GameNPC _npcOwner;
         private readonly Dictionary<GameObject, List<SpellWaitingForLosCheck>> _spellsWaitingForLosCheck = new();
         private readonly Lock _spellsWaitingForLosCheckLock = new();
@@ -20,6 +23,9 @@ namespace DOL.GS
             get => base.QueuedSpellHandler;
             protected set
             {
+                if (value != null && base.QueuedSpellHandler != null && base.QueuedSpellHandler != value)
+                    (_npcOwner.Brain as NecromancerPetBrain)?.ReturnOrder(base.QueuedSpellHandler.Spell, NecromancerPetBrain.REPLACED);
+
                 base.QueuedSpellHandler = value;
 
                 if (base.QueuedSpellHandler != null)
@@ -69,7 +75,7 @@ namespace DOL.GS
             if (losChecker == null)
                 return base.RequestCastSpellInternal(spell, spellLine, spellCastingAbilityHandler, target, null);
 
-            SpellWaitingForLosCheck spellWaitingForLosCheck = new(spell, spellLine);
+            SpellWaitingForLosCheck spellWaitingForLosCheck = new(spell, spellLine, GameLoop.GameLoopTime);
 
             lock (_spellsWaitingForLosCheckLock)
             {
@@ -84,6 +90,37 @@ namespace DOL.GS
             // Consider the NPC is casting until we know it doesn't have LoS against this target.
             // This prevents it from moving while waiting for a LoS check.
             return LastNegativeLosCheckTarget != target;
+        }
+
+        /// <summary>
+        /// Also true while the spell waits for its line of sight answer. No answer ever comes when the question could not be
+        /// sent or when the target has left the world; the spell is then dropped here, after the time an answer can take.
+        /// </summary>
+        public override bool IsHandling(Spell spell)
+        {
+            // Spells go from here to the casting requests, so look here first.
+            lock (_spellsWaitingForLosCheckLock)
+            {
+                foreach ((GameObject target, List<SpellWaitingForLosCheck> list) in _spellsWaitingForLosCheck)
+                {
+                    int index = list.FindIndex(waiting => ReferenceEquals(waiting.Spell, spell));
+
+                    if (index < 0)
+                        continue;
+
+                    if (GameLoop.GameLoopTime - list[index].AskedAt <= Math.Max(0, ServerProperties.Properties.LOS_CHECK_TIMEOUT) + LOS_ANSWER_MARGIN)
+                        return true;
+
+                    list.RemoveAt(index);
+
+                    if (list.Count == 0)
+                        _spellsWaitingForLosCheck.Remove(target);
+
+                    return false;
+                }
+            }
+
+            return base.IsHandling(spell);
         }
 
         protected override GamePlayer GetLosChecker(GameLiving target)
@@ -190,7 +227,15 @@ namespace DOL.GS
                 {
                     OnOutOfRangeOrNoLos(target);
 
-                    if (_npcOwner is NecromancerPet necromancerPet && necromancerPet.Owner is GamePlayer playerOwner)
+                    bool wasOrder = false;
+
+                    if (_npcOwner.Brain is NecromancerPetBrain necromancerPetBrain)
+                    {
+                        foreach (SpellWaitingForLosCheck spellWaitingForLosCheck in list)
+                            wasOrder |= necromancerPetBrain.ReturnOrder(spellWaitingForLosCheck.Spell, "it can't see its target");
+                    }
+
+                    if (!wasOrder && _npcOwner is NecromancerPet necromancerPet && necromancerPet.Owner is GamePlayer playerOwner)
                     {
                         string message = LanguageMgr.GetTranslation(playerOwner.Client.Account.Language, "AI.Brain.Necromancer.PetCantSeeTarget", _npcOwner.Name);
                         NecromancerPetBrain.MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
@@ -267,6 +312,6 @@ namespace DOL.GS
             }
         }
 
-        private readonly record struct SpellWaitingForLosCheck(Spell Spell, SpellLine SpellLine);
+        private readonly record struct SpellWaitingForLosCheck(Spell Spell, SpellLine SpellLine, long AskedAt);
     }
 }

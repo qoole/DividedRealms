@@ -5046,6 +5046,7 @@ namespace DOL.AI.Brain
                 servantBrain.Body?.IsAlive != true ||
                 servantBrain.Body.ObjectState is not GameObject.eObjectState.Active ||
                 GameLoop.GameLoopTime < _nextNecromancerCommandTick ||
+                GameLoop.GameLoopTime < servantBrain.NextBotOrderTick ||
                 Body.IsCasting || servantBrain.HasPendingBotCommand)
                 return false;
 

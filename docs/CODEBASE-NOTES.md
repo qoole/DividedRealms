@@ -498,6 +498,13 @@ Many boss scripts ask EpicEncounterMechanics.AllowXFor(Body) before throwing, ja
 
 Refs: GS/scripts/namedmobs/EpicEncounterMechanics.cs:12,60; GS/scripts/namedmobs/EpicEncounterRestores.cs:7; GS/serverproperty/ServerProperties.cs:1517; GS/scripts/periodencounters/README.md:8
 
+### A Necromancer order is paid by the shade and closed once: cast, or power back
+`necro-order-refund` (rule)
+
+The shade pays when its PetSpell finishes; the servant casts the payload later. NecromancerPetBrain keeps every paid order in `_openOrders`, keyed by the ordered Spell object. SpellHandler.Tick closes it when the spell goes off (OnOrderFired); ReturnOrder closes it with a refund and one message (none for bots). Each servant think returns every order that is in no queue and that NpcCastingComponent.IsHandling no longer knows, so a new way to lose a cast needs no extra code. A new place where an ordered spell can wait must be added to IsHandling, or the order is refunded and still cast. Never refund on a false from CastSpell: with a line of sight question open it can be false for a spell that still goes off. Code that takes orders out of the servant's queues and puts them back must hold `_queueLock`. The reuse timer is not given back.
+
+Refs: GS/ai/brain/Necromancer/NecromancerPetBrain.cs (region Orders); GS/ECS-Components/NpcCastingComponent.cs (IsHandling); GS/spells/Necromancer/PetSpellHandler.cs; Tests/UnitTests/UT_NecromancerOrderRefund.cs
+
 ### Merged spell lines: the client's line index and level are not the server's
 `spell-line-slot-caches` (gotcha, medium confidence)
 

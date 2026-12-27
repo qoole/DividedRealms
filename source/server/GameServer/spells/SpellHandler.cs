@@ -1293,6 +1293,10 @@ namespace DOL.GS.Spells
 				}
 				case eCastState.Finished:
 				{
+					// Before the spell's effect: it can release or kill the servant, which returns the orders still open.
+					if (Caster is NecromancerPet { Brain: NecromancerPetBrain servantBrain })
+						servantBrain.OnOrderFired(Spell);
+
 					FinishSpellCast(Target);
 					BotTesterLog.CastFinished(this);
 
