@@ -98,7 +98,8 @@ namespace DOL.GS
             {
                 GameBot first;
                 lock (Sync) first = Bots.FirstOrDefault(b => b.IsAlive && b.ObjectState == GameObject.eObjectState.Active);
-                if (first != null)
+                // PvP immunity runs out by itself; it says nothing about the place.
+                if (first != null && !Starter.IsInvulnerableToAttack)
                 {
                     _attackChecked = true;
                     if (!GameServer.ServerRules.IsAllowedToAttack(first, Starter, true))
