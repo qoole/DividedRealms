@@ -505,6 +505,33 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
     }
 
+    [TestCase(3.0)]
+    [TestCase(0.0)]
+    public void DuringASwingAThirdOrderReplacesTheFirstAtOnce(double castTime)
+    {
+        Client.Mode = ClientPackets.Answer.Yes;
+        _servant.attackComponent.weaponAction = new WeaponAction(_servant, null, new WeaponAttackSpeeds(null, null, 1000, 0, 1000), 1, 0, null, 0);
+        typeof(WeaponAction).GetProperty(nameof(WeaponAction.AttackRoundEndTime)).SetValue(_servant.attackComponent.weaponAction, long.MaxValue);
+
+        for (int i = 1; i <= 3; i++)
+            Order(i, castTime);
+
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
+        Assert.That(Refunds, Has.Length.EqualTo(1));
+        Assert.That(Refunds[0], Does.Contain("Payload 1").And.Contain("newer order"));
+
+        _servant.attackComponent.weaponAction = null;
+
+        for (int i = 0; i < 4; i++)
+        {
+            Think();
+            Cast();
+        }
+
+        Assert.That(CountingHandler.Fired, Is.EqualTo(new[] { PayloadId + 2, PayloadId + 3 }));
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
+    }
+
     [Test]
     public void AMissingServantSpellCostsNothing()
     {
