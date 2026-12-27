@@ -260,4 +260,13 @@ public sealed class UT_GamebotPvpImmunity
         Assert.That(brain.NextTarget(), Is.Null);
         Assert.That(brain.HasAggro, Is.False, "an empty list is what sends the bot back to its own business");
     }
+
+    /// <summary>Judged too early, the event would end with "enemy realms cannot fight you here".</summary>
+    [Test]
+    public void AWaveEventJudgesThePlaceOnlyAfterTheImmunity()
+    {
+        AllowedOnlyWithoutImmunity(() => WaveSurvivalEvent.PlaceCanBeJudged(_bot, _human));
+        _human.Immune = false;
+        Assert.That(WaveSurvivalEvent.PlaceCanBeJudged(null, _human), Is.False, "no attacker yet");
+    }
 }
