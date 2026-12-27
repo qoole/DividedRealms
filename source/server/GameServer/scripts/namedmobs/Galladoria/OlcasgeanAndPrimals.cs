@@ -396,7 +396,8 @@ namespace DOL.GS
             {
                 if (copy != null)
                 {
-                    if (copy is Olcasgean2 && copy.IsAlive)
+                    // Not a killing blow: his death would find the other body dead already and skip it, and it would stay for good.
+                    if (copy is Olcasgean2 && copy.IsAlive && Health > 0)
                     {
                         copy.Health = Health;
                     }
@@ -937,7 +938,8 @@ namespace DOL.GS
             {
                 if (copy != null)
                 {
-                    if (copy is Olcasgean && copy.IsAlive)
+                    // Not a killing blow: its death must find the main body alive to end it and pay out.
+                    if (copy is Olcasgean && copy.IsAlive && Health > 0)
                     {
                         copy.Health = Health;
                     }
@@ -1707,6 +1709,7 @@ namespace DOL.AI.Brain
                         }
                     }
                 }
+                Port_Enemys.RemoveAll(p => p?.IsAlive != true || p.CurrentRegion != Body.CurrentRegion);
                 if (Port_Enemys.Count == 0)
                 {
                     TeleportTarget = null;//reset random target to null

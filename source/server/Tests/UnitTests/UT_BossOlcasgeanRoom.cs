@@ -61,6 +61,20 @@ namespace DOL.UnitTests
             public override bool CastSpell(Spell spell, SpellLine line, bool checkLos) => CastSpell(spell, line, null, checkLos);
         }
         public sealed class TestEarth : EarthPrimal { }
+        public sealed class TestOlcasgean : Olcasgean
+        {
+            public int Deaths;
+            public override void Die(GameObject killer) => Deaths++;
+        }
+        public sealed class TestCopy : Olcasgean2
+        {
+            public int Deaths;
+            public override void Die(GameObject killer) => Deaths++;
+        }
+        public sealed class Bot : GameBot
+        {
+            private Bot() : base((OfflineWorldBotRecord)null) { }
+        }
 
         [SetUp]
         public void SetUp()
@@ -206,6 +220,24 @@ namespace DOL.UnitTests
             Assert.That(here.DeadPrimalsCount, Is.Zero);
         }
 
+        [Test]
+        public void TheTwoBodiesShareEveryBlowButTheOneThatKills()
+        {
+            var olcasgean = Npc<TestOlcasgean>(39237, 62644, 11685);
+            var copy = Npc<TestCopy>(40170, 62600, 11681);
+            olcasgean.TakeDamage(null, eDamageType.Body, 1_000, 0);
+            Assert.That(copy.Health, Is.EqualTo(copy.MaxHealth - 1_000));
+            copy.TakeDamage(null, eDamageType.Body, 1_000, 0);
+            Assert.That(olcasgean.Health, Is.EqualTo(copy.MaxHealth - 2_000));
+
+            // A death is processed later. It ends the other body only if it finds that one alive.
+            copy.TakeDamage(null, eDamageType.Body, copy.Health, 0);
+            Assert.That((copy.Health, copy.Deaths, olcasgean.IsAlive), Is.EqualTo((0, 1, true)));
+            copy.Health = olcasgean.Health;
+            olcasgean.TakeDamage(null, eDamageType.Body, olcasgean.Health, 0);
+            Assert.That((olcasgean.Health, olcasgean.Deaths, copy.IsAlive), Is.EqualTo((0, 1, true)));
+        }
+
         // ---- the Water primal ----------------------------------------------------------------------------------------
 
         private TestWater Water(out WaterPrimalBrain brain)
@@ -294,6 +326,55 @@ namespace DOL.UnitTests
             Wait(5_000);
             Assert.That(Call(brain, "PrepareEscape"), Is.Zero);
             Assert.That(water.MovedTo, Is.Null);
+        }
+
+        [Test]
+        public void ABlowMakesItTryToEscapeAndABlowInTheWaterfallStopsTheHealing()
+        {
+            var water = Water(out var brain);
+            var bot = (Bot)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Bot));
+            typeof(GameNPC).GetField("m_brains", Hidden)!.SetValue(bot, new System.Collections.ArrayList());
+            SetHealth(water, 50);
+            water.TakeDamage(bot, eDamageType.Slash, water.MaxHealth * 2 / 5, 0);
+            Assert.That((water.HealthPercent, brain.IsPreparingEscape), Is.EqualTo(((byte)10, true)));
+            Wait(5_000);
+            Call(brain, "PrepareEscape");
+            water.TakeDamage(bot, eDamageType.Slash, 0, 0);
+            Assert.That(brain.IsRegenerating, Is.True, "a miss or a resist does not stop it");
+            water.TakeDamage(bot, eDamageType.Slash, 1, 0);
+            Assert.That(brain.IsRegenerating, Is.False);
+        }
+
+        [Test]
+        public void RemovedFromTheWorldItNeitherEscapesNorHeals()
+        {
+            var water = Water(out var brain);
+            SetHealth(water, 10);
+            brain.OnHurt();
+            Wait(5_000);
+            water.ObjectState = GameObject.eObjectState.Inactive;
+            Assert.That((Call(brain, "PrepareEscape"), water.MovedTo), Is.EqualTo(((object)0, (Vector3?)null)));
+            water.ObjectState = GameObject.eObjectState.Active;
+            Call(brain, "PrepareEscape");
+            Assert.That(brain.IsRegenerating, Is.True);
+            water.ObjectState = GameObject.eObjectState.Inactive;
+            int health = water.Health;
+            Assert.That((Call(brain, "Regenerate"), water.Health), Is.EqualTo(((object)0, health)));
+        }
+
+        [Test]
+        public void ADeadRaiderDoesNotEndItsTeleports()
+        {
+            var water = Water(out var brain);
+            var raider = Npc<Caster>(39600, 62000, 11688);
+            brain.AddToAggroList(raider, 100);
+            var marked = (List<GameLiving>)typeof(WaterPrimalBrain).GetField("Port_Enemys", Hidden)!.GetValue(brain);
+            var dead = Npc<Caster>(39600, 62050, 11688);
+            dead.Health = 0;
+            marked.Add(dead);
+            typeof(WaterPrimalBrain).GetField("IsTargetTeleported", Hidden)!.SetValue(brain, true);
+            Call(brain, "PickTeleportPlayer");
+            Assert.That((marked.Count, Flag(brain, "IsTargetTeleported")), Is.EqualTo((0, false)), "the next one can be picked");
         }
 
         // ---- the raid's stun -----------------------------------------------------------------------------------------
