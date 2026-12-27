@@ -338,12 +338,18 @@ namespace DOL.GS
             // a stale spell starts again AFTER StopCurrentSpellcast returned.
             // Keep ordinary player input/queue semantics unchanged.
             if (Owner is GameBot)
+                ClearStartRequests();
+        }
+
+        /// <summary>
+        /// Drops the casts and abilities that were accepted but have not started.
+        /// </summary>
+        public void ClearStartRequests()
+        {
+            lock (_startSkillRequestsLock)
             {
-                lock (_startSkillRequestsLock)
-                {
-                    while (_startSkillRequests.TryDequeue(out StartSkillRequest pending))
-                        pending.ResetAndReturn();
-                }
+                while (_startSkillRequests.TryDequeue(out StartSkillRequest pending))
+                    pending.ResetAndReturn();
             }
         }
 

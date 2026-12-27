@@ -480,6 +480,23 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(CountingHandler.Fired, Is.EqualTo(new[] { PayloadId + 1, PayloadId + 3 }));
     }
 
+    [TestCase(3.0, false)]
+    [TestCase(0.0, false)]
+    [TestCase(3.0, true)]
+    public void AReleasedServantDoesNotCastWhatItGaveBack(double castTime, bool started)
+    {
+        Order(1, castTime);
+        AnswerLos(LosCheckResponse.True);
+
+        if (started)
+            _servant.castingComponent.Tick();
+
+        _brain.OnRelease();
+        Cast();
+        Assert.That(CountingHandler.Fired, Is.Empty);
+        ExpectRefund();
+    }
+
     [Test]
     public void ReleasingTheServantGivesOpenOrdersBackOnce()
     {

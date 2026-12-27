@@ -363,6 +363,10 @@ namespace DOL.AI.Brain
 
         public override void OnRelease()
         {
+            // The servant lives until the end of the tick. It must not cast what is about to be given back.
+            Body.castingComponent.ClearSpellHandlers();
+            Body.castingComponent.ClearStartRequests();
+
             foreach (Spell spell in _openOrders.Keys)
                 ReturnOrder(spell, "it is no longer under your control");
 
