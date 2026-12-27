@@ -89,6 +89,12 @@ brokers at inns), True 1.65's escape actives (1.2's gamebots don't use them) and
   30% health and no longer heals on the falls, so the setting `epic_easmarach_endless_falls_heal` is gone.
 - **The Soul Reckoner heals a fifth of his health for each kill again**, instead of a twentieth.
 - **Bosses bring back exactly the helpers they lost**, and a fresh one no longer starts with the state of the last fight.
+- **Olcasgean's two bodies die together.** Killing one could leave the other stuck, with no loot and no respawn.
+- **Bosses don't lose an attack for the rest of the fight** when nobody can be picked for it or the picked raider dies first
+  (Birghir, Guthlac, Steinvor, Iarnvidiur, Sys'sro, Xanxicar, Boligar, the Spindler Broodmother), and Boligar no longer
+  vanishes when he resets in the middle of a throw.
+- **A boss's teleport no longer brings back a raider who has left the dungeon** (Boligar, Mortufoghus, the Spindler
+  Broodmother, Iarnvidiur, Hurika, Sys'sro, Xanxicar, Orylle, Scurceol, Cunovinda).
   These boss changes pass automated tests; nobody has played them in game yet.
 
 ## 1.2 (in development)

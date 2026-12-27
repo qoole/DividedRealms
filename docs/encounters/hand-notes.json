@@ -1279,7 +1279,7 @@
    "notes": "900 health (by design: one strong nuke kills it), flies (FLYING), never melees (StartAttack empty), never walks home (ReturnToSpawnPoint does nothing while alive). Pets and turrets deal a fixed 5 per hit. 1.2 upstream port (tests only): its death (the dead-primal count) runs in ProcessDeath instead of Die, once per death (OpenDAoC-Core 0b581e3fb's intent). It flies its ring as a loop path now, without a stop, always from its first point (tests only).",
    "currentRaidAi": "2026-10-16: it circled 690 above the floor and was skipped; route now shoots flyers within 1,200 from below (RealmRaidDungeonRoute.IsOutOfRangedReach).",
    "rules": {
-    "damage_reduced@1182": {
+    "damage_reduced@1184": {
      "summary": "Pets and turrets (GameSummonedPet, TurretPet) deal a fixed 5 per hit; everyone else deals normal damage.",
      "tactic": "Casters and archers kill it from below with direct damage; pets attack the other primals.",
      "difficulty": "easy for the current raid AI"
@@ -1287,7 +1287,7 @@
    },
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "aiTactics": {
     "summary": "900 health, flies a ring 690 up around the room's middle and never lands: casters and archers shoot it from the middle (within 1,450 at every point of the ring), melee fight another primal, pets leave it (they do 5). Killed last, after Water, Fire, the Earthmenders and Earth (the period's order). The period's Air primal took only ground-targeted area spells and Annihilation; this script's takes any damage. (EpicEncounterTactics.Galladoria, Living Server 1.2; tests only)",
@@ -1347,7 +1347,7 @@
    "notes": "The four Earthmenders (Guardian, Magical, Natural, Shadowy) spawn with it and heal (2,000) whoever needs it; from run 18 until 1.2 wave 2 they fought back. Tether 890: it barely leaves its spot. 1.2 wave 2: the original Earthmenders are back (AllowEarthmendersPassive: they never attack; AllowEarthmenderQuickReset: one left alone 30 s heals to full; AllowEarthmenderMutualHeal: they heal each other): the raid keeps each class on its own Earthmender until it dies. 1.2 upstream port (tests only): its death (the dead-primal count) runs in ProcessDeath instead of Die, once per death (OpenDAoC-Core 0b581e3fb's intent). Its root is one of its spells again, cast whenever its recast of 15-25 s is ready (tests only); before, a 15% chance each time it thought. All four Earthmenders look for someone to heal within 1,000 of them (three looked within 5,000).",
    "currentRaidAi": "Run 14 (2026-10-16): skipped at full health while the Earthmenders healed it; the route now treats script-spawned adds near the front as part of the fight (EncounterAddRadius 3,000). 2026-11-06 (build 86eddd8): the raid never reached the primals (deadPrimals=0 all day: the bridge room was not started), so this tactic has not been seen in a run.",
    "rules": {
-    "heal@2496": {
+    "heal@2499": {
      "summary": "Each Earthmender casts a 2,000-point heal (target realm: the primal or another Earthmender).",
      "tactic": "Kill the four Earthmenders first (split one party per Earthmender), then the primal; interrupt their casts if a class can.",
      "difficulty": "needs new raid AI"
@@ -1355,7 +1355,7 @@
    },
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "aiTactics": {
     "requiredAdds": [
@@ -1423,7 +1423,7 @@
   "galladoria/fireprimal": {
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "aiTactics": {
     "hazards": [
@@ -1484,12 +1484,12 @@
   "galladoria/olcasgean": {
    "notes": "Level 87, 250,000 health, the final boss. Asleep until all four primals are dead. Spawns a copy of himself (Olcasgean2, a second body sharing his 250,000 health) when he wakes. The split-position puzzle (raiders must stand at two points or he spams his DD) and his throws are on since 1.2 wave 2. 1.2 wave 2: the safe spots, the throw (fixed as OpenDAoC-Core 3513bad: the fork's copy never started and could pick index -1) and the antipass are on for bots. 1.2 (True 1.65 port): killing either body ends both, and he alone pays out, for both bodies' attackers; before, Olcasgean2's death made him die by his own hand and both bodies could drop loot. 1.2 upstream port (tests only): both bodies' and the primals' deaths run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb's intent), so a primal counts once per death; the vortexes and antipass were already removed at his death here. Of upstream's rewrite of the encounter, the loop path of the Air and Fire primals and the per-instance state are in (tests only); its shared health pool was not taken: it conflicts with this fork's bot hooks.",
    "rules": {
-    "position_puzzle@696": {
+    "position_puzzle@697": {
      "summary": "AllowPositionPuzzle (on for him since 1.2) gates his whole fight script: Root Effects, the throw, the DD spam at whoever is not at the two safe points (40170,62600 and 39237,62644), and the Waterfall Antipass.",
      "tactic": "In the raid AI (EpicEncounterTactics.Signals.cs, safe spots): the raid's two lowest-numbered parties hold one spot each the whole fight and fight the body standing there; everyone else fights where it likes. A thrown raider walks back.",
      "difficulty": "needs new raid AI"
     },
-    "adds@798": {
+    "adds@799": {
      "summary": "Spawns Olcasgean2, a second body, when he is placed. The two share one 250,000-health pool (damage to either sets the other's health) and die together.",
      "tactic": "The raid can hit either body: the two safe-spot parties fight the body at their spot, everyone else where it likes; killing one ends both.",
      "difficulty": "needs new raid AI"
@@ -1497,7 +1497,7 @@
    },
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "aiTactics": {
     "since": "1.2",
@@ -1507,7 +1507,7 @@
   "galladoria/olcasgean2": {
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "notes": "Olcasgean's second body: it shares his 250,000-health pool. Killed, it kills Olcasgean with the same killer and passes him its attackers, so Olcasgean pays out for both and this body pays nothing (1.2, True 1.65 port). 1.2 upstream port (tests only): its death runs in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb's intent); the main body still dies with the real killer and pays for both.",
    "aiTactics": {
@@ -1523,7 +1523,7 @@
      "tactic": "Today they are ordinary targets; with the hazard switch on, route parties around them.",
      "difficulty": "needs new raid AI"
     },
-    "immune_while@3152": {
+    "immune_while@3155": {
      "kind": "hazard",
      "summary": "Watery Vortex: an invulnerable hazard when AllowInvulnerableHazards is on (no damage from anyone). Today the switch is false and a vortex takes normal damage.",
      "tactic": "Off today. With the switch on: stay out of the vortices and never target them.",
@@ -1532,7 +1532,7 @@
    },
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    }
   },
   "galladoria/organicenergymechanism": {
@@ -1601,7 +1601,7 @@
   },
   "galladoria/waterprimal": {
    "rules": {
-    "aggro_wipe@1628": {
+    "aggro_wipe@1630": {
      "summary": "At 10% health it tells the whole region that it prepares to flee. A stun in the next 5 s stops that for the rest of the fight; it is immune to stuns at any other time. Without one it clears its aggro, vanishes, appears in the waterfall (39652,60831,11893) and heals 5% of its health every 2 s until it is full or someone hits it; then it fights on, and at 10% it tries again.",
      "tactic": "Keep a stun for the 5 s after its message. If it got away, hit it at once: one hit stops the healing.",
      "difficulty": "needs new raid AI"
@@ -1609,7 +1609,7 @@
    },
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64"
    },
    "notes": "1.2 wave 2: its teleport (a raider within 2,500, to either side of the bridge) is on for bots: they walk back. 1.2 upstream port (tests only): its death (the dead-primal count) runs in ProcessDeath instead of Die, once per death (OpenDAoC-Core 0b581e3fb's intent). The original escape is back (tests only): announced at 10%, stopped by a stun; it replaces the walk to its pool below 30%, where it was immune and healed a sixth.",
    "aiTactics": {

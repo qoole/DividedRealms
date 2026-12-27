@@ -258,13 +258,19 @@ These were found by reading the code or by our own tests, are still on Core's ma
 
 ### In the boss scripts
 
-Found by reading the code, present in both versions and left alone for now (Qoole, 2026-12-26). Only the first two were checked line by line.
-The port of the boss scripts did not change them:
+Found by reading the code and present in Core's scripts too. First left alone, then fixed here on 2026-12-27. Tests only: none of
+it has been seen in the game.
 
-- `OlcasgeanAndPrimals.cs`: `TakeDamage` copies the killing blow's 0 health to the other body, so `ProcessDeath` skips it (`IsAlive` is false). Killing the second body leaves the main one stuck with no loot and no respawn; killing the main body leaves a dead second one.
-- `Boligar.cs`: `TeleportPlayer` reads `TeleportTarget.IsAlive` before its null check, so a reset within 3 seconds of a teleport removes him from the world.
-- `SyssroTheRuthless.cs`, `KingTuscarAndQueenKula.cs`: the throw lists survive a reset.
-- `ElderCouncilBirghirAndGuthlac.cs`, `IcelordSteinvorAndSkuf .cs`: the bolt and the pillars stop for the rest of the fight if nobody is visible when their timer runs.
+- `OlcasgeanAndPrimals.cs`: `TakeDamage` copied the killing blow's 0 health to the other body, so `ProcessDeath` skipped it. Killing the second body left the main one stuck with no loot and no respawn; killing the main body left a dead second one. The Water primal also kept raiders on its list who had died or left.
+- `Boligar.cs`: `TeleportPlayer` read `TeleportTarget.IsAlive` before its null check, so a reset within 3 seconds of a teleport removed him from the world.
+- `Boligar.cs`, `SpindlerBroodmother.cs`, `Iarnvidiur.cs`: the teleports stopped for the rest of the fight if the picked raider died before being moved.
+- `ElderCouncilBirghirAndGuthlac.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `SyssroTheRuthless.cs`, `Xanxicar.cs`: a timed attack stopped for the rest of the fight if nobody could be picked when its timer ran.
+- `ElderCouncilBirghirAndGuthlac.cs`: Guthlac's Ice Spike could appear after his death, and one with nobody near never went away.
+- `Boligar.cs`, `Mortufoghus.cs`, `SpindlerBroodmother.cs`, `Iarnvidiur.cs`, `TorstAndHurika.cs`, `SyssroTheRuthless.cs`, `Xanxicar.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `SummonerCunovinda.cs`: a teleport could bring back a raider who had left the region.
+
+Still there in both versions:
+
+- `KingTuscarAndQueenKula.cs`: Kula's throw list survives a reset, so she can pick a raider who died or left.
 - `Aroon.cs`: the last Scaith's message tests `Aroon_heat` instead of `Aroon_matter`.
 
 ## Sending a fix to OpenDAoC-Core

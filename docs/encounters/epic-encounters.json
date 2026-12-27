@@ -23,10 +23,10 @@
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Shrouded Isles/ValnirMordeth.cs": "a886d0249ef4e08b9ecb580425375ad05ae37d8aaaf17c7119e47c7d0025e0db",
   "source/server/GameServer/scripts/namedmobs/Albion Named Mobs/Shrouded Isles/Vortanos.cs": "24c30cfbc7c36d71b042598299462b20b33333068ac2e351e39c09ced5a4f783",
   "source/server/GameServer/scripts/namedmobs/Archilus.cs": "df768beab66b4bb6a0ea5f0dd4fbb79638463c576ec5741e96634a1e2010ac60",
-  "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs": "1687c418d5f78cbbf065050915dfd729798d7b6c70b06d5698748e3c8b6f8610",
+  "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs": "efe076f29718c7cc00d1c97cfdb6c90f389d4c28afae94c7464961fb571aac18",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/DraargusMighty.cs": "6ee44a3c1bc809c59f0d2ef1addba58335eb983ebc84bfb5f9b985cbefcd380f",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/DuraekEmpowered.cs": "d5b4768d7c0f7e8429458047c02dc3d1543dd62d82a9bea2590e70c818e33272",
-  "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs": "b07cf7c04aa9993d1d6df6389d355f2c299cfe4fb0b22f230fd8604a44c4e675",
+  "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs": "39a95cb6ef817590476acb912a26c405702c4b7082edad51ff0d97c843fc030e",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/VeraeriusBrave.cs": "53ef43660ed6b136e79b51e66c9d2df63fd41aeab7a84f3d1ca458c1fb9bf6ec",
   "source/server/GameServer/scripts/namedmobs/AvalonCity/WenoiakEnlightened.cs": "e2b07ad102d0f84800f45cde5f76d9c25c9ec975dbffd6b24f1ff28ee1cfa59d",
   "source/server/GameServer/scripts/namedmobs/BrotherDon.cs": "8964e56930f3d641f924427da766faabeca87ea5d3fcb1cfb62d604e69bb18c7",
@@ -96,9 +96,9 @@
   "source/server/GameServer/scripts/namedmobs/Galladoria/GiantSporiteCluster.cs": "f2ab131fba683b917c0d7a439de5a01e2adee5fdb4421107051f064f321426f9",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Hurionthex.cs": "ec7559dc4df5cecda9b671c9dec34ffb683df7c5c3bca00d8036477ad826aa9a",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Olcasar Geomancer.cs": "a8207f19044b5c9086a499958a6d2f7ee9a8ed6a74d378bf5aa75d97f3e459df",
-  "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "cc50cb06ddf9253948a194d8a17af0a617836cb8dc16e7382ebd25eb726ae998",
+  "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs": "5fe5a778e688c77cb12437ac3db163d8b818f9fcceab841d5c584549f5a65e64",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Organic-EnergyMechanism.cs": "9a66b82201fc6f4cdc114934da9601c9b4ca1a56d96cb97777c7ee16992a2bcb",
-  "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs": "de45930bfa3b2fb6726141b32af19d8864ff1dabf5ae6b769629510f04fbaea2",
+  "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs": "37f46f4e71b33f2ac723f663a6b5552f32bbe5411654a86877b05fbefa64056e",
   "source/server/GameServer/scripts/namedmobs/Galladoria/UaimhLairmaster.cs": "7debbcedf9f65c5915232de1894a0775d44ad42292e98977224c42bf114fe8c7",
   "source/server/GameServer/scripts/namedmobs/Galladoria/Xaga.cs": "2937ca20573ea5639f776732c2e6a6cbd5ae2391ea2589b93832f4228d907384",
   "source/server/GameServer/scripts/namedmobs/GlacierGiant.cs": "f1aa1b534c71cd0e25e71d3d05c6ce921f007fab4b1f98e785958002c8ba2c5a",
@@ -144,7 +144,7 @@
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Dyranapur.cs": "837ab302498a5962c70d4e7b726164e8df8d0e763f09bcb8ca57cba5021f4088",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Hati.cs": "f32eafb485c7417ee6a170d8ffd4dbf2fbe244d157266dab478e516d50282466",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Hurjavelen.cs": "59f4cae840fece76dc7c44b60ff80ea35d652ef14ac1fe2dfb418d7b4c47d998",
-  "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs": "0e6120d731781702a94bfd6b7b4242099fced6af08ca2257a8ec61dcbd232bb9",
+  "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs": "88a119e16d4e44ebb9eb317835910c734b289fc4b4b46ef0ca7f842fa1ec368f",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Lydsyg.cs": "442d5472f631bb5d3fb0e959412db361a0c500f7d1f1abc0b6afed5148ea7fbe",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Mahattava.cs": "b48c8b71c1064e821ac0eba0e8d17a94c58f05bf0b191c3e680242e9f3b05a27",
   "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Skoll.cs": "f620ee59c02f136f8f3ad465a8a025ed65bc040150c3b828579214627cf169a1",
@@ -157,8 +157,8 @@
   "source/server/GameServer/scripts/namedmobs/Krondon/KrevoRicik .cs": "1bcc1066d4edf417baba449607563a289d9265a4e4598707d35b5479ec49414d",
   "source/server/GameServer/scripts/namedmobs/Krondon/LurfosHerald.cs": "e3b08e237ccfdd0ac119ca8b97e92adcd210a648a5b74f81d831c24d1e442c0b",
   "source/server/GameServer/scripts/namedmobs/Krondon/MorgusUrgalorg .cs": "48a50b2b2057fd8ca23dc067e65a6b7c8afd6f4876ad6772e2cb12842b335bab",
-  "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs": "e7d02c6a66997ba198b2468ca22f8eb50e229d178ac8b7fbcd5af1375b3cbd74",
-  "source/server/GameServer/scripts/namedmobs/Krondon/ScurceolHyrde.cs": "659179af4deceee2c16fb35248a786894369d323caa6f6f384e6da254d7f50cc",
+  "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs": "d12f043e0790aaa6d075af19458ce7fdef075c3fa01a2e4cdb18eda96be16a2b",
+  "source/server/GameServer/scripts/namedmobs/Krondon/ScurceolHyrde.cs": "a79f5b20240e555557c734af525a1316b5987d3144bd360cafcfb15d40b6c7fd",
   "source/server/GameServer/scripts/namedmobs/Krondon/UlorAndJehrogSeBysen.cs": "0ac5434189658322d288521185e65e00b48cf3e067506695b1981fca31adf1fc",
   "source/server/GameServer/scripts/namedmobs/MaldaharTheGlimmerPrince.cs": "cb79af21ccefe4c643d37e945ae01ff30ad5e5f3c999dfa682a6d05413028996",
   "source/server/GameServer/scripts/namedmobs/MarfachCaverns/AncientBlackOak.cs": "0104dcbd11414772013216ba760120da590b718b70fedbc0c053ef17040c6454",
@@ -178,19 +178,19 @@
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Classic Zones/WretchOfWinter.cs": "60347e5ad9cbbca4a9a3a1c7fc829dd9403429235a7eb568c9544cd35e2dcceb",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Classic Zones/Ydenia.cs": "e1cc02fe91c69e0f2548c6cb84c9bce6321af5ffbd592666189e34f05774f5e7",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Basilius.cs": "60f53f2bfd8b4c682a98b1b186b39bfe874fc4cebf2c468580206effc7085c0c",
-  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs": "99f6df7eb486b2fd5ac2d42eac0144dfe73a2b006fbfbb832ccd089c2b2b1877",
+  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs": "f8a6e7bda96d9c19f0bc9fe9a118a8f0be054e9edd6a1dbf12c28a453cb03cf4",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/ChiefTarek.cs": "7a2ef957bd71f47f33ae86012cad6f6bbe38a8f88f2580d4cc23b5a044ff80f8",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Cronk.cs": "1546cb7c0c138c6b9f884a8540576ece1a0026e4086b03ab961998ba036cd313",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Dalgo.cs": "f72b57c8bdaf0ef19f51543340ca4393117194a9c85b7bcb97c6df9794491774",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Goretooth.cs": "6c422b2360d12e69397c564bbf46b5fd30a84a1fae839ab02e74f0b6c4a68055",
-  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs": "285b2fba321ee2fd982cffa6fa67fabf996104829da8c0b7ea47b2497969aa9a",
+  "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs": "149f70edfef96bce734673a505cd9808bf5c20b9a93df10f950bdd1d2e9964b3",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Shredclaw.cs": "b4a0cce03ac3565174173d7c34bd51e761aac14b911ddf941a9fff671339d447",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Valmak.cs": "459dd23c05add851e92b2f6fd78efd957c3af1a068a3377807552a6d9ab9a725",
   "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Vasrem.cs": "5a6d0d84e1cea4cb4ccaf5c14e582941a6780b5083e5ba5ca17294d5f7430556",
   "source/server/GameServer/scripts/namedmobs/MoranTheMighty.cs": "0910d05368679747498798d6268eca22db6da480cdb879e7c522938f225ea86f",
   "source/server/GameServer/scripts/namedmobs/OFGreenKnight.cs": "36282f9c40a027363c38d43058829ec7c9bc2cbcf6a4fa99b8ee77dff3b53ee1",
   "source/server/GameServer/scripts/namedmobs/SummonersHall/GrandSummonerGovannon.cs": "9efeb9594d0b54d78ded8433fde7bc597df93230618d3f92a27e96e3395cefba",
-  "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs": "5fb928b5a62bfa47bab9070c0a70bf659de6e48ff11eaca4276fa82e702522c1",
+  "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs": "8658f90ad404a05f9951dd3f4a12544393a00495a88e0d28e32f19ae840c38c9",
   "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerLossren.cs": "4e29cc3cad285bfe8914e07bd980df3c0cd9a9a45c1aa04f92593a1c4245dd85",
   "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerRoesia.cs": "840c69ee8fffee385817d1e8774a756c9b9cc8571de31252f1d8bcc5e3f976cf",
   "source/server/GameServer/scripts/namedmobs/Trollheim/Dagar.cs": "3775058c74007cf96baf45dc60837299bfbdc94ea270d1e7aa012bc757e84f36",
@@ -205,7 +205,7 @@
   "source/server/GameServer/scripts/namedmobs/TurSuil/QueenQunilaria.cs": "8b9b19d10795795583d69fff9692d127e11ef3b4fa0a10eea68164fba4d8c607",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/CouncilOtrygg.cs": "7bcc3ce00d2c44e33b2f4c1f487e08f1514c4ca570f721ba848862a18d35fb2b",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/CouncilVagnAndNokkvi.cs": "59ad11d32bb8c31a15e7a7c9af0e200b150b6c4a6b2101fcaa1caf87a9422455",
-  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs": "b709344137e349ebdaf3832cc55905d1c8da34ee86a168e0d3c4fbd8526e9dda",
+  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs": "0cd80436d98fec8080450bb39280edd32d286a11ce574e822b13f597dafdaf92",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderIcelordHjalmarAndSuttung.cs": "71d660e7f5b2b2b8b5ca8929e2d9cda9828d8cfa2e2399c98228f2b98cd6972a",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/FallingIce.cs": "54e76dc87ecccab9f09e3fd646d95c0b8a78b5ef170afc608a291b39a88fb515",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/Fornfrusonen.cs": "eebb3382c4986799a4280c2eca3f65efcd2f840d2eb001c93b1ed273a27c096c",
@@ -213,12 +213,12 @@
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordAgmundr.cs": "b61905e087baeca0d1c6e197b64d4f776f3d5363543839c02eb3feb39b5d3f92",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordHakr.cs": "c6b6a2e9f5954b7e4ed9039e94c70d3564baadc8945c6c66c13c0f5227d3a5f8",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordKvasir.cs": "6f0d544f2f611c9a225433005f35aab26e3eec05e2d00f71576b9c5cfd9b3037",
-  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs": "f08d49dd4dd703d60006a4ad95846195d64a60517e910d3ccf9c87eb3899b6ef",
+  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs": "ae5ba5263cc5c9db646b7700855fb2c9d3d876ef0a532edf8f8ffe91f407be0a",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/Issorden.cs": "2ad301dcb0436a6c473bafa27091241b21ad20c5ce7e6572f3296be509dd9e39",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/JailerVifil.cs": "d0404fc6d81c842ab5eeddcb3e4ce52e5232533d007a8253fdd66d13089579d6",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/KingTuscarAndQueenKula.cs": "5fc3fb943a4d6fed2643892bae9a22f4007b8c145aac8ce34844b0eb043be2c9",
   "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/Ozur.cs": "79b05c5cd0d0a976643381cb00c4f121d424a538bf470a481db3dad9f0b4e7ac",
-  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs": "727f56a206a66357fec11e6b6d06df4830d4b7b8061c9df2e65a74712c44d51a",
+  "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs": "80a63ff863b8bbb492b62b535b3b9bb068177057ad161f1f948c6cd9fe9c0fee",
   "source/server/GameServer/scripts/namedmobs/Yar.cs": "ce5f059869322b882c5c8a0fb9ae1aec4551c3027e80a15638b8cf9f1d5057b7"
  },
  "switches": [
@@ -3896,7 +3896,7 @@
      "maxHealth": 5000,
      "level": "(byte)Util.Random(60, 65)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 219
+     "line": 222
     }
    ],
    "rules": [
@@ -3904,8 +3904,8 @@
      "kind": "immune_while",
      "summary": "Takes no damage from these attackers (no condition found).",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 225,
-     "lineEnd": 240,
+     "line": 228,
+     "lineEnd": 243,
      "anchor": "{",
      "confidence": "inferred",
      "sourceClass": "PitMonster",
@@ -3916,7 +3916,7 @@
      "tactic": "Stop attacking while the condition holds; meet the condition first.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "immune_while@225"
+     "key": "immune_while@228"
     },
     {
      "kind": "adds",
@@ -3943,8 +3943,8 @@
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 181,
-     "lineEnd": 189,
+     "line": 184,
+     "lineEnd": 192,
      "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "SyssroRuthlessBrain",
@@ -3954,14 +3954,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@181"
+     "key": "reset@184"
     },
     {
      "kind": "teleport",
      "summary": "Throws RandomTarget into the air or across the room (MoveTo 50, 41489, 40699, 8145, 2096)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 170,
-     "lineEnd": 170,
+     "line": 172,
+     "lineEnd": 172,
      "anchor": "EncounterDisplacement.Move(RandomTarget, 50, 41489, 40699, 8145, 2096, DisplacementKind.Throw, Body);",
      "confidence": "inferred",
      "sourceClass": "SyssroRuthlessBrain",
@@ -3972,14 +3972,14 @@
      "tactic": "Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@170"
+     "key": "teleport@172"
     },
     {
      "kind": "aggro_wipe",
      "summary": "Clears its aggro list in Think when foreach (GameLiving player in EncounterTargets.InRadius(Body, (ushort)Body.attackComponent.AttackRange)) && if(player == null || !player.IsAlive)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 343,
-     "lineEnd": 343,
+     "line": 346,
+     "lineEnd": 346,
      "anchor": "ClearAggroList();",
      "confidence": "inferred",
      "sourceClass": "PitMonsterBrain",
@@ -3989,14 +3989,14 @@
      "tactic": "Off-tanks pick it up after the wipe; healers keep the casters alive.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "aggro_wipe@343"
+     "key": "aggro_wipe@346"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: every NPC with PackageID \"SyssroBaf\" (8 in the world database: 6 syhr'phint alblaster, 2 syhr'phint dragoon)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 203,
-     "lineEnd": 203,
+     "line": 206,
+     "lineEnd": 206,
      "anchor": "if (npc.IsAlive && npc.PackageID == \"SyssroBaf\")",
      "confidence": "read",
      "sourceClass": "SyssroRuthlessBrain",
@@ -4006,14 +4006,14 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@203"
+     "key": "linked_pack@206"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 339,
-     "lineEnd": 339,
+     "line": 342,
+     "lineEnd": 342,
      "anchor": "AddToAggroList(player, 200);",
      "confidence": "inferred",
      "sourceClass": "PitMonsterBrain",
@@ -4023,7 +4023,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@339"
+     "key": "linked_pack@342"
     }
    ],
    "spells": [
@@ -4038,7 +4038,7 @@
      "value": "60",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/SyssroTheRuthless.cs",
-     "line": 297,
+     "line": 300,
      "sourceClass": "PitMonster"
     }
    ],
@@ -7247,7 +7247,7 @@
      "maxHealth": 8000,
      "level": null,
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 482
+     "line": 489
     }
    ],
    "rules": [
@@ -7255,8 +7255,8 @@
      "kind": "adds",
      "summary": "At 50%: one Xanxicarian Champion (GameEpicNPC, level 65); after it dies another follows every 15-25 s while he fights.",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 388,
-     "lineEnd": 388,
+     "line": 395,
+     "lineEnd": 395,
      "anchor": "XanxicarianChampion Add = new XanxicarianChampion();",
      "confidence": "inferred",
      "sourceClass": "XanxicarBrain",
@@ -7270,14 +7270,14 @@
      "tactic": "One party holds and kills each Champion away from the main tank. The route treats an epic NPC as its own encounter, not his add.",
      "difficulty": "needs new raid AI",
      "verified": false,
-     "key": "adds@388"
+     "key": "adds@395"
     },
     {
      "kind": "adds",
      "summary": "Spawns XanxicarianChampion: on a timer (Util.Random(15000, 25000) ms); count 1 spawn call in SpawnMoreAdds",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 403,
-     "lineEnd": 403,
+     "line": 410,
+     "lineEnd": 410,
      "anchor": "XanxicarianChampion Add = new XanxicarianChampion();",
      "confidence": "inferred",
      "sourceClass": "XanxicarBrain",
@@ -7291,14 +7291,14 @@
      "tactic": "Its adds are epic NPCs: the route treats them as separate encounters, not adds. Assign parties to them as they spawn.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@403"
+     "key": "adds@410"
     },
     {
      "kind": "phase",
      "summary": "At 80/60/40/20% health: announces and casts Xanxicar's Stomp, a point-blank AoE on everything around him (1 s after the announcement).",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 341,
-     "lineEnd": 360,
+     "line": 348,
+     "lineEnd": 367,
      "anchor": "if(Body.HealthPercent <= 80 && Bomb1 == false)",
      "confidence": "inferred",
      "sourceClass": "XanxicarBrain",
@@ -7313,14 +7313,14 @@
      "tactic": "On the announcement casters, healers and archers step out of the stomp radius; melee eat it with full health. Healers top up before each threshold.",
      "difficulty": "needs new raid AI",
      "verified": false,
-     "key": "phase@341"
+     "key": "phase@348"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (Think): starts timer SpawnMoreAdds; calls SpawnAdds",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 361,
-     "lineEnd": 373,
+     "line": 368,
+     "lineEnd": 380,
      "anchor": "if(Body.HealthPercent<=50)",
      "confidence": "inferred",
      "sourceClass": "XanxicarBrain",
@@ -7330,14 +7330,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@361"
+     "key": "phase@368"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 299,
-     "lineEnd": 327,
+     "line": 306,
+     "lineEnd": 334,
      "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "XanxicarBrain",
@@ -7347,14 +7347,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@299"
+     "key": "reset@306"
     },
     {
      "kind": "teleport",
      "summary": "ThrowPlayer: every 20-40 s a random raider within 2,500 (not his target; real players, and bots since 1.2) is moved to 32338,32387,16539 ('hurled into the air').",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 224,
-     "lineEnd": 224,
+     "line": 226,
+     "lineEnd": 226,
      "anchor": "EncounterDisplacement.Move(RandomTarget, 62, 32338, 32387, 16539, 1830, DisplacementKind.Throw, Body);",
      "confidence": "inferred",
      "sourceClass": "XanxicarBrain",
@@ -7364,7 +7364,7 @@
      "tactic": "A thrown bot lands with the player's fall damage and walks back to its party, or recalls after 5 s with no way back (EncounterDisplacementRecovery); healers heal it first and its party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@224"
+     "key": "teleport@226"
     }
    ],
    "spells": [
@@ -7379,7 +7379,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 426,
+     "line": 433,
      "sourceClass": "XanxicarBrain"
     },
     {
@@ -7393,7 +7393,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/AvalonCity/CrystalCave/Xanxicar.cs",
-     "line": 454,
+     "line": 461,
      "sourceClass": "XanxicarBrain"
     }
    ],
@@ -12237,7 +12237,7 @@
      "maxHealth": 5000,
      "level": "87",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3141
+     "line": 3144
     }
    ],
    "rules": [
@@ -12245,8 +12245,8 @@
      "kind": "hazard",
      "summary": "Watery Vortex: an invulnerable hazard when AllowInvulnerableHazards is on (no damage from anyone). Today the switch is false and a vortex takes normal damage.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3152,
-     "lineEnd": 3165,
+     "line": 3155,
+     "lineEnd": 3168,
      "anchor": "{",
      "confidence": "inferred",
      "sourceClass": "Vortex",
@@ -12259,14 +12259,14 @@
      "tactic": "Off today. With the switch on: stay out of the vortices and never target them.",
      "difficulty": "off today",
      "verified": true,
-     "key": "hazard@3152"
+     "key": "hazard@3155"
     },
     {
      "kind": "reflect",
      "summary": "Hits back when damaged: if (EpicEncounterActors.IsCombatant(source)) base.TakeDamage(source, damageType, damageAmount, criticalAmount);",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3148,
-     "lineEnd": 3148,
+     "line": 3151,
+     "lineEnd": 3151,
      "anchor": "if (EpicEncounterActors.IsCombatant(source)) base.TakeDamage(source, damageType, damageAmount, criticalAmount);",
      "confidence": "inferred",
      "sourceClass": "Vortex",
@@ -12279,7 +12279,7 @@
      "tactic": "Off today (AllowInvulnerableHazards is false). To play it: follow the mechanic.",
      "difficulty": "off today",
      "tacticSource": "default for its kind",
-     "key": "reflect@3148"
+     "key": "reflect@3151"
     },
     {
      "kind": "adds",
@@ -12502,7 +12502,7 @@
      "value": "50",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3238,
+     "line": 3241,
      "sourceClass": "VortexBrain"
     }
    ],
@@ -12534,7 +12534,7 @@
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
     352,
-    563
+    564
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -12565,7 +12565,7 @@
      "maxHealth": null,
      "level": "50",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3327
+     "line": 3330
     },
     {
      "class": "WaterfallAntipass",
@@ -12578,7 +12578,7 @@
      "maxHealth": null,
      "level": "50",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3268
+     "line": 3271
     }
    ],
    "rules": [
@@ -12586,8 +12586,8 @@
      "kind": "adds",
      "summary": "Spawns Waterfall Antipass (WaterfallAntipass): from SpawnAntiPass; count 1 spawn call in SpawnAntiPass",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 601,
-     "lineEnd": 601,
+     "line": 602,
+     "lineEnd": 602,
      "anchor": "WaterfallAntipass Add = new WaterfallAntipass();",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12601,14 +12601,14 @@
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@601"
+     "key": "adds@602"
     },
     {
      "kind": "adds",
      "summary": "Spawns Root Effect (OlcasgeanEffect): on a timer (2000 ms); count about 8-15 (loop to a random bound)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 616,
-     "lineEnd": 616,
+     "line": 617,
+     "lineEnd": 617,
      "anchor": "OlcasgeanEffect Add = new OlcasgeanEffect();",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12626,14 +12626,14 @@
      "tactic": "On here since 1.2 (AllowPositionPuzzle ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@616"
+     "key": "adds@617"
     },
     {
      "kind": "adds",
      "summary": "Spawns Olcasgean2, a second body, when he is placed. The two share one 250,000-health pool (damage to either sets the other's health) and die together.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 798,
-     "lineEnd": 798,
+     "line": 799,
+     "lineEnd": 799,
      "anchor": "Olcasgean2 copy = new Olcasgean2();",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12646,14 +12646,14 @@
      "tactic": "The raid can hit either body: the two safe-spot parties fight the body at their spot, everyone else where it likes; killing one ends both.",
      "difficulty": "needs new raid AI",
      "verified": true,
-     "key": "adds@798"
+     "key": "adds@799"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (OnAttackedByEnemy): casts OlcasgeanDD",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 526,
-     "lineEnd": 530,
+     "line": 527,
+     "lineEnd": 531,
      "anchor": "if (HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "Olcasgean",
@@ -12663,14 +12663,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@526"
+     "key": "phase@527"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (Think): starts timer DoPort",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 778,
-     "lineEnd": 786,
+     "line": 779,
+     "lineEnd": 787,
      "anchor": "if (player_to_port.Count > 0 && !teleport_player && Body.HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12683,14 +12683,14 @@
      "tactic": "On here since 1.2 (AllowPositionPuzzle ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@778"
+     "key": "phase@779"
     },
     {
      "kind": "phase",
      "summary": "At 50% health (DoPort): calls Move; calls Tell",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 813,
-     "lineEnd": 852,
+     "line": 814,
+     "lineEnd": 853,
      "anchor": "if (Body.HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12703,14 +12703,14 @@
      "tactic": "On here since 1.2 (AllowPositionPuzzle ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@813"
+     "key": "phase@814"
     },
     {
      "kind": "reset",
      "summary": "Resets after 60 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 651,
-     "lineEnd": 651,
+     "line": 652,
+     "lineEnd": 652,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain",
@@ -12720,14 +12720,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@651"
+     "key": "reset@652"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 653,
-     "lineEnd": 676,
+     "line": 654,
+     "lineEnd": 677,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain",
@@ -12737,14 +12737,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@653"
+     "key": "reset@654"
     },
     {
      "kind": "teleport",
      "summary": "Throws TeleportTarget into the air or across the room: one of 3 spots (MoveTo Body.CurrentRegionID, 38399, 60893, 12242, 3548; Body.CurrentRegionID, 38564, 64161, 12242, 2382; Body.CurrentRegionID, 41580, 62325, 12242, 890)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 821,
-     "lineEnd": 844,
+     "line": 822,
+     "lineEnd": 845,
      "anchor": "if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(TeleportTarget, Body.CurrentRegionID, 38399, 60893, 12242, 3548, DisplacementK",
      "confidence": "inferred",
      "sourceClass": "OlcasgeanBrain",
@@ -12759,14 +12759,14 @@
      "tactic": "On here since 1.2 (AllowDisplacement, AllowPositionPuzzle ship on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@821"
+     "key": "teleport@822"
     },
     {
      "kind": "teleport",
      "summary": "Teleports player to a fixed spot (MoveTo Body.CurrentRegionID, 39664, 60792, 11542, 4078)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3314,
-     "lineEnd": 3314,
+     "line": 3317,
+     "lineEnd": 3317,
      "anchor": "if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(player, Body.CurrentRegionID, 39664, 60792, 11542, 4078, DisplacementKind.Barr",
      "confidence": "inferred",
      "sourceClass": "WaterfallAntipassBrain",
@@ -12781,14 +12781,14 @@
      "tactic": "On here since 1.2 (AllowDisplacement ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@3314"
+     "key": "teleport@3317"
     },
     {
      "kind": "position_puzzle",
      "summary": "AllowPositionPuzzle (on for him since 1.2) gates his whole fight script: Root Effects, the throw, the DD spam at whoever is not at the two safe points (40170,62600 and 39237,62644), and the Waterfall Antipass.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 696,
-     "lineEnd": 787,
+     "line": 697,
+     "lineEnd": 788,
      "anchor": "if (EpicEncounterMechanics.AllowPositionPuzzleFor(Body) && HasAggro && Body.TargetObject != null)//Player-only split-position/throw puzzle disabled for offline ",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain",
@@ -12799,14 +12799,14 @@
      "tactic": "In the raid AI (EpicEncounterTactics.Signals.cs, safe spots): the raid's two lowest-numbered parties hold one spot each the whole fight and fight the body standing there; everyone else fights where it likes. A thrown raider walks back.",
      "difficulty": "needs new raid AI",
      "verified": true,
-     "key": "position_puzzle@696"
+     "key": "position_puzzle@697"
     },
     {
      "kind": "offline_change",
      "summary": "Player-only split-position/throw puzzle disabled for offline raids.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 696,
-     "lineEnd": 696,
+     "line": 697,
+     "lineEnd": 697,
      "anchor": "if (EpicEncounterMechanics.AllowPositionPuzzleFor(Body) && HasAggro && Body.TargetObject != null)//Player-only split-position/throw puzzle disabled for offline ",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain",
@@ -12819,7 +12819,7 @@
      "tactic": "On here since 1.2 (AllowPositionPuzzle ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). On: the original is back (AllowPositionPuzzle) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@696"
+     "key": "offline_change@697"
     }
    ],
    "spells": [
@@ -12834,7 +12834,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 544,
+     "line": 545,
      "sourceClass": "Olcasgean"
     },
     {
@@ -12848,7 +12848,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 866,
+     "line": 867,
      "sourceClass": "OlcasgeanBrain"
     }
    ],
@@ -12885,8 +12885,8 @@
    "brain": "OlcasgeanBrain2",
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
-    893,
-    1091
+    894,
+    1093
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -12911,8 +12911,8 @@
      "kind": "phase",
      "summary": "At 50% health (OnAttackedByEnemy): casts OlcasgeanDD2",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1054,
-     "lineEnd": 1058,
+     "line": 1056,
+     "lineEnd": 1060,
      "anchor": "if (HealthPercent <= 50)",
      "confidence": "inferred",
      "sourceClass": "Olcasgean2",
@@ -12922,14 +12922,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@1054"
+     "key": "phase@1056"
     },
     {
      "kind": "reset",
      "summary": "Resets after 60 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1113,
-     "lineEnd": 1113,
+     "line": 1115,
+     "lineEnd": 1115,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain2",
@@ -12939,14 +12939,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@1113"
+     "key": "reset@1115"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1115,
-     "lineEnd": 1119,
+     "line": 1117,
+     "lineEnd": 1121,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OlcasgeanBrain2",
@@ -12956,7 +12956,7 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@1115"
+     "key": "reset@1117"
     }
    ],
    "spells": [
@@ -12971,7 +12971,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1072,
+     "line": 1074,
      "sourceClass": "Olcasgean2"
     }
    ],
@@ -13000,8 +13000,8 @@
    "brain": "AirPrimalBrain",
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
-    1160,
-    1264
+    1162,
+    1266
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -13026,8 +13026,8 @@
      "kind": "damage_reduced",
      "summary": "Pets and turrets (GameSummonedPet, TurretPet) deal a fixed 5 per hit; everyone else deals normal damage.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1182,
-     "lineEnd": 1182,
+     "line": 1184,
+     "lineEnd": 1184,
      "anchor": "base.TakeDamage(source, damageType, 5, 5);//pets deal less dmg to this primal to avoid being killed to fast",
      "confidence": "read",
      "sourceClass": "AirPrimal",
@@ -13036,14 +13036,14 @@
      "tactic": "Casters and archers kill it from below with direct damage; pets attack the other primals.",
      "difficulty": "easy for the current raid AI",
      "verified": true,
-     "key": "damage_reduced@1182"
+     "key": "damage_reduced@1184"
     },
     {
      "kind": "reset",
      "summary": "Resets after 20 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1360,
-     "lineEnd": 1360,
+     "line": 1362,
+     "lineEnd": 1362,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "AirPrimalBrain",
@@ -13053,7 +13053,7 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@1360"
+     "key": "reset@1362"
     }
    ],
    "spells": [
@@ -13068,7 +13068,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1379,
+     "line": 1381,
      "sourceClass": "AirPrimalBrain"
     },
     {
@@ -13082,7 +13082,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1406,
+     "line": 1408,
      "sourceClass": "AirPrimalBrain"
     }
    ],
@@ -13112,8 +13112,8 @@
    "brain": "WaterPrimalBrain",
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
-    1438,
-    1527
+    1440,
+    1529
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -13138,8 +13138,8 @@
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1670,
-     "lineEnd": 1670,
+     "line": 1672,
+     "lineEnd": 1672,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "WaterPrimalBrain",
@@ -13149,14 +13149,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@1670"
+     "key": "reset@1672"
     },
     {
      "kind": "teleport",
      "summary": "Teleports TeleportTarget to a fixed spot: one of 2 spots (MoveTo Body.CurrentRegionID, 38626, 60891, 11771, 2881; Body.CurrentRegionID, 40606, 60868, 11721, 1095)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1738,
-     "lineEnd": 1739,
+     "line": 1741,
+     "lineEnd": 1742,
      "anchor": "case 1: if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(TeleportTarget, Body.CurrentRegionID, 38626, 60891, 11771, 2881, Displ",
      "confidence": "inferred",
      "sourceClass": "WaterPrimalBrain",
@@ -13170,14 +13170,14 @@
      "tactic": "On here since 1.2 (AllowDisplacement ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@1738"
+     "key": "teleport@1741"
     },
     {
      "kind": "aggro_wipe",
      "summary": "At 10% health it tells the whole region that it prepares to flee. A stun in the next 5 s stops that for the rest of the fight; it is immune to stuns at any other time. Without one it clears its aggro, vanishes, appears in the waterfall (39652,60831,11893) and heals 5% of its health every 2 s until it is full or someone hits it; then it fights on, and at 10% it tries again.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1628,
-     "lineEnd": 1628,
+     "line": 1630,
+     "lineEnd": 1630,
      "anchor": "ClearAggroList();",
      "confidence": "inferred",
      "sourceClass": "WaterPrimalBrain",
@@ -13185,7 +13185,7 @@
      "tactic": "Keep a stun for the 5 s after its message. If it got away, hit it at once: one hit stops the healing.",
      "difficulty": "needs new raid AI",
      "verified": true,
-     "key": "aggro_wipe@1628"
+     "key": "aggro_wipe@1630"
     }
    ],
    "spells": [
@@ -13200,7 +13200,7 @@
      "value": "1",
      "target": "SELF",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1756,
+     "line": 1759,
      "sourceClass": "WaterPrimalBrain"
     }
    ],
@@ -13229,8 +13229,8 @@
    "brain": "FirePrimalBrain",
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
-    1786,
-    1871
+    1789,
+    1874
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -13261,7 +13261,7 @@
      "maxHealth": 10000,
      "level": "80",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1973
+     "line": 1976
     }
    ],
    "rules": [
@@ -13269,8 +13269,8 @@
      "kind": "reflect",
      "summary": "Has a damage shield / reflect spell: Fire Primal Damage Shield (DamageShield, damage 80, target SELF)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1947,
-     "lineEnd": 1947,
+     "line": 1950,
+     "lineEnd": 1950,
      "anchor": "DbSpell spell = new DbSpell();",
      "confidence": "read",
      "sourceClass": "FirePrimalBrain",
@@ -13279,14 +13279,14 @@
      "tactic": "Check who it punishes; switch damage type or attacker if it reflects.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "reflect@1947"
+     "key": "reflect@1950"
     },
     {
      "kind": "adds",
      "summary": "Spawns trail of fire (TrailOfFire): on a timer (1000 ms); count 1 spawn call in SpawnFire",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1923,
-     "lineEnd": 1923,
+     "line": 1926,
+     "lineEnd": 1926,
      "anchor": "TrailOfFire npc = new TrailOfFire();",
      "confidence": "inferred",
      "sourceClass": "FirePrimalBrain",
@@ -13300,14 +13300,14 @@
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@1923"
+     "key": "adds@1926"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1894,
-     "lineEnd": 1894,
+     "line": 1897,
+     "lineEnd": 1897,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "FirePrimalBrain",
@@ -13317,14 +13317,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@1894"
+     "key": "reset@1897"
     },
     {
      "kind": "offline_change",
      "summary": "Owner 2026-10-19: \"nerf the fire patches\" (was 220 in a 450 radius every 2 s, a new patch every 2.5 s). The original 220 in 450 is behind EpicEncounterMechanics.AllowFullFirePatches (read when the spell is built).",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2088,
-     "lineEnd": 2089,
+     "line": 2091,
+     "lineEnd": 2092,
      "anchor": "// Owner 2026-10-19: \"nerf the fire patches\" (was 220 in a 450 radius every 2 s, a new patch every 2.5 s).",
      "confidence": "read",
      "sourceClass": "TrailOfFire",
@@ -13338,7 +13338,7 @@
      "tactic": "Off today (AllowFullFirePatches is false). To play it: follow the mechanic.",
      "difficulty": "off today",
      "tacticSource": "default for its kind",
-     "key": "offline_change@2088"
+     "key": "offline_change@2091"
     }
    ],
    "spells": [
@@ -13353,7 +13353,7 @@
      "value": null,
      "target": "SELF",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 1947,
+     "line": 1950,
      "sourceClass": "FirePrimalBrain"
     },
     {
@@ -13367,7 +13367,7 @@
      "value": null,
      "target": "AREA",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2081,
+     "line": 2084,
      "sourceClass": "TrailOfFire"
     }
    ],
@@ -13400,8 +13400,8 @@
    "brain": "EarthPrimalBrain",
    "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
    "lines": [
-    2132,
-    2204
+    2135,
+    2207
    ],
    "dungeon": "Galladoria",
    "region": 191,
@@ -13432,7 +13432,7 @@
      "maxHealth": 60000,
      "level": "73",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2319
+     "line": 2322
     },
     {
      "class": "MagicalEarthmender",
@@ -13445,7 +13445,7 @@
      "maxHealth": 60000,
      "level": "73",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2524
+     "line": 2527
     },
     {
      "class": "NaturalEarthmender",
@@ -13458,7 +13458,7 @@
      "maxHealth": 60000,
      "level": "73",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2732
+     "line": 2735
     },
     {
      "class": "ShadowyEarthmender",
@@ -13471,7 +13471,7 @@
      "maxHealth": 60000,
      "level": "73",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2937
+     "line": 2940
     }
    ],
    "rules": [
@@ -13479,8 +13479,8 @@
      "kind": "immune_while",
      "summary": "Takes no damage while it is drawn past its tether.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2345,
-     "lineEnd": 2347,
+     "line": 2348,
+     "lineEnd": 2350,
      "anchor": "{",
      "confidence": "read",
      "sourceClass": "GuardianEarthmender",
@@ -13500,14 +13500,14 @@
      "tactic": "Fight inside the tether: stop hitting it once it is drawn out and lead it home (AutonomousTetherReset already does this).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "immune_while@2345"
+     "key": "immune_while@2348"
     },
     {
      "kind": "tether",
      "summary": "Tether range 890: drawn further from its spawn it walks home.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2192,
-     "lineEnd": 2192,
+     "line": 2195,
+     "lineEnd": 2195,
      "anchor": "TetherRange = 890;",
      "confidence": "read",
      "sourceClass": "EarthPrimal",
@@ -13517,14 +13517,14 @@
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "tether@2192"
+     "key": "tether@2195"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2244,
-     "lineEnd": 2250,
+     "line": 2247,
+     "lineEnd": 2253,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "EarthPrimalBrain",
@@ -13534,14 +13534,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@2244"
+     "key": "reset@2247"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2455,
-     "lineEnd": 2455,
+     "line": 2458,
+     "lineEnd": 2458,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "GuardianEarthmenderBrain",
@@ -13557,14 +13557,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@2455"
+     "key": "reset@2458"
     },
     {
      "kind": "heal",
      "summary": "Each Earthmender casts a 2,000-point heal (target realm: the primal or another Earthmender).",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2496,
-     "lineEnd": 2496,
+     "line": 2499,
+     "lineEnd": 2499,
      "anchor": "DbSpell spell = new DbSpell();",
      "confidence": "read",
      "sourceClass": "GuardianEarthmenderBrain",
@@ -13578,14 +13578,14 @@
      "tactic": "Kill the four Earthmenders first (split one party per Earthmender), then the primal; interrupt their casts if a class can.",
      "difficulty": "needs new raid AI",
      "verified": true,
-     "key": "heal@2496"
+     "key": "heal@2499"
     },
     {
      "kind": "offline_change",
      "summary": "Offline DAoC: no class puzzle for bot raids; the original (each Earthmender is hurt only by its own class group, pets always) is behind EpicEncounterMechanics.AllowEarthmenderClassPuzzle. Keep real damage, armor/resists, health, death phases, and the encounter tether.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2339,
-     "lineEnd": 2341,
+     "line": 2342,
+     "lineEnd": 2344,
      "anchor": "// Offline DAoC: no class puzzle for bot raids; the original (each Earthmender is hurt only by its own class group,",
      "confidence": "read",
      "sourceClass": "GuardianEarthmender",
@@ -13604,14 +13604,14 @@
      "tactic": "On: the original is back (AllowEarthmenderClassPuzzle is true) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@2339"
+     "key": "offline_change@2342"
     },
     {
      "kind": "offline_change",
      "summary": "Run 18 (2026-10-17): the Earthmenders fight back now (they never attacked, so raiders busy with the primals never turned on them and all four were skipped, leaving the Earth primal healed and Olcasgean asleep).",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2358,
-     "lineEnd": 2359,
+     "line": 2361,
+     "lineEnd": 2362,
      "anchor": "// Run 18 (2026-10-17): the Earthmenders fight back now (they never attacked, so raiders busy with the primals",
      "confidence": "read",
      "sourceClass": "GuardianEarthmender",
@@ -13634,14 +13634,14 @@
      "tactic": "On: the original is back (AllowEarthmendersPassive is true) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@2358"
+     "key": "offline_change@2361"
     },
     {
      "kind": "offline_change",
      "summary": "Run 17 (2026-10-17): the raid hit each Earthmender, the primals pulled the raiders off and the Earthmender healed to full 30 s later; all four were skipped in turn. It keeps its damage while raiders are in the room.",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2451,
-     "lineEnd": 2452,
+     "line": 2454,
+     "lineEnd": 2455,
      "anchor": "// Run 17 (2026-10-17): the raid hit each Earthmender, the primals pulled the raiders off and the Earthmender",
      "confidence": "read",
      "sourceClass": "GuardianEarthmenderBrain",
@@ -13660,14 +13660,14 @@
      "tactic": "On: the original is back (AllowEarthmenderQuickReset is true) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@2451"
+     "key": "offline_change@2454"
     },
     {
      "kind": "offline_change",
      "summary": "Mechanic change (run 15, 2026-10-16): Earthmenders heal only the Earth primal. Healing each other, the four kept every one of them at full health through the bot raid (2,000 every 3 s from each of three).",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2463,
-     "lineEnd": 2464,
+     "line": 2466,
+     "lineEnd": 2467,
      "anchor": "// Mechanic change (run 15, 2026-10-16): Earthmenders heal only the Earth primal. Healing each other, the four",
      "confidence": "read",
      "sourceClass": "GuardianEarthmenderBrain",
@@ -13686,7 +13686,7 @@
      "tactic": "On: the original is back (AllowEarthmenderMutualHeal is true) and the raid AI plays it (see Encounters with raid tactics).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "offline_change@2463"
+     "key": "offline_change@2466"
     }
    ],
    "spells": [
@@ -13701,7 +13701,7 @@
      "value": "99",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2285,
+     "line": 2288,
      "sourceClass": "EarthPrimalBrain"
     },
     {
@@ -13715,7 +13715,7 @@
      "value": "2000",
      "target": "REALM",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2496,
+     "line": 2499,
      "sourceClass": "GuardianEarthmenderBrain"
     },
     {
@@ -13729,7 +13729,7 @@
      "value": "2000",
      "target": "REALM",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2704,
+     "line": 2707,
      "sourceClass": "MagicalEarthmenderBrain"
     },
     {
@@ -13743,7 +13743,7 @@
      "value": "2000",
      "target": "REALM",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 2909,
+     "line": 2912,
      "sourceClass": "NaturalEarthmenderBrain"
     },
     {
@@ -13757,7 +13757,7 @@
      "value": "2000",
      "target": "REALM",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/OlcasgeanAndPrimals.cs",
-     "line": 3114,
+     "line": 3117,
      "sourceClass": "ShadowyEarthmenderBrain"
     }
    ],
@@ -14066,7 +14066,7 @@
      "maxHealth": 8000,
      "level": "(byte) Util.Random(56, 59)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs",
-     "line": 413
+     "line": 415
     },
     {
      "class": "SBDeadAdds",
@@ -14079,7 +14079,7 @@
      "maxHealth": 800,
      "level": "50",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs",
-     "line": 507
+     "line": 509
     }
    ],
    "rules": [
@@ -14146,8 +14146,8 @@
      "kind": "teleport",
      "summary": "Teleports TeleportTarget to a fixed spot (MoveTo Body.CurrentRegionID, 21115, 53483, 11286, 2100)",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs",
-     "line": 369,
-     "lineEnd": 369,
+     "line": 370,
+     "lineEnd": 370,
      "anchor": "if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(TeleportTarget, Body.CurrentRegionID, 21115, 53483, 11286, 2100, DisplacementK",
      "confidence": "inferred",
      "sourceClass": "SpindlerBroodmotherBrain",
@@ -14161,14 +14161,14 @@
      "tactic": "On here since 1.2 (AllowDisplacement ships on for this encounter: EpicEncounterMechanics.ShippedPerEncounter). Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@369"
+     "key": "teleport@370"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs",
-     "line": 492,
-     "lineEnd": 492,
+     "line": 494,
+     "lineEnd": 494,
      "anchor": "AddToAggroList(player);",
      "confidence": "inferred",
      "sourceClass": "SBAddsBrain",
@@ -14178,7 +14178,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@492"
+     "key": "linked_pack@494"
     }
    ],
    "spells": [
@@ -14193,7 +14193,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Galladoria/SpindlerBroodmother.cs",
-     "line": 385,
+     "line": 387,
      "sourceClass": "SpindlerBroodmotherBrain"
     }
    ],
@@ -21076,8 +21076,8 @@
      "kind": "phase",
      "summary": "At 50% health (Think): starts timer PickTeleportPlayer",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 261,
-     "lineEnd": 268,
+     "line": 265,
+     "lineEnd": 272,
      "anchor": "if(Body.HealthPercent < 50)",
      "confidence": "inferred",
      "sourceClass": "IarnvidiurBrain",
@@ -21087,14 +21087,14 @@
      "tactic": "Know the threshold: get ready for what it starts (adds, a big hit) before pushing it past.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "phase@261"
+     "key": "phase@265"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 232,
-     "lineEnd": 239,
+     "line": 236,
+     "lineEnd": 243,
      "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "IarnvidiurBrain",
@@ -21104,14 +21104,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@232"
+     "key": "reset@236"
     },
     {
      "kind": "teleport",
      "summary": "Teleports TeleportTarget to a fixed spot: one of 4 spots (MoveTo 161, 12563, 13450, 18537, 2997; 161, 15212, 13331, 18537, 920; 161, 16958, 13269, 18537, 988; 161, 11829, 13530, 18537, 2985)",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 142,
-     "lineEnd": 145,
+     "line": 143,
+     "lineEnd": 146,
      "anchor": "case 1: EncounterDisplacement.Move(TeleportTarget, 161, 12563, 13450, 18537, 2997, DisplacementKind.Teleport, Body); break;",
      "confidence": "inferred",
      "sourceClass": "IarnvidiurBrain",
@@ -21121,7 +21121,7 @@
      "tactic": "Teleport: on since 1.2 for bots too (AllowBotDisplacement for Iarnvidiur). A moved bot lands at one of four spots about 2,000 from him and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@142"
+     "key": "teleport@143"
     }
    ],
    "spells": [
@@ -21136,7 +21136,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 288,
+     "line": 292,
      "sourceClass": "IarnvidiurBrain"
     },
     {
@@ -21150,7 +21150,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 321,
+     "line": 325,
      "sourceClass": "IarnvidiurBrain"
     },
     {
@@ -21164,7 +21164,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 355,
+     "line": 359,
      "sourceClass": "IarnvidiurBrain"
     },
     {
@@ -21178,7 +21178,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/IarnvidiurLair/Iarnvidiur.cs",
-     "line": 384,
+     "line": 388,
      "sourceClass": "IarnvidiurBrain"
     }
    ],
@@ -22749,8 +22749,8 @@
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 144,
-     "lineEnd": 152,
+     "line": 146,
+     "lineEnd": 154,
      "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OrylleBrain",
@@ -22760,14 +22760,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@144"
+     "key": "reset@146"
     },
     {
      "kind": "teleport",
      "summary": "Throws RandomTarget into the air or across the room (MoveTo 61, 31406, 69599, 15605, 2150)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 132,
-     "lineEnd": 132,
+     "line": 134,
+     "lineEnd": 134,
      "anchor": "EncounterDisplacement.Move(RandomTarget, 61, 31406, 69599, 15605, 2150, DisplacementKind.Throw, Body);",
      "confidence": "inferred",
      "sourceClass": "OrylleBrain",
@@ -22778,14 +22778,14 @@
      "tactic": "Bots are moved too (AllowBotDisplacement is on for this encounter): a moved bot walks back to its party, or is recalled when it can't (EncounterDisplacementRecovery); healers heal displaced raiders first.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "teleport@132"
+     "key": "teleport@134"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: OrshomBrain",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 169,
-     "lineEnd": 169,
+     "line": 171,
+     "lineEnd": 171,
      "anchor": "AddAggroListTo(brain);",
      "confidence": "inferred",
      "sourceClass": "OrylleBrain",
@@ -22794,7 +22794,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@169"
+     "key": "linked_pack@171"
     }
    ],
    "spells": [],
@@ -22836,8 +22836,8 @@
    "brain": "OrshomBrain",
    "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
    "lines": [
-    192,
-    264
+    194,
+    266
    ],
    "dungeon": "Krondon",
    "region": 61,
@@ -22863,7 +22863,7 @@
      "maxHealth": 10000,
      "level": "80",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 351
+     "line": 353
     }
    ],
    "rules": [
@@ -22871,8 +22871,8 @@
      "kind": "immune_while",
      "summary": "Orshom's Fire (not Orshom) takes no damage except from Cold damage.",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 374,
-     "lineEnd": 389,
+     "line": 376,
+     "lineEnd": 391,
      "anchor": "{",
      "confidence": "inferred",
      "sourceClass": "OrshomFire",
@@ -22883,14 +22883,14 @@
      "tactic": "In the raid AI (EpicEncounterTactics): a hazard: nobody attacks it, and raiders keep out of its 300 radius.",
      "difficulty": "needs new raid AI",
      "verified": false,
-     "key": "immune_while@374"
+     "key": "immune_while@376"
     },
     {
      "kind": "adds",
      "summary": "Spawns Orshom's Fire (OrshomFire): from SpawnFire; count 1 spawn call in SpawnFire",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 337,
-     "lineEnd": 337,
+     "line": 339,
+     "lineEnd": 339,
      "anchor": "OrshomFire npc = new OrshomFire();",
      "confidence": "inferred",
      "sourceClass": "OrshomBrain",
@@ -22903,14 +22903,14 @@
      "tactic": "In the raid AI (EpicEncounterTactics): the fire is a hazard, not an add: never a route target, never 'fighting the raid'.",
      "difficulty": "needs new raid AI",
      "verified": false,
-     "key": "adds@337"
+     "key": "adds@339"
     },
     {
      "kind": "phase",
      "summary": "At 50% health Orylle joins the fight (he adds his aggro list to her).",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 311,
-     "lineEnd": 324,
+     "line": 313,
+     "lineEnd": 326,
      "anchor": "if(Body.HealthPercent <=50)",
      "confidence": "inferred",
      "sourceClass": "OrshomBrain",
@@ -22919,14 +22919,14 @@
      "tactic": "In the raid AI (EpicEncounterTactics): Orylle's tactic: the party she fights holds her, everyone else finishes Orshom.",
      "difficulty": "needs new raid AI",
      "verified": false,
-     "key": "phase@311"
+     "key": "phase@313"
     },
     {
      "kind": "tether",
      "summary": "Tether range 3800: drawn further from its spawn it walks home.",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 252,
-     "lineEnd": 252,
+     "line": 254,
+     "lineEnd": 254,
      "anchor": "TetherRange = 3800;",
      "confidence": "read",
      "sourceClass": "Orshom",
@@ -22936,14 +22936,14 @@
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "tether@252"
+     "key": "tether@254"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health, adds cleared (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 282,
-     "lineEnd": 302,
+     "line": 284,
+     "lineEnd": 304,
      "anchor": "if (!CheckProximityAggro() && EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "OrshomBrain",
@@ -22953,14 +22953,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@282"
+     "key": "reset@284"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: OrylleBrain",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 320,
-     "lineEnd": 320,
+     "line": 322,
+     "lineEnd": 322,
      "anchor": "AddAggroListTo(brain);",
      "confidence": "inferred",
      "sourceClass": "OrshomBrain",
@@ -22969,7 +22969,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@320"
+     "key": "linked_pack@322"
     }
    ],
    "spells": [
@@ -22984,7 +22984,7 @@
      "value": null,
      "target": "AREA",
      "file": "source/server/GameServer/scripts/namedmobs/Krondon/OrylleAndOrshom.cs",
-     "line": 467,
+     "line": 469,
      "sourceClass": "OrshomFire"
     }
    ],
@@ -26320,8 +26320,8 @@
      "kind": "teleport",
      "summary": "Teleports TeleportTarget to a fixed spot: one of 4 spots (MoveTo 151, 409989, 378960, 7752, 3040; 151, 411003, 377902, 7704, 3070; 151, 409983, 376894, 7376, 3097; 151, 408968, 377920, 7440, 3047)",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs",
-     "line": 156,
-     "lineEnd": 159,
+     "line": 157,
+     "lineEnd": 160,
      "anchor": "case 1: EncounterDisplacement.Move(TeleportTarget, 151, 409989, 378960, 7752, 3040, DisplacementKind.Teleport, Body); break;",
      "confidence": "inferred",
      "sourceClass": "BoligarBrain",
@@ -26331,7 +26331,7 @@
      "tactic": "Port: on since 1.2 for bots too (AllowBotDisplacement for Boligar). A moved bot lands at one of four spots about 1,000 from him and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@156"
+     "key": "teleport@157"
     }
    ],
    "spells": [
@@ -26346,7 +26346,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Boligar.cs",
-     "line": 176,
+     "line": 178,
      "sourceClass": "BoligarBrain"
     }
    ],
@@ -26803,8 +26803,8 @@
      "kind": "teleport",
      "summary": "Teleports RandomTarget to a fixed spot (MoveTo Body.CurrentRegionID, Body.X+Util.Random(-1500,1500), Body.Y + Util.Random(-1500, 1500), Body.Z, Body.Heading)",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs",
-     "line": 171,
-     "lineEnd": 171,
+     "line": 172,
+     "lineEnd": 172,
      "anchor": "EncounterDisplacement.Move(RandomTarget, Body.CurrentRegionID, Body.X+Util.Random(-1500,1500), Body.Y + Util.Random(-1500, 1500), Body.Z, Body.Heading, Displace",
      "confidence": "inferred",
      "sourceClass": "MortufoghusBrain",
@@ -26814,7 +26814,7 @@
      "tactic": "Throw: on since 1.2 for bots too (AllowBotDisplacement for Mortufoghus). A moved bot lands up to 1,500 from him on the floor nearest the spot (a fifth of its health as fall damage, as for players) and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group. Its realm raid since 1.2 (openworld-midgard-mortufoghus).",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@171"
+     "key": "teleport@172"
     }
    ],
    "spells": [
@@ -26843,7 +26843,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/Midgard Named Mobs/Shrouded Isles/Mortufoghus.cs",
-     "line": 191,
+     "line": 192,
      "sourceClass": "MortufoghusBrain"
     }
    ],
@@ -28725,8 +28725,8 @@
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs",
-     "line": 173,
-     "lineEnd": 182,
+     "line": 174,
+     "lineEnd": 183,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "SummonerCunovindaBrain",
@@ -28736,14 +28736,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@173"
+     "key": "reset@174"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs",
-     "line": 185,
-     "lineEnd": 185,
+     "line": 186,
+     "lineEnd": 186,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "SummonerCunovindaBrain",
@@ -28753,14 +28753,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@185"
+     "key": "reset@186"
     },
     {
      "kind": "teleport",
      "summary": "Teleports RandomTarget to a fixed spot (MoveTo Body.CurrentRegionID, 24874, 36116, 17060, 3065)",
      "file": "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs",
-     "line": 232,
-     "lineEnd": 232,
+     "line": 235,
+     "lineEnd": 235,
      "anchor": "EncounterDisplacement.Move(RandomTarget, Body.CurrentRegionID, 24874, 36116, 17060, 3065, DisplacementKind.Teleport, Body);//port player to loc",
      "confidence": "inferred",
      "sourceClass": "SummonerCunovindaBrain",
@@ -28770,7 +28770,7 @@
      "tactic": "Ledge throw: on since 1.2 for bots too (AllowBotDisplacement for SummonerCunovinda). A moved bot lands on the ledge 1,060 above her floor and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@232"
+     "key": "teleport@235"
     }
    ],
    "spells": [
@@ -28785,7 +28785,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/SummonersHall/SummonerCunovinda.cs",
-     "line": 255,
+     "line": 258,
      "sourceClass": "SummonerCunovindaBrain"
     }
    ],
@@ -31919,7 +31919,7 @@
      "maxHealth": 5000,
      "level": "(byte)Util.Random(62, 66)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 767
+     "line": 771
     }
    ],
    "rules": [
@@ -31927,8 +31927,8 @@
      "kind": "adds",
      "summary": "Spawns Ice Spike (FrozenBomb): on a timer (via SpawnBombTimer); count 1 spawn call in SpawnFrozenBomb",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 646,
-     "lineEnd": 646,
+     "line": 650,
+     "lineEnd": 650,
      "anchor": "FrozenBomb npc = new FrozenBomb();",
      "confidence": "inferred",
      "sourceClass": "GuthlacBrain",
@@ -31942,14 +31942,14 @@
      "tactic": "Kill the adds as they spawn (the route already puts script-spawned adds near the front first).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@646"
+     "key": "adds@650"
     },
     {
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 550,
-     "lineEnd": 574,
+     "line": 552,
+     "lineEnd": 577,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "GuthlacBrain",
@@ -31959,14 +31959,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@550"
+     "key": "reset@552"
     },
     {
      "kind": "reset",
      "summary": "Resets while drawn past its tether: aggro cleared, back to full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 578,
-     "lineEnd": 579,
+     "line": 581,
+     "lineEnd": 582,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "GuthlacBrain",
@@ -31976,14 +31976,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@578"
+     "key": "reset@581"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 582,
-     "lineEnd": 582,
+     "line": 585,
+     "lineEnd": 585,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "GuthlacBrain",
@@ -31993,14 +31993,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@582"
+     "key": "reset@585"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: BirghirBrain",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 539,
-     "lineEnd": 539,
+     "line": 541,
+     "lineEnd": 541,
      "anchor": "AddAggroListTo(npc.Brain as BirghirBrain);",
      "confidence": "inferred",
      "sourceClass": "GuthlacBrain",
@@ -32009,7 +32009,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@539"
+     "key": "linked_pack@541"
     }
    ],
    "spells": [
@@ -32024,7 +32024,7 @@
      "value": "80",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 679,
+     "line": 683,
      "sourceClass": "GuthlacBrain"
     },
     {
@@ -32038,7 +32038,7 @@
      "value": "99",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 708,
+     "line": 712,
      "sourceClass": "GuthlacBrain"
     },
     {
@@ -32052,7 +32052,7 @@
      "value": "35",
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 736,
+     "line": 740,
      "sourceClass": "GuthlacBrain"
     },
     {
@@ -32066,7 +32066,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/ElderCouncilBirghirAndGuthlac.cs",
-     "line": 870,
+     "line": 877,
      "sourceClass": "FrozenBomb"
     }
    ],
@@ -33495,7 +33495,7 @@
      "maxHealth": null,
      "level": "80",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 611
+     "line": 613
     },
     {
      "class": "HrimthursaSeer",
@@ -33508,7 +33508,7 @@
      "maxHealth": 20000,
      "level": "(byte)Util.Random(73, 75)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 481
+     "line": 483
     }
    ],
    "rules": [
@@ -33538,8 +33538,8 @@
      "kind": "adds",
      "summary": "Spawns Pillar of Ice (EffectMob): on a timer (via PickPlayer); count 1 spawn call in SpawnEffectMob",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 306,
-     "lineEnd": 306,
+     "line": 308,
+     "lineEnd": 308,
      "anchor": "EffectMob npc = new EffectMob();",
      "confidence": "inferred",
      "sourceClass": "SteinvorBrain",
@@ -33553,14 +33553,14 @@
      "tactic": "Its adds are epic NPCs: the route treats them as separate encounters, not adds. Assign parties to them as they spawn.",
      "difficulty": "needs new raid AI",
      "tacticSource": "default for its kind",
-     "key": "adds@306"
+     "key": "adds@308"
     },
     {
      "kind": "tether",
      "summary": "Tether range 3800 (hrimthursa seer (HrimthursaSeer)): drawn further from its spawn it walks home.",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 531,
-     "lineEnd": 531,
+     "line": 533,
+     "lineEnd": 533,
      "anchor": "TetherRange = 3800;",
      "confidence": "read",
      "sourceClass": "HrimthursaSeer",
@@ -33571,7 +33571,7 @@
      "tactic": "Fight it where it stands; don't pull it past its tether.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "tether@531"
+     "key": "tether@533"
     },
     {
      "kind": "reset",
@@ -33653,7 +33653,7 @@
      "value": null,
      "target": "AREA",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 677,
+     "line": 679,
      "sourceClass": "EffectMob"
     }
    ],
@@ -33694,8 +33694,8 @@
    "brain": "SkufBrain",
    "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
    "lines": [
-    321,
-    418
+    323,
+    420
    ],
    "dungeon": "Tuscaran Glacier",
    "region": 160,
@@ -33714,8 +33714,8 @@
      "kind": "reset",
      "summary": "Resets when its aggro list is empty: walks home at full health (waits until 8 s out of combat: EpicEncounterMechanics.FightIsOver)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 456,
-     "lineEnd": 462,
+     "line": 458,
+     "lineEnd": 464,
      "anchor": "if (!CheckProximityAggro() && DOL.GS.EpicEncounterMechanics.FightIsOver(Body))",
      "confidence": "read",
      "sourceClass": "SkufBrain",
@@ -33725,14 +33725,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@456"
+     "key": "reset@458"
     },
     {
      "kind": "reset",
      "summary": "Resets while drawn past its tether: aggro cleared, back to full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 466,
-     "lineEnd": 467,
+     "line": 468,
+     "lineEnd": 469,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "SkufBrain",
@@ -33742,14 +33742,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@466"
+     "key": "reset@468"
     },
     {
      "kind": "reset",
      "summary": "Resets after 30 s out of combat: aggro cleared, full health",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 471,
-     "lineEnd": 471,
+     "line": 473,
+     "lineEnd": 473,
      "anchor": "Body.Health = Body.MaxHealth;",
      "confidence": "read",
      "sourceClass": "SkufBrain",
@@ -33759,14 +33759,14 @@
      "tactic": "Keep someone on its aggro list until it dies; a wipe resets it (the 8 s quiet rule keeps a big raid's gaps from resetting it).",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "reset@471"
+     "key": "reset@473"
     },
     {
      "kind": "linked_pack",
      "summary": "Brings others into the fight: SteinvorBrain",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/IcelordSteinvorAndSkuf .cs",
-     "line": 445,
-     "lineEnd": 445,
+     "line": 447,
+     "lineEnd": 447,
      "anchor": "AddAggroListTo(npc.Brain as SteinvorBrain);",
      "confidence": "inferred",
      "sourceClass": "SkufBrain",
@@ -33775,7 +33775,7 @@
      "tactic": "Pull its linked pack with it on purpose: clear them first or fight them at the muster.",
      "difficulty": "easy for the current raid AI",
      "tacticSource": "default for its kind",
-     "key": "linked_pack@445"
+     "key": "linked_pack@447"
     }
    ],
    "spells": [],
@@ -34891,7 +34891,7 @@
      "maxHealth": 10000,
      "level": "(byte)Util.Random(55, 58)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs",
-     "line": 499
+     "line": 500
     }
    ],
    "rules": [
@@ -35060,7 +35060,7 @@
      "value": null,
      "target": "ENEMY",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs",
-     "line": 676,
+     "line": 677,
      "sourceClass": "TorstEddiesBrain"
     }
    ],
@@ -35153,8 +35153,8 @@
      "kind": "teleport",
      "summary": "Throws RandomTarget into the air or across the room (MoveTo Body.CurrentRegionID, Body.X, Body.Y, Body.Z + Util.Random(500, 700), Body.Heading)",
      "file": "source/server/GameServer/scripts/namedmobs/TuscarianGlacier/TorstAndHurika.cs",
-     "line": 480,
-     "lineEnd": 480,
+     "line": 481,
+     "lineEnd": 481,
      "anchor": "if (EpicEncounterMechanics.AllowDisplacementFor(Body)) EncounterDisplacement.Move(RandomTarget, Body.CurrentRegionID, Body.X, Body.Y, Body.Z + Util.Random(500, ",
      "confidence": "inferred",
      "sourceClass": "HurikaBrain",
@@ -35167,7 +35167,7 @@
      "tactic": "Gust: on since 1.2 for bots too (AllowBotDisplacement, AllowDisplacement for Hurika). A moved bot falls 500-700 straight down by her (about 23-33% fall damage) and walks back to its party (EncounterDisplacementRecovery: no path, no progress or past its budget and it recalls to the raid after 5 s); healers heal displaced raiders first and the party calls it in /group.",
      "difficulty": "easy for the current raid AI",
      "verified": false,
-     "key": "teleport@480"
+     "key": "teleport@481"
     },
     {
      "kind": "position_puzzle",
