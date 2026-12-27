@@ -260,6 +260,7 @@ namespace DOL.AI.Brain
         {
             if (Body.IsAlive)
             {
+                Port_Enemys.Clear();//only who is here now: one who died or left since would be picked, and a dead one ended the throws
                 foreach (GameLiving player in EncounterTargets.InRadius(Body, 2500, bots: EncounterTargets.DisplacesBots(Body)))
                 {
                     if (player != null)

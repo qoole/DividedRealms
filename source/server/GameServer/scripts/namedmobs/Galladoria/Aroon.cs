@@ -1948,7 +1948,7 @@ namespace DOL.AI.Brain
         public bool Message9 = false;
         public override void Think()
         {
-            if (Body is ScorScaith { Owner.Aroon_heat: true } && Message9 == false)
+            if (Body is ScorScaith { Owner.Aroon_matter: true } && Message9 == false)
             {
                 BroadcastMessage(String.Format(Body.Name + " eyes are glowing, indicating he's being controlled by Aroon."));
                 Message9 = true;
