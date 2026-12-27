@@ -165,6 +165,9 @@ namespace DOL.AI.Brain
 {
 	public class TaborBrain : StandardMobBrain
 	{
+		// The world data makes the brain by name.
+		public TaborBrain() : this(1000) { }
+
 		public TaborBrain(int thinkInterval) : base()
 		{
 			AggroLevel = 100;

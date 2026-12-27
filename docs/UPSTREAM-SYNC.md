@@ -36,7 +36,9 @@ git fetch opendaoc
 5. Delete `source/server/build/Tests` when package versions changed, or the test run fails to load `Tests.dll`.
 6. Build, run the server tests and the launcher tests, which compare the launcher's setting defaults with the server's.
 7. If a script under `namedmobs` changed, run `python source/tools/epic_encounter_catalog.py` and read the difference.
-8. Commit, and update the tables here.
+8. Run `python source/tools/world_class_names.py <clean world .db>`. Core renames monster classes and changes its own world to
+   match; ours keeps the old names, and such a monster then stands there without its script. No unit test sees that.
+9. Commit, and update the tables here.
 
 After the merge to `3eca66d34`, 415 of the encounter catalog's 876 rules wait for a new hand check, because Core edited the
 boss scripts. The rules the bots use (`EpicEncounterTactics.Catalog.cs`) came out the same. Hand notes for Aros, Mistress
@@ -230,6 +232,9 @@ these files again: keep ours and port what is new.
 The files: `AidonTheArchwizard.cs`, `ApocalypseAnd4Horsemans .cs`, `Aroon.cs`, `Balor.cs`, `Boligar.cs`, `Easmarach.cs`, `ElderCouncilBirghirAndGuthlac.cs`, `ElderIcelordHjalmarAndSuttung.cs`, `EyesWatchingYou.cs`, `GlacierGiant.cs`, `GrandSummonerGovannon.cs`, `Host.cs`, `Iarnvidiur.cs`, `IcelordSteinvorAndSkuf .cs`, `Issorden.cs`, `JailerVifil.cs`, `KingTuscarAndQueenKula.cs`, `Krackenschtein.cs`, `Legion.cs`, `LordSanguis.cs`, `MinstressofRunes.cs`, `MorganaBechardSilcharde.cs`, `MorgusUrgalorg .cs`, `Mortufoghus.cs`, `Myrddraxis.cs`, `Nosdoden.cs`, `OFGreenKnight.cs`, `Olcasar Geomancer.cs`, `OlcasgeanAndPrimals.cs`, `Organic-EnergyMechanism.cs`, `OrylleAndOrshom.cs`, `ScurceolHyrde.cs`, `Silencer.cs`, `SkeletalSacristan.cs`, `SoulReckoner.cs`, `SpindlerBroodmother.cs`, `SpiritmasterAros.cs`, `SummonerCunovinda.cs`, `SummonerLossren.cs`, `SummonerRoesia.cs`, `SyssroTheRuthless.cs`, `TorstAndHurika.cs`, `Xaga.cs`, `Xanxicar.cs`.
 
 ## World data to change with the merge
+
+Core made the three Parthanan farm controllers one class. Our world keeps its names (`ParthananFarmController1` to `3`), and
+`ParthananFarmWorldNames.cs` leads them to Core's class, so no world change is needed.
 
 A setting is stored in the world the first time a server starts, so a changed default does not reach an existing world.
 

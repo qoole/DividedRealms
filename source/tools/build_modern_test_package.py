@@ -46,6 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import build_release_037 as release
+import world_class_names
 import world_spell_lines
 import make_client_patch
 import modern_world_updates
@@ -330,6 +331,9 @@ def build(install: Path, pristine: Path, classic: Path, repo: Path, out: Path, l
         lost = world_spell_lines.missing(con)
         if lost:
             raise SystemExit(f'The world lacks spell lines the server code asks for by name: {lost}')
+        lost = world_class_names.missing(con, world_class_names.classes_in_code())
+        if lost:
+            raise SystemExit(f'The world names classes the server does not have: {lost}')
         con.commit()
         world = release.verify_clean(con, policy, defaults)
     con.close()     # the world file is renamed below
