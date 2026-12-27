@@ -60,6 +60,11 @@ namespace DOL.GS
                     eInventorySlot slot = (eInventorySlot)item.SlotPosition;
                     if (GetValidInventorySlot(slot) == eInventorySlot.Invalid || m_items.ContainsKey(slot))
                         continue;
+
+                    // An account companion saves these rows back over the player's own.
+                    if (item.CanUseEvery > 0)
+                        item.SetCooldown();
+
                     m_items.Add(slot, item);
                 }
             }
