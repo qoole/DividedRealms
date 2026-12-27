@@ -57,7 +57,7 @@ change inside the merge and list it below. Git will not offer it again.
 | `9a8ea3f82` | Items with a reuse timer are no longer saved every time | Undecided. The timer is lost at login in both versions: `LoadInventory` restores it on the database row and then builds a new item from it. If that is fixed, our saving is the one that writes the right time. Only the Personal Bind Recall Stone uses this timer |
 | `4198e9bc4`, `b49257e7f` | Saves of one row without a transaction, and failed batches | We already had both, with stricter bookkeeping. Ours stays |
 | `7cd8b8f12` | The Necromancer servant takes a spell off its queue before casting it, so a failed line of sight check no longer leaves it stuck | The spell is lost whenever the cast cannot start, and a bot would think its servant is idle during the check. To be settled with the Necromancer fix, which is on hold |
-| `e679aa32e` | Moves every project and package to .NET 11 | Our build and the .NET that the release package carries are version 10, supported as long as .NET 11 (until 14 November 2028). The rest of the merge builds on .NET 10. A pull request to Core needs the .NET 11 SDK |
+| `e679aa32e` | Moves every project and package to .NET 11 | Our build and the .NET that the release package carries are version 10, supported as long as .NET 11 (until 14 November 2028). The rest of the merge builds on .NET 10. A pull request to Core needs the .NET 11 SDK. Decided on 2026-12-27: we move after the next release, as a change on its own |
 | `5b09dfac9` | The watchdog keeps interrupting a slow game loop worker until it exits, then starts another | Ours reports the worker and waits, because an interrupt can cut a save in half, and the services catch it first and kick the player or remove the monster or bot they were handling. Ours does not recover from a real deadlock. Core's tests for this were changed to match |
 | `31f930e88` | Keeps the part of a path that fits when the buffer is too small | Part of the pathfinding files. It can't happen in ours: a path has at most 256 points and the buffer holds 512 |
 | `fe6d46dde` | Removes `Pathfinder.IsStraightLineHeightSafe` | Part of the pathfinding files, which are still ours |
@@ -239,7 +239,7 @@ A setting is stored in the world the first time a server starts, so a changed de
 | `pve_mob_damage_f2` | 150 | 120 | Same |
 
 The edits file is `source/tools/world_editor/pending-fixes/mob-damage-factors-2026-12-27.edits.json`. It has not been planned against or
-applied to any world. It changes a value only while it is still the old default, so a host's own value stays. It belongs with the
+applied to a played world; the clean world of release 0.1q still holds the old values (3.2 and 150), which it matches. It changes a value only while it is still the old default, so a host's own value stays. It belongs with the
 release that ships the merge: on an older server the new values make monsters hit harder than intended.
 
 ## Core bugs found while merging
