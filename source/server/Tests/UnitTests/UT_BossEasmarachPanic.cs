@@ -165,6 +165,20 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ALapEndsWhenHeIsRemovedOrComesBackWithANewBrain()
+        {
+            var lap = typeof(EasmarachBrain).GetMethod("CircleTheLake", Hidden)!;
+            var (boss, brain) = Fight(30);
+            brain.Think();
+            Assert.That(lap.Invoke(brain, [null]), Is.Positive);
+            boss.ObjectState = GameObject.eObjectState.Inactive;
+            Assert.That(lap.Invoke(brain, [null]), Is.Zero);
+            boss.ObjectState = GameObject.eObjectState.Active;
+            boss.SetOwnBrain(new EasmarachBrain());
+            Assert.That(lap.Invoke(brain, [null]), Is.Zero);
+        }
+
+        [Test]
         public void HisPanicIsHisOwnAndNeedsAFight()
         {
             var (_, brain) = Fight(30);

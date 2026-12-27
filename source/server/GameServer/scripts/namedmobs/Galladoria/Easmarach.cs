@@ -202,7 +202,8 @@ namespace DOL.AI.Brain
         }
         private int CircleTheLake(ECSGameTimer timer)
         {
-            if (Body?.IsAlive != true || !IsCircling)
+            // Removed from the world, or back in it with another brain: this lap is over.
+            if (Body?.IsAlive != true || Body.Brain != this || !IsCircling)
                 return 0;
             if (GameLoop.GameLoopTime >= _lapLimit)
             {
