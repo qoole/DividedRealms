@@ -48,7 +48,14 @@ namespace DOL.GS
             if (DegreeOfParallelism == 1)
                 _tickExecutor = new SerialTickExecutor(initParams);
             else
-                _tickExecutor = new ParallelTickExecutor(DegreeOfParallelism, THREAD_NAME, initParams);
+            {
+                _tickExecutor = TickExecutorFactory.CreateParallel(
+                    DegreeOfParallelism,
+                    THREAD_NAME,
+                    initParams,
+                    Properties.GAME_LOOP_SHARED_WORKER_SEMAPHORE,
+                    Properties.GAME_LOOP_FREEZE_INTERRUPT_SECONDS);
+            }
 
             BuildTickSequence();
             return true;
