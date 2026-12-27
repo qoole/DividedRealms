@@ -264,20 +264,46 @@ namespace DOL.GS
         /// <summary>The station a party waits at.</summary>
         public static Vector3 SacristanStation(int partyIndex) => SacristanStations[AssignedIndex(partyIndex, SacristanStations.Length)];
 
+        /// <summary>The station (index) of the raid's party number <paramref name="place"/> of <paramref name="parties"/> (pure): a
+        /// raid with fewer parties than stations spreads them evenly over the loop. Side by side they would leave him more than
+        /// his 60 seconds without a hit, and he would heal to full on every round.</summary>
+        public static int SacristanStationIndex(int place, int parties) =>
+            parties > 0 && parties < SacristanStations.Length ? place * SacristanStations.Length / parties : place;
+
+        private static readonly Dictionary<Group, (int Station, long Tick)> SacristanStationCache = new();
+
+        /// <summary>The station index of the raider's party in its raid (cached for 10 s a party); without a raid, the party's own
+        /// index.</summary>
+        private static int SacristanPartyStation(RuleContext c)
+        {
+            if (c.Raider?.Group is not { } group) return c.PartyIndex;
+            lock (SacristanStationCache)
+                if (SacristanStationCache.TryGetValue(group, out var hit) && c.Now - hit.Tick < 10_000) return hit.Station;
+            int station = AutonomousRealmRaid.RaidOf(group) is { } raid
+                ? SacristanStationIndex(Array.IndexOf(raid.Parties, group), raid.Parties.Length) : c.PartyIndex;
+            lock (SacristanStationCache)
+            {
+                if (SacristanStationCache.Count > 512) SacristanStationCache.Clear();
+                SacristanStationCache[group] = (station, c.Now);
+            }
+            return station;
+        }
+
         /// <summary>
         /// With his original patrol on (<see cref="EpicEncounterMechanics.AllowSacristanPatrol"/>: he stands at his spawn until
         /// he is attacked, then runs his loop at a player's speed and never stops; he never attacks) a raid that chases him
         /// can't catch him (bots run about 190). So the raid pulls him where he stands and then ambushes him: each party waits
         /// at its station along the loop and hits him while he runs past (melee within 450 of the station, casters, archers
         /// and healers within 1,400), then lets him go and waits for his next round (a loop is about 90 s). Stations cover
-        /// the whole loop, so someone is always on him and his 60-second rest never comes.
+        /// the whole loop, so someone is always on him and his 60-second rest never comes; a small raid spreads its parties
+        /// evenly (<see cref="SacristanStationIndex"/>).
         /// </summary>
         private static Advice? SacristanAmbush(RuleContext c)
         {
             if (!EpicEncounterMechanics.AllowSacristanPatrol ||
                 !c.Target.InCombatInLast(DOL.GS.Scripts.SkeletalSacristan.FIGHT_MILLISECONDS)) return null;
             bool atRange = c.CanShootFlyers || c.ClassId > 0 && BotPartyRoles.IsHealingClass((eCharacterClass)c.ClassId);
-            return SacristanAdvice(At(c.Raider), c.Target, c.PartyIndex, atRange);
+            return SacristanAdvice(At(c.Raider), c.Target, SacristanPartyStation(c), atRange);
         }
 
         public static Advice SacristanAdvice(Vector3 raider, GameNPC sacristan, int partyIndex, bool atRange) =>

@@ -274,6 +274,30 @@ namespace DOL.UnitTests
 
         // ---- Skeletal Sacristan ----------------------------------------------------------------------------------------
 
+        /// <summary>However few the raid's parties are, he never runs 60 seconds without passing one (then he would heal to full);
+        /// parties of melee only, which reach 450.</summary>
+        [Test]
+        public void AFewPartiesAreSpreadOverTheSacristansLoop([Range(2, 16)] int parties)
+        {
+            Vector3[] loop = EpicEncounterTactics.SacristanPatrol;
+            var reached = new List<bool>();
+            for (int leg = 0; leg < loop.Length; leg++)
+            {
+                Vector3 a = loop[leg], b = loop[(leg + 1) % loop.Length];
+                int steps = (int)Math.Ceiling(Flat(a, b) / DOL.GS.Scripts.SkeletalSacristan.PATROL_SPEED);
+                for (int s = 0; s < steps; s++)
+                {
+                    Vector3 p = Vector3.Lerp(a, b, s / (float)steps);
+                    reached.Add(Enumerable.Range(0, parties).Any(place => Flat(p, EpicEncounterTactics.SacristanStation(
+                        EpicEncounterTactics.SacristanStationIndex(place, parties))) <= EpicEncounterTactics.SacristanMeleeReach));
+                }
+            }
+            int longest = 0, alone = 0;
+            foreach (bool hit in reached.Concat(reached)) // two rounds, for the wait over the end of the first
+                longest = Math.Max(longest, alone = hit ? 0 : alone + 1);
+            Assert.That(longest * 1000, Is.LessThan(DOL.GS.Scripts.SkeletalSacristan.FIGHT_MILLISECONDS - 5_000));
+        }
+
         [Test]
         public void TheSacristansStationsAreOnHisLoopAndSomeoneAlwaysHasHimInReach()
         {
