@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using DOL.AI.Brain;
 using DOL.Database;
 using DOL.GS;
@@ -121,6 +122,30 @@ namespace DOL.UnitTests
             Think(brain, 4);
             Assert.That(hurika.ScriptedPath, Is.Null);
             Assert.That(hurika.IsMovingOnPath, Is.False);
+        }
+
+        public sealed class Player : GamePlayer
+        {
+            private Player() : base(null, null) { }
+            public int Moves;
+            public override bool IsAlive => true;
+            public override bool MoveTo(ushort regionID, int x, int y, int z, ushort heading) => ++Moves > 0;
+        }
+
+        // A real player: a bot in another region is never moved anyway (EncounterDisplacement.MoveBot).
+        [TestCase(true, 1)]
+        [TestCase(false, 0)]
+        public void HurikaThrowsOnlyARaiderStillInTheDungeon(bool stayed, int moves)
+        {
+            EpicEncounterMechanics.SetFor("AllowDisplacement", "Hurika", true);
+            var (_, brain) = Griffon("Hurika", Glacier);
+            var thrown = (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+            typeof(GameLiving).GetField("<TempProperties>k__BackingField", Any)!.SetValue(thrown, new PropertyCollection());
+            thrown.CurrentRegion = stayed ? Glacier : Elsewhere;
+            Fight(brain, Raider(Glacier, 50_800, 35_900, 16_154));
+            Write(brain, "RandomTarget", thrown);
+            Timer(brain, "TeleportPlayer");
+            Assert.That(thrown.Moves, Is.EqualTo(moves));
         }
 
         // ---- Torst's eddies --------------------------------------------------------------------------------------------
