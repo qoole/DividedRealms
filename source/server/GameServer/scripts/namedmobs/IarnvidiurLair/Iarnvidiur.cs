@@ -94,7 +94,6 @@ namespace DOL.AI.Brain
 		{
 			if (Body.IsAlive)
 			{
-				Port_Enemys.Clear(); // an earlier pick's raiders may have died or left since
 				foreach (GameLiving player in EncounterTargets.InRadius(Body, 2500, bots: EncounterTargets.DisplacesBots(Body)))
 				{
 					if (player != null)
@@ -136,7 +135,7 @@ namespace DOL.AI.Brain
 		public int TeleportPlayer(ECSGameTimer timer)
         {
 			GameLiving oldTarget = Body.TargetObject as GameLiving; //old target (a bot target made the old cast throw)
-			if (TeleportTarget != null && TeleportTarget.IsAlive && TeleportTarget.CurrentRegionID == Body.CurrentRegionID)
+			if (TeleportTarget.IsAlive && TeleportTarget != null)
 			{
 				switch (Util.Random(1, 4))
 				{
@@ -148,10 +147,9 @@ namespace DOL.AI.Brain
 				Port_Enemys.Remove(TeleportTarget);
 				if (oldTarget != null) Body.TargetObject = oldTarget; //return to old target
 				Body.StartAttack(oldTarget); //start attack old target
+				TeleportTarget = null;//reset random target to null
+				IsTargetTeleported = false;
 			}
-			// Also when the raider died or left meanwhile, or she would teleport nobody for the rest of the fight.
-			TeleportTarget = null;//reset random target to null
-			IsTargetTeleported = false;
 			return 0;
         }
 		#endregion

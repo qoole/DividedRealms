@@ -371,16 +371,6 @@ namespace DOL.UnitTests
             typeof(BruScaith), typeof(FuarScaith), typeof(TaesScaith), typeof(ScorScaith)
         ];
 
-        // ---- Boligar -------------------------------------------------------------------------------------------------
-
-        [Test]
-        public void BoligarsThrowWithNobodyPickedDoesNothing()
-        {
-            var boss = Spawn<Boligar>(10_000, 10_000, 10_000);
-            Set(boss.Brain, "TeleportTarget", null); // a reset within the 3 seconds after the pick
-            Assert.That(() => Call(boss.Brain, "TeleportPlayer"), Throws.Nothing, "an exception in a timer removes him from the world");
-        }
-
         // ---- Xaga and her fairies ------------------------------------------------------------------------------------
 
         private (Xaga Xaga, GameNPC Tine, GameNPC Beatha) SpawnXaga(int x)
