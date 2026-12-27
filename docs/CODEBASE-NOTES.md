@@ -329,6 +329,13 @@ A clean stop is the text `exit` on the server's stdin, or the in-game admin shut
 
 Refs: source/server/CoreServer/Actions/ConsoleStart.cs:97-113; source/tools/OfflineDaoc.Launcher/MainForm.cs:3546-3553,159; source/server/CoreDatabase/SqliteSafety.cs:163
 
+### Server console commands run with a stand-in character; new staff commands may need a rule
+`console-stand-in-character` (trap)
+
+A command typed in the server window runs as the admin account "Console" with a `ConsolePlayer`: `client.Player` is not null, but it has no DBCharacter, no region and is not in ClientService. Ask `ConsoleCommandClient.IsConsole(client)`, never `client.Player == null`. A handler that saves something at the player's place would write a row for region 0 instead of failing, so list such a staff command in `ConsoleCommandRules.StaffCommandsThatNeedACharacter`. Player commands are refused unless listed there as working.
+
+Refs: GS/gameutils/ConsoleCommandClient.cs; GS/gameutils/ConsoleCommandRules.cs; GS/gameutils/ScriptMgr.cs (ExecuteCommand, RunCommandHandler); source/server/Tests/UnitTests/UT_ServerConsole.cs
+
 ### 1.130 is served by inherited older writers plus version checks inside the v168 handlers
 `packet-version-model` (architecture)
 
