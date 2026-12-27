@@ -42,7 +42,7 @@ namespace DOL.GS.ServerProperties
         [ServerProperty("server", "coop_war_zones", "With hybrid_coop_pvp on: where realms fight realm against realm. Comma list of regions (163), region ranges (234-242) and single zones (region:zone, e.g. 1:11 for an Old Frontiers zone); everywhere else is co-op. Default: New Frontiers, battlegrounds, Summoner's Hall 233, Passage of Conflict, Labyrinth, Darkness Falls.", DOL.GS.ServerRules.HybridCoopRules.DefaultWarZones)]
         public static string COOP_WAR_ZONES = DOL.GS.ServerRules.HybridCoopRules.DefaultWarZones;
 
-        [ServerProperty("spells", "spell_damage_pushback", "Damage delays player/gamebot casts instead of interrupting or imposing a casting lockout.", true)]
+        [ServerProperty("spells", "spell_damage_pushback", "True: damage delays the casts of players and gamebots. False: a hit can interrupt them, as in the original game.", true)]
         public static bool SPELL_DAMAGE_PUSHBACK = true;
 
         [ServerProperty("spells", "allow_multiple_chants", "Live chant rules: a caster may keep several different chants and songs running at once. A new chant only replaces the caster's chant of the same type or effect group, and only one focus spell runs at a time. False restores the 1.65 one-pulse-at-a-time rule.", true)]

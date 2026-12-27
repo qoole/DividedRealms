@@ -29,6 +29,8 @@ namespace DOL.UnitTests
             public bool Finished;
             public Cast(GameLiving caster, Spell spell) : base(caster, spell, new SpellLine("pushback", "pushback", "", true)) { }
             public override void FinishSpellCast(GameLiving target) { Finished = true; }
+            public bool Stopped;
+            protected override void InterruptCasting(bool isMoving) { Stopped = true; }
         }
 
         [SetUp]
@@ -66,6 +68,7 @@ namespace DOL.UnitTests
             _caster.effectListComponent = EffectListComponent.Create(_caster);
             _caster.castingComponent = CastingComponent.Create(_caster);
             _caster.attackComponent = new AttackComponent(_caster);
+            typeof(GameLiving).GetField("_interruptCallbackLock", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_caster, new System.Threading.Lock());
             var cast = new Cast(_caster, new Spell(new DbSpell { SpellID = 900001, Type = "DirectDamage", Target = "Enemy", CastTime = castTime, Uninterruptible = uninterruptible }, 1));
             typeof(SpellHandler).GetProperty(nameof(SpellHandler.CastState)).SetValue(cast, eCastState.Casting);
             typeof(SpellHandler).GetField("_castStartTick", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(cast, 10000L);
@@ -201,6 +204,94 @@ namespace DOL.UnitTests
             Assert.That(_caster.IsInterrupted(out _), Is.False);
             _caster.StartInterruptTimer(3000, AttackData.eAttackType.MeleeOneHand, _caster);
             Assert.That(_caster.IsSelfInterrupted(), Is.True, "The existing own-swing lockout remains separate");
+        }
+
+        // Pushback off: hits interrupt, as in the original game.
+
+        private static T Raw<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+
+        private static AttackData Hit(AttackData.eAttackType type, eAttackResult result = eAttackResult.HitUnstyled) =>
+            new() { Attacker = Raw<GameNPC>(), Damage = 10, AttackType = type, AttackResult = result };
+
+        [TestCase(typeof(GamePlayer))]
+        [TestCase(typeof(GameBot))]
+        public void WithoutPushbackAHitInterruptsPlayersAndEveryBotForTheSameTime(Type type)
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = false;
+            Cast cast = Begin(type);
+            _caster.StartDamageInterruptTimer(3000, Hit(AttackData.eAttackType.MeleeOneHand));
+            Assert.That(cast.DamagePushbackApplied, Is.Zero);
+            Now(12999);
+            Assert.That(_caster.IsInterrupted(out _), Is.True);
+            Now(13000);
+            Assert.That(_caster.IsInterrupted(out _), Is.False, "a gamebot has no longer lockout than a player");
+        }
+
+        [Test]
+        public void WithPushbackAGamebotKeepsItsLongLockoutForExplicitInterrupts()
+        {
+            Begin();
+            _caster.StartInterruptTimer(3000, AttackData.eAttackType.Spell, Raw<GameNPC>());
+            Now(15499);
+            Assert.That(_caster.IsInterrupted(out _), Is.True);
+        }
+
+        [TestCase(AttackData.eAttackType.Ranged, eAttackResult.Missed, false)]
+        [TestCase(AttackData.eAttackType.Spell, eAttackResult.Missed, false)]
+        [TestCase(AttackData.eAttackType.Ranged, eAttackResult.HitUnstyled, true)]
+        [TestCase(AttackData.eAttackType.Spell, eAttackResult.HitUnstyled, true)]
+        [TestCase(AttackData.eAttackType.MeleeOneHand, eAttackResult.Missed, true)]
+        public void WithoutPushbackAMissedArrowOrBoltDoesNotInterrupt(AttackData.eAttackType type, eAttackResult result, bool interrupts)
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = false;
+            Begin();
+            _caster.StartDamageInterruptTimer(3000, Hit(type, result));
+            Assert.That(_caster.IsInterrupted(out _), Is.EqualTo(interrupts));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AMissedArrowStillInterruptsAMonster(bool pushback)
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = pushback;
+            Begin(typeof(GameNPC));
+            _caster.StartDamageInterruptTimer(3000, Hit(AttackData.eAttackType.Ranged, eAttackResult.Missed));
+            Assert.That(_caster.IsInterrupted(out _), Is.True);
+        }
+
+        [TestCase(typeof(GameBot), false, 0, false)]
+        [TestCase(typeof(GameBot), false, 50, false)]
+        [TestCase(typeof(GameBot), true, 0, true)]
+        [TestCase(typeof(GameBot), true, 50, false)]
+        [TestCase(typeof(GameNPC), false, 50, true)]
+        public void AResistedSpell(Type target, bool pushback, int damage, bool interrupts)
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = pushback;
+            Begin(target);
+            var resisted = new Cast(Raw<GameNPC>(), new Spell(new DbSpell { Type = "DirectDamage", Target = "Enemy", CastTime = 2, Damage = damage }, 1));
+            resisted.StartSpellNegatedInterruptTimer(_caster);
+            Assert.That(_caster.IsInterrupted(out _), Is.EqualTo(interrupts));
+        }
+
+        [TestCase(11000, false)]
+        [TestCase(11500, true)]
+        [TestCase(12500, false)]
+        public void WithoutPushbackTheHalfwayPointDecides(long hitOrCheckAt, bool stopped)
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = false;
+            Cast cast = Begin();
+            MethodInfo check = typeof(SpellHandler).GetMethod("PerformDuringCastInterruptCheck", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            if (hitOrCheckAt > 11500) // the hit lands after the check at the halfway point
+            {
+                Now(11500);
+                Assert.That(check.Invoke(cast, null), Is.False);
+            }
+
+            Now(hitOrCheckAt);
+            _caster.StartDamageInterruptTimer(3000, Hit(AttackData.eAttackType.MeleeOneHand));
+            Assert.That(check.Invoke(cast, null), Is.EqualTo(stopped));
+            Assert.That(cast.Stopped, Is.EqualTo(stopped));
         }
     }
 }

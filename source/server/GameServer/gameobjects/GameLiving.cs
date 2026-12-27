@@ -690,7 +690,9 @@ namespace DOL.GS
             if (!SpellCastPushback.AppliesTo(this) || activeCast?.CastState == eCastState.Focusing ||
                 activeCast?.Spell.SpellType == eSpellType.Archery)
             {
-                StartInterruptTimer(duration, attack.AttackType, attack.Attacker);
+                if (SpellCastPushback.AppliesTo(this) || !SpellCastPushback.IsHarmlessMiss(this, attack))
+                    StartInterruptTimer(duration, attack.AttackType, attack.Attacker);
+
                 return;
             }
 

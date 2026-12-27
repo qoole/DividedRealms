@@ -64,8 +64,8 @@ namespace DOL.GS
             else
                 Owner.LastAttackTickPvP = GameLoop.GameLoopTime;
 
-            // NPCs interrupt with every DoT tick.
-            if (SpellHandler.Caster is GameNPC && !SpellCastPushback.AppliesTo(Owner))
+            // NPCs interrupt monsters and pets with every DoT tick. Players and bots are only interrupted when it lands.
+            if (SpellHandler.Caster is GameNPC && !SpellCastPushback.FollowsPlayerRules(Owner))
                 Owner.StartInterruptTimer(SpellHandler.Caster.SpellInterruptDuration, AttackData.eAttackType.Spell, SpellHandler.Caster);
         }
     }

@@ -38,14 +38,13 @@ public static class ServerSettings
     public static readonly string[] Groups =
     [
         "LOGGING OUT AND DYING",
-        "COMBAT STYLES",
+        "COMBAT",
         "REALM POINTS",
         "EXPERIENCE, COIN AND CRAFTING",
         "TRAVEL AND REGENERATION",
     ];
 
-    // Not here on purpose: xp_rate and bot_xp_rate (Game tab), mana regeneration (Living Server tab), and
-    // spell_damage_pushback (owner rule: damage pushes casts back, never interrupts).
+    // Not here on purpose: xp_rate and bot_xp_rate (Game tab) and mana regeneration (Living Server tab).
     public static readonly ServerSettingDefinition[] All =
     [
         new("disable_quit_timer", "server", Groups[0], "Log out at once", ServerSettingKind.Switch, "False", 0, 1,
@@ -57,6 +56,8 @@ public static class ServerSettings
         new("free_respec", "server", Groups[0], "Free respecs", ServerSettingKind.Switch, "False", 0, 1,
             "/respec whenever you like, at level 50 too, without respec stones."),
 
+        new("spell_damage_pushback", "spells", Groups[1], "Hits only delay spells", ServerSettingKind.Switch, "True", 0, 1,
+            "On: each hit on a caster adds half a second to the spell, up to one second. Off: a hit can interrupt the spell, as in the original game; the higher the attacker's level, the likelier, and a spell past its halfway point still finishes. Applies to you, your companions and gamebots."),
         new("auto_select_opening_style", "controls_automation", Groups[1], "Fire the chain's opener", ServerSettingKind.Switch, "False", 0, 1,
             "Use a chain style before its opening has happened and you fire the style before it in the chain instead (back to the start of the chain). Not positional styles."),
         new("allow_auto_backup_styles", "controls_automation", Groups[1], "/backupstyle", ServerSettingKind.Switch, "False", 0, 1,

@@ -2716,8 +2716,8 @@ namespace DOL.GS.Spells
 		/// </summary>
 		public virtual void StartSpellNegatedInterruptTimer(GameLiving target)
 		{
-            // A resisted damaging spell is not a damaging hit. Explicit CC/taunt paths remain interrupts.
-            if (Spell.Damage != 0 && SpellCastPushback.AppliesTo(target))
+            // A resisted damaging spell is not a damaging hit. Without pushback, no resisted spell interrupts (patch 1.34).
+            if (SpellCastPushback.FollowsPlayerRules(target) && (Spell.Damage != 0 || !SpellCastPushback.AppliesTo(target)))
                 return;
 			// Spells that would have caused damage or are not instant will still interrupt.
 			if (Spell.Damage > 0 || Spell.CastTime != 0)

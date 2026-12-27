@@ -1,17 +1,37 @@
-# Damage pushback for spell casting
+# Hits on a caster: delay or interrupt
 
-Players, temporary companions, persistent companions and autonomous GameBots now use capped pushback for ordinary damaging hits. Each successful hit adds 500 ms to an active spell, capped at 1,000 ms per cast. Ordinary damage no longer creates the recent-hit casting lockout, including while idle, so bot healing/offensive casting gates remain open. The AI's recent-attacker melee fallback also respects this policy.
+What a hit does to the spell of a player, a companion or an autonomous gamebot is a choice: **Hits only delay spells** on
+the launcher's Server settings page, under COMBAT (server property `spell_damage_pushback`, category `spells`). All three
+always follow the same setting. Monsters and pets, the Necromancer servant included, are always interrupted.
 
-Misses, blocks, fully absorbed hits, resisted damaging spells and DoT ticks do not add pushback. Instant spells, Quickcast, uninterruptible spells, Mastery of Concentration and Facilitate Painworking retain protection. Movement, crowd control, taunts and other explicit interrupt paths retain their existing rules. The caster's own melee swing lockout remains. Active focus channels and archery casts keep their legacy damage-interruption path; ordinary monster/pet casters are unchanged.
+## On (default): delay
 
-Server properties (category `spells`):
+This is this project's own rule. Each damaging hit adds 0.5 s to the spell, up to 1 s, and the spell still goes off. There
+is no lockout for the next spell. Misses, blocks, absorbed hits, resisted damage spells and damage-over-time ticks do
+nothing. Stuns, mez, taunts and most debuffs still interrupt.
+
+## Off: interrupt, as in the original game
+
+- A hit can interrupt the spell. The chance is 100% at equal level and 5% lower for each level the attacker is below the
+  caster. The 5% is OpenDAoC's number; only "level-based" is known of the original.
+- The server looks once, halfway through the cast. If the caster was hit shortly before, the spell fails and a lockout of
+  2.2 s follows. A hit after that point lets the spell finish, but can stop the next one.
+- A melee swing threatens the spell even when it misses. A missed or bladeturned arrow, a missed bolt and a resisted
+  spell don't (patch 1.34).
+- A damage-over-time spell interrupts when it lands, not with its ticks. No clear rule for ticks was found.
+- Drawing a bow is interrupted by hits too.
+- Bots fall back to melee when something next to them has just hit them.
+
+## Both
+
+Instant spells, uninterruptible spells, Quickcast, Mastery of Concentration and Facilitate Painworking protect the spell.
+Moving still breaks it, and a melee swing of your own still delays your next spell.
 
 | Property | Default | Meaning |
 |---|---:|---|
-| `spell_damage_pushback` | True | Enable the player/GameBot policy; False restores legacy damage interruption |
+| `spell_damage_pushback` | True | True: delay. False: interrupt |
 | `spell_damage_pushback_per_hit` | 500 | Milliseconds added per hit |
-| `spell_damage_pushback_cap` | 1000 | Maximum accumulated milliseconds per cast |
+| `spell_damage_pushback_cap` | 1000 | Most milliseconds added per cast |
 
-The server sends the existing spell-cast animation packet with the updated remaining time, without resetting its cast deadline. The original client's visual response needs an in-game check; no binary client patch is included.
-
-Regression coverage is in `UT_SpellCastPushback`: actual cast deadlines, per-cast cap/reset, concurrent hits, player and GameBot timer flags, AI melee fallback, Quickcast, instant/uninterruptible protection, and setting boundaries. No playable installation has been updated as part of this source change.
+The server reads the setting when it starts. Tests: `UT_SpellCastPushback`. Neither rule has been checked in game since
+the merge with OpenDAoC-Core.

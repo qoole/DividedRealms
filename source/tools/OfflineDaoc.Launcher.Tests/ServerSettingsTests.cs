@@ -72,8 +72,9 @@ public class ServerSettingsTests
         Assert.That(keys, Does.Contain("disable_quit_timer").And.Contain("auto_select_opening_style")
             .And.Contain("rp_rate").And.Contain("keep_rp_base"));
         Assert.That(keys, Is.Unique);
-        // Kept on their own tabs, and the owner's cast pushback rule is not a switch here.
-        Assert.That(keys, Has.None.AnyOf("xp_rate", "bot_xp_rate", "mana_regen_amount_modifier", "spell_damage_pushback"));
+        Assert.That(keys, Does.Contain("spell_damage_pushback"), "the player picks between delayed and interrupted casts");
+        // Kept on their own tabs.
+        Assert.That(keys, Has.None.AnyOf("xp_rate", "bot_xp_rate", "mana_regen_amount_modifier"));
         Assert.That(ServerSettings.All.Select(d => d.Group).Distinct(), Is.EquivalentTo(ServerSettings.Groups));
         Assert.That(ServerSettings.All.All(d => d.Description.Length > 20 && d.Label.Length > 0), Is.True);
     }

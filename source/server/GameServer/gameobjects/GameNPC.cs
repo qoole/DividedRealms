@@ -3130,8 +3130,7 @@ namespace DOL.GS
 			// being overly effective at resuming spell casting after an interruption.
 			// It makes repositioning them easier without having to constantly attack them,
 			// and makes interrupts more effective against FnFs for example.
-			// A companion bot follows the player rules, so it is left out.
-			if (attacker != this && this is not NecromancerPet && this is not GameBot { Owner: not null })
+			if (attacker != this && SpellCastPushback.HasLongInterrupt(this))
 				duration += 2500;
 
 			base.StartInterruptTimer(duration, attackType, attacker);

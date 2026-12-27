@@ -50,7 +50,7 @@ siege whether or not you log in. Bring friends along if you like: one of you hos
 ### Combat that plays like live, and feels better offline
 - **Spell pushback instead of interruption:** each hit adds 0.5 s to a cast, up to 1 s, and the spell still goes off.
   Misses, blocks, absorbed hits and damage-over-time ticks don't push. Moving, stuns and mez still interrupt
-  ([details](docs/SPELL-CAST-PUSHBACK.md)).
+  ([details](docs/SPELL-CAST-PUSHBACK.md)). A server setting switches to interrupts, as in the original game.
 - **Chants stack like live,** with the live pulse caps ([details](docs/MULTIPLE-CHANTS.md)).
 - **Less downtime:** faster out-of-combat recovery, doubled while sitting, and Tireless free from level one.
 
