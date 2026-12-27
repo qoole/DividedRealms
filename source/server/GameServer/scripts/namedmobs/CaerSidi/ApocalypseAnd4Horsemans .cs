@@ -1742,7 +1742,8 @@ namespace DOL.AI.Brain
         }
         public int SpawnSwarm(ECSGameTimer timer)
         {
-            if (Body.IsAlive)
+            // Not after a wipe: nothing would take that swarm away, and it would shield him from the next pull's first hit.
+            if (Body.IsAlive && (HasAggro || !DOL.GS.EpicEncounterMechanics.FightIsOver(Body)))
             {
                 List<GameNPC> swarm = [];
                 for (int i = 0; i < Util.Random(6,10); i++)
@@ -2245,6 +2246,7 @@ namespace DOL.GS
         }
         public override void ProcessDeath(GameObject killer)//on kill generate orbs
         {
+            (Brain as ApocalypseBrain)?.RemoveOwnAdds();
             foreach (GameNPC npc in GetNPCsInRadius(4000))
             {
                 if (npc != null)
@@ -2381,7 +2383,7 @@ namespace DOL.AI.Brain
                     // Only with the removal: this block runs on several turns, and each one brought another Rain of Fire.
                     spawn_rain_of_fire = false;
                     spawn_harbringers = false;
-                    _harbringers = [];
+                    RemoveOwnAdds();
                     foreach (GameNPC npc in Body.GetNPCsInRadius(4000))
                     {
                         if (npc != null)
@@ -2524,6 +2526,20 @@ namespace DOL.AI.Brain
         #region Spawn Harbringers
         public bool spawn_harbringers = false;
         private HarbringerOfFate[] _harbringers = [];
+        private RainOfFire _rain;
+        /// <summary>His own harbingers and Rain of Fire leave, at any distance.</summary>
+        public void RemoveOwnAdds()
+        {
+            foreach (GameNPC npc in _harbringers)
+            {
+                if (npc.ObjectState == GameObject.eObjectState.Active)
+                    npc.RemoveFromWorld();
+            }
+            _harbringers = [];
+            if (_rain?.ObjectState == GameObject.eObjectState.Active)
+                _rain.RemoveFromWorld();
+            _rain = null;
+        }
         /// <summary>
         /// One of his own harbingers is alive and in the world. 1.2: it must turn false when they die, or the 50% pair ("they
         /// will need to be replaced") never comes: he spawns a pair only while none is left.
@@ -2609,6 +2625,7 @@ namespace DOL.AI.Brain
             Add.RespawnInterval = -1;
             Add.PackageID = "RainOfFire";
             Add.AddToWorld();
+            _rain = Add;
         }
         #endregion
         #region Apoc gtaoe spell for fly phases

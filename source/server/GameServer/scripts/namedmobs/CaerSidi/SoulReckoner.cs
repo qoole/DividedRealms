@@ -182,13 +182,15 @@ namespace DOL.GS
         }
         public override void DealDamage(AttackData ad)
         {
-            if(ad != null && ad.DamageType == eDamageType.Body)
+            if(ad != null && ad.DamageType == eDamageType.Body && IsAlive)
                 Health += ad.Damage;
             base.DealDamage(ad);
         }
         public override void EnemyKilled(GameLiving enemy)
         {
-            Health += MaxHealth / 5; //heals if boss kill enemy (the original script's fifth, owner 2026-12-26; a twentieth since 2026-10-15)
+            // His last tap can kill after his own death: health on a dead boss would be wrong.
+            if (IsAlive)
+                Health += MaxHealth / 5; //heals if boss kill enemy (the original script's fifth, owner 2026-12-26; it was a twentieth from 2026-10-15 until then)
             base.EnemyKilled(enemy);
         }
     }

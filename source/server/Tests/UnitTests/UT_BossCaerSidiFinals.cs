@@ -147,6 +147,38 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AResetTakesHisRainAndHarbingersAwayAtAnyDistance()
+        {
+            var apoc = Place<TestApocalypse, ApocalypseBrain>();
+            var brain = (ApocalypseBrain)apoc.Brain;
+            apoc.KilledEnemys = 5;
+            brain.SpawnRainOfFire();
+            brain.SpawnHarbringers(null);
+            RainOfFire old = Live<RainOfFire>().Single();
+            old.X += 6_000;
+            foreach (HarbringerOfFate harbinger in Live<HarbringerOfFate>()) harbinger.X += 6_000;
+            apoc.QuietFor = 61_000;
+            brain.Think();
+            Assert.That(Live<HarbringerOfFate>(), Is.Empty);
+            Assert.That(Live<RainOfFire>(), Has.Length.EqualTo(1));
+            Assert.That(Live<RainOfFire>().Single(), Is.Not.SameAs(old), "the new fight's own");
+        }
+
+        [Test]
+        public void HisDeathTakesHisRainAndHarbingersAwayAtAnyDistance()
+        {
+            var apoc = Place<TestApocalypse, ApocalypseBrain>();
+            var brain = (ApocalypseBrain)apoc.Brain;
+            apoc.KilledEnemys = 5;
+            brain.SpawnRainOfFire();
+            brain.SpawnHarbringers(null);
+            foreach (GameNPC add in Live<GameNPC>().Where(n => n != apoc)) add.X += 6_000;
+            apoc.ProcessDeath(null);
+            Assert.That(Live<HarbringerOfFate>(), Is.Empty);
+            Assert.That(Live<RainOfFire>(), Is.Empty);
+        }
+
+        [Test]
         public void ARemovedRainOfFireCastsNoMore()
         {
             var apoc = Place<TestApocalypse, ApocalypseBrain>();
@@ -309,6 +341,20 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ASwarmStillDueAtAWipeDoesNotCome()
+        {
+            var morbus = Place<TestMorbus, MorbusBrain>();
+            var brain = (MorbusBrain)morbus.Brain;
+            brain.Think();
+            Assert.That(brain.spawn_swarm, Is.True, "the timer runs");
+            morbus.Fighting = false;
+            brain.Think();
+            brain.SpawnSwarm(null); // the timer ends after the reset
+            Assert.That(Live<MorbusSwarm>(), Is.Empty);
+            Assert.That(brain.spawn_swarm, Is.False, "the next fight starts its own timer");
+        }
+
+        [Test]
         public void OneMorbussSwarmDoesNotTurnAnotherIntoABug()
         {
             var one = Place<TestMorbus, MorbusBrain>();
@@ -333,6 +379,15 @@ namespace DOL.UnitTests
             reckoner.EnemyKilled(ARaider());
             reckoner.EnemyKilled(ARaider());
             Assert.That(reckoner.Health, Is.EqualTo(100_000), "never above his full health");
+        }
+
+        [Test]
+        public void ADeadSoulReckonerDoesNotHealForALateKill()
+        {
+            var reckoner = Place<TestReckoner, SoulReckonerBrain>();
+            reckoner.Health = 0;
+            reckoner.EnemyKilled(ARaider());
+            Assert.That(reckoner.Health, Is.Zero);
         }
 
         [Test]
