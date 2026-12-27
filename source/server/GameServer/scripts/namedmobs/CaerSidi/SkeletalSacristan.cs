@@ -84,6 +84,8 @@ namespace DOL.GS.Scripts
 			LoadTemplate(npcTemplate);
 			SkeletalSacristanBrain sBrain = new SkeletalSacristanBrain();
 			SetOwnBrain(sBrain);
+			// Only his death forgets the loop. Taken out of the world while he ran, he would come back running, with nobody near.
+			CurrentPathPoint = null;
 			base.AddToWorld();
             SaveIntoDatabase();
             LoadedFromScript = false;
