@@ -417,8 +417,19 @@ namespace DOL.GS
             foreach (DbInventoryItem item in vault.GetDbItems())
             {
                 int slotPosition = GetClientSlotPosition(vault, item.SlotPosition);
+                GameInventoryItem vaultItem = GameInventoryItem.Create(item);
 
-                if (!_items.TryAdd(slotPosition, GameInventoryItem.Create(item)))
+                // Neither the row nor the copy has its reuse timer running yet.
+                if (item.CanUseEvery > 0)
+                {
+                    item.SetCooldown();
+                    int cooldown = item.CanUseAgainIn;
+
+                    if (cooldown > 0)
+                        vaultItem.CanUseAgainIn = cooldown;
+                }
+
+                if (!_items.TryAdd(slotPosition, vaultItem))
                 {
                     if (log.IsErrorEnabled)
                         log.Error($"Error during cache validation. Slot already taken. (Added: {_items[slotPosition]}) (Rejected: {item})");

@@ -132,6 +132,44 @@ namespace DOL.UnitTests
             Assert.That(_database.SelectAllObjects<DbInventoryItem>().Single().Id_nb, Is.EqualTo("other_item"));
         }
 
+        [Test]
+        public void AnAccountCompanionsSaveKeepsThePlayersWait()
+        {
+            GamePlayerInventory inventory = WithItem("Personal_Bind_Recall_Stone", StoneWait, eInventorySlot.FirstBackpack);
+            inventory.GetItem(eInventorySlot.FirstBackpack).CanUseAgainIn = 1500;
+            Assert.That(inventory.SaveIntoDatabase(OwnerId), Is.True);
+
+            // The character is summoned as a companion of the same account, saved, and played again later.
+            BotInventory companion = new();
+            Assert.That(companion.LoadInventory(OwnerId, _database.SelectAllObjects<DbInventoryItem>().ToList()), Is.True);
+            Assert.That(companion.GetItem(eInventorySlot.FirstBackpack).CanUseAgainIn, Is.EqualTo(1500).Within(5));
+            companion.GetItem(eInventorySlot.FirstBackpack).Dirty = true;
+            Assert.That(companion.SaveIntoDatabase(OwnerId), Is.True);
+
+            Assert.That(Load().GetItem(eInventorySlot.FirstBackpack).CanUseAgainIn, Is.EqualTo(1500).Within(5));
+        }
+
+        [TestCase(1500)]
+        [TestCase(0)]
+        public void TheAccountVaultKeepsTheWait(int secondsLeft)
+        {
+            GamePlayerInventory inventory = WithItem("Personal_Bind_Recall_Stone", StoneWait, eInventorySlot.FirstBackpack);
+            inventory.GetItem(eInventorySlot.FirstBackpack).CanUseAgainIn = secondsLeft;
+            Assert.That(inventory.SaveIntoDatabase(OwnerId), Is.True);
+            _database.ExecuteNonQuery($"UPDATE `Inventory` SET `SlotPosition` = {(int) eInventorySlot.AccountVault_First}");
+
+            GameVault vault = (GameVault) RuntimeHelpers.GetUninitializedObject(typeof(Vault));
+            DbInventoryItem stone = new VaultItemCache(default).GetItems(vault).Values.Single();
+            Assert.That(stone.CanUseAgainIn, Is.EqualTo(secondsLeft).Within(5));
+        }
+
+        private sealed class Vault : GameVault
+        {
+            public override int FirstDbSlot => (int) eInventorySlot.AccountVault_First;
+            public override int LastDbSlot => (int) eInventorySlot.AccountVault_Last;
+            public override string GetOwner() => OwnerId;
+        }
+
         private GamePlayerInventory WithItem(string templateId, int canUseEvery, eInventorySlot slot)
         {
             DbItemTemplate template = new() { Id_nb = templateId, Name = templateId, CanUseEvery = canUseEvery, AllowAdd = true };
