@@ -21,7 +21,7 @@ namespace DOL.UnitTests;
 
 /// <summary>
 /// A Necromancer pays for a spell the servant casts. When the servant never casts it, the order is dropped and the
-/// power comes back once. The servant's real casting component runs here; only the client's line of sight answer and
+/// power is lost, as in the original game. Only an order that a newer one pushed out is refunded. The servant's real casting component runs here; only the client's line of sight answer and
 /// the spell's effect are replaced.
 /// </summary>
 [TestFixture, NonParallelizable]
@@ -272,7 +272,7 @@ public sealed class UT_NecromancerOrderRefund
         Think(3);
         _brain.OnRelease();
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
-        Assert.That(Refunds, Is.Empty);
+        Assert.That(ClosedOrders, Is.Empty);
     }
 
     [Test]
@@ -286,15 +286,15 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
     }
 
-    // The servant can't cast it: one refund, one message, nothing left behind.
+    // The servant can't cast it: the power is lost, one message, nothing left behind.
 
     [Test]
-    public void ADeadTargetGivesThePowerBackAndDoesNotBlockTheNextOrder()
+    public void ADeadTargetCostsThePowerAndDoesNotBlockTheNextOrder()
     {
         _enemy.Dead = true;
         Order(1);
         Think();
-        ExpectRefund("dead");
+        ExpectLoss("dead");
 
         _enemy.Dead = false;
         _owner.Mana = FullPower;
@@ -306,7 +306,7 @@ public sealed class UT_NecromancerOrderRefund
 
     [TestCase(LosCheckResponse.False)]
     [TestCase(LosCheckResponse.Timeout)]
-    public void NoLineOfSightGivesThePowerBack(LosCheckResponse answer)
+    public void NoLineOfSightCostsThePower(LosCheckResponse answer)
     {
         Order(1);
         Think();
@@ -314,17 +314,17 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(_brain.HasPendingBotCommand, Is.True);
         AnswerLos(answer);
         Think();
-        ExpectRefund("see its target");
+        ExpectLoss("see its target");
         Assert.That(Client.Messages, Has.Count.EqualTo(1), "One message, not two");
     }
 
     [Test]
-    public void ARememberedNoLineOfSightAnswerGivesThePowerBack()
+    public void ARememberedNoLineOfSightAnswerCostsThePower()
     {
         Client.Mode = ClientPackets.Answer.No;
         Order(1);
         Think();
-        ExpectRefund("see its target");
+        ExpectLoss("see its target");
     }
 
     [Test]
@@ -349,7 +349,7 @@ public sealed class UT_NecromancerOrderRefund
 
     [TestCase(false)]
     [TestCase(true)]
-    public void ATargetThatLeavesBeforeTheAnswerGivesThePowerBack(bool idReused)
+    public void ATargetThatLeavesBeforeTheAnswerCostsThePower(bool idReused)
     {
         Order(1);
         _region.Clear(3);
@@ -360,18 +360,18 @@ public sealed class UT_NecromancerOrderRefund
         AnswerLos(LosCheckResponse.Timeout, 3);
         Wait(3000);
         Think();
-        ExpectRefund();
+        ExpectLoss();
         Assert.That(_brain.HasPendingBotCommand, Is.False);
     }
 
     [Test]
-    public void AQuestionThatWasNeverAskedGivesThePowerBack()
+    public void AQuestionThatWasNeverAskedCostsThePower()
     {
         Client.Mode = ClientPackets.Answer.NotAsked;
         Order(1);
         Wait(3000);
         Think();
-        ExpectRefund();
+        ExpectLoss();
         Assert.That(_brain.HasPendingBotCommand, Is.False);
     }
 
@@ -382,7 +382,7 @@ public sealed class UT_NecromancerOrderRefund
         _servant.IsStunned = true;
         Order(1);
         Think();
-        ExpectRefund("stunned");
+        ExpectLoss("stunned");
         _servant.IsStunned = false;
         _brain.CheckSpellQueue();
         Cast();
@@ -390,17 +390,17 @@ public sealed class UT_NecromancerOrderRefund
     }
 
     [Test]
-    public void ASilencedServantGivesThePowerBack()
+    public void ASilencedServantCostsThePower()
     {
         Order(1);
         _servant.Silence(long.MaxValue);
         AnswerLos(LosCheckResponse.True);
         Think();
-        ExpectRefund("silenced");
+        ExpectLoss("silenced");
     }
 
     [Test]
-    public void ATargetOutOfReachGivesThePowerBackWithOneMessage()
+    public void ATargetOutOfReachCostsThePowerWithOneMessage()
     {
         Client.Mode = ClientPackets.Answer.Yes;
         _enemy.X = 5000;
@@ -408,12 +408,12 @@ public sealed class UT_NecromancerOrderRefund
         Order(1);
         Cast();
         Think();
-        ExpectRefund("too far");
+        ExpectLoss("too far");
         Assert.That(Client.Messages, Has.Count.EqualTo(1), "One message, not two");
     }
 
     [Test]
-    public void AnInstantRefusedWithinTheRepeatGapGivesThePowerBack()
+    public void AnInstantRefusedWithinTheRepeatGapCostsThePower()
     {
         Client.Mode = ClientPackets.Answer.Yes;
         Order(1, 0);
@@ -423,12 +423,12 @@ public sealed class UT_NecromancerOrderRefund
         Think();
         Cast();
         Assert.That(CountingHandler.Fired, Has.Count.EqualTo(1));
-        Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
     }
 
     [Test]
-    public void AnInterruptedCastAndTheOrderBehindItAreBothGivenBack()
+    public void AnInterruptedCastAndTheOrderBehindItAreBothLost()
     {
         Client.Mode = ClientPackets.Answer.Yes;
         Order(1);
@@ -441,8 +441,8 @@ public sealed class UT_NecromancerOrderRefund
 
         _servant.StopCurrentSpellcast();
         Think(3);
-        Assert.That(_owner.Mana, Is.EqualTo(FullPower));
-        Assert.That(Refunds, Has.Length.EqualTo(2));
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(2));
     }
 
     [Test]
@@ -471,8 +471,8 @@ public sealed class UT_NecromancerOrderRefund
 
         Think();
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
-        Assert.That(Refunds[0], Does.Contain("Payload 2").And.Contain("newer order"));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
+        Assert.That(ClosedOrders[0], Does.Contain("Payload 2").And.Contain("newer order"));
 
         for (int i = 0; i < 4; i++)
             Cast();
@@ -483,7 +483,7 @@ public sealed class UT_NecromancerOrderRefund
     [TestCase(3.0, false)]
     [TestCase(0.0, false)]
     [TestCase(3.0, true)]
-    public void AReleasedServantDoesNotCastWhatItGaveBack(double castTime, bool started)
+    public void AReleasedServantDoesNotCastALostOrder(double castTime, bool started)
     {
         Order(1, castTime);
         AnswerLos(LosCheckResponse.True);
@@ -494,16 +494,16 @@ public sealed class UT_NecromancerOrderRefund
         _brain.OnRelease();
         Cast();
         Assert.That(CountingHandler.Fired, Is.Empty);
-        ExpectRefund();
+        ExpectLoss();
     }
 
     [Test]
-    public void ReleasingTheServantGivesOpenOrdersBackOnce()
+    public void ReleasingTheServantClosesOpenOrdersOnce()
     {
         Order(1);
         _brain.OnRelease();
         _brain.OnRelease();
-        ExpectRefund();
+        ExpectLoss();
     }
 
     [TestCase(3.0)]
@@ -540,8 +540,8 @@ public sealed class UT_NecromancerOrderRefund
             Order(i, castTime);
 
         Assert.That(_owner.Mana, Is.EqualTo(FullPower - 2 * Cost));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
-        Assert.That(Refunds[0], Does.Contain("Payload 1").And.Contain("newer order"));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
+        Assert.That(ClosedOrders[0], Does.Contain("Payload 1").And.Contain("newer order"));
 
         _servant.attackComponent.weaponAction = null;
 
@@ -563,7 +563,7 @@ public sealed class UT_NecromancerOrderRefund
 
     [TestCase(false)]
     [TestCase(true)]
-    public void ALostOrderGivesTheReuseTimerBack(bool atOnce)
+    public void ALostOrderKeepsTheReuseTimer(bool atOnce)
     {
         GiveReuseTimers();
 
@@ -578,9 +578,8 @@ public sealed class UT_NecromancerOrderRefund
             AnswerLos(LosCheckResponse.False);
         }
 
-        ExpectRefund();
-        Assert.That(ReuseTimers, Is.EqualTo(new Dictionary<int, int> { [WrapperId + 1] = 0, [WrapperId + 2] = 0 }));
-        Assert.That(Refunds[0], Does.EndWith("It is ready again."));
+        ExpectLoss();
+        Assert.That(ReuseTimers, Is.EqualTo(new Dictionary<int, int> { [WrapperId + 1] = 30_000, [WrapperId + 2] = 30_000 }));
     }
 
     [Test]
@@ -604,20 +603,41 @@ public sealed class UT_NecromancerOrderRefund
         Assert.That(_owner.Mana, Is.EqualTo(FullPower));
     }
 
-    [Test]
-    public void ARefundNeverGoesOverFullPower()
+    private void KeepSwinging()
     {
-        Order(1);
-        _owner.Mana = FullPower - 3;
-        AnswerLos(LosCheckResponse.False);
-        Think();
-        Assert.That(_owner.Mana, Is.EqualTo(FullPower));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
-        Assert.That(Refunds[0], Does.Contain("regain 3 power"));
+        _servant.attackComponent.weaponAction = new WeaponAction(_servant, null, new WeaponAttackSpeeds(null, null, 1000, 0, 1000), 1, 0, null, 0);
+        typeof(WeaponAction).GetProperty(nameof(WeaponAction.AttackRoundEndTime)).SetValue(_servant.attackComponent.weaponAction, long.MaxValue);
+    }
+
+    [TestCase(3.0)]
+    [TestCase(0.0)]
+    public void AReplacedOrderGivesTheReuseTimerBack(double castTime)
+    {
+        GiveReuseTimers();
+        KeepSwinging();
+        Order(1, castTime, reuse: 30);
+        Order(3, castTime);
+        Order(3, castTime);
+        Assert.That(ReuseTimers, Is.EqualTo(new Dictionary<int, int> { [WrapperId + 1] = 0, [WrapperId + 2] = 0 }));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
+        Assert.That(ClosedOrders[0], Does.Contain($"regain {Cost} power").And.EndsWith("It is ready again."));
     }
 
     [Test]
-    public void AnOrderThatCostNothingGivesNothingBackButTellsWhy()
+    public void ARefundNeverGoesOverFullPower()
+    {
+        KeepSwinging();
+        Order(1);
+        Order(2);
+        _owner.Mana = FullPower - 3;
+        Order(3, power: 0);
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
+        Assert.That(ClosedOrders[0], Does.Contain("regain 3 power"));
+    }
+
+    [Test]
+    public void ALostOrderThatCostNothingTellsWhy()
     {
         _owner.Mana = 50;
         Order(1, power: 0);
@@ -637,12 +657,12 @@ public sealed class UT_NecromancerOrderRefund
         AnswerLos(LosCheckResponse.False);
         Think(3);
         Assert.That(_owner.Mana, Is.EqualTo(50));
-        Assert.That(Refunds, Is.Empty);
+        Assert.That(ClosedOrders, Is.Empty);
         Assert.That(Client.Messages, Has.Count.EqualTo(1), "The old line of sight message stays");
     }
 
     [Test]
-    public void ABotGetsThePowerBackWithoutAMessage()
+    public void ABotLosesThePowerWithoutAMessage()
     {
         Bot bot = Actor<Bot>(4);
         Own(bot);
@@ -651,7 +671,7 @@ public sealed class UT_NecromancerOrderRefund
         Order(1);
         Think();
         Assert.That(CountingHandler.Fired, Is.Empty);
-        Assert.That(bot.Mana, Is.EqualTo(before));
+        Assert.That(bot.Mana, Is.LessThan(before));
         Assert.That(_brain.HasPendingBotCommand, Is.False);
         Assert.That(Client.Messages, Is.Empty);
     }
@@ -681,21 +701,21 @@ public sealed class UT_NecromancerOrderRefund
     }
 
     private ClientPackets Client => (ClientPackets) (object) _player.Packets;
-    private string[] Refunds => Client.Messages.Where(message => message.Contains("did not cast")).ToArray();
+    private string[] ClosedOrders => Client.Messages.Where(message => message.Contains("did not cast")).ToArray();
 
-    private void ExpectRefund(string reason = null)
+    private void ExpectLoss(string reason = null)
     {
         Assert.That(CountingHandler.Fired, Is.Empty);
-        Assert.That(_owner.Mana, Is.EqualTo(FullPower));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
-        Assert.That(Refunds[0], Does.Contain($"regain {Cost} power"));
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
+        Assert.That(ClosedOrders[0], Does.Not.Contain("regain").And.Not.Contain("ready again"));
 
         if (reason != null)
-            Assert.That(Refunds[0], Does.Contain(reason));
+            Assert.That(ClosedOrders[0], Does.Contain(reason));
 
         Think(3);
-        Assert.That(_owner.Mana, Is.EqualTo(FullPower));
-        Assert.That(Refunds, Has.Length.EqualTo(1));
+        Assert.That(_owner.Mana, Is.EqualTo(FullPower - Cost));
+        Assert.That(ClosedOrders, Has.Length.EqualTo(1));
     }
 
     private void Own(GameLiving owner)

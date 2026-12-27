@@ -24,7 +24,7 @@ namespace DOL.GS
             protected set
             {
                 if (value != null && base.QueuedSpellHandler != null && base.QueuedSpellHandler != value)
-                    (_npcOwner.Brain as NecromancerPetBrain)?.ReturnOrder(base.QueuedSpellHandler.Spell, NecromancerPetBrain.REPLACED);
+                    (_npcOwner.Brain as NecromancerPetBrain)?.ReplaceOrder(base.QueuedSpellHandler.Spell);
 
                 base.QueuedSpellHandler = value;
 
@@ -232,7 +232,7 @@ namespace DOL.GS
                     if (_npcOwner.Brain is NecromancerPetBrain necromancerPetBrain)
                     {
                         foreach (SpellWaitingForLosCheck spellWaitingForLosCheck in list)
-                            wasOrder |= necromancerPetBrain.ReturnOrder(spellWaitingForLosCheck.Spell, "it can't see its target");
+                            wasOrder |= necromancerPetBrain.LoseOrder(spellWaitingForLosCheck.Spell, "it can't see its target");
                     }
 
                     if (!wasOrder && _npcOwner is NecromancerPet necromancerPet && necromancerPet.Owner is GamePlayer playerOwner)

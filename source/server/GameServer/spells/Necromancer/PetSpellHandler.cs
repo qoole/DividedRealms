@@ -71,7 +71,7 @@ namespace DOL.GS.Spells
             if (petBrain == null)
                 return;
 
-            // Last, because the servant may give the order back at once, with the power and the reuse timer.
+            // Last, because the servant may close the order at once.
             int powerCost = PowerCost(Caster);
             int powerPaid = powerCost > 0 ? -Caster.ChangeMana(Caster, eManaChangeType.Spell, -powerCost) : 0;
             servantSpell.Level = Spell.Level;

@@ -237,7 +237,7 @@ namespace DOL.AI.Brain
                 switch ((args as CastFailedEventArgs).Reason)
                 {
                     case CastFailedEventArgs.Reasons.TargetTooFarAway:
-                        if (!ReturnOrder((args as CastFailedEventArgs).SpellHandler?.Spell, "its target is too far away"))
+                        if (!LoseOrder((args as CastFailedEventArgs).SpellHandler?.Spell, "its target is too far away"))
                             MessageToHumanOwner("AI.Brain.Necromancer.ServantFarAwayToCast", eChatType.CT_SpellResisted);
                         break;
 
@@ -263,13 +263,12 @@ namespace DOL.AI.Brain
         // Held while an order moves between the queues and the casting component, so that it is never seen in neither.
         private readonly Lock _queueLock = new();
 
-        public const string REPLACED = "a newer order took its place";
         private const string TARGET_DEAD = "its target is dead or gone";
         private const int BOT_PAUSE_AFTER_LOST_ORDER = 2000;
 
         private readonly record struct OpenOrder(GameLiving Target, int PowerPaid, List<Spell> DisabledSpells);
 
-        /// <summary>A bot gives no attack order before this time: it would repeat a lost one, now free, without end.</summary>
+        /// <summary>A bot gives no attack order before this time: it would repeat a lost one, and pay again, without end.</summary>
         public long NextBotOrderTick { get; private set; }
 
         /// <summary>The servant's spell goes off: from here on its power is spent.</summary>
@@ -279,23 +278,33 @@ namespace DOL.AI.Brain
         }
 
         /// <summary>
-        /// Closes an order the servant will not cast: the owner gets the power and the reuse timer back and is told why.
-        /// Only call it for a spell that can no longer go off. False if the spell is no open order.
+        /// Closes an order the servant will not cast. The owner is told why; the power and the reuse timer are lost, as in the
+        /// original game. Only call it for a spell that can no longer go off. False if the spell is no open order.
         /// </summary>
-        public bool ReturnOrder(Spell spell, string reason)
+        public bool LoseOrder(Spell spell, string reason) => CloseOrder(spell, reason, false);
+
+        /// <summary>
+        /// Closes an order that a newer one pushed out. Only here the owner gets the power and the reuse timer back (patch 1.79).
+        /// </summary>
+        public bool ReplaceOrder(Spell spell) => CloseOrder(spell, "a newer order took its place", true);
+
+        private bool CloseOrder(Spell spell, string reason, bool refund)
         {
             if (spell == null || !_openOrders.TryRemove(spell, out OpenOrder order))
                 return false;
 
             NextBotOrderTick = GameLoop.GameLoopTime + BOT_PAUSE_AFTER_LOST_ORDER;
 
-            foreach (Spell disabledSpell in order.DisabledSpells)
-                Owner.DisableSkill(disabledSpell, 0);
+            if (refund)
+            {
+                foreach (Spell disabledSpell in order.DisabledSpells)
+                    Owner.DisableSkill(disabledSpell, 0);
+            }
 
             if (!Owner.IsAlive)
                 return true;
 
-            int returned = order.PowerPaid > 0 ? Owner.ChangeMana(Owner, eManaChangeType.Spell, order.PowerPaid) : 0;
+            int returned = refund && order.PowerPaid > 0 ? Owner.ChangeMana(Owner, eManaChangeType.Spell, order.PowerPaid) : 0;
 
             if (Owner is GamePlayer playerOwner)
             {
@@ -304,7 +313,7 @@ namespace DOL.AI.Brain
                 if (returned > 0)
                     message += $" You regain {returned} power.";
 
-                if (order.DisabledSpells.Count > 0)
+                if (refund && order.DisabledSpells.Count > 0)
                     message += " It is ready again.";
 
                 MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
@@ -314,7 +323,7 @@ namespace DOL.AI.Brain
         }
 
         /// <summary>
-        /// Returns every order that is in no queue and that the casting component no longer has. Asking here covers all the
+        /// Closes every order that is in no queue and that the casting component no longer has. Asking here covers all the
         /// ways a cast can end. The result of CastSpell can't be used: it is also false for a spell that may still go off.
         /// </summary>
         private void SettleLostOrders()
@@ -329,7 +338,7 @@ namespace DOL.AI.Brain
                     if (IsQueued(m_spellQueue, spell) || IsQueued(m_attackSpellQueue, spell) || Body.castingComponent.IsHandling(spell))
                         continue;
 
-                    ReturnOrder(spell, GetLossReason(spell, order));
+                    LoseOrder(spell, GetLossReason(spell, order));
                 }
             }
 
@@ -363,12 +372,12 @@ namespace DOL.AI.Brain
 
         public override void OnRelease()
         {
-            // The servant lives until the end of the tick. It must not cast what is about to be given back.
+            // The servant lives until the end of the tick. It must not cast an order that is reported as lost.
             Body.castingComponent.ClearSpellHandlers();
             Body.castingComponent.ClearStartRequests();
 
             foreach (Spell spell in _openOrders.Keys)
-                ReturnOrder(spell, "it is no longer under your control");
+                LoseOrder(spell, "it is no longer under your control");
 
             base.OnRelease();
         }
@@ -442,7 +451,7 @@ namespace DOL.AI.Brain
             else
             {
                 DebugMessageToOwner("Invalid target for spell '" + spell.Name + "'");
-                ReturnOrder(spell, TARGET_DEAD);
+                LoseOrder(spell, TARGET_DEAD);
                 return false;
             }
         }
@@ -519,7 +528,7 @@ namespace DOL.AI.Brain
             while (m_spellQueue.Count >= 2)
             {
                 if (m_spellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry))
-                    ReturnOrder(spellQueueEntry.Spell, REPLACED);
+                    ReplaceOrder(spellQueueEntry.Spell);
             }
 
             DebugMessageToOwner(string.Format("Adding spell '{0}' to the end of the queue", spell.Name));
@@ -538,7 +547,7 @@ namespace DOL.AI.Brain
             while (m_attackSpellQueue.Count >= 2)
             {
                 if (m_attackSpellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry))
-                    ReturnOrder(spellQueueEntry.Spell, REPLACED);
+                    ReplaceOrder(spellQueueEntry.Spell);
             }
 
             DebugMessageToOwner(string.Format("Adding spell '{0}' to the end of the queue", spell.Name));
