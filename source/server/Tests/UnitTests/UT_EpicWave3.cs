@@ -433,37 +433,30 @@ namespace DOL.UnitTests
         // ---- Easmarach -----------------------------------------------------------------------------------------------
 
         [Test]
-        public void TheFloorSpotsBelowTheWaterfallReachHimAndCountForHisCloseRange()
+        public void HisWholeLapIsInReachOfARaiderAtHisSpawnAndCountsForHisCloseRange()
         {
-            foreach (Vector3 stand in EpicEncounterTactics.EasmarachFallsStands)
-            {
-                Assert.That(Vector3.Distance(stand, EpicEncounterTactics.EasmarachFallsTop), Is.LessThan(1_250), "spell and bow range: " + stand);
-                Assert.That(Vector3.Distance(stand, EpicEncounterTactics.EasmarachSpawn), Is.LessThan(2_500), "his tether of his spawn: " + stand);
-            }
-            Assert.That(EpicEncounterTactics.OnTheFalls(new Vector3(37823, 50345, 10930)), Is.True, "where the route skipped him");
-            Assert.That(EpicEncounterTactics.OnTheFalls(EpicEncounterTactics.EasmarachSpawn), Is.False);
-            Assert.That(EpicEncounterTactics.OnTheFalls(new Vector3(38285, 50456, 9860)), Is.False, "fought on the floor");
+            var lap = DOL.AI.Brain.EasmarachBrain.Lap;
+            Vector3 spawn = EpicEncounterTactics.EasmarachSpawn;
+            foreach (var point in lap)
+                Assert.That(new Vector3(point.X, point.Y, point.Z).Length(), Is.LessThan(EpicEncounterTactics.EasmarachShootReach), point.ToString());
+            Assert.That(lap[^1], Is.EqualTo((0, 0, 0)), "he ends at his spawn");
+            Assert.That(spawn, Is.EqualTo(new Vector3(37918, 50523, 9865)));
         }
 
         [Test]
-        public void OnTheWaterfallTopRangedShootFromBelowAndMeleeWaitAtHisSpawn()
+        public void WhileHeCirclesRangedKeepHittingHimAndMeleeWaitAtHisSpawn()
         {
             UseRegion(191, (0, 0));
-            var easmarach = Npc<TestEasmarach>(37823, 50345, 10930);
-            Vector3 top = At(easmarach), far = new(38500, 50900, 9865);
-            var ranged = EpicEncounterTactics.EasmarachFallsAdvice(far, top, easmarach, 7, atRange: true);
-            Assert.That(ranged?.Action, Is.EqualTo(EpicEncounterTactics.BotAction.Reposition));
-            Assert.That(ranged.Value.StandAt, Is.EqualTo(EpicEncounterTactics.EasmarachStand(7)));
-            var there = EpicEncounterTactics.EasmarachFallsAdvice(EpicEncounterTactics.EasmarachStand(7), top, easmarach, 7, atRange: true);
-            Assert.That(there?.Action, Is.EqualTo(EpicEncounterTactics.BotAction.None), "fight from the spot");
-            Assert.That(there.Value.Call, Is.EqualTo("epic_falls"));
-            var melee = EpicEncounterTactics.EasmarachFallsAdvice(far, top, easmarach, 7, atRange: false);
-            Assert.That(melee?.Action, Is.EqualTo(EpicEncounterTactics.BotAction.StandOff));
-            Assert.That(melee.Value.StandAt, Is.EqualTo(EpicEncounterTactics.EasmarachSpawn));
-            Assert.That(EpicEncounterTactics.EasmarachFallsAdvice(far, EpicEncounterTactics.EasmarachSpawn, easmarach, 7, true), Is.Null,
-                "down on the floor: the fight as usual");
-            // Different parties spread over the spots.
-            Assert.That(Enumerable.Range(0, 6).Select(EpicEncounterTactics.EasmarachStand).Distinct().Count(), Is.EqualTo(6));
+            var easmarach = Npc<TestEasmarach>(39218, 50523, 9880);
+            Vector3 him = At(easmarach), spawn = EpicEncounterTactics.EasmarachSpawn, near = new(38500, 50900, 9865), behind = new(37000, 50523, 9865);
+            var there = EpicEncounterTactics.EasmarachCirclingAdvice(near, him, easmarach, atRange: true);
+            Assert.That((there?.Action, there?.Call), Is.EqualTo(((EpicEncounterTactics.BotAction?)EpicEncounterTactics.BotAction.None, "epic_circles")));
+            var outOfReach = EpicEncounterTactics.EasmarachCirclingAdvice(behind, him, easmarach, atRange: true);
+            Assert.That((outOfReach?.Action, outOfReach?.StandAt), Is.EqualTo(((EpicEncounterTactics.BotAction?)EpicEncounterTactics.BotAction.Reposition, (Vector3?)spawn)),
+                "to his spawn, not after him");
+            var melee = EpicEncounterTactics.EasmarachCirclingAdvice(near, him, easmarach, atRange: false);
+            Assert.That((melee?.Action, melee?.StandAt), Is.EqualTo(((EpicEncounterTactics.BotAction?)EpicEncounterTactics.BotAction.StandOff, (Vector3?)spawn)));
+            Assert.That(EpicEncounterTactics.EasmarachCirclingAdvice(spawn, him, easmarach, atRange: false)?.StandAt, Is.Null, "there already");
         }
 
         [Test]
@@ -829,7 +822,7 @@ namespace DOL.UnitTests
         public void EveryWaveThreeCallHasLines()
         {
             string lines = Source("bots", "autonomous", "data", "chat", "combat_calls.lines");
-            foreach (string topic in new[] { "epic_falls", "epic_griffon_pull", "epic_legion_wounded" })
+            foreach (string topic in new[] { "epic_circles", "epic_griffon_pull", "epic_legion_wounded" })
                 Assert.That(lines, Does.Contain("@topic " + topic + "\n").Or.Contain("@topic " + topic + "\r\n"), topic);
         }
     }

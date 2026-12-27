@@ -335876,7 +335876,7 @@
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335890,12 +335890,12 @@
    "intent": "",
    "mood": "",
    "weight": 1.0,
-   "text": "hes up the falls, casters and archers shoot from below",
-   "id": "369670978a37"
+   "text": "hes swimming laps, casters and archers keep hitting him",
+   "id": "18e0532b340d"
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335909,12 +335909,12 @@
    "intent": "",
    "mood": "",
    "weight": 1.0,
-   "text": "cant reach him up there, ranged on him from the floor",
-   "id": "3eba218db881"
+   "text": "dont chase him round the lake, he comes back",
+   "id": "24c0ec1b0a7e"
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335928,13 +335928,13 @@
    "intent": "",
    "mood": "",
    "weight": 0.7071,
-   "text": "nukes on him, hes on top of the waterfall",
-   "family": "936c87d777",
-   "id": "73bd55eb1437"
+   "text": "nukes on him while he circles or he heals up",
+   "family": "6eab9d2247",
+   "id": "db1b2371fce5"
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335948,13 +335948,13 @@
    "intent": "",
    "mood": "",
    "weight": 0.7071,
-   "text": "arrows on him, hes on top of the waterfall",
-   "family": "936c87d777",
-   "id": "86c16d0808b6"
+   "text": "arrows on him while he circles or he heals up",
+   "family": "6eab9d2247",
+   "id": "7f04d4ef4f2d"
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335968,12 +335968,12 @@
    "intent": "",
    "mood": "",
    "weight": 1.0,
-   "text": "melee wait at the bottom, ranged burn him down",
-   "id": "3939154575ae"
+   "text": "melee wait at his spawn, hes back in a sec",
+   "id": "41300cc734db"
   },
   {
    "kind": "combat",
-   "topic": "epic_falls",
+   "topic": "epic_circles",
    "who": [],
    "realm": "*",
    "class": [],
@@ -335987,8 +335987,8 @@
    "intent": "",
    "mood": "",
    "weight": 1.0,
-   "text": "dont let him sit up there healing, shoot him",
-   "id": "43a26e3399c1"
+   "text": "keep him in combat, dont let him regen",
+   "id": "a1797161869c"
   },
   {
    "kind": "combat",

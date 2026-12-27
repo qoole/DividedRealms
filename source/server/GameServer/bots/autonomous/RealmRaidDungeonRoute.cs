@@ -172,8 +172,8 @@ namespace DOL.GS
         // Lowest health points seen (not percent: a percent of Galladoria's 125,000-health Corrupt Primal of Fire is 1,250
         // points, and a few raiders wearing him down counted as no damage and he was skipped, run 23).
         private int _targetLowestHealth;
-        // Health at the last look: a boss that heals itself (Easmarach takes an eighth back on the waterfall top each time he
-        // falls to 30%) never goes below its earlier lowest while the raid wears him down from 42% to 35%, and was skipped
+        // Health at the last look: a boss that heals itself (Easmarach regenerates when nobody hits him in his panic at
+        // 30%) never goes below its earlier lowest while the raid wears him down from 42% to 35%, and was skipped
         // "no damage for five minutes" with the raid hitting him (play test, 2026-11-07).
         private int _targetLastHealth;
 
@@ -185,7 +185,7 @@ namespace DOL.GS
             target == null ? attacker : attacker is GameEpicBoss && target is not GameEpicBoss && attacker != target ? attacker : null;
 
         /// <summary>The target took damage since the last look (pure): below its lowest yet, or below the last look's health
-        /// (a boss that healed itself being worn down again: Easmarach's eighth on the waterfall top, Grand Summoner Govannon's
+        /// (a boss that healed itself being worn down again: Easmarach after his panic, Grand Summoner Govannon's
         /// full heal when he turns demon at 50%, Funus's full heal from a stray hit). "No damage for five minutes" means that:
         /// a target the raid keeps hurting is fought on (a fight it can't win ends in a wipe or the raid's time-out).</summary>
         public static bool TargetTookDamage(int health, int lowest, int last) => health < lowest || last > 0 && health < last;

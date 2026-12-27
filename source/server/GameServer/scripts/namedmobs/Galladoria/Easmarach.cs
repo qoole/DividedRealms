@@ -101,9 +101,7 @@ namespace DOL.GS
 
             RespawnInterval = ServerProperties.Properties.SET_SI_EPIC_ENCOUNTER_RESPAWNINTERVAL * 60000; //1min is 60000 miliseconds
             Faction = FactionMgr.GetFactionByID(96);
-            EasmarachBrain.restphase = false;
-            EasmarachBrain.dontattack = false;
-            EasmarachBrain.FallsHeals = 0;
+            FixedSpeed = false; // he may have died as he circled
 
             EasmarachBrain sBrain = new EasmarachBrain();
             SetOwnBrain(sBrain);
@@ -134,13 +132,28 @@ namespace DOL.AI.Brain
                 player.Out.SendMessage(message, eChatType.CT_Broadcast, eChatLoc.CL_SystemWindow);
             }
         }
-        public static bool restphase = false;
-        /// <summary>Heals on the waterfall top this fight (1.2: once, unless epic_easmarach_endless_falls_heal is on).</summary>
-        public static int FallsHeals = 0;
-        public static bool dontattack = false;
+        public const int PanicHealthPercent = 30;
+        /// <summary>How long he fights at his spawn between two panics. A lap of the lake takes about as long.</summary>
+        public const int FightMilliseconds = 15000;
+        private const int CirclingSpeed = 280;
+        private const int CirclingLimitMilliseconds = 40000;
+        private const int CirclingCheckMilliseconds = 250;
+        /// <summary>His lap, from his spawn and back to it: a circle 1,300 wide just above the flat bed of the lake.</summary>
+        public static readonly (int X, int Y, int Z)[] Lap =
+        [
+            (87, -325, -55), (325, -563, -70), (650, -650, -35), (975, -563, 0), (1213, -325, 5), (1300, 0, 15),
+            (1213, 325, 50), (975, 563, 60), (650, 650, 40), (325, 563, 40), (87, 325, 55), (0, 0, 0),
+        ];
+        private const int ToSpawn = -1;
+        private int _lapPoint = ToSpawn;
+        private long _lapLimit;
+        private long _nextPanic;
+        /// <summary>He is panicking: he circles the lake and fights nobody.</summary>
+        public bool IsCircling { get; private set; }
+
         public override void AttackMostWanted()
         {
-            if (dontattack==true)
+            if (IsCircling)
                 return;
             else
             {
@@ -155,55 +168,78 @@ namespace DOL.AI.Brain
             }
             base.AttackMostWanted();
         }
-        private int StartWalk(ECSGameTimer timer)
+        private void StartPanic()
         {
-            dontattack = true;
-            return 0;
+            IsCircling = true;
+            ClearAggroList();
+            Body.StopAttack();
+            Body.StopCurrentSpellcast();
+            Body.StopMoving();
+            Body.TargetObject = null;
+            BroadcastMessage(String.Format("{0} panics and circles the lake!", Body.Name));
+            Body.MaxSpeedBase = CirclingSpeed;
+            Body.FixedSpeed = true; // a wounded monster slows down
+            _lapPoint = ToSpawn;
+            _lapLimit = GameLoop.GameLoopTime + CirclingLimitMilliseconds;
+            SwimToLapPoint();
+            new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(CircleTheLake), CirclingCheckMilliseconds);
         }
-        private int EndWalk(ECSGameTimer timer)
+        private Point3D LapPoint()
         {
-            restphase = false;
-            healBoss = false;
-            // 1.2 play test (2026-11-07): his rest over, he comes back down to his spawn the way he went up (no walked path
-            // leads off the waterfall top, so he stayed up there for good). Off with the original endless heal.
-            if (!EpicEncounterMechanics.AllowEasmarachEndlessFallsHeal && Body.IsAlive && Body.Z > Body.SpawnPoint.Z + 600)
+            Point3D spawn = Body.SpawnPoint;
+            if (_lapPoint == ToSpawn)
+                return new Point3D(spawn.X, spawn.Y, spawn.Z);
+            var point = Lap[_lapPoint];
+            return new Point3D(spawn.X + point.X, spawn.Y + point.Y, spawn.Z + point.Z);
+        }
+        private void SwimToLapPoint()
+        {
+            // The raid may have drawn him away from the lake, so he finds his way back to it first. Nothing stands in it.
+            if (_lapPoint == ToSpawn)
+                Body.PathTo(LapPoint(), CirclingSpeed);
+            else
+                Body.WalkTo(LapPoint(), CirclingSpeed);
+        }
+        private int CircleTheLake(ECSGameTimer timer)
+        {
+            if (Body?.IsAlive != true || !IsCircling)
+                return 0;
+            if (GameLoop.GameLoopTime >= _lapLimit)
             {
-                Body.Z = Body.SpawnPoint.Z;
-                Body.WalkTo(new Point3D(Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z), 200);
+                // He could not finish his lap. He must not stay where nobody reaches him.
+                Body.StopMoving();
+                Body.MoveInRegion(Body.CurrentRegionID, Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z, Body.SpawnHeading);
+                EndPanic();
+                return 0;
             }
-            return 0;
+            // He turns a little before each point, so he does not stop at it.
+            if (!Body.IsWithinRadius(LapPoint(), 90))
+            {
+                if (!Body.IsMoving)
+                    SwimToLapPoint();
+                return CirclingCheckMilliseconds;
+            }
+            if (_lapPoint == Lap.Length - 1)
+            {
+                EndPanic();
+                return 0;
+            }
+            _lapPoint++;
+            SwimToLapPoint();
+            return CirclingCheckMilliseconds;
         }
-        private bool healBoss = false;
+        private void EndPanic()
+        {
+            IsCircling = false;
+            _nextPanic = GameLoop.GameLoopTime + FightMilliseconds;
+            Body.FixedSpeed = false;
+            if (NpcTemplateMgr.GetTemplate(60160317) is { } npcTemplate)
+                Body.MaxSpeedBase = npcTemplate.MaxSpeed;
+        }
         public override void Think()
         {
-            Point3D point1 = new Point3D(37811, 50342, 10958);
-            if (Body.HealthPercent <= 30 && !restphase && (EpicEncounterMechanics.AllowEasmarachEndlessFallsHeal || FallsHeals == 0)) // EpicEncounterMechanics.EasmarachRetreats
-            {
-                ClearAggroList();
-                new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(StartWalk), 100);
-                BroadcastMessage(String.Format("{0} is retreating to waterfall!",Body.Name));
-                restphase = true;
-            }
-            if (dontattack && !Body.IsWithinRadius(point1, 50) && restphase)
-            {
-                INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60160317);
-                Body.MaxSpeedBase = npcTemplate.MaxSpeed;
-                Body.Z = 10958;
-                Body.PathTo(point1, 200);
-            }
-
-            if (Body.IsWithinRadius(point1, 50) && !healBoss && restphase)
-            {
-                if(Body.HealthPercent <= 30)
-                {
-                    Body.Health += Body.MaxHealth / 8;
-                    FallsHeals++;
-                }
-
-                new ECSGameTimer(Body, new ECSGameTimer.ECSTimerCallback(EndWalk), Util.Random(50000,80000));
-                dontattack = false;
-                healBoss = true;
-            }
+            if (Body.IsAlive && !IsCircling && HasAggro && Body.HealthPercent <= PanicHealthPercent && GameLoop.GameLoopTime >= _nextPanic)
+                StartPanic();
 
             if (Body.IsAlive)
             {
@@ -226,14 +262,13 @@ namespace DOL.AI.Brain
             if (Body.InCombatInLast(65 * 1000) == false && this.Body.InCombatInLast(70 * 1000))
             {
                 Body.Health = Body.MaxHealth;
-                restphase = false;
-                dontattack = false;
-                healBoss = false;
-                FallsHeals = 0;
+                _nextPanic = 0;
                 INpcTemplate npcTemplate = NpcTemplateMgr.GetTemplate(60160317);
                 Body.MaxSpeedBase = npcTemplate.MaxSpeed;
             }
-            if (Body.IsOutOfTetherRange && !dontattack && Body.TargetObject != null)
+            if (IsCircling)
+                return;
+            if (Body.IsOutOfTetherRange && Body.TargetObject != null)
             {
                 Point3D spawn = new Point3D(Body.SpawnPoint.X, Body.SpawnPoint.Y, Body.SpawnPoint.Z);
                 GameLiving target = Body.TargetObject as GameLiving;

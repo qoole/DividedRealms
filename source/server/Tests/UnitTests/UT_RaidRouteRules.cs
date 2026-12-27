@@ -8,7 +8,7 @@ namespace DOL.UnitTests
     [TestFixture]
     public class UT_RaidRouteRules
     {
-        // Easmarach: at 30% he climbs the waterfall and takes back an eighth of his health, so his health ran 30% -> 42%
+        // Easmarach: at 30% he climbed the waterfall and took back an eighth of his health, so his health ran 30% -> 42%
         // -> 41, 40, 39, 37, 36, 35% with the raid shooting him, never below the earlier 30%. Only a new lowest counted as
         // damage, so he was skipped "no damage for five minutes".
         [Test]

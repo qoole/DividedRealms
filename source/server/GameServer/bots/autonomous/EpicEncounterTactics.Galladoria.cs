@@ -20,11 +20,12 @@ namespace DOL.GS
                           "parties are sized to her spawn rate and keep her druids and wardens out; the casters, archers and " +
                           "healers of the other parties fight from posts 700 apart around her, so a mesmerize catches one post.",
             },
-            new(nameof(Easmarach), [nameof(Easmarach)], EasmarachOnTheFalls)
+            new(nameof(Easmarach), [nameof(Easmarach)], EasmarachCircling)
             {
-                Summary = "Below 30% he retreats to the waterfall top and heals: casters, archers and healers shoot him from the " +
-                          "floor below (six spots the raid reached on 2026-11-06), melee wait at his spawn. While his push behind " +
-                          "the falls is on, the route kills him before Galladoria's last room.",
+                Summary = "At 30% or less he panics: he circles the lake for about 15 s, then fights at his spawn for about 15 s, " +
+                          "again and again. Casters, archers and healers keep hitting him as he circles, so that he does not " +
+                          "regenerate; melee wait at his spawn. While his push behind the falls is on, the route kills him " +
+                          "before Galladoria's last room.",
                 Route = EasmarachBeforeTheLastRoom,
             },
             // ---- Living Server 1.2: every big boss in (owner 2026-11-14) ----------------------------------------------
@@ -36,8 +37,8 @@ namespace DOL.GS
                           "archers shoot it from the room's middle, melee fight another primal; pets do 5 to it, so they don't.",
                 Route = PrimalOrderRoute,
                 NoPets = npc => IsOfType(npc, "AirPrimal"),
-            },
                 Control = StunTheWaterPrimal,
+            },
             new(nameof(Olcasgean2), [nameof(Olcasgean2)], OneBodyOfOlcasgean)
             {
                 Summary = "The two bodies share one health pool and each answers its own attackers with Olcasgean's Root (450, " +
@@ -358,58 +359,34 @@ namespace DOL.GS
         public static (int Spacing, int[] Rings)? MezSpreadOf(GameNPC boss) =>
             boss is SpindlerBroodmother ? (SpindlerSpreadSpacing, SpindlerSpreadRings) : null;
 
-        // ---- Easmarach: the waterfall top, and the falls before the last room ------------------------------------------
+        // ---- Easmarach: his panic, and the falls before the last room -------------------------------------------------
 
-        /// <summary>Where he retreats below 30% (EasmarachBrain.Think point1) and heals an eighth of his health: the top of the
-        /// waterfall, about 1,100 above his spawn; no walked path reaches it (2026-11-06: NoPathFound to 37823,50345,10930).</summary>
-        public static readonly Vector3 EasmarachFallsTop = new(37811, 50342, 10958);
-        /// <summary>His spawn on the floor below (the melee wait here; he takes damage only from within 2,500 of it).</summary>
+        /// <summary>His spawn on the bed of the lake: the melee wait here, and he comes back to it after each panic. He takes
+        /// damage only from within 2,500 of it.</summary>
         public static readonly Vector3 EasmarachSpawn = new(37918, 50523, 9865);
 
-        /// <summary>
-        /// The floor spots below the waterfall top that raiders reached and stood on while he was up there (REALM_EXPEDITION
-        /// and AUTONOMOUS_ROUTE_RECOVERY lines of the 2026-11-06 run): each within 1,250 of the top (in spell and bow range)
-        /// and within his 2,500 of his spawn (in his close range). DoTs cast from there were on him; the raid's casters
-        /// lost him because they tried to walk up to him instead.
-        /// </summary>
-        public static readonly Vector3[] EasmarachFallsStands =
-        [
-            new(37786, 50247, 9809), new(37953, 50323, 9822), new(37663, 50168, 9809),
-            new(37578, 50122, 9805), new(37480, 50070, 9801), new(37437, 50308, 9874),
-        ];
-
-        /// <summary>A raider within this of its spot shoots from there.</summary>
+        /// <summary>A raider within this of its spot is there.</summary>
         public const int EasmarachStandArrive = 200;
-        /// <summary>He is "on the falls": this close to the top (flat), and this far above his spawn.</summary>
-        public const int EasmarachTopRadius = 400, EasmarachTopHeight = 600;
+        /// <summary>A shooter this close shoots him as he circles; from his spawn his whole lap (EasmarachBrain.Lap) is.</summary>
+        public const int EasmarachShootReach = 1_350;
 
-        /// <summary>He stands on the waterfall top (pure).</summary>
-        public static bool OnTheFalls(Vector3 easmarach) =>
-            Flat(easmarach, EasmarachFallsTop) <= EasmarachTopRadius && easmarach.Z >= EasmarachSpawn.Z + EasmarachTopHeight;
-
-        /// <summary>The spot a party shoots him from while he is on the falls.</summary>
-        public static Vector3 EasmarachStand(int partyIndex) =>
-            EasmarachFallsStands[AssignedIndex(partyIndex, EasmarachFallsStands.Length)];
-
-        private static Advice? EasmarachOnTheFalls(RuleContext c) =>
-            EasmarachFallsAdvice(c.At, PosOf(c.Target), c.Target, c.PartyIndex, c.AtRange);
+        private static Advice? EasmarachCircling(RuleContext c) => c.Target.Brain is DOL.AI.Brain.EasmarachBrain { IsCircling: true }
+            ? EasmarachCirclingAdvice(c.At, PosOf(c.Target), c.Target, c.AtRange) : null;
 
         /// <summary>
-        /// Below 30% Easmarach clears his aggro, walks up to the waterfall top and heals an eighth of his health each time he
-        /// gets back there under 30% (EasmarachBrain). Nobody can walk up: casters, archers and healers go to their party's spot
-        /// on the floor below and fight him from there (a spell or arrow reaches 1,250 up); melee wait at his spawn, where he
-        /// comes back down to fight. Null while he is not up there (the fight as usual).
+        /// Easmarach circles the lake (pure but for the advice's target). Nobody swims after him: he is back at his spawn within
+        /// about 15 s. Casters and archers keep hitting him, because he regenerates once nobody does; one who can't reach him
+        /// goes to his spawn, from where every point of his lap is in reach. Melee wait there.
         /// </summary>
-        public static Advice? EasmarachFallsAdvice(Vector3 raider, Vector3 easmarach, GameNPC boss, int partyIndex, bool atRange)
+        public static Advice? EasmarachCirclingAdvice(Vector3 raider, Vector3 easmarach, GameNPC boss, bool atRange)
         {
-            if (!OnTheFalls(easmarach)) return null;
+            bool atSpawn = Flat(raider, EasmarachSpawn) <= EasmarachStandArrive;
             if (!atRange)
-                return new(BotAction.StandOff, boss, Flat(raider, EasmarachSpawn) > EasmarachStandArrive ? EasmarachSpawn : null,
-                    "easmarach-falls: on the waterfall top only spells and arrows reach him; melee wait at his spawn");
-            Vector3 stand = EasmarachStand(partyIndex);
-            if (Flat(raider, stand) > EasmarachStandArrive)
-                return new(BotAction.Reposition, boss, stand, "easmarach-falls: to the floor spot below the waterfall top");
-            return new(BotAction.None, boss, null, "easmarach-falls: shoot him on the waterfall top from below", "epic_falls");
+                return new(BotAction.StandOff, boss, atSpawn ? null : EasmarachSpawn,
+                    "easmarach-circles: he panics round the lake; melee wait at his spawn");
+            if (!atSpawn && Vector3.Distance(raider, easmarach) > EasmarachShootReach)
+                return new(BotAction.Reposition, boss, EasmarachSpawn, "easmarach-circles: to his spawn, he passes within reach of it");
+            return new(BotAction.None, boss, null, "easmarach-circles: keep hitting him or he regenerates", "epic_circles");
         }
 
         /// <summary>Galladoria's last room, past the falls: the bridge's event, the primals, Olcasgean and his room's adds.</summary>

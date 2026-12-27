@@ -13,7 +13,7 @@ namespace DOL.UnitTests
     /// Tool (1.2 play test): the fixed positions the epic encounters move raiders to, or send them to, checked against the
     /// installed navmeshes in BOTH directions. <see cref="UT_DisplacementLandingAudit"/> asks "is there floor and a way to the
     /// boss"; this also asks "is there a way back" (a ledge or a fall is one way: Detour has a path down, not up), and adds the
-    /// tactic positions: Easmarach's six waterfall stands, the Sacristan's eleven waiting points, the Vifil tunnel, Kula's
+    /// tactic positions: Easmarach's lap of the lake, the Sacristan's eleven waiting points, the Vifil tunnel, Kula's
     /// frost circle, and the Apocalypse room (how far the floor reaches from its middle in each direction, against the
     /// tactic's 800 and the door at 1,157).
     /// Read only. Env: OFFLINE_DAOC_NAV_ROOT (a runtime/server folder with navmesh/ and the Detour library under lib/),
@@ -29,9 +29,9 @@ namespace DOL.UnitTests
             foreach (var s in UT_DisplacementLandingAudit.Spots)
                 yield return new(s.Encounter, s.Kind, s.Region, new(s.X, s.Y, s.Z), s.Boss);
             int i = 0;
-            foreach (Vector3 stand in EpicEncounterTactics.EasmarachFallsStands)
-                yield return new("Easmarach", $"FallsStand{++i}", 191, stand, "Easmarach", EpicEncounterTactics.EasmarachSpawn);
-            yield return new("Easmarach", "FallsTop", 191, EpicEncounterTactics.EasmarachFallsTop, "Easmarach", EpicEncounterTactics.EasmarachSpawn);
+            foreach (var point in DOL.AI.Brain.EasmarachBrain.Lap)
+                yield return new("Easmarach", $"Lap{++i}", 191, EpicEncounterTactics.EasmarachSpawn + new Vector3(point.X, point.Y, point.Z),
+                    "Easmarach", EpicEncounterTactics.EasmarachSpawn);
             i = 0;
             foreach (Vector3 station in EpicEncounterTactics.SacristanStations)
                 yield return new("SkeletalSacristan", $"Station{++i}", 60, station, "Skeletal Sacristan", EpicEncounterTactics.SacristanPatrol[0]);

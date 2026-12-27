@@ -245,7 +245,7 @@
  "openQuestions": [
   "Upstream helper packs: add the 37 spawns our world lacks (AncientOakBaf 14, CaimheulBaf 5, CailleachUragaigBaf 3, RevenantBaf 11, RunilBaf 4) as a world update, or leave those packs empty?",
   "Scurceol's orbs are level 90 upstream too. Keep them, or lower them only when bots must kill them?",
-  "Which restored mechanic still off by default should be turned on, and when? Since 1.2 every restore switch is on except Funus's weapon puzzle (owner 2026-11-08: off until the bots clear it with no heals), the full fire patches, Govannon's full health and full heal, and Easmarach's endless falls heal; the catalog lists them under 'Restored behind switches'.",
+  "Which restored mechanic still off by default should be turned on, and when? Since 1.2 every restore switch is on except Funus's weapon puzzle (owner 2026-11-08: off until the bots clear it with no heals), the full fire patches, and Govannon's full health and full heal; the catalog lists them under 'Restored behind switches'.",
   "Answered by the owner (2026-11-06): throws and other unique triggers target bots too. Since 1.2 the boss scripts pick through EncounterTargets (real players and bots); picks that move their victim include bots where that encounter's AllowBotDisplacement is on (shipped per encounter, EpicEncounterMechanics.ShippedPerEncounter; globally off), and a move a script still picked for real players only would be listed under 'Player-only mechanics' (none is today)."
  ],
  "handEntries": [
@@ -1396,19 +1396,24 @@
   "galladoria/easmarach": {
    "verified": true,
    "scriptHashes": {
-    "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs": "16d0767a558331f3889b9f628ad6a4575b11a62c5a2db8c06930553741562cd2"
+    "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs": "36aede584bf433594370d3fcd3171562815cc6d588c1a6897e33c51d8ec63bc9"
    },
    "aiTactics": {
     "since": "1.2",
-    "summary": "Close range (AllowPositionPuzzle, on since 1.2): he takes damage only from attackers within his 2,500 tether of his spawn; a raider farther out steps in. The waterfall top (wave 3, 1.2): below 30% he clears his aggro, walks up to 37,811,50,342 (about 1,100 above his spawn, no walked path) and heals an eighth of his health; casters, archers and healers go to their party's spot on the floor below (six spots the raid reached on 2026-11-06, each within 1,250 of the top and 2,500 of his spawn) and shoot him from there, melee wait at his spawn (EpicEncounterTactics.Galladoria). He heals there once a fight, rests 50-80 s and walks back down to his spawn (1.2 play test 2026-11-07: up there for good, healing at every fall to 30%, a bot raid wore him from 42% to 34% in ten minutes and could never finish him); the original endless heal is the owner setting epic_easmarach_endless_falls_heal (off). His push behind the falls (raiders within 1,000 of 37,653,52,843 are moved to 40,067,50,494) is on since wave 3, for bots too: while he lives the route never sends the raid to the last room (the bridge, the primals, Olcasgean) or anywhere else behind the falls (the deep shrouders' wing; no target, muster or staging there), it fights him first; a bot pushed back stays where the push put it, waits there while its way back goes into the falls (at most 3 minutes, EPIC_DISPLACEMENT_BARRED), and a repeated push is logged (EPIC_DISPLACEMENT_BOUNCED). Owner's PC 2026-11-15 (build 1dc66b6): the route mustered for a deep shrouder behind the falls and the raid bounced off them 165 times; fixed after, tests only. Container play test 2026-11-07: the close range and the falls stands played as written (all six stands on the navmesh, walked both ways); sight to the top is not checked by the mesh."
+    "summary": "Close range (AllowPositionPuzzle, on since 1.2): he takes damage only from attackers within his 2,500 tether of his spawn; a raider farther out steps in. The panic: from 30% he circles the lake for about 15 s and then fights at his spawn for 15 s, again and again. While he circles, casters and archers keep shooting him (from his spawn if they are more than 1,350 away) and melee wait at his spawn; nobody swims after him. Every point of the lap is within the 2,500 of the close range (EpicEncounterTactics.Galladoria; tests only). His push behind the falls (raiders within 1,000 of 37,653,52,843 are moved to 40,067,50,494) is on since wave 3, for bots too: while he lives the route never sends the raid to the last room (the bridge, the primals, Olcasgean) or anywhere else behind the falls (the deep shrouders' wing; no target, muster or staging there), it fights him first; a bot pushed back stays where the push put it, waits there while its way back goes into the falls (at most 3 minutes, EPIC_DISPLACEMENT_BARRED), and a repeated push is logged (EPIC_DISPLACEMENT_BOUNCED). Owner's PC 2026-11-15 (build 1dc66b6): the route mustered for a deep shrouder behind the falls and the raid bounced off them 165 times; fixed after, tests only. Container play test 2026-11-07: the close range played as written."
    },
    "rules": {
-    "teleport@219": {
+    "aggro_wipe@174": {
+     "summary": "From 30% health he panics: he clears his aggro and circles the lake (about 15 s, up to 1,300 from his spawn, back to it), fights at his spawn for 15 s and panics again, until he dies or the fight ends. Nothing heals him; he can be hit all the while.",
+     "tactic": "Casters and archers keep hitting him from the ground they stand on; melee wait at his spawn, where every lap ends.",
+     "difficulty": "needs new raid AI"
+    },
+    "teleport@255": {
      "tactic": "On since 1.2 wave 3 (AllowDisplacement and AllowBotDisplacement for Easmarach): the route kills him before Galladoria's last room, so the raid doesn't walk into the falls (no target, muster or staging behind them while he lives); a pushed bot stays where it lands and waits there while its way back goes into the falls (a barrier: no walk back into it). Off with epic_encounter_switches \"AllowDisplacement@Easmarach=False\".",
      "difficulty": "needs new raid AI"
     }
    },
-   "notes": "1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed. His scripted walk to his spot uses PathTo (navmesh-routed, a straight walk without a navmesh) instead of WalkTo (OpenDAoC-Core 12872751a); same spot, same speed."
+   "notes": "1.2 upstream port (tests only): its scripts' death overrides run in ProcessDeath instead of Die (OpenDAoC-Core 0b581e3fb), so a death's counters, flags and spawns happen once per death even when Die is called twice; no mechanic changed. The original panic is back (tests only); it replaces the walk to the top of the falls and its heal of an eighth."
   },
   "galladoria/fireprimal": {
    "verified": true,

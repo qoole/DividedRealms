@@ -404,16 +404,16 @@ dont use cold, he eats it
 [cold heals him|frost heals him], use something else
 no ice dd on kvasir pls
 
-# ---- epic_falls: Easmarach heals on the waterfall top, only spells and arrows reach him -----------------------------
+# ---- epic_circles: Easmarach panics and circles the lake, whoever has range keeps hitting him -----------------------
 @kind combat
-@topic epic_falls
+@topic epic_circles
 @who *
 @needs in_player_group
-hes up the falls, casters and archers shoot from below
-cant reach him up there, ranged on him from the floor
-[nukes|arrows] on him, hes on top of the waterfall
-melee wait at the bottom, ranged burn him down
-dont let him sit up there healing, shoot him
+hes swimming laps, casters and archers keep hitting him
+dont chase him round the lake, he comes back
+[nukes|arrows] on him while he circles or he heals up
+melee wait at his spawn, hes back in a sec
+keep him in combat, dont let him regen
 
 # ---- epic_griffon_pull: a griffon flies its patrol, the ranged pull it down -----------------------------------------
 @kind combat

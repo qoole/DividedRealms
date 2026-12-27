@@ -6,7 +6,7 @@
   "realm": "Hibernia",
   "facts": [
     {
-      "text": "Level 81, 100,000 health. It takes damage only from attackers near the falls; at 30% it retreats to the waterfall, clears its foes and heals an eighth.",
+      "text": "Level 81, 100,000 health. It takes damage only from attackers near the falls; from 30% it panics: it circles the lake for about 15 seconds, fights at its place for about 15, and does so again until it dies. It heals nothing by it and can be hit all the while.",
       "provenance": "game",
       "source": "source/server/GameServer/scripts/namedmobs/Galladoria/Easmarach.cs; docs/encounters/epic-encounters.json"
     },
@@ -21,8 +21,8 @@
       "source": "to verify"
     }
   ],
-  "story": "Every water that runs into Galladoria runs out over the great falls, and the falls have a will. The Sylvan call it Easmarach, a name with the old word for a waterfall at its start. It is the last door before the sanctum: while it lives the current is a wall, and in the first years anyone who pressed too close was caught and thrown behind the curtain of water to find their way back. It is strong only where it is rooted, at the foot of its own falls, and when it is hurt badly it does what a river does in flood: it draws back into itself, forgets its enemies, and gathers again. When it dies at last, the roar falls to a murmur, and the way to the bridge is open.\n\nThe great falls are older than the Root's coming. Every water that runs into the hollow runs out over them, and a falls that old has a will. The Sylvan named it Easmarach long ago, and in the good years it was a door that kept things out of the hollow. Now it keeps things in, and its will is the Root's.\n\nIn the first years it was strong only where it was rooted, at its own foot, and nothing could hurt it from anywhere else; the Sylvan say the current has slackened since. Those who pressed too close were caught by the current and thrown behind the curtain onto a ledge, a long wet walk from where they had stood, until the falls stopped throwing anyone back. When it is badly hurt it does what a river does in flood. It draws back into the falls, forgets everyone it was fighting, gathers itself, and comes out stronger. Then it comes out again, looking for the first living thing it meets.\n\nThe bridge lies beyond it. While Easmarach lives the current at the bridge is fierce, and the Sylvan say that is why the three hundred and forty failed: they went for the bridge with the falls still roaring. When Easmarach dies the current slackens to a murmur and the way to the sanctum is open. The water primal and the falls were kin once, the Sylvan say, two parts of the same river.\n\nThe falls were a door the Sylvan set to keep the deep places, the Underneath, shut; the Root turned it round. Orlaith's company killed it before the bridge; Sétna of Howth wrote songs about the ledge and the murmur.",
-  "legend": "The old guides said you had to fight it in the spray at the foot of the falls and that the current threw people behind the waterfall; neither happens today, it takes damage from anywhere. At thirty it runs back into the waterfall and wipes its hate list: tanks, be ready to grab it again when it comes out. Its hits still land hard on whoever holds it. Kill it and the bridge gets easier. Fight it where the healers can see the falls, because that is where it comes back out. When it goes back into the falls, healers top everyone, tanks stand ready, and the first tank to taunt when it comes out keeps it. Kill it before the bridge, never after.",
+  "story": "Every water that runs into Galladoria runs out over the great falls, and the falls have a will. The Sylvan call it Easmarach, a name with the old word for a waterfall at its start. It is the last door before the sanctum: while it lives the current is a wall, and in the first years anyone who pressed too close was caught and thrown behind the curtain of water to find their way back. It is strong only where it is rooted, at the foot of its own falls, and when it is hurt badly it does what a river does in flood: it breaks loose, forgets its enemies, and runs round and round its lake. When it dies at last, the roar falls to a murmur, and the way to the bridge is open.\n\nThe great falls are older than the Root's coming. Every water that runs into the hollow runs out over them, and a falls that old has a will. The Sylvan named it Easmarach long ago, and in the good years it was a door that kept things out of the hollow. Now it keeps things in, and its will is the Root's.\n\nIn the first years it was strong only where it was rooted, at its own foot, and nothing could hurt it from anywhere else; the Sylvan say the current has slackened since. Those who pressed too close were caught by the current and thrown behind the curtain onto a ledge, a long wet walk from where they had stood, until the falls stopped throwing anyone back. When it is badly hurt it does what a river does in flood. It forgets everyone it was fighting and runs, round the whole of its lake and back to its own place. There it turns on the first living thing it meets, and a little later it runs again.\n\nThe bridge lies beyond it. While Easmarach lives the current at the bridge is fierce, and the Sylvan say that is why the three hundred and forty failed: they went for the bridge with the falls still roaring. When Easmarach dies the current slackens to a murmur and the way to the sanctum is open. The water primal and the falls were kin once, the Sylvan say, two parts of the same river.\n\nThe falls were a door the Sylvan set to keep the deep places, the Underneath, shut; the Root turned it round. Orlaith's company killed it before the bridge; Sétna of Howth wrote songs about the ledge and the murmur.",
+  "legend": "The old guides said you had to fight it in the spray at the foot of the falls and that the current threw people behind the waterfall; neither happens today, it takes damage from anywhere. At thirty it panics and swims round the lake, about fifteen seconds, and wipes its hate list: archers and casters keep shooting, tanks wait at its place and grab it again when it is back. Its hits still land hard on whoever holds it. Kill it and the bridge gets easier. Do not swim after it: the lap ends where it began. While it is out on the lake healers top everyone, and the first tank to taunt when it is back keeps it, for about fifteen seconds, and then it panics again. Kill it before the bridge, never after.",
   "yells": {
     "aggro": [
       "The falls do not part for you.",
@@ -32,7 +32,7 @@
     "phases": [
       {
         "trigger": "health<=30",
-        "text": "The river remembers its source."
+        "text": "The river breaks its banks."
       },
       {
         "trigger": "teleport",
@@ -57,28 +57,28 @@
     "phases": [
       {
         "trigger": "health<=30",
-        "text": "Easmarach retreats into the waterfall!"
+        "text": "Easmarach thrashes round the lake!"
       }
     ],
     "realmFirstKill": "The falls of Galladoria fall quiet."
   },
   "botLines": {
     "briefing": [
-      "easmarach at thirty [runs back into the falls|retreats], heals some and drops aggro. tanks grab it when it comes out",
+      "easmarach at thirty [panics|loses it] and circles the lake, drops aggro too. tanks grab it when its back",
       "old guides say stand in easmarach's spray or you cant hurt it. [not anymore|range works now]",
-      "watch the falls when it runs, [first taunt keeps it|grab it as it comes out]",
+      "dont swim after easmarach, it comes back to its spot. [ranged keep shooting|first taunt keeps it]",
       "kill easmarach before the bridge, never after. [current is a wall|the falls first]"
     ],
     "aftermathWin": [
       "easmarach down, the falls went quiet. [bridge next|on to the bridge]",
       "falls went quiet, bridge is open. [lets go|titan time]",
-      "caught it fresh out of the falls, perfect taunt. [nice tank|grats]",
+      "caught it right as it came round, perfect taunt. [nice tank|grats]",
       "easmarach down first try. [about time|clean]"
     ],
     "aftermathLoss": [
-      "it came back out of the falls and [nobody had aggro|ate the healers]",
-      "it came out of the falls and [went for the healers|nobody had it]",
-      "it came out of the falls healed and [went for the healers|nobody had it]. again",
+      "it came back from its lap and [nobody had aggro|ate the healers]",
+      "it came round the lake and [went for the healers|nobody had it]",
+      "half the raid swam after easmarach and [met it coming back|nobody was at its spot]. again",
       "we tried the bridge with easmarach still up. [never again|the current]"
     ],
     "rumour": [
@@ -90,7 +90,7 @@
   },
   "loremasterTopic": {
     "keyword": "Easmarach",
-    "text": "The will of the great falls, the last door before the sanctum. It is strong only at its foot, and when wounded it withdraws into the water to gather itself. Its death quiets the current."
+    "text": "The will of the great falls, the last door before the sanctum. It is strong only at its foot, and when wounded it runs wild round its lake and back again. Its death quiets the current."
   },
   "bookPage": "From Aodhan's notes: the Sylvan say the great falls of the hollow were a door once, set to keep the dark things in the deep places away from the isle. The falls were called Easmarach, a name that begins with the old word for a waterfall; the rest of it the Sylvan would not explain. When the Root came, the door turned round. Now the falls keep strangers out of the hollow's last chamber and throw them back behind the water. Sétna of Howth told me that when it died the roar fell to a murmur. The fire-keeper said: then it is a door again, only an open one, and someone should close it behind them.",
   "chronicle": {
@@ -119,7 +119,7 @@
     },
     {
       "title": "Behind the Curtain",
-      "text": "Easmarach fights as a current fights. In the first years it was strong only where it was rooted, at the foot of its own falls, and no harm reached it from anywhere else, as no swimmer on the bank can hurt a river; those who pressed close enough to wound it were caught by the current and thrown behind the curtain, onto a narrow ledge of wet stone behind the falling water, a long cold walk from where they had stood. The Sylvan say the current has slackened in the seasons since, and the falls no longer throw anyone back. They are not sure it is a kindness. The three hundred and forty lost a whole party there for most of an hour, walking the ledges in the dark looking for the way back; one of them, a bard of Howth named Sétna, made a song about it that every alehouse in Howth still knows and nobody will sing at the falls.\n\nWhen it is badly hurt it does what a river does in flood. It draws back into the falls, forgets every enemy it was fighting, and gathers itself, and comes out stronger than it went in. Then it comes out again and goes for the first living thing it meets, as a flood takes the nearest house. Sétna's companions said a spearman of Connacht stood at the curtain with his shield up for most of that hour, so that the first thing it met would be him.\n\nThe Sylvan say the falls and the water guardian at the bridge are two parts of the same river: one that throws strangers back, one that carries them off. Those who have stood against both say they feel alike, cold and patient and without anger. The ledge has a name in Howth now, Sétna's Walk."
+      "text": "Easmarach fights as a current fights. In the first years it was strong only where it was rooted, at the foot of its own falls, and no harm reached it from anywhere else, as no swimmer on the bank can hurt a river; those who pressed close enough to wound it were caught by the current and thrown behind the curtain, onto a narrow ledge of wet stone behind the falling water, a long cold walk from where they had stood. The Sylvan say the current has slackened in the seasons since, and the falls no longer throw anyone back. They are not sure it is a kindness. The three hundred and forty lost a whole party there for most of an hour, walking the ledges in the dark looking for the way back; one of them, a bard of Howth named Sétna, made a song about it that every alehouse in Howth still knows and nobody will sing at the falls.\n\nWhen it is badly hurt it does what a river does in flood. It breaks loose, forgets every enemy it was fighting, and runs round the whole of its lake, and round again. Each time it comes back to its own place and goes for the first living thing it meets, as a flood takes the nearest house. Sétna's companions said a spearman of Connacht stood there with his shield up for most of that hour, so that the first thing it met would be him.\n\nThe Sylvan say the falls and the water guardian at the bridge are two parts of the same river: one that throws strangers back, one that carries them off. Those who have stood against both say they feel alike, cold and patient and without anger. The ledge has a name in Howth now, Sétna's Walk."
     },
     {
       "title": "The Price of the Open Door",

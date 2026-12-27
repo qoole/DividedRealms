@@ -129,17 +129,6 @@ namespace DOL.GS
         /// less than he has (the change is at 50%).</summary>
         public static int GovannonDemonHealth(int maxHealth, int health, bool fullHeal) =>
             fullHeal ? maxHealth : Math.Max(health, (int)((long)maxHealth * GovannonDemonHealPercent / 100));
-        /// <summary>Easmarach heals an eighth on the waterfall top every time he falls to 30%, and stays up there (the original).
-        /// Off by default (1.2 play test, 2026-11-07: epic_easmarach_endless_falls_heal): he heals there once a fight, rests,
-        /// and comes back down to fight on. A bot raid can only shoot him on the top (spells take 70% resists): 42% to 34% in
-        /// ten minutes, and each fall to 30% healed him back, so he could never die and Galladoria's last room never came.</summary>
-        public static bool AllowEasmarachEndlessFallsHeal { get => ServerProperties.Properties.EPIC_EASMARACH_ENDLESS_FALLS_HEAL; set => ServerProperties.Properties.EPIC_EASMARACH_ENDLESS_FALLS_HEAL = value; }
-
-        /// <summary>Easmarach goes up the waterfall now (pure): at 30% or less, not already resting there, and (unless the
-        /// endless heal is on) not once already this fight.</summary>
-        public static bool EasmarachRetreats(int healthPercent, bool resting, int fallsHealsThisFight, bool endless) =>
-            healthPercent <= 30 && !resting && (endless || fallsHealsThisFight == 0);
-
         /// <summary>Cold damage heals Icelord Kvasir by a fifth of his health and does no damage. On since 1.2: no bot casts
         /// cold at him (EpicEncounterTactics.ForbidsSpell).</summary>
         public static bool AllowKvasirColdHeal { get => ServerProperties.Properties.EPIC_KVASIR_COLD_HEAL; set => ServerProperties.Properties.EPIC_KVASIR_COLD_HEAL = value; }
@@ -167,7 +156,7 @@ namespace DOL.GS
             nameof(AllowGalladoriaBridgeSpot), nameof(AllowFullFirePatches), nameof(AllowEarthmenderClassPuzzle),
             nameof(AllowEarthmendersPassive), nameof(AllowEarthmenderQuickReset), nameof(AllowEarthmenderMutualHeal),
             nameof(AllowBeathaHealsXaga), nameof(AllowFairyFlight), nameof(AllowGovannonFullHealth), nameof(AllowKvasirColdHeal),
-            nameof(AllowTuscarTwinHeal), nameof(AllowEasmarachEndlessFallsHeal), nameof(AllowGovannonFullHeal),
+            nameof(AllowTuscarTwinHeal), nameof(AllowGovannonFullHeal),
         ];
 
         // ---- Per-encounter values ---------------------------------------------------------------------------------------
@@ -257,8 +246,7 @@ namespace DOL.GS
             // inside it and the route doesn't leave mid-fight (EpicEncounterTactics.HorsemenRoom).
             Ship(nameof(AllowDisplacement), "ApocInitializator", true),
             Ship(nameof(AllowBotDisplacement), "ApocInitializator", true),
-            // Easmarach's push behind the falls: the raid kills him before the last room, and shoots him from the floor below
-            // the waterfall top (EpicEncounterTactics.Galladoria).
+            // Easmarach's push behind the falls: the raid kills him before the last room (EpicEncounterTactics.Galladoria).
             Ship(nameof(AllowDisplacement), "Easmarach", true),
             Ship(nameof(AllowBotDisplacement), "Easmarach", true),
             // Legion's throw to his platform takes bots too: no walked way down, so the recovery recalls them after 5 s.
