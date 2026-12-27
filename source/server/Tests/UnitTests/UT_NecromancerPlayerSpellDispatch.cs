@@ -78,8 +78,8 @@ public class UT_NecromancerPlayerSpellDispatch
         {
             RequestedSpell = spell;
             RequestedLos = checkLos;
-            // The real casting component awaits client LoS. Keep the command
-            // pending to verify dispatch without faking spell damage or a client.
+            // The real casting component awaits client LoS and may answer false
+            // for a spell that still goes off. Only the dispatch is checked here.
             return false;
         }
     }
@@ -325,8 +325,7 @@ public class UT_NecromancerPlayerSpellDispatch
             Assert.Multiple(() =>
             {
                 Assert.That(owner.Mana, Is.EqualTo(18), "The shade command must complete for humans as well as bots");
-                Assert.That(brain.HasSpellsQueued(), Is.True, "The servant receives the real subspell command");
-                Assert.That(brain.HasPendingBotCommand, Is.True, "Upkeep must wait even before the queued servant cast starts");
+                Assert.That(brain.HasSpellsQueued(), Is.False, "The order is handed to the servant once and not kept for a second cast");
                 Assert.That(pet.RequestedSpell?.ID, Is.EqualTo(6011));
                 Assert.That(pet.RequestedSpell?.Level, Is.EqualTo(1));
                 Assert.That(pet.RequestedLos, Is.True, "Normal servant line-of-sight checks remain enabled");

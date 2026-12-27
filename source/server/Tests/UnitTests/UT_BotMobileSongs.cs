@@ -656,6 +656,29 @@ namespace DOL.UnitTests
             Assert.That(brain.HasSpellsQueued(), Is.True, "The queued heal must survive native queue cleanup.");
         }
 
+        [Test]
+        public void ServantTravelCancellationReturnsThePowerOfTheDroppedBuffOnly()
+        {
+            Bot bot = NewBot(typeof(ClassNecromancer)); Player player = Actor<Player>(); player.Moving = true;
+            CompanionGroup(bot, player);
+            BuffPet pet = Actor<BuffPet>(); pet.Alive = true;
+            var brain = new NecromancerPetBrain(bot) { Body = pet, FSM = new FSM() };
+            Field(typeof(GameNPC), pet, "m_ownBrain", brain);
+            // Both orders wait for the end of a swing.
+            pet.attackComponent.weaponAction = new WeaponAction(pet, null, new WeaponAttackSpeeds(null, null, 1000, 0, 1000), 1, 0, null, 0);
+            typeof(WeaponAction).GetProperty(nameof(WeaponAction.AttackRoundEndTime)).SetValue(pet.attackComponent.weaponAction, long.MaxValue);
+            var buff = new Spell(new DbSpell { Name = "Buff", Type = "StrengthBuff", Target = "Self", CastTime = 3 }, 1);
+            var heal = new Spell(new DbSpell { Name = "Heal", Type = "Heal", Target = "Self", CastTime = 3 }, 1);
+            brain.OnOwnerFinishPetSpellCast(buff, Line, pet, 7);
+            brain.OnOwnerFinishPetSpellCast(heal, Line, pet, 5);
+            bot.Mana = 0;
+            brain.CancelCompanionTravelBuffs();
+            brain.Think();
+            brain.Think();
+            Assert.That(bot.Mana, Is.EqualTo(7), "Only the dropped buff is given back, once.");
+            Assert.That(brain.HasSpellsQueued(), Is.True);
+        }
+
         private static Spell SupportSpell(string type, int id)
         {
             return new Spell(new DbSpell

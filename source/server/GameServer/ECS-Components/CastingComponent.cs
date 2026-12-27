@@ -369,6 +369,21 @@ namespace DOL.GS
                 SpellHandler = null;
         }
 
+        /// <summary>True while this very spell object can still be started or is being cast.</summary>
+        public virtual bool IsHandling(Spell spell)
+        {
+            lock (_startSkillRequestsLock)
+            {
+                foreach (StartSkillRequest request in _startSkillRequests)
+                {
+                    if (request is CastSpellRequest castRequest && ReferenceEquals(castRequest.Spell, spell))
+                        return true;
+                }
+            }
+
+            return ReferenceEquals(QueuedSpellHandler?.Spell, spell) || ReferenceEquals(SpellHandler?.Spell, spell);
+        }
+
         protected virtual bool CanCastSpell()
         {
             return !Owner.IsCrowdControlled && !Owner.IsSilenced;

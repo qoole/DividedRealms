@@ -46,19 +46,17 @@ namespace DOL.GS.Spells
             if (Caster is not (GamePlayer or IGamePlayer) || Caster.ControlledBrain == null)
                 return;
 
-            int powerCost = PowerCost(Caster);
-
-            if (powerCost > 0)
-                Caster.ChangeMana(Caster, eManaChangeType.Spell, -powerCost);
-
             if (Caster.ControlledBrain is NecromancerPetBrain petBrain && Spell.SubSpellID > 0)
             {
                 Spell spell = SkillBase.GetSpellByID(Spell.SubSpellID);
 
+                // Nothing is paid without a spell to order.
                 if (spell != null && spell.SubSpellID == 0)
                 {
+                    int powerCost = PowerCost(Caster);
+                    int powerPaid = powerCost > 0 ? -Caster.ChangeMana(Caster, eManaChangeType.Spell, -powerCost) : 0;
                     spell.Level = Spell.Level;
-                    petBrain.OnOwnerFinishPetSpellCast(spell, SpellLine, target);
+                    petBrain.OnOwnerFinishPetSpellCast(spell, SpellLine, target, powerPaid);
                 }
             }
 

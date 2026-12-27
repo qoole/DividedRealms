@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading;
 using DOL.Events;
 using DOL.GS;
 using DOL.GS.PacketHandler;
@@ -20,19 +22,23 @@ namespace DOL.AI.Brain
         {
             if (Owner is not GameBot bot || !CompanionFollowPolicy.WaitingForLeaderToStop(bot) ||
                 !HasPendingSelfBuffCommand) return;
-            // The native helpful-command queue is at most two entries.
-            var retained = new System.Collections.Generic.List<SpellQueueEntry>(2);
-            int count = m_spellQueue.Count;
-            for (int i = 0; i < count && m_spellQueue.TryDequeue(out SpellQueueEntry entry); i++)
-                if (entry.Target != Body || !CompanionFollowPolicy.IsOrdinaryBuff(Body, entry.Spell))
-                {
-                    retained.Add(entry);
-                    m_spellQueue.Enqueue(entry);
-                }
-            // Native StopCurrentSpellcast also clears this queue. Preserve
-            // any non-buff command that was waiting behind the canceled buff.
-            if (CompanionFollowPolicy.CancelOrdinaryBuffs(Body))
-                foreach (SpellQueueEntry entry in retained) m_spellQueue.Enqueue(entry);
+            // Between the dequeue and the enqueue below a kept order is in no queue: SettleLostOrders must not look then.
+            lock (_queueLock)
+            {
+                // The native helpful-command queue is at most two entries.
+                var retained = new System.Collections.Generic.List<SpellQueueEntry>(2);
+                int count = m_spellQueue.Count;
+                for (int i = 0; i < count && m_spellQueue.TryDequeue(out SpellQueueEntry entry); i++)
+                    if (entry.Target != Body || !CompanionFollowPolicy.IsOrdinaryBuff(Body, entry.Spell))
+                    {
+                        retained.Add(entry);
+                        m_spellQueue.Enqueue(entry);
+                    }
+                // Native StopCurrentSpellcast also clears this queue. Preserve
+                // any non-buff command that was waiting behind the canceled buff.
+                if (CompanionFollowPolicy.CancelOrdinaryBuffs(Body))
+                    foreach (SpellQueueEntry entry in retained) m_spellQueue.Enqueue(entry);
+            }
         }
 
         // Native casting requests are asynchronous. The queue can be empty
@@ -113,6 +119,8 @@ namespace DOL.AI.Brain
 
         public override void Think()
         {
+            SettleLostOrders();
+
             if (WarlockPetFearEffect.IsFleeing(Body))
                 return;
 
@@ -131,6 +139,10 @@ namespace DOL.AI.Brain
                 CheckSpellQueue();
                 return;
             }
+
+            // An attack that ended during its last swing leaves the orders that waited for it.
+            if (!Body.IsCasting && (HasSpellsQueued() || HasAttackSpellsQueued()) && Body.attackComponent.weaponAction?.IsAttackRoundFinished != false)
+                CheckSpellQueue();
 
             CheckTether();
             FSM.Think();
@@ -184,8 +196,10 @@ namespace DOL.AI.Brain
 
         #region Events
 
-        public void OnOwnerFinishPetSpellCast(Spell spell, SpellLine spellLine, GameLiving target)
+        public void OnOwnerFinishPetSpellCast(Spell spell, SpellLine spellLine, GameLiving target, int powerPaid = 0)
         {
+            _openOrders[spell] = new(target, powerPaid);
+
             if (Body.IsCasting)
                 MessageToHumanOwner("AI.Brain.Necromancer.CastSpellAfterAction", eChatType.CT_System, Body.Name);
 
@@ -223,17 +237,130 @@ namespace DOL.AI.Brain
                 switch ((args as CastFailedEventArgs).Reason)
                 {
                     case CastFailedEventArgs.Reasons.TargetTooFarAway:
-                        MessageToHumanOwner("AI.Brain.Necromancer.ServantFarAwayToCast", eChatType.CT_SpellResisted);
+                        if (!ReturnOrder((args as CastFailedEventArgs).SpellHandler?.Spell, "its target is too far away"))
+                            MessageToHumanOwner("AI.Brain.Necromancer.ServantFarAwayToCast", eChatType.CT_SpellResisted);
                         break;
 
                     case CastFailedEventArgs.Reasons.NotEnoughPower:
-                        RemoveSpellFromQueue();
                         MessageToHumanOwner("AI.Brain.Necromancer.NoPower", eChatType.CT_SpellResisted, Body.Name);
                         break;
                 }
             }
             else if (e == GameLivingEvent.AttackFinished)
                 Owner.Notify(GameLivingEvent.AttackFinished, Owner, args);
+        }
+
+        #endregion
+
+        #region Orders
+
+        /// <summary>
+        /// The spells the owner paid for that the servant has neither cast nor lost yet. The key is the ordered Spell object
+        /// itself: every order gets its own copy, and the servant's own spells are never in here.
+        /// </summary>
+        private readonly ConcurrentDictionary<Spell, OpenOrder> _openOrders = new(ReferenceEqualityComparer.Instance);
+
+        // Held while an order moves between the queues and the casting component, so that it is never seen in neither.
+        private readonly Lock _queueLock = new();
+
+        public const string REPLACED = "a newer order took its place";
+        private const string TARGET_DEAD = "its target is dead or gone";
+        private const int BOT_PAUSE_AFTER_LOST_ORDER = 2000;
+
+        private readonly record struct OpenOrder(GameLiving Target, int PowerPaid);
+
+        /// <summary>A bot gives no attack order before this time: it would repeat a lost one, now free, without end.</summary>
+        public long NextBotOrderTick { get; private set; }
+
+        /// <summary>The servant's spell goes off: from here on its power is spent.</summary>
+        public void OnOrderFired(Spell spell)
+        {
+            _openOrders.TryRemove(spell, out _);
+        }
+
+        /// <summary>
+        /// Closes an order the servant will not cast: the owner gets the power back and is told why.
+        /// Only call it for a spell that can no longer go off. False if the spell is no open order.
+        /// </summary>
+        public bool ReturnOrder(Spell spell, string reason)
+        {
+            if (spell == null || !_openOrders.TryRemove(spell, out OpenOrder order))
+                return false;
+
+            NextBotOrderTick = GameLoop.GameLoopTime + BOT_PAUSE_AFTER_LOST_ORDER;
+
+            if (!Owner.IsAlive)
+                return true;
+
+            int returned = order.PowerPaid > 0 ? Owner.ChangeMana(Owner, eManaChangeType.Spell, order.PowerPaid) : 0;
+
+            if (Owner is GamePlayer playerOwner)
+            {
+                string message = $"The {Body.Name} did not cast {spell.Name}: {reason}.";
+
+                if (returned > 0)
+                    message += $" You regain {returned} power.";
+
+                MessageToOwner(message, eChatType.CT_SpellResisted, playerOwner);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Returns every order that is in no queue and that the casting component no longer has. Asking here covers all the
+        /// ways a cast can end. The result of CastSpell can't be used: it is also false for a spell that may still go off.
+        /// </summary>
+        private void SettleLostOrders()
+        {
+            if (_openOrders.IsEmpty)
+                return;
+
+            lock (_queueLock)
+            {
+                foreach ((Spell spell, OpenOrder order) in _openOrders)
+                {
+                    if (IsQueued(m_spellQueue, spell) || IsQueued(m_attackSpellQueue, spell) || Body.castingComponent.IsHandling(spell))
+                        continue;
+
+                    ReturnOrder(spell, GetLossReason(spell, order));
+                }
+            }
+
+            static bool IsQueued(ConcurrentQueue<SpellQueueEntry> queue, Spell spell)
+            {
+                foreach (SpellQueueEntry entry in queue)
+                {
+                    if (ReferenceEquals(entry.Spell, spell))
+                        return true;
+                }
+
+                return false;
+            }
+        }
+
+        private string GetLossReason(Spell spell, OpenOrder order)
+        {
+            if (NeedsLivingTarget(spell) && order.Target?.IsAlive != true)
+                return TARGET_DEAD;
+
+            if (Body.IsCrowdControlled)
+                return "it is mesmerized or stunned";
+
+            return Body.IsSilenced ? "it is silenced" : "its cast was refused or interrupted";
+        }
+
+        private static bool NeedsLivingTarget(Spell spell)
+        {
+            return spell.Target is not eSpellTarget.SELF && spell.Range != 0;
+        }
+
+        public override void OnRelease()
+        {
+            foreach (Spell spell in _openOrders.Keys)
+                ReturnOrder(spell, "it is no longer under your control");
+
+            base.OnRelease();
         }
 
         #endregion
@@ -259,13 +386,11 @@ namespace DOL.AI.Brain
             if (!Body.IsCasting)
                 CheckAttackSpellQueue();
 
-            SpellQueueEntry entry = GetSpellFromQueue();
-
-            if (entry == null || !CastSpell(entry.Spell, entry.SpellLine, entry.Target, true))
-                return false;
-
-            RemoveSpellFromQueue();
-            return true;
+            lock (_queueLock)
+            {
+                SpellQueueEntry entry = TakeSpell(m_spellQueue);
+                return entry != null && CastSpell(entry.Spell, entry.SpellLine, entry.Target, true);
+            }
         }
 
         /// <summary>
@@ -273,16 +398,17 @@ namespace DOL.AI.Brain
         /// </summary>
         public void CheckAttackSpellQueue()
         {
-            int spellsQueued = m_attackSpellQueue.Count;
-
-            for (int i = 0; i < spellsQueued; i++)
+            lock (_queueLock)
             {
-                SpellQueueEntry entry = GetSpellFromAttackQueue();
+                int spellsQueued = m_attackSpellQueue.Count;
 
-                if (entry == null || !CastSpell(entry.Spell, entry.SpellLine, entry.Target, true))
-                    continue;
+                for (int i = 0; i < spellsQueued; i++)
+                {
+                    SpellQueueEntry entry = TakeSpell(m_attackSpellQueue);
 
-                RemoveSpellFromAttackQueue();
+                    if (entry != null)
+                        CastSpell(entry.Spell, entry.SpellLine, entry.Target, true);
+                }
             }
         }
 
@@ -295,7 +421,7 @@ namespace DOL.AI.Brain
             GameLiving spellTarget = target as GameLiving;
 
             // Target must be alive, or this is a self spell, or this is a pbaoe spell.
-            if ((spellTarget != null && spellTarget.IsAlive) || spell.Target == eSpellTarget.SELF || spell.Range == 0)
+            if (spellTarget?.IsAlive == true || !NeedsLivingTarget(spell))
             {
                 if (spell.CastTime > 0)
                     Body.attackComponent.StopAttack();
@@ -306,6 +432,7 @@ namespace DOL.AI.Brain
             else
             {
                 DebugMessageToOwner("Invalid target for spell '" + spell.Name + "'");
+                ReturnOrder(spell, TARGET_DEAD);
                 return false;
             }
         }
@@ -359,53 +486,15 @@ namespace DOL.AI.Brain
         }
 
         /// <summary>
-        /// Fetches a spell from the queue without removing it; the spell is removed *after* the spell has finished casting.
+        /// Takes the next spell off the queue. It is not put back when the servant can't cast it: the order is lost then.
         /// </summary>
         /// <returns>The next spell or null, if no spell is in the queue.</returns>
-        private SpellQueueEntry GetSpellFromQueue()
+        private SpellQueueEntry TakeSpell(ConcurrentQueue<SpellQueueEntry> queue)
         {
-            m_spellQueue.TryPeek(out SpellQueueEntry spellQueueEntry);
-
-            if (!m_spellQueue.IsEmpty)
-                DebugMessageToOwner(string.Format("Grabbing spell '{0}' from the start of the queue in order to cast it", spellQueueEntry.Spell.Name));
+            if (queue.TryDequeue(out SpellQueueEntry spellQueueEntry))
+                DebugMessageToOwner(string.Format("Taking spell '{0}' from the start of the queue in order to cast it", spellQueueEntry.Spell.Name));
 
             return spellQueueEntry;
-        }
-
-        /// <summary>
-        /// Fetches a spell from the queue without removing it; the spell is removed *after* the spell has finished casting.
-        /// </summary>
-        /// <returns>The next spell or null, if no spell is in the queue.</returns>
-        private SpellQueueEntry GetSpellFromAttackQueue()
-        {
-            m_attackSpellQueue.TryPeek(out SpellQueueEntry spellQueueEntry);
-
-            if (spellQueueEntry != null)
-                DebugMessageToOwner(string.Format("Grabbing spell '{0}' from the start of the queue in order to cast it", spellQueueEntry.Spell.Name));
-
-            return spellQueueEntry;
-        }
-
-        /// <summary>
-        /// Removes the spell that is first in the queue.
-        /// </summary>
-        public void RemoveSpellFromQueue()
-        {
-            m_spellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry);
-
-            if (spellQueueEntry != null)
-                DebugMessageToOwner(string.Format("Removing spell '{0}' from the start of the queue", spellQueueEntry.Spell.Name));
-        }
-
-        /// <summary>
-        /// Removes the spell that is first in the queue.
-        /// </summary>
-        public void RemoveSpellFromAttackQueue()
-        {
-            m_attackSpellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry);
-
-            if (spellQueueEntry != null)
-                DebugMessageToOwner(string.Format("Removing spell '{0}' from the start of the queue", spellQueueEntry.Spell.Name));
         }
 
         /// <summary>
@@ -417,13 +506,11 @@ namespace DOL.AI.Brain
         /// <param name="target">The target to cast the spell on.</param>
         private void AddToSpellQueue(Spell spell, SpellLine spellLine, GameLiving target)
         {
-            SpellQueueEntry spellQueueEntry = null;
-
             while (m_spellQueue.Count >= 2)
-                m_spellQueue.TryDequeue(out spellQueueEntry);
-
-            if (spellQueueEntry != null)
-                MessageToHumanOwner("AI.Brain.Necromancer.SpellNoLongerInQueue", eChatType.CT_Spell, spellQueueEntry.Spell.Name, Body.Name);
+            {
+                if (m_spellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry))
+                    ReturnOrder(spellQueueEntry.Spell, REPLACED);
+            }
 
             DebugMessageToOwner(string.Format("Adding spell '{0}' to the end of the queue", spell.Name));
             m_spellQueue.Enqueue(new SpellQueueEntry(spell, spellLine, target));
@@ -438,13 +525,11 @@ namespace DOL.AI.Brain
         /// <param name="target">The target to cast the spell on.</param>
         private void AddToAttackSpellQueue(Spell spell, SpellLine spellLine, GameLiving target)
         {
-            SpellQueueEntry spellQueueEntry = null;
-
             while (m_attackSpellQueue.Count >= 2)
-                m_attackSpellQueue.TryDequeue(out spellQueueEntry);
-
-            if (spellQueueEntry != null)
-                MessageToHumanOwner("AI.Brain.Necromancer.SpellNoLongerInQueue", eChatType.CT_Spell, spellQueueEntry.Spell.Name, Body.Name);
+            {
+                if (m_attackSpellQueue.TryDequeue(out SpellQueueEntry spellQueueEntry))
+                    ReturnOrder(spellQueueEntry.Spell, REPLACED);
+            }
 
             DebugMessageToOwner(string.Format("Adding spell '{0}' to the end of the queue", spell.Name));
             m_attackSpellQueue.Enqueue(new SpellQueueEntry(spell, spellLine, target));
