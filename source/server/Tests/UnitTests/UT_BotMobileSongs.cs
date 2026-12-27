@@ -657,7 +657,7 @@ namespace DOL.UnitTests
         }
 
         [Test]
-        public void ServantTravelCancellationReturnsThePowerOfTheDroppedBuffOnly()
+        public void ServantTravelCancellationDropsTheBuffWithoutARefundAndKeepsTheHeal()
         {
             Bot bot = NewBot(typeof(ClassNecromancer)); Player player = Actor<Player>(); player.Moving = true;
             CompanionGroup(bot, player);
@@ -675,7 +675,7 @@ namespace DOL.UnitTests
             brain.CancelCompanionTravelBuffs();
             brain.Think();
             brain.Think();
-            Assert.That(bot.Mana, Is.EqualTo(7), "Only the dropped buff is given back, once.");
+            Assert.That(bot.Mana, Is.Zero, "Only an order replaced by a newer one is refunded.");
             Assert.That(brain.HasSpellsQueued(), Is.True);
         }
 

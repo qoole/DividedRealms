@@ -39,6 +39,7 @@ namespace DOL.UnitTests
             public List<int> Cast;
             public List<string> Said;
             public override byte Level { get; set; }
+            public override int GetModified(eProperty property) => 0;
             public override bool CastSpell(Spell spell, SpellLine line, bool checkLos)
             {
                 Cast.Add(spell.ID);

@@ -208,13 +208,46 @@ namespace DOL.UnitTests
 
         // Pushback off: hits interrupt, as in the original game.
 
+        // Their own level, so that the tests don't depend on property calculators another test loaded.
+        private sealed class PlayerCaster : GamePlayer
+        {
+            private PlayerCaster() : base(null, null) { }
+            public override int EffectiveLevel => 50;
+        }
+
+        private sealed class BotCaster : GameBot
+        {
+            private BotCaster() : base((OfflineWorldBotRecord)null) { }
+            public override int EffectiveLevel => 50;
+        }
+
+        private sealed class Monster : GameNPC
+        {
+            public int TestLevel = 50;
+            public override int EffectiveLevel => TestLevel == 0 ? 50 : TestLevel;
+        }
+
+        [Test]
+        public void WithoutPushbackAMonsterTwentyLevelsLowerNeverInterrupts()
+        {
+            Properties.SPELL_DAMAGE_PUSHBACK = false;
+            Begin(typeof(BotCaster));
+            var weak = Raw<Monster>();
+            weak.TestLevel = 30;
+
+            for (int i = 0; i < 100; i++)
+                _caster.StartDamageInterruptTimer(3000, new AttackData { Attacker = weak, Damage = 10, AttackType = AttackData.eAttackType.MeleeOneHand, AttackResult = eAttackResult.HitUnstyled });
+
+            Assert.That(_caster.IsInterrupted(out _), Is.False);
+        }
+
         private static T Raw<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
 
         private static AttackData Hit(AttackData.eAttackType type, eAttackResult result = eAttackResult.HitUnstyled) =>
-            new() { Attacker = Raw<GameNPC>(), Damage = 10, AttackType = type, AttackResult = result };
+            new() { Attacker = Raw<Monster>(), Damage = 10, AttackType = type, AttackResult = result };
 
-        [TestCase(typeof(GamePlayer))]
-        [TestCase(typeof(GameBot))]
+        [TestCase(typeof(PlayerCaster))]
+        [TestCase(typeof(BotCaster))]
         public void WithoutPushbackAHitInterruptsPlayersAndEveryBotForTheSameTime(Type type)
         {
             Properties.SPELL_DAMAGE_PUSHBACK = false;
@@ -230,8 +263,8 @@ namespace DOL.UnitTests
         [Test]
         public void WithPushbackAGamebotKeepsItsLongLockoutForExplicitInterrupts()
         {
-            Begin();
-            _caster.StartInterruptTimer(3000, AttackData.eAttackType.Spell, Raw<GameNPC>());
+            Begin(typeof(BotCaster));
+            _caster.StartInterruptTimer(3000, AttackData.eAttackType.Spell, Raw<Monster>());
             Now(15499);
             Assert.That(_caster.IsInterrupted(out _), Is.True);
         }
@@ -244,7 +277,7 @@ namespace DOL.UnitTests
         public void WithoutPushbackAMissedArrowOrBoltDoesNotInterrupt(AttackData.eAttackType type, eAttackResult result, bool interrupts)
         {
             Properties.SPELL_DAMAGE_PUSHBACK = false;
-            Begin();
+            Begin(typeof(BotCaster));
             _caster.StartDamageInterruptTimer(3000, Hit(type, result));
             Assert.That(_caster.IsInterrupted(out _), Is.EqualTo(interrupts));
         }
@@ -254,21 +287,21 @@ namespace DOL.UnitTests
         public void AMissedArrowStillInterruptsAMonster(bool pushback)
         {
             Properties.SPELL_DAMAGE_PUSHBACK = pushback;
-            Begin(typeof(GameNPC));
+            Begin(typeof(Monster));
             _caster.StartDamageInterruptTimer(3000, Hit(AttackData.eAttackType.Ranged, eAttackResult.Missed));
             Assert.That(_caster.IsInterrupted(out _), Is.True);
         }
 
-        [TestCase(typeof(GameBot), false, 0, false)]
-        [TestCase(typeof(GameBot), false, 50, false)]
-        [TestCase(typeof(GameBot), true, 0, true)]
-        [TestCase(typeof(GameBot), true, 50, false)]
-        [TestCase(typeof(GameNPC), false, 50, true)]
+        [TestCase(typeof(BotCaster), false, 0, false)]
+        [TestCase(typeof(BotCaster), false, 50, false)]
+        [TestCase(typeof(BotCaster), true, 0, true)]
+        [TestCase(typeof(BotCaster), true, 50, false)]
+        [TestCase(typeof(Monster), false, 50, true)]
         public void AResistedSpell(Type target, bool pushback, int damage, bool interrupts)
         {
             Properties.SPELL_DAMAGE_PUSHBACK = pushback;
             Begin(target);
-            var resisted = new Cast(Raw<GameNPC>(), new Spell(new DbSpell { Type = "DirectDamage", Target = "Enemy", CastTime = 2, Damage = damage }, 1));
+            var resisted = new Cast(Raw<Monster>(), new Spell(new DbSpell { Type = "DirectDamage", Target = "Enemy", CastTime = 2, Damage = damage }, 1));
             resisted.StartSpellNegatedInterruptTimer(_caster);
             Assert.That(_caster.IsInterrupted(out _), Is.EqualTo(interrupts));
         }
@@ -279,7 +312,7 @@ namespace DOL.UnitTests
         public void WithoutPushbackTheHalfwayPointDecides(long hitOrCheckAt, bool stopped)
         {
             Properties.SPELL_DAMAGE_PUSHBACK = false;
-            Cast cast = Begin();
+            Cast cast = Begin(typeof(BotCaster));
             MethodInfo check = typeof(SpellHandler).GetMethod("PerformDuringCastInterruptCheck", BindingFlags.Instance | BindingFlags.NonPublic);
 
             if (hitOrCheckAt > 11500) // the hit lands after the check at the halfway point
