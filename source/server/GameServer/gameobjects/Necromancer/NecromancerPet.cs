@@ -262,20 +262,27 @@ namespace DOL.GS
         /// </summary>
         public static string PetInstaSpellLine => "Necro Pet Insta Spells";
 
-        private void Empower()
+        /// <summary>Only the greater necroservant and the abomination can strengthen themselves.</summary>
+        private bool CanEmpower => AppearanceTemplateId is 205 or 206;
+
+        /// <summary>
+        /// The servant gives itself a strength and a dexterity buff, when it is summoned and on its owner's word (patch 1.87).
+        /// The spells are world data. False if it casts nothing.
+        /// </summary>
+        public bool Empower()
         {
-            if (attackComponent.AttackState)
-                return;
+            if (!CanEmpower || attackComponent.AttackState)
+                return false;
 
             SpellLine buffLine = SkillBase.GetSpellLine(PetInstaSpellLine);
 
             if (buffLine == null)
-                return;
+                return false;
 
             List<Spell> buffList = SkillBase.GetSpellList(PetInstaSpellLine);
 
             if (buffList.Count == 0)
-                return;
+                return false;
 
             int maxLevel = Level;
             Spell strBuff = null;
@@ -303,10 +310,36 @@ namespace DOL.GS
             }
 
             if (strBuff != null)
-                CastSpell(strBuff, buffLine);
+                CastSpell(strBuff, buffLine, false);
 
             if (dexBuff != null)
-                CastSpell(dexBuff, buffLine);
+                CastSpell(dexBuff, buffLine, false);
+
+            return strBuff != null || dexBuff != null;
+        }
+
+        private bool ReceiveEmpowerWord(GameLiving source, string text)
+        {
+            if (!CanEmpower || source is not GamePlayer player || player != Owner || SkillBase.GetSpellList(PetInstaSpellLine).Count == 0)
+                return false;
+
+            switch (text.ToLowerInvariant())
+            {
+                case "arawn":
+                {
+                    SayTo(player, "You may [empower] me with just a word.");
+                    return true;
+                }
+                case "empower":
+                {
+                    if (Empower())
+                        SayTo(player, eChatLoc.CL_SystemWindow, "As you command.");
+
+                    return true;
+                }
+                default:
+                    return false;
+            }
         }
 
         /// <summary>
@@ -362,8 +395,8 @@ namespace DOL.GS
 
         public override bool WhisperReceive(GameLiving source, string text)
         {
-            // Everything below this comment should not exist in a strict 1.65 level. Feel free to add it back in if desired.
-            return false;
+            // Only "empower" is switched on. The rest, below, needs world data that is missing or was never tested.
+            return ReceiveEmpowerWord(source, text);
             GamePlayer owner = (Brain as IControlledBrain).Owner as GamePlayer;
 
             if (source == null || source != owner)

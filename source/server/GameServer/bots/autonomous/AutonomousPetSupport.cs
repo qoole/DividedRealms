@@ -2065,8 +2065,14 @@ public static class AutonomousPetSupport
             return false;
         if (payload.IsHealing && target.HealthPercent >= 88)
             return false;
-        return payload.Duration <= 0 || !HasEffect(target, payload);
+        return payload.Duration <= 0 || !HasEffect(target, payload) || IsStrongerThanEmpower(target, payload);
     }
+
+    /// <summary>The servant's own "empower" buff must not keep a bot from ordering a stronger one.</summary>
+    private static bool IsStrongerThanEmpower(GameLiving target, Spell payload) =>
+        EffectListService.GetEffectOnTarget(target, EffectHelper.GetEffectFromSpell(payload)) is ECSGameSpellEffect effect &&
+        effect.SpellHandler?.SpellLine?.KeyName == NecromancerPet.PetInstaSpellLine &&
+        effect.SpellHandler.Spell.Value < payload.Value;
 
     /// <summary>
     /// Long pet buffs of every pet class use the quick between-buff cadence: the next pet action follows the cast by

@@ -93,6 +93,8 @@ namespace DOL.GS.Spells
                     playerCaster.Shade(true);
                 else if (Caster is IGamePlayer botCaster)
                     botCaster.Shade(true);
+
+                (Pet as NecromancerPet)?.Empower();
             }
 
             // Cancel RR5 Call of Darkness if on caster.

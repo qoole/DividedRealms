@@ -25,7 +25,7 @@ namespace DOL.GS.Spells
             // DR-518: player-like bots (companions, gamebots) get the same spec effectiveness as players.
             IGamePlayer specCaster = Caster as IGamePlayer;
 
-            if (SpellLine.KeyName is GlobalSpellsLines.Potions_Effects or GlobalSpellsLines.Item_Effects or GlobalSpellsLines.Combat_Styles_Effect or GlobalSpellsLines.Realm_Spells || Spell.Level <= 0)
+            if (SpellLine.KeyName is GlobalSpellsLines.Potions_Effects or GlobalSpellsLines.Item_Effects or GlobalSpellsLines.Combat_Styles_Effect or GlobalSpellsLines.Realm_Spells || SpellLine.KeyName == NecromancerPet.PetInstaSpellLine || Spell.Level <= 0)
                 effectiveness = 1.0;
             else if ((Spell.IsBuff && BuffReceivesSpecBonus) || Spell.IsDebuff)
             {
