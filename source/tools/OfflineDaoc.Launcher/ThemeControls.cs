@@ -259,6 +259,17 @@ internal sealed class DaocTabControl : TabControl
     }
     private bool _hideStrip;
 
+    // With the strip hidden, screen readers get the shown page only, not tab items nobody can see or click.
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        HideStrip ? new StriplessAccessibleObject(this) : base.CreateAccessibilityInstance();
+
+    private sealed class StriplessAccessibleObject(DaocTabControl owner) : ControlAccessibleObject(owner)
+    {
+        public override AccessibleRole Role => AccessibleRole.Pane;
+        public override int GetChildCount() => owner.SelectedTab is null ? 0 : 1;
+        public override AccessibleObject? GetChild(int index) => index == 0 ? owner.SelectedTab?.AccessibilityObject : null;
+    }
+
     protected override void WndProc(ref Message message)
     {
         // TCM_ADJUSTRECT: answering it ourselves gives the pages the whole control, with no strip or border.
