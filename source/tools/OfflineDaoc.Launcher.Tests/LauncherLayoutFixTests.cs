@@ -51,9 +51,9 @@ public sealed class LauncherLayoutFixTests
         mainForm.GetMethod("UpdateHome", Hidden)!.Invoke(form, null);
         Assert.That(Field<Button>(form, "_homePlay").Text, Is.EqualTo("PLAY"));
         Assert.That(Field<Label>(form, "_homeText").Text, Does.Contain("Unpack a Divided Realms release"));
-        // UiScale caps the minimum to the screen, so a small CI screen gets less than 1100 px.
+        // UiScale and Windows cap the minimum to the screen (a 1024 px CI screen gave 1022), so allow a margin there.
         int screen = Screen.FromControl(form).WorkingArea.Width;
-        Assert.That(form.MinimumSize.Width, Is.GreaterThanOrEqualTo(Math.Min(1100, screen)));
+        Assert.That(form.MinimumSize.Width, Is.GreaterThanOrEqualTo(Math.Min(1100, screen - 32)));
     }
 
     [Test] public void DeleteAllRecordsIsOffUntilThereAreRecords()
