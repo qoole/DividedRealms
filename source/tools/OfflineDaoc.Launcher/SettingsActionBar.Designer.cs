@@ -17,9 +17,11 @@ partial class SettingsActionBar
 
     private void InitializeComponent()
     {
+        this.components = new System.ComponentModel.Container();
         this._layout = new System.Windows.Forms.TableLayoutPanel();
         this._message = new System.Windows.Forms.Label();
         this._actions = new System.Windows.Forms.FlowLayoutPanel();
+        this._detail = new System.Windows.Forms.ToolTip(this.components);
         this._layout.SuspendLayout();
         this.SuspendLayout();
         //
@@ -80,4 +82,5 @@ partial class SettingsActionBar
     private System.Windows.Forms.TableLayoutPanel _layout;
     private System.Windows.Forms.Label _message;
     private System.Windows.Forms.FlowLayoutPanel _actions;
+    private System.Windows.Forms.ToolTip _detail;
 }

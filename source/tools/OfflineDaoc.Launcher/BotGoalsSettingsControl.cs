@@ -192,11 +192,12 @@ internal sealed class BotGoalsSettingsControl : UserControl
         foreach (NumericUpDown value in _spread) value.Enabled = stopped;
         bool folderMissing = SettingsActionBar.FolderMissing(_path, out string folder);
         int edits = Edits();
+        _bar.SetDetail(folderMissing ? "Looked for " + folder : null);
         _save.Enabled = stopped && valid && !folderMissing;
         _defaults.Enabled = _undo.Enabled = stopped;
         _bar.ShowMessage(!stopped ? "LOCKED: stop the server to change bot goals." :
-            folderMissing ? "CAN'T SAVE: the server folder is missing. Looked for " + folder +
-                ". Unpack a Divided Realms release into this folder, or start the launcher from the folder you play in." :
+            folderMissing ? "CAN'T SAVE: the server folder is missing. Unpack a Divided Realms release into this folder, " +
+                "or start the launcher from the folder you play in. Point here for the full path." :
             _notice.Length > 0 ? _notice : !valid ? "Not saved. Adjust each row and the level spread to exactly 100%." :
             HasUnsavedChanges ? $"UNSAVED: {Math.Max(1, edits)} edit{(edits == 1 ? "" : "s")}. Click SAVE SETTINGS before starting the server." :
             _savedFile ? "Saved settings ready. Start the server when ready." :

@@ -33,6 +33,20 @@ internal sealed partial class SettingsActionBar : UserControl
         _message.Text = text;
     }
 
+    /// <summary>
+    /// Extra detail for the message, such as the full path a page looked for: shown on hover and read by screen
+    /// readers, so the message itself stays short. Null clears it.
+    /// </summary>
+    public void SetDetail(string? detail)
+    {
+        _detail.SetToolTip(_message, detail);
+        _message.AccessibleDescription = detail;
+    }
+
+    /// <summary>A short name for a file: its folder and name, e.g. data\opendaoc.sqlite3.db.</summary>
+    public static string ShortPath(string path) =>
+        Path.Combine(Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) ?? "", Path.GetFileName(path));
+
     /// <summary>A themed bar button: grows with its text, never narrower than the others.</summary>
     public static RuneButton Action(string text, Color accent) => new()
     {
@@ -43,8 +57,8 @@ internal sealed partial class SettingsActionBar : UserControl
 
     /// <summary>What a page says when the folder has no world database: what is wrong, where it looked, how to fix it.</summary>
     public static string MissingDatabase(string database) =>
-        "CAN'T SAVE: the world database is missing. Looked for " + database +
-        ". Unpack a Divided Realms release into this folder, or start the launcher from the folder you play in.";
+        "CAN'T SAVE: the world database (" + ShortPath(database) + ") is missing. Unpack a Divided Realms release " +
+        "into this folder, or start the launcher from the folder you play in. Point here for the full path.";
 
     /// <summary>
     /// The folder a settings file is saved in is missing and so is the folder around it: this is not a game folder,
