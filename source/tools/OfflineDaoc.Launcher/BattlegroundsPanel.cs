@@ -27,6 +27,8 @@ internal sealed class BattlegroundsPanel : UserControl
         Dock = DockStyle.Fill;
         BackColor = DaocTheme.Panel;
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, Padding = new Padding(7) };
+        // One column as wide as the tab: without it the column sizes to the longest line and runs off the page.
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));

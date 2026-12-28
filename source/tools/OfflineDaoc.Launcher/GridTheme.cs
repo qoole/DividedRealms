@@ -48,7 +48,9 @@ internal static class GridTheme
     private static void Fill(DataGridViewColumn column)
     {
         if (!column.Visible) return;
-        column.MinimumWidth = Math.Max(column.MinimumWidth, column.Width);
+        // Never narrower than its heading, so no heading is cut to "Albion b…".
+        int heading = column.DataGridView is null ? 0 : column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.ColumnHeader, true);
+        column.MinimumWidth = Math.Max(column.MinimumWidth, Math.Max(column.Width, heading));
         column.FillWeight = Math.Max(1, column.Width);
         column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
     }

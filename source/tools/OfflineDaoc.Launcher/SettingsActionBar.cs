@@ -36,7 +36,9 @@ internal sealed partial class SettingsActionBar : UserControl
     /// <summary>A themed bar button: grows with its text, never narrower than the others.</summary>
     public static RuneButton Action(string text, Color accent) => new()
     {
+        // The side padding keeps the button's diamond ornaments clear of a long caption.
         Text = text, Accent = accent, AutoSize = true, MinimumSize = new Size(124, 32), Margin = new Padding(6, 0, 0, 0),
+        Padding = new Padding(12, 0, 12, 0),
     };
 
     /// <summary>What a page says when the folder has no world database: what is wrong, where it looked, how to fix it.</summary>
