@@ -203,7 +203,7 @@ internal sealed partial class MainForm : Form
 
         Text = _newClient ? $"Divided Realms {DisplayVersion}c — New client" : "Divided Realms";
         if (_modernClient != null) Text = $"Divided Realms {DisplayVersion} — Modern 1.130 Client Test";
-        MinimumSize = new Size(960, 620);
+        MinimumSize = new Size(1100, 620);
         Size = new Size(1100, 700);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = DaocTheme.Void;
@@ -296,7 +296,48 @@ internal sealed partial class MainForm : Form
             _serverReadinessPoll.Stop();
             _serverLog?.Dispose();
         };
+        ThemeGrids();
+        NameUnlabelledControls(this);
         UiScale.Apply(this);
+    }
+
+    /// <summary>Every grid stretches its columns, the Realm Exchange uses the dark style, and empty grids say why.</summary>
+    private void ThemeGrids()
+    {
+        foreach (DataGridView grid in Descendants(this).OfType<DataGridView>())
+            GridTheme.FillColumns(grid);
+        GridTheme.ApplyDark(_auctionGrid);
+        _grid.AccessibleName = "Bot population";
+        _rvrGrid.AccessibleName = "Bots in RvR";
+        _rvrObjectivesGrid.AccessibleName = "RvR objectives";
+        _auctionGrid.AccessibleName = "Realm Exchange listings";
+        GridTheme.ShowWhenEmpty(_grid, () => _search.Text.Length > 0
+            ? "No bot matches the search."
+            : "No bots to show. Add bots on the Bots page, then start the server to watch them play.");
+        GridTheme.ShowWhenEmpty(_rvrGrid, () => _rvrSearch.Text.Length > 0
+            ? "No RvR bot matches the search."
+            : "No bots are in RvR right now. They show here while the server runs.");
+        GridTheme.ShowWhenEmpty(_auctionGrid, () => _auctionSearch.Text.Length > 0
+            ? "No listing matches the search."
+            : "Nothing is for sale on the Realm Exchange right now.");
+    }
+
+    /// <summary>Search boxes are named by their placeholder, so screen readers say what they search.</summary>
+    internal static void NameUnlabelledControls(Control root)
+    {
+        foreach (TextBox box in Descendants(root).OfType<TextBox>())
+            if (string.IsNullOrEmpty(box.AccessibleName) && !string.IsNullOrEmpty(box.PlaceholderText))
+                box.AccessibleName = box.PlaceholderText;
+    }
+
+    private static IEnumerable<Control> Descendants(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            yield return child;
+            foreach (Control grandchild in Descendants(child))
+                yield return grandchild;
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -478,6 +519,8 @@ internal sealed partial class MainForm : Form
     }
 
     // Home: one Play button (starts the server when needed, then the game), the world at a glance, and friends.
+    private const string NotConfigured = "Not configured", NotSetUp = "NOT SET UP";
+
     private Control BuildHomePage()
     {
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(14, 12, 14, 8), BackColor = DaocTheme.Panel };
@@ -496,14 +539,14 @@ internal sealed partial class MainForm : Form
         words.Controls.Add(_homeText);
         playLayout.Controls.Add(words, 0, 0);
         var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
-        _homePlay.Size = new Size(230, 50);
+        _homePlay.Size = new Size(286, 50);
         _homePlay.Font = new Font("Georgia", 14f, FontStyle.Bold);
         _homePlay.Margin = new Padding(3, 4, 3, 8);
         var secondary = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty };
         foreach (Button button in new[] { _startButton, _stopButton })
         {
-            button.Size = new Size(113, 28);
-            button.Margin = new Padding(3, 0, 1, 0);
+            button.Size = new Size(140, 30);
+            button.Margin = new Padding(3, 0, 0, 0);
             secondary.Controls.Add(button);
         }
         _startButton.Text = "SERVER ONLY";
@@ -591,7 +634,25 @@ internal sealed partial class MainForm : Form
         dangerLayout.Controls.Add(confirm);
         danger.Controls.Add(dangerLayout);
         layout.Controls.Add(danger);
+        FillWidth(layout, 760, realms, danger);
         return layout;
+    }
+
+    /// <summary>Keeps <paramref name="controls"/> as wide as the page (never under <paramref name="minimum"/> 96-DPI pixels); wrapped labels inside follow.</summary>
+    private static void FillWidth(FlowLayoutPanel page, int minimum, params Control[] controls)
+    {
+        void Fit()
+        {
+            int width = Math.Max(UiScale.Px(page, minimum), page.ClientSize.Width - page.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+            foreach (Control control in controls)
+            {
+                control.Width = width - control.Margin.Horizontal;
+                foreach (Label label in control.Controls.OfType<FlowLayoutPanel>().SelectMany(flow => flow.Controls.OfType<Label>()))
+                    if (label.MaximumSize.Width > 0)
+                        label.MaximumSize = new Size(Math.Max(1, control.Width - UiScale.Px(page, 40)), 0);
+            }
+        }
+        page.ClientSizeChanged += (_, _) => Fit();
     }
 
     private Panel RealmBotsCard(int realm, string realmName, Color accent)
@@ -655,12 +716,17 @@ internal sealed partial class MainForm : Form
         }
         else
         {
-            _homePlay.Text = _startButton.Enabled ? "PLAY" : _serverState.Text is { Length: > 0 } shown && !running ? shown : "PLAY";
+            // The button says what it does; why it can't, and how to fix that, is in the words beside it.
+            bool busy = _serverState.Text is "STARTING…" or "STOPPING…";
+            bool notSetUp = _serverState.Text == NotSetUp;
+            _homePlay.Text = !_startButton.Enabled && busy ? _serverState.Text : "PLAY";
             _homePlay.Enabled = _startButton.Enabled;
-            _homeTitle.Text = running ? "The realms are open" : "Ready when you are";
+            _homeTitle.Text = running ? "The realms are open" : notSetUp ? "The server isn't set up in this folder" : "Ready when you are";
             _homeText.Text = running
                 ? "The server is running, but the game client is not set up yet."
-                : "Play starts the server, then opens the game and logs you in. Server only starts the world without the game.";
+                : notSetUp
+                    ? "No world was found here. Unpack a Divided Realms release into this folder, then press Play."
+                    : "Play starts the server, then opens the game and logs you in. Server only starts the world without the game.";
         }
 
         // Until the first refresh the server card still shows its placeholder.
@@ -744,6 +810,7 @@ internal sealed partial class MainForm : Form
     private Button RealmGenerateLevelButton(int realm, string realmName, Color accent, int level)
     {
         Button button = ActionButton($"+ Lv.{level}", accent);
+        button.AccessibleName = $"Add a {realmName[..1]}{realmName[1..].ToLowerInvariant()} bot at level {level}";
         if (button is RuneButton rune) rune.ShowOrnaments = false;
         button.Margin = new Padding(1, 0, 1, 0);
         button.Font = new Font("Georgia", 8f, FontStyle.Bold);
@@ -1088,7 +1155,8 @@ internal sealed partial class MainForm : Form
     {
         if (_modernClient == null)
         {
-            MessageBox.Show(this, "This game uses the new client, which has no client copy to repair.", "Repair client",
+            MessageBox.Show(this, "There is no game client to repair here: this folder has no Divided Realms client set up. " +
+                "Unpack a Divided Realms release into this folder, then press Play to set up the client.", "Repair client",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1856,7 +1924,7 @@ internal sealed partial class MainForm : Form
                 : snapshotStarting
                     ? "Starting…"
                     : snapshot.ServerState;
-            _serverState.Text = displayedServerState.ToUpperInvariant();
+            _serverState.Text = snapshot.ServerState == NotConfigured ? NotSetUp : displayedServerState.ToUpperInvariant();
             _serverState.ForeColor = _stoppingServer
                 ? DaocTheme.Danger
                 : snapshotStarting
@@ -2055,7 +2123,9 @@ internal sealed partial class MainForm : Form
             }
             _xpSettingsStatus.Text = editable
                 ? "Server stopped — changes are saved for the next startup."
-                : "OPTIONS LOCKED — stop the server before changing these settings.";
+                : snapshot.ServerState == NotConfigured
+                    ? "No world in this folder: these options unlock once a Divided Realms release is unpacked here."
+                    : "OPTIONS LOCKED — stop the server before changing these settings.";
             _xpSettingsStatus.ForeColor = editable ? DaocTheme.Success : DaocTheme.Muted;
         }
         finally
@@ -2416,7 +2486,7 @@ internal sealed partial class MainForm : Form
 
     private DashboardSnapshot ReadSnapshot()
     {
-        if (!File.Exists(_database)) return new DashboardSnapshot("Not configured", [], [], 0, 0, null, 1, 1);
+        if (!File.Exists(_database)) return new DashboardSnapshot(NotConfigured, [], [], 0, 0, null, 1, 1);
         var bots = new List<BotRow>();
         var running = IsServerRunning();
         using var serverProcess = FindExactServerProcess();
