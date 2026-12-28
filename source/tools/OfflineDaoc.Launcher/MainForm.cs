@@ -810,7 +810,7 @@ internal sealed partial class MainForm : Form
     private Button RealmGenerateLevelButton(int realm, string realmName, Color accent, int level)
     {
         Button button = ActionButton($"+ Lv.{level}", accent);
-        button.AccessibleName = $"Add a {realmName[..1]}{realmName[1..].ToLowerInvariant()} bot at level {level}";
+        button.AccessibleName = $"Add {realmName[..1]}{realmName[1..].ToLowerInvariant()} bot at level {level}";
         if (button is RuneButton rune) rune.ShowOrnaments = false;
         button.Margin = new Padding(1, 0, 1, 0);
         button.Font = new Font("Georgia", 8f, FontStyle.Bold);
@@ -1717,8 +1717,8 @@ internal sealed partial class MainForm : Form
         layout.Controls.Add(exchangeHeader, 0, 0);
 
         var filters = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 3), BackColor = Color.FromArgb(48, 38, 26) };
-        _auctionSearch.BackColor = Color.FromArgb(220, 204, 163);
-        _auctionSearch.ForeColor = DaocTheme.Ink;
+        _auctionSearch.BackColor = DaocTheme.PanelAlt;
+        _auctionSearch.ForeColor = DaocTheme.Text;
         _auctionSearch.BorderStyle = BorderStyle.FixedSingle;
         filters.Controls.Add(_auctionSearch);
         foreach (string realm in new[] { "Albion", "Midgard", "Hibernia" })
