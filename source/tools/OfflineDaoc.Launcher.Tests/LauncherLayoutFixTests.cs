@@ -36,7 +36,8 @@ public sealed class LauncherLayoutFixTests
     {
         string database = Path.Combine(Path.GetTempPath(), "dr-missing-" + Guid.NewGuid().ToString("N"), "data", "opendaoc.sqlite3.db");
         using var page = (Control)Activator.CreateInstance(Launcher.GetType("OfflineDaoc.Launcher.ServerSettingsControl")!, database, (Func<bool>)(() => true))!;
-        Assert.That(Field<Label>(page, "_status").Text, Does.StartWith("CAN'T SAVE: the world database is missing").And.Contain(database));
+        Assert.That(Field<Label>(page, "_status").Text, Does.StartWith("CAN'T SAVE: the world database"));
+        Assert.That(Field<Label>(page, "_status").AccessibleDescription, Does.Contain(database), "the full path is on hover and for screen readers");
         Assert.That(Field<Button>(page, "_save").Enabled, Is.False);
     }
 

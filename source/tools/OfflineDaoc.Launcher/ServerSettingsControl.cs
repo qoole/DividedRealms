@@ -72,6 +72,7 @@ internal sealed class ServerSettingsControl : UserControl
             total += rowHeight;
         }
         page.Height = total;
+        CardRowFit.Attach(page);
         var scroller = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = DaocTheme.Panel };
         scroller.Controls.Add(page);
         Controls.Add(_bar);
@@ -210,6 +211,7 @@ internal sealed class ServerSettingsControl : UserControl
             var states = ServerSettings.Load(_database);
             _states = states.ToDictionary(s => s.Definition.Key, StringComparer.Ordinal);
             _loadFailed = false;
+            _bar.SetDetail(null);
             _loading = true;
             foreach (var state in states) SetInput(state.Definition, state.Value);
             _loading = false;
@@ -225,6 +227,7 @@ internal sealed class ServerSettingsControl : UserControl
                 ? "CAN'T READ THE SERVER SETTINGS, so nothing can be saved here: " + ex.Message +
                     " Close other programs using the game's database, then click UNDO EDITS to read them again."
                 : SettingsActionBar.MissingDatabase(_database), error: true);
+            _bar.SetDetail("Looked for " + _database);
         }
         UpdateState();
     }

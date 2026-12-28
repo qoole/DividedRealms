@@ -163,9 +163,10 @@ internal sealed class OverlaySettingsControl : UserControl
         _save.Enabled = unsaved && !folderMissing;
         _undo.Enabled = unsaved;
         _defaults.Enabled = _editing.Changed.Count > 0;
+        _bar.SetDetail(folderMissing ? "Looked for " + folder : null);
         if (folderMissing)
-            _bar.ShowMessage("CAN'T SAVE: the overlay's folder is missing. Looked for " + folder +
-                ". Start the launcher from the folder you play in.", DaocTheme.Danger);
+            _bar.ShowMessage("CAN'T SAVE: the overlay's folder is missing. Start the launcher from the folder you play in. " +
+                "Point here for the full path.", DaocTheme.Danger);
         else if (unsaved)
         {
             int edits = Edits(_editing, _saved);

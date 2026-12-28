@@ -493,6 +493,8 @@ internal sealed partial class MainForm : Form
         TabPage Page(string text) => _pages!.TabPages.Cast<TabPage>().Single(page => page.Text == text);
         var sidebar = new LauncherSidebar(_pages!) { Dock = DockStyle.Fill, Margin = new Padding(2, 0, 4, 0) };
         sidebar.AddPage("Play", Page("Home"));
+        // Start keyboard focus on Play in the sidebar, not on the hidden page control.
+        Shown += (_, _) => { if (sidebar.Entries.TryGetValue(Page("Home"), out Button? play)) ActiveControl = play; };
         _accountsEntry = sidebar.AddAction("Accounts", ShowAccounts);
         SetToolTip(_accountsEntry, "Make more accounts and choose the one Play logs in with. Each account has its own characters.");
         ShowAccountInSidebar();
@@ -874,7 +876,8 @@ internal sealed partial class MainForm : Form
 
     private Control BuildTabs()
     {
-        var tabs = new DaocTabControl { Dock = DockStyle.Fill, HideStrip = true };
+        // No tab stop: its strip is hidden, so Tab would land on an unnamed control nobody can see.
+        var tabs = new DaocTabControl { Dock = DockStyle.Fill, HideStrip = true, TabStop = false };
         _pages = tabs;
         var home = new TabPage("Home") { BackColor = DaocTheme.Panel, ForeColor = DaocTheme.Text };
         home.Controls.Add(BuildHomePage());
@@ -1023,6 +1026,7 @@ internal sealed partial class MainForm : Form
         layout.Controls.Add(_xpSettingsStatus, 0, 7);
         layout.SetColumnSpan(_xpSettingsStatus, 3);
         surface.Controls.Add(layout);
+        CardRowFit.AttachCard(surface, layout);
         return surface;
     }
 
@@ -1077,6 +1081,7 @@ internal sealed partial class MainForm : Form
         layout.Controls.Add(_updateRepairStatus, 0, 4);
         layout.SetColumnSpan(_updateRepairStatus, 2);
         surface.Controls.Add(layout);
+        CardRowFit.AttachCard(surface, layout);
         return surface;
     }
 

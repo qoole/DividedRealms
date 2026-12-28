@@ -194,6 +194,7 @@ internal sealed class SocialExpansionSettingsControl : UserControl
             total += rowHeight;
         }
         page.Height = total;
+        CardRowFit.Attach(page);
         var scroller = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = DaocTheme.Panel };
         scroller.Controls.Add(page);
         Controls.Add(_bar);
@@ -341,6 +342,7 @@ internal sealed class SocialExpansionSettingsControl : UserControl
         {
             _saved = SocialExpansionSettings.Load(_database, problems, keys);
             _loadFailed = false;
+            _bar.SetDetail(null);
             _repairKeys.Clear();
             _repairKeys.UnionWith(keys);
             SetNotice(problems.Count == 0 ? "" : string.Join(" ", problems) + " SAVE SETTINGS repairs these rows.", error: problems.Count > 0);
@@ -356,6 +358,7 @@ internal sealed class SocialExpansionSettingsControl : UserControl
                 ? "CAN'T READ THE SAVED SETTINGS, so nothing can be saved here: " + ex.Message +
                     " Close other programs using the game's database, then click UNDO EDITS to read them again."
                 : SettingsActionBar.MissingDatabase(_database), error: true);
+            _bar.SetDetail("Looked for " + _database);
         }
         UpdateState();
     }
