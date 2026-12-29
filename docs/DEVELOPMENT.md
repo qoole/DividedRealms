@@ -66,11 +66,15 @@ world-update chain, and World Workshop with `--world-workshop`), and keeps what 
 `runtime/server-backups/dev-<time>/`. It never touches the played world and never starts anything. The first run
 seeds the folder from a release package:
 
-    python source/tools/dev_test_install.py --target F:/Development/DividedRealms-test --seed <DividedRealms-...zip>
-    python source/tools/dev_test_install.py --target F:/Development/DividedRealms-test     # after each change
+    python source/tools/dev_test_install.py --seed <DividedRealms-...zip>     # first run
+    python source/tools/dev_test_install.py                                   # after each change
 
-It installs the checkout it lives in, so run it from the worktree you're working in. `DEV-BUILD.txt` in the folder
-names the commit installed. GameServer stamps its build time, so every build copies it again.
+or double-click `UPDATE DEV TEST.cmd` at the top of the checkout. The folder is `DividedRealms-test` beside the main
+checkout (`--target` or the `DR_DEV_TEST` variable change it). It installs the checkout it lives in, so run it from the
+worktree you're working in. `DEV-BUILD.txt` in the folder names the commit installed. GameServer's build time is set
+to the commit's time, so a run with nothing changed copies nothing (a new commit changes every assembly's version).
+The package's `RELEASE.txt` and manifest are moved to `seed-package/`, so the launcher never offers a release update
+over the dev builds.
 
 ## Editions and the custom class
 

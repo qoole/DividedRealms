@@ -34,6 +34,8 @@ class DevTestInstallTests(unittest.TestCase):
             write(self.package / 'runtime' / folder / 'GameServer.dll', 'old')
         write(self.package / 'runtime/data/opendaoc.sqlite3.db', 'played world')
         write(self.package / 'START DIVIDED REALMS.cmd', 'start')
+        write(self.package / 'RELEASE.txt', 'Version=DR-dev-0.1q')
+        write(self.package / 'PACKAGE MANIFEST.sha256', 'x')
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -79,6 +81,17 @@ class DevTestInstallTests(unittest.TestCase):
         self.assertEqual({d.relative_to(self.target).as_posix() for _, d in todo},
                          {f'runtime/{f}/GameServer.dll' for f in dti.SERVER_FOLDERS})
         self.assertIn('Commit=', (self.target / dti.STAMP).read_text())
+
+    def test_the_launcher_is_not_offered_release_updates_in_the_test_folder(self):
+        self.run_tool('--seed', str(self.package))
+        for name in dti.UPDATE_FILES:
+            self.assertFalse((self.target / name).exists())
+            self.assertTrue((self.target / dti.SEED_KEEP / name).is_file())
+        self.assertEqual(dti.disable_updates(self.target), [])
+
+    def test_build_time_is_fixed_per_commit(self):
+        self.assertEqual(dti.build_time(dti.REPO), dti.build_time(dti.REPO))
+        self.assertRegex(dti.build_time(dti.REPO), r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.000Z$')
 
     def test_prune_keeps_the_newest_and_only_its_own(self):
         backups = self.target / dti.BACKUPS

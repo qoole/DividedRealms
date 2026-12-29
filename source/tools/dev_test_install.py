@@ -1,15 +1,22 @@
 """Keep a developer's Divided Realms test folder up to date with this checkout: run it after every change you want to try.
 
-    python source/tools/dev_test_install.py --target F:/Development/DividedRealms-test [--seed <DR package folder or .zip>]
+    python source/tools/dev_test_install.py [--target <folder>] [--seed <DR package folder or .zip>]
                                             [--no-build] [--world-workshop] [--keep-backups 3]
+
+The target is --target, else the DR_DEV_TEST environment variable, else DividedRealms-test beside the main checkout
+(F:/Development/DividedRealms -> F:/Development/DividedRealms-test, from any of its worktrees too). UPDATE DEV TEST.cmd
+at the top of the repository runs this with the default.
 
 First run: the target is empty, so --seed is needed: a Divided Realms release package (the folder, or the zip from the
 release page, e.g. DividedRealms-DR-dev-0.1q-...zip). It is copied into the target as is; it brings the .NET runtime,
-the connector, the START cmd and the clean world the launcher makes the played world from.
+the connector, the START cmd and the clean world the launcher makes the played world from. Its RELEASE.txt and
+PACKAGE MANIFEST.sha256 are moved to seed-package/, so the launcher treats the folder as a developer's install and never
+offers a release update over the dev builds (Updates/ReleaseFolder.cs).
 
 Every run (the first included):
   1. builds the server solution and the launcher in Release (incremental: only what changed is compiled), unless
-     --no-build;
+     --no-build. GameServer's BuildTime is set to the commit's time, so building an unchanged tree gives the same
+     bytes and nothing is copied (GameServer.csproj otherwise stamps the clock time into every build);
   2. copies the files that differ into the target, as build_modern_test_package.py installs them:
        - CoreBase/CoreDatabase/CoreServer/GameServer .dll and .pdb into runtime/server, server/lib and server/win-x64;
        - the launcher files into runtime/;
@@ -28,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 import socket
 import subprocess
@@ -49,6 +57,25 @@ WORLD_UPDATES = 'source/tools/release-baselines/modern/world-updates'
 WORLD_WORKSHOP = 'artifacts/world-workshop-package/WorldWorkshop'
 BACKUPS = 'runtime/server-backups'
 STAMP = 'DEV-BUILD.txt'
+UPDATE_FILES = ('RELEASE.txt', 'PACKAGE MANIFEST.sha256')   # what the launcher's updater needs (Updates/ReleaseFolder.cs)
+SEED_KEEP = 'seed-package'
+
+
+def default_target(repo: Path) -> Path:
+    """DividedRealms-test beside the main checkout (the folder holding the shared .git), whichever worktree runs this."""
+    common = Path(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir') or repo / '.git')
+    return common.parent.parent / 'DividedRealms-test'
+
+
+def disable_updates(target: Path) -> list[str]:
+    """Move the release stamp and manifest aside so the launcher never offers a release update over the dev builds."""
+    moved = []
+    for name in UPDATE_FILES:
+        if (target / name).is_file():
+            (target / SEED_KEEP).mkdir(exist_ok=True)
+            shutil.move(target / name, target / SEED_KEEP / name)
+            moved.append(name)
+    return moved
 
 
 def sha(path: Path) -> str:
@@ -166,6 +193,13 @@ def prune(backups: Path, keep: int) -> list[str]:
     return [p.name for p in old]
 
 
+def build_time(repo: Path) -> str:
+    """The HEAD commit's time in GameServer's BuildTime shape: fixed per commit, so a rebuild changes nothing."""
+    stamp = subprocess.run(['git', '-C', str(repo), 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%dT%H:%M:%S.000Z'],
+                           capture_output=True, text=True, env={**os.environ, 'TZ': 'UTC'}).stdout.strip()
+    return stamp or '2000-01-01T00:00:00.000Z'
+
+
 def build(repo: Path):
     config = repo / 'source/server/CoreServer/config'
     if not (config / 'serverconfig.xml').is_file() and (config / 'serverconfig.example.xml').is_file():
@@ -173,21 +207,25 @@ def build(repo: Path):
         print('Made source/server/CoreServer/config/serverconfig.xml from the example (the build needs it).')
     for project in ('source/server/Dawn of Light.sln', 'source/tools/OfflineDaoc.Launcher/OfflineDaoc.Launcher.csproj'):
         print(f'Building {project}...', flush=True)
-        result = subprocess.run(['dotnet', 'build', str(repo / project), '-c', 'Release', '-v', 'q', '-nologo'])
+        result = subprocess.run(['dotnet', 'build', str(repo / project), '-c', 'Release', '-v', 'q', '-nologo',
+                                 f'-p:BuildTime={build_time(repo)}'])
         if result.returncode:
             raise SystemExit(f'Build failed: {project}')
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--target', type=Path, required=True, help='the test folder (made on the first run)')
+    parser.add_argument('--target', type=Path, help='the test folder (made on the first run); default: DR_DEV_TEST, '
+                        'else DividedRealms-test beside the main checkout')
     parser.add_argument('--seed', type=Path, help='a Divided Realms release package folder or zip, for the first run')
     parser.add_argument('--repo', type=Path, default=REPO)
     parser.add_argument('--no-build', action='store_true', help='install the existing Release builds')
     parser.add_argument('--world-workshop', action='store_true', help='also install the World Workshop build')
     parser.add_argument('--keep-backups', type=int, default=3)
     args = parser.parse_args(argv)
-    target, repo = args.target.resolve(), args.repo.resolve()
+    repo = args.repo.resolve()
+    target = (args.target or (Path(os.environ['DR_DEV_TEST']) if os.environ.get('DR_DEV_TEST') else default_target(repo))).resolve()
+    print(f'Test folder: {target}', flush=True)
 
     if server_listening():
         raise SystemExit(f'A server listens on 127.0.0.1:{PORT}: stop it first')
@@ -203,6 +241,8 @@ def main(argv=None) -> int:
             raise SystemExit(f'{args.seed} is not a Divided Realms package (no runtime folder)')
     elif args.seed is not None:
         print('The target is already set up; --seed ignored.')
+    for name in disable_updates(target):
+        print(f'Moved {name} to {SEED_KEEP}/: the launcher will not offer release updates in this folder.')
 
     if not args.no_build:
         build(repo)
