@@ -1,0 +1,570 @@
+{
+ "about": "Data fixes from OpenDAoC-Database (Aug-Dec 2026) that DR-dev-0.1p does not have yet. Compared row by row with the 0.1p clean world; rows where DR already has its own value are left out.",
+ "issue": "",
+ "edits": [
+  {
+   "table": "Ability",
+   "key": "23",
+   "set": {
+    "Implementation": "DOL.GS.RealmAbilities.MasteryOfStealthAbility"
+   },
+   "note": "OpenDAoC-Database d72ceed: `ability`: Fix Mastery of Stealth"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "arcanite_two-hand_spiked_mace3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "copper_two-hand_spiked_mace3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "diamond_two-hand_spiked_mace3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "netherite_two-hand_spiked_mace3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "runewood_recurve_bow3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "sapphire_two-hand_spiked_mace3",
+   "set": {
+    "Realm": 3
+   },
+   "note": "OpenDAoC-Database bdcd0a8: `itemtemplate`: Set Hibernia realm on six crafted items and deploy_siege_trebuchet3"
+  },
+  {
+   "table": "Spell",
+   "key": "11539",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Spell",
+   "key": "11540",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Spell",
+   "key": "11541",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Spell",
+   "key": "11542",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Spell",
+   "key": "11543",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Spell",
+   "key": "11544",
+   "set": {
+    "Target": "Realm"
+   },
+   "note": "OpenDAoC-Database 13383ee: `spell`: Fix health regen bombers not affecting nearby friendly units"
+  },
+  {
+   "table": "Door",
+   "delete": "167c505a-2da3-4abc-807e-64943266aff4",
+   "note": "OpenDAoC-Database 26f770d: `door`: Remove misplaced / duplicate doors Some were simply wrong (wrong coords). Some belonged to milegates, but half of them were missing so better to delete them for now and recreate later if needed (OD's client doesn't have milegate doors). Fixes a couple of doors not spawning caused by duplicate IDs."
+  },
+  {
+   "table": "Door",
+   "delete": "18d0982a-4917-40d3-8f3d-5bc627dc1d43",
+   "note": "OpenDAoC-Database 26f770d: `door`: Remove misplaced / duplicate doors Some were simply wrong (wrong coords). Some belonged to milegates, but half of them were missing so better to delete them for now and recreate later if needed (OD's client doesn't have milegate doors). Fixes a couple of doors not spawning caused by duplicate IDs."
+  },
+  {
+   "table": "Door",
+   "delete": "4ca89e14-2100-469b-bd89-c049b2dda618",
+   "note": "OpenDAoC-Database 26f770d: `door`: Remove misplaced / duplicate doors Some were simply wrong (wrong coords). Some belonged to milegates, but half of them were missing so better to delete them for now and recreate later if needed (OD's client doesn't have milegate doors). Fixes a couple of doors not spawning caused by duplicate IDs."
+  },
+  {
+   "table": "Door",
+   "key": "96df9269-25a9-4884-ba24-119548a19d97",
+   "set": {
+    "State": 0
+   },
+   "note": "OpenDAoC-Database 26f770d: `door`: Remove misplaced / duplicate doors Some were simply wrong (wrong coords). Some belonged to milegates, but half of them were missing so better to delete them for now and recreate later if needed (OD's client doesn't have milegate doors). Fixes a couple of doors not spawning caused by duplicate IDs."
+  },
+  {
+   "table": "Door",
+   "delete": "a59a11b4-7aae-4c6d-b1e9-16d8328d9d2c",
+   "note": "OpenDAoC-Database 26f770d: `door`: Remove misplaced / duplicate doors Some were simply wrong (wrong coords). Some belonged to milegates, but half of them were missing so better to delete them for now and recreate later if needed (OD's client doesn't have milegate doors). Fixes a couple of doors not spawning caused by duplicate IDs."
+  },
+  {
+   "table": "ZonePoint",
+   "key": "DF INQUISITOR EXIT HIB",
+   "set": {
+    "TargetHeading": 1708
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "DF MUTILATOR EXIT HIB",
+   "set": {
+    "TargetHeading": 1708
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "Housing Hib Exit",
+   "set": {
+    "TargetHeading": 2039
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "crystal cave avalon city exit",
+   "set": {
+    "TargetHeading": 1668
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "dodens SH entrance alb",
+   "set": {
+    "TargetHeading": 2053
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "dodens SH entrance hib",
+   "set": {
+    "TargetHeading": 2053
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "dodens SH entrance mid",
+   "set": {
+    "TargetHeading": 2053
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "iarnvidiur lair entrance",
+   "set": {
+    "TargetHeading": 2031
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "iarnvidiur lair exit",
+   "set": {
+    "TargetHeading": 2060
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "ZonePoint",
+   "key": "sidi exit",
+   "set": {
+    "TargetHeading": 2318
+   },
+   "note": "OpenDAoC-Database af7b964: `zonepoint`: Face away from the doorway on arrival at 8 jump points"
+  },
+  {
+   "table": "MobXLootTemplate",
+   "key": "TUSC30",
+   "set": {
+    "LootTemplateName": "Jailor Vifil"
+   },
+   "note": "OpenDAoC-Database 941b643: Fix Jailer Vifil loot template link"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_2_Foe_Hammers_Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_2_Foe_Hammers_Vest",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_2_Frozen_Moon_Claw",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_2_Jailors_Gloves",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_2_Spiked_Jailors_Gloves",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Frozen Girdle",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian Clan Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian Discordant Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian Oracle Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian_Bloodforged_Hauberk",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian_Bloodforged_Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian_Monitor_Leggings",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "LootTemplate",
+   "key": "Jailor Vifil_Tuscarian_Monitor_Vest",
+   "set": {
+    "TemplateName": "Jailer Vifil"
+   },
+   "note": "OpenDAoC-Database c9c78ca: Rename 'Jailor Vifil' to 'Jailer Vifil' in loot template"
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Adroit Trident",
+   "set": {
+    "AllowedClasses": "25;34"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Archmage Focus Invoker Staff",
+   "set": {
+    "AllowedClasses": "30;29;27;59"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Azure`s Folly",
+   "set": {
+    "AllowedClasses": "55;39;41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Blue Diamond Cursing Staff",
+   "set": {
+    "AllowedClasses": "30;29;27;59"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Brilliant Twisted Dark Jeweled Scepter",
+   "set": {
+    "AllowedClasses": "41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Burnt Essence Staff",
+   "set": {
+    "AllowedClasses": "55;39;41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Demonic Summoner Staff",
+   "set": {
+    "AllowedClasses": "5;7"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Enchanted_Metal_Stud",
+   "set": {
+    "Description": "Garvyn Kensington is offering a reward for adventurers who bring him Enchanted Metal Stud. She can be found in West Downs. Minimum Level: 38 Maximum Level: 42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Entrancing Staff of Temptation",
+   "set": {
+    "AllowedClasses": "55;39;41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteDiabolicForgedBootsHib",
+   "set": {
+    "AllowedClasses": "48;50"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteDiabolicForgedLegsHib",
+   "set": {
+    "AllowedClasses": "48;43;50"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteDiabolicForgedVestHib",
+   "set": {
+    "AllowedClasses": "48;43;50"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteDiabolicHelmHib",
+   "set": {
+    "AllowedClasses": "43;50"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteDiabolicSleevesHib",
+   "set": {
+    "AllowedClasses": "43;50"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "ExquisiteFiendishAbysmalSleevesHib",
+   "set": {
+    "AllowedClasses": "47;46"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Granite Seer`s Pants",
+   "set": {
+    "AllowedClasses": "13;8"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Ilmenite Laced Chain Boots",
+   "set": {
+    "AllowedClasses": "6;4"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Matter Imbued Pants",
+   "set": {
+    "AllowedClasses": "5;7"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Old Ram`s Folly",
+   "set": {
+    "AllowedClasses": "55;39;41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Old Staff of Ageless Power",
+   "set": {
+    "AllowedClasses": "30;29;27;59"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Parthelonian Staff of Mana",
+   "set": {
+    "AllowedClasses": "55;39;41;40;42"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Phasebound Focus Invoker Staff",
+   "set": {
+    "AllowedClasses": "13;8;5;7"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Polished Granite Staff of Wind",
+   "set": {
+    "AllowedClasses": "5;7"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Royal Arcane Staff of Matter",
+   "set": {
+    "AllowedClasses": "13;8;5;7"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Vial_of_Moss_Juice",
+   "set": {
+    "Description": "Dilith in Mardagh is looking for a few brave adventurers to gather vials of moss juice from moss monsters so she can make her dyes. Minimum Level: 40 Maximum Level: 43"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "Warshadow Staff of the Enchantments",
+   "set": {
+    "AllowedClasses": "55;39;40"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "exquisiteabysmalbootshib",
+   "set": {
+    "AllowedClasses": "45;47;44;46"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "exquisiteabysmalhauberkhib",
+   "set": {
+    "AllowedClasses": "45;47;44;46"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "exquisiteabysmallegshib",
+   "set": {
+    "AllowedClasses": "45;47;44;46"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  },
+  {
+   "table": "ItemTemplate",
+   "key": "exquisiteabysmalsleeveshib",
+   "set": {
+    "AllowedClasses": "45;44"
+   },
+   "note": "OpenDAoC-Database 9a35820: `itemtemplate`: Fix unexpected separator in AllowedClasses for 28 items Fix corrupted description for 2 items."
+  }
+ ]
+}
